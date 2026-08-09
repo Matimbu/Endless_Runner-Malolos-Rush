@@ -1,0 +1,158 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using TMPro;
+
+/// <summary>
+/// Handles the opening menu flow exactly as per the capstone flowchart:
+///
+///   Start -> Main Menu -> [Play | Settings | High Score | Exit]
+///     Play      -> Start Gameplay -> Go to Gameplay System (loads scene)
+///     Settings  -> Adjust Volume/Mute -> Save and Return to Main Menu
+///     High Score-> Display Local High Score -> Back to Main Menu
+///     Exit      -> Confirm Exit? -> No: Return to Main Menu | Yes: Close Game
+///
+/// Setup: Attach this to an empty "MenuManager" GameObject in your Main Menu scene.
+/// Assign each panel (as a Canvas child GameObject) in the Inspector.
+/// Panels should all be children of the same Canvas, positioned on top of each other.
+/// </summary>
+public class MainMenuManager : MonoBehaviour
+{
+    [Header("Panels")]
+    [SerializeField] private GameObject mainMenuPanel;
+    [SerializeField] private GameObject settingsPanel;
+    [SerializeField] private GameObject highScorePanel;
+    [SerializeField] private GameObject exitConfirmPanel;
+
+    [Header("Settings UI")]
+    [SerializeField] private Slider volumeSlider;
+    [SerializeField] private Toggle muteToggle;
+
+    [Header("High Score UI")]
+    [SerializeField] private TMP_Text highScoreText;
+
+    [Header("Gameplay Scene")]
+    [Tooltip("Exact name of your gameplay scene, must be added in Build Settings")]
+    [SerializeField] private string gameplaySceneName = "Gameplay";
+
+    private const string VOLUME_KEY = "SavedVolume";
+    private const string MUTE_KEY = "SavedMute";
+    private const string HIGH_SCORE_KEY = "HighScore";
+
+    private void Start()
+    {
+        LoadSavedSettings();
+        ShowMainMenu();
+    }
+
+    // ---------------- MAIN MENU ----------------
+    public void ShowMainMenu()
+    {
+        SetActivePanel(mainMenuPanel);
+    }
+
+    // ---------------- PLAY ----------------
+    public void OnPlayButtonPressed()
+    {
+        // "Start Gameplay -> Go to Gameplay System"
+        SceneManager.LoadScene(gameplaySceneName);
+    }
+
+    // ---------------- SETTINGS ----------------
+    public void OnSettingsButtonPressed()
+    {
+        SetActivePanel(settingsPanel);
+    }
+
+    private void LoadSavedSettings()
+    {
+        float savedVolume = PlayerPrefs.GetFloat(VOLUME_KEY, 1f);
+        bool savedMute = PlayerPrefs.GetInt(MUTE_KEY, 0) == 1;
+
+        if (volumeSlider != null)
+            volumeSlider.value = savedVolume;
+
+        if (muteToggle != null)
+            muteToggle.isOn = savedMute;
+
+        ApplyAudioSettings(savedVolume, savedMute);
+    }
+
+    // Call this from the Slider's OnValueChanged and Toggle's OnValueChanged in the Inspector
+    public void OnVolumeOrMuteChanged()
+    {
+        float volume = volumeSlider != null ? volumeSlider.value : 1f;
+        bool isMuted = muteToggle != null && muteToggle.isOn;
+
+        ApplyAudioSettings(volume, isMuted);
+    }
+
+    private void ApplyAudioSettings(float volume, bool isMuted)
+    {
+        AudioListener.volume = isMuted ? 0f : volume;
+    }
+
+    // "Save and Return to Main Menu"
+    public void OnSettingsSaveButtonPressed()
+    {
+        float volume = volumeSlider != null ? volumeSlider.value : 1f;
+        bool isMuted = muteToggle != null && muteToggle.isOn;
+
+        PlayerPrefs.SetFloat(VOLUME_KEY, volume);
+        PlayerPrefs.SetInt(MUTE_KEY, isMuted ? 1 : 0);
+        PlayerPrefs.Save();
+
+        ShowMainMenu();
+    }
+
+    // ---------------- HIGH SCORE ----------------
+    public void OnHighScoreButtonPressed()
+    {
+        int highScore = PlayerPrefs.GetInt(HIGH_SCORE_KEY, 0);
+
+        if (highScoreText != null)
+            highScoreText.text = "High Score: " + highScore;
+
+        SetActivePanel(highScorePanel);
+    }
+
+    // "Back to Main Menu"
+    public void OnHighScoreBackButtonPressed()
+    {
+        ShowMainMenu();
+    }
+
+    // ---------------- EXIT ----------------
+    public void OnExitButtonPressed()
+    {
+        SetActivePanel(exitConfirmPanel);
+    }
+
+    // "Confirm Exit? -> No"
+    public void OnExitConfirmNoPressed()
+    {
+        ShowMainMenu();
+    }
+
+    // "Confirm Exit? -> Yes -> Close Game"
+    public void OnExitConfirmYesPressed()
+    {
+        Debug.Log("Closing game...");
+
+        Application.Quit();
+
+#if UNITY_EDITOR
+        // Quit doesn't work in the Editor, so this lets you test the button there
+        UnityEditor.EditorApplication.isPlaying = false;
+#endif
+    }
+
+    // ---------------- PANEL SWITCHING ----------------
+    private void SetActivePanel(GameObject panelToShow)
+    {
+        mainMenuPanel.SetActive(panelToShow == mainMenuPanel);
+        settingsPanel.SetActive(panelToShow == settingsPanel);
+        highScorePanel.SetActive(panelToShow == highScorePanel);
+        exitConfirmPanel.SetActive(panelToShow == exitConfirmPanel);
+    }
+}

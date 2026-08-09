@@ -1,0 +1,160 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using TMPro;
+
+/// <summary>
+/// Handles the Game Over flow for the Gameplay scene:
+///   Player hits obstacle -> EndGame() called -> shows Game Over panel,
+///   saves high score if beaten, offers Retry (reload Gameplay) or
+///   Back to Menu (load MainMenu scene).
+///
+/// Setup: Attach to an empty "GameManager" GameObject in your GamePlay scene.
+/// Assign the Game Over panel and its texts/buttons in the Inspector.
+/// </summary>
+public class GameManager : MonoBehaviour
+{
+    // Simple singleton so PlayerController can call GameManager.Instance.EndGame(...)
+    public static GameManager Instance { get; private set; }
+
+    [Header("Game Over UI")]
+    [SerializeField] private GameObject gameOverPanel;
+    [SerializeField] private TMP_Text finalScoreText;
+    [SerializeField] private TMP_Text highScoreText;
+    [SerializeField] private TMP_Text newHighScoreLabel; // optional "NEW HIGH SCORE!" text, can be left empty
+    [SerializeField] private TMP_Text finalCoinsText; // optional "Coins: X" on Game Over panel
+
+    [Header("HUD (hidden during Game Over)")]
+    [SerializeField] private GameObject hudScoreText;
+    [SerializeField] private TMP_Text hudCoinText;
+
+    [Header("Scene Names")]
+    [Tooltip("Must match the exact Gameplay scene name in Build Profiles")]
+    [SerializeField] private string gameplaySceneName = "GamePlay";
+    [Tooltip("Must match the exact Main Menu scene name in Build Profiles")]
+    [SerializeField] private string mainMenuSceneName = "MainMenu";
+
+    [Header("Scoring")]
+    [Tooltip("How many points each coin adds to the Final Score (Distance + Coin Score, per capstone design)")]
+    [SerializeField] private int pointsPerCoin = 10;
+
+    private const string HIGH_SCORE_KEY = "HighScore";
+    private const string TOTAL_COINS_KEY = "TotalCoins";
+
+    private bool isGameOver = false;
+    private int coinsThisRun = 0;
+
+    public int CoinsThisRun => coinsThisRun;
+
+    private void Awake()
+    {
+        // Basic singleton setup - only one GameManager should exist per scene
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+    }
+
+    private void Start()
+    {
+        if (gameOverPanel != null)
+            gameOverPanel.SetActive(false);
+
+        if (hudScoreText != null)
+            hudScoreText.SetActive(true);
+
+        if (hudCoinText != null)
+        {
+            hudCoinText.gameObject.SetActive(true);
+            hudCoinText.text = "Coins: 0";
+        }
+
+        // Make sure gameplay isn't paused from a previous run
+        Time.timeScale = 1f;
+    }
+
+    /// <summary>
+    /// Called by CoinCollectible when the player picks up a coin.
+    /// </summary>
+    public void AddCoins(int amount)
+    {
+        if (isGameOver) return;
+
+        coinsThisRun += amount;
+
+        if (hudCoinText != null)
+            hudCoinText.text = "Coins: " + coinsThisRun;
+    }
+
+    /// <summary>
+    /// Called by PlayerController when the player hits an obstacle.
+    /// Pass in the player's distance traveled - this method combines it with
+    /// coins collected to compute the capstone-design Final Score:
+    ///   Final Score = Distance Score + Coin Score (Coins x pointsPerCoin)
+    /// </summary>
+    public void EndGame(int distanceScore)
+    {
+        if (isGameOver) return;
+        isGameOver = true;
+
+        int coinScore = coinsThisRun * pointsPerCoin;
+        int finalScore = distanceScore + coinScore;
+
+        int previousHighScore = PlayerPrefs.GetInt(HIGH_SCORE_KEY, 0);
+        bool isNewHighScore = finalScore > previousHighScore;
+
+        if (isNewHighScore)
+        {
+            PlayerPrefs.SetInt(HIGH_SCORE_KEY, finalScore);
+            PlayerPrefs.Save();
+        }
+
+        // Save total coins collected across all runs (coin economy total)
+        int totalCoins = PlayerPrefs.GetInt(TOTAL_COINS_KEY, 0) + coinsThisRun;
+        PlayerPrefs.SetInt(TOTAL_COINS_KEY, totalCoins);
+        PlayerPrefs.Save();
+
+        int highScoreToShow = isNewHighScore ? finalScore : previousHighScore;
+
+        if (finalScoreText != null)
+            finalScoreText.text = "Score: " + finalScore;
+
+        if (highScoreText != null)
+            highScoreText.text = "Best: " + highScoreToShow;
+
+        if (finalCoinsText != null)
+            finalCoinsText.text = "Coins: " + coinsThisRun;
+
+        if (newHighScoreLabel != null)
+            newHighScoreLabel.gameObject.SetActive(isNewHighScore);
+
+        if (gameOverPanel != null)
+            gameOverPanel.SetActive(true);
+
+        if (hudScoreText != null)
+            hudScoreText.SetActive(false);
+
+        if (hudCoinText != null)
+            hudCoinText.gameObject.SetActive(false);
+
+        // Freeze gameplay behind the panel (optional - remove if you don't want a hard pause)
+        Time.timeScale = 0f;
+    }
+
+    // ---------------- BUTTON HANDLERS ----------------
+
+    // Wire this to the Game Over panel's "Retry" button OnClick()
+    public void OnRetryButtonPressed()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(gameplaySceneName);
+    }
+
+    // Wire this to the Game Over panel's "Menu" button OnClick()
+    public void OnMenuButtonPressed()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(mainMenuSceneName);
+    }
+}
