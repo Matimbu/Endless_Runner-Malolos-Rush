@@ -91,4 +91,11 @@ See the project planner doc for the full roadmap.
 ---
 
 ## 👥 Team
-[Add your group members' names/roles here]
+CAMUA, CHARLES VINCENT M. -3D Environment Artist
+DE GUZMAN, ONEIL C. -Quality Assurance, Documentation Officer
+MARTIN, RAYWEL FRANCIS T. -Project Manager, Technical Writer
+TONGOL, DANIEL JOSEF T. -Lead Game Dev, Database Engineer
+
+
+
+
