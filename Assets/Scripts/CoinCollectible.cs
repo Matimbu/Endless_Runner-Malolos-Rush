@@ -16,12 +16,37 @@ public class CoinCollectible : MonoBehaviour
     [SerializeField] private string poolTag = "Coin";
 
     private bool collected = false;
+    private Transform playerTransform; // cached for Coin Magnet pull-toward logic
 
     private void Reset()
     {
         // Auto-configure the collider as a trigger when this script is first added
         Collider col = GetComponent<Collider>();
         if (col != null) col.isTrigger = true;
+    }
+
+    private void Update()
+    {
+        // Coin Magnet: if active and player is within range, pull this coin toward them
+        if (collected) return;
+        if (PowerUpManager.Instance == null || !PowerUpManager.Instance.IsCoinMagnetActive) return;
+
+        if (playerTransform == null)
+        {
+            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+            if (playerObj != null) playerTransform = playerObj.transform;
+            else return;
+        }
+
+        float distance = Vector3.Distance(transform.position, playerTransform.position);
+        if (distance <= PowerUpManager.Instance.CoinMagnetRadius)
+        {
+            transform.position = Vector3.MoveTowards(
+                transform.position,
+                playerTransform.position,
+                PowerUpManager.Instance.CoinMagnetPullSpeed * Time.deltaTime
+            );
+        }
     }
 
     private void OnTriggerEnter(Collider other)
@@ -40,9 +65,17 @@ public class CoinCollectible : MonoBehaviour
     {
         collected = true;
 
+        int totalValue = coinValue;
+
+        // Cobra Energy Drink: bonus points per coin while active
+        if (PowerUpManager.Instance != null && PowerUpManager.Instance.IsCobraActive)
+        {
+            totalValue += PowerUpManager.Instance.CobraBonusScorePerCoin;
+        }
+
         if (GameManager.Instance != null)
         {
-            GameManager.Instance.AddCoins(coinValue);
+            GameManager.Instance.AddCoins(totalValue);
         }
 
         // Return to the pool instead of destroying, so it can be reused later (mobile performance)

@@ -20,7 +20,8 @@ public class HUDManager : MonoBehaviour
 
         int distanceScore = Mathf.RoundToInt(player.CurrentDistance);
         int coinScore = (GameManager.Instance != null ? GameManager.Instance.CoinsThisRun : 0) * pointsPerCoin;
-        int liveScore = distanceScore + coinScore;
+        int guardBonus = (GameManager.Instance != null ? GameManager.Instance.CurrentGuardBonus : 0);
+        int liveScore = distanceScore + coinScore + guardBonus;
 
         scoreText.text = "Score: " + liveScore;
     }

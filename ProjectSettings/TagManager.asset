@@ -5,16 +5,17 @@ TagManager:
   serializedVersion: 3
   tags:
   - Obstacle
+  - PowerUp
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - Player
   - Water
   - UI
   - Ground
-  - 
-  - 
+  - Obstacle
+  - NoSpawn
   - 
   - 
   - 
