@@ -36,6 +36,11 @@ public class PlayerController : MonoBehaviour
     [Header("Swipe Input")]
     [SerializeField] private float swipeThreshold = 50f;
 
+    [Header("Hit Feedback (Motorcycle shield)")]
+    [Tooltip("How long the model flickers after surviving a hit while invincible - visual cue that the hit was absorbed")]
+    [SerializeField] private float hitFlickerDuration = 1.5f;
+    [SerializeField] private float hitFlickerInterval = 0.1f;
+
     private CharacterController controller;
     private Vector2 touchStartPosition;
 
@@ -50,6 +55,8 @@ public class PlayerController : MonoBehaviour
     // ---------------- POWER-UP HOOKS ----------------
     private float speedMultiplier = 1f;
     private bool isInvincible = false;
+    private Renderer[] renderers;
+    private Coroutine flickerRoutine;
 
     public bool IsInvincible => isInvincible;
 
@@ -65,6 +72,36 @@ public class PlayerController : MonoBehaviour
         isInvincible = invincible;
     }
 
+    /// <summary>Called when an invincible hit (obstacle or Guard) is absorbed - flickers the model briefly
+    /// so the player can see that hit was survived ("one more chance"), without changing invincibility itself.</summary>
+    public void PlayHitFeedback()
+    {
+        if (flickerRoutine != null) StopCoroutine(flickerRoutine);
+        flickerRoutine = StartCoroutine(FlickerRoutine());
+    }
+
+    private System.Collections.IEnumerator FlickerRoutine()
+    {
+        float elapsed = 0f;
+        while (elapsed < hitFlickerDuration)
+        {
+            foreach (Renderer r in renderers)
+            {
+                if (r != null) r.enabled = !r.enabled;
+            }
+
+            yield return new WaitForSeconds(hitFlickerInterval);
+            elapsed += hitFlickerInterval;
+        }
+
+        foreach (Renderer r in renderers)
+        {
+            if (r != null) r.enabled = true;
+        }
+
+        flickerRoutine = null;
+    }
+
     // Public read-only access for other scripts (UI, GameManager, etc.)
     public float CurrentForwardSpeed => currentForwardSpeed;
     public int CurrentLaneIndex => currentLaneIndex;
@@ -74,6 +111,15 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+
+        // Only track renderers that are visible by default, so flicker never
+        // exposes a normally-hidden renderer (e.g. a placeholder collider mesh).
+        var visibleRenderers = new System.Collections.Generic.List<Renderer>();
+        foreach (Renderer r in GetComponentsInChildren<Renderer>())
+        {
+            if (r.enabled) visibleRenderers.Add(r);
+        }
+        renderers = visibleRenderers.ToArray();
     }
 
     private void Start()
@@ -242,8 +288,14 @@ public class PlayerController : MonoBehaviour
     // ---------------- COLLISION / GAME OVER ----------------
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
-        if (isInvincible) return;
         if (!hit.collider.CompareTag("Obstacle")) return;
+
+        if (isInvincible)
+        {
+            PlayHitFeedback(); // Motorcycle absorbed the hit - flicker as feedback, run continues
+            return;
+        }
+
         if (IsAvoidedBySliding(hit.collider)) return;
 
         TriggerGameOver();
@@ -251,8 +303,14 @@ public class PlayerController : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (isInvincible) return;
         if (!other.CompareTag("Obstacle")) return;
+
+        if (isInvincible)
+        {
+            PlayHitFeedback(); // Motorcycle absorbed the hit - flicker as feedback, run continues
+            return;
+        }
+
         if (IsAvoidedBySliding(other)) return;
 
         TriggerGameOver();
