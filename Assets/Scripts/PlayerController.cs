@@ -200,10 +200,6 @@ public class PlayerController : MonoBehaviour
     }
 
     // ---------------- MOVEMENT ----------------
-    // FIXED: previous version divided xMovement by Time.deltaTime then multiplied
-    // it back in controller.Move() — mathematically fine most of the time, but risks
-    // a divide-by-zero (NaN) on a zero-length frame. Now we compute the actual
-    // per-frame displacement directly instead of an intermediate "velocity".
     private void MovePlayer()
     {
         // Smoothly interpolate toward the target lane's X position
@@ -219,7 +215,7 @@ public class PlayerController : MonoBehaviour
         Vector3 displacement = new Vector3(
             xDisplacement,
             verticalVelocity * Time.deltaTime,
-            currentForwardSpeed * Time.deltaTime
+            currentForwardSpeed * speedMultiplier * Time.deltaTime
         );
 
         controller.Move(displacement);
@@ -228,13 +224,19 @@ public class PlayerController : MonoBehaviour
     // ---------------- COLLISION / GAME OVER ----------------
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
-        if (hit.collider.CompareTag("Obstacle"))
+        if (isInvincible) return;
+        if (!hit.collider.CompareTag("Obstacle")) return;
+        if (IsAvoidedBySliding(hit.collider)) return;
+
             TriggerGameOver();
     }
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Obstacle"))
+        if (isInvincible) return;
+        if (!other.CompareTag("Obstacle")) return;
+        if (IsAvoidedBySliding(other)) return;
+
             TriggerGameOver();
     }
 
