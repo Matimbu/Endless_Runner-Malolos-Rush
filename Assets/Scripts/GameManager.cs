@@ -36,14 +36,18 @@ public class GameManager : MonoBehaviour
     [Header("Scoring")]
     [Tooltip("How many points each coin adds to the Final Score (Distance + Coin Score, per capstone design)")]
     [SerializeField] private int pointsPerCoin = 10;
+    [Tooltip("Base bonus points earned per second while the Guard is Far away (multiplied by the Guard's current multiplier)")]
+    [SerializeField] private float bonusPointsPerSecond = 5f;
 
     private const string HIGH_SCORE_KEY = "HighScore";
     private const string TOTAL_COINS_KEY = "TotalCoins";
 
     private bool isGameOver = false;
     private int coinsThisRun = 0;
+    private float guardBonusAccumulator = 0f;
 
     public int CoinsThisRun => coinsThisRun;
+    public int CurrentGuardBonus => Mathf.RoundToInt(guardBonusAccumulator);
 
     private void Awake()
     {
@@ -74,6 +78,22 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1f;
     }
 
+    private void Update()
+    {
+        if (isGameOver) return;
+
+        // Accumulate bonus score while the Guard is Far (multiplier > 1), per the capstone
+        // flowchart's "Increase Score Multiplier" branch. Normal/Close proximity = no bonus.
+        if (GuardController.Instance != null)
+        {
+            float multiplier = GuardController.Instance.CurrentScoreMultiplier;
+            if (multiplier > 1f)
+            {
+                guardBonusAccumulator += bonusPointsPerSecond * multiplier * Time.deltaTime;
+            }
+        }
+    }
+
     /// <summary>
     /// Called by CoinCollectible when the player picks up a coin.
     /// </summary>
@@ -99,7 +119,8 @@ public class GameManager : MonoBehaviour
         isGameOver = true;
 
         int coinScore = coinsThisRun * pointsPerCoin;
-        int finalScore = distanceScore + coinScore;
+        int guardBonus = CurrentGuardBonus;
+        int finalScore = distanceScore + coinScore + guardBonus;
 
         int previousHighScore = PlayerPrefs.GetInt(HIGH_SCORE_KEY, 0);
         bool isNewHighScore = finalScore > previousHighScore;

@@ -11,6 +11,8 @@ using UnityEngine;
 /// </summary>
 public class GuardController : MonoBehaviour
 {
+    public static GuardController Instance { get; private set; }
+
     [Header("References")]
     [SerializeField] private Transform player;
     [SerializeField] private PlayerController playerController;
@@ -39,9 +41,17 @@ public class GuardController : MonoBehaviour
     private float currentSpeed;
     private float survivalTime;
     private bool isActive = true;
+    private bool isBlinded = false;
+
+    /// <summary>Called by PowerUpManager (Crowd Evasion) - guard stops closing the gap while blinded.</summary>
+    public void SetBlinded(bool blinded)
+    {
+        isBlinded = blinded;
+    }
 
     private void Start()
     {
+        Instance = this;
         currentSpeed = baseSpeed;
 
         if (player == null)
@@ -66,6 +76,8 @@ public class GuardController : MonoBehaviour
 
     private void ChasePlayer()
     {
+        if (isBlinded) return; // Crowd Evasion active - guard stops advancing entirely
+
         // Guard only needs to move forward (Z) to chase - stays roughly behind on X
         Vector3 targetPosition = new Vector3(player.position.x, transform.position.y, transform.position.z);
         transform.position = new Vector3(
