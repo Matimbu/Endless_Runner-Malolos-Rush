@@ -33,6 +33,10 @@ public class PowerUpManager : MonoBehaviour
     [Header("Ambulance")]
     [SerializeField] private float ambulanceClearRadiusAhead = 25f;
     [SerializeField] private LayerMask obstacleLayer;
+    [Tooltip("How far the Guard gets pushed back (blocked view -> delayed) when the Ambulance passes")]
+    [SerializeField] private float ambulanceGuardSetback = 20f;
+    [Tooltip("Ambulance's effect is instant - this just controls how long it stays listed on the HUD")]
+    [SerializeField] private float ambulanceHudDisplayDuration = 0.1f;
 
     [Header("Coin Magnet")]
     [SerializeField] private float coinMagnetDuration = 6f;
@@ -107,7 +111,7 @@ public class PowerUpManager : MonoBehaviour
             case PowerUpType.Motorcycle: return motorcycleDuration;
             case PowerUpType.CrowdEvasion: return crowdEvasionDuration;
             case PowerUpType.CoinMagnet: return coinMagnetDuration;
-            case PowerUpType.Ambulance: return 0.1f; // instant effect, not timed
+            case PowerUpType.Ambulance: return ambulanceHudDisplayDuration; // instant effect, not timed
             default: return 5f;
         }
     }
@@ -131,6 +135,7 @@ public class PowerUpManager : MonoBehaviour
 
             case PowerUpType.Ambulance:
                 ClearObstaclesAhead();
+                if (guardController != null) guardController.ApplySetback(ambulanceGuardSetback);
                 break;
 
             case PowerUpType.CoinMagnet:
@@ -161,17 +166,18 @@ public class PowerUpManager : MonoBehaviour
         }
     }
 
-    // Cobra and Motorcycle both grant speed boosts - if both are active at once,
-    // stack them multiplicatively rather than one overriding the other.
+    // Cobra and Motorcycle both grant speed boosts. Re-collecting a power-up (the same
+    // one or the other speed type) only refreshes its duration - the speed effect itself
+    // never compounds, so the strongest active multiplier applies rather than multiplying.
     private void RecalculateSpeedMultiplier()
     {
         float multiplier = 1f;
 
         if (activeTimers.ContainsKey(PowerUpType.CobraEnergyDrink))
-            multiplier *= cobraSpeedMultiplier;
+            multiplier = Mathf.Max(multiplier, cobraSpeedMultiplier);
 
         if (activeTimers.ContainsKey(PowerUpType.Motorcycle))
-            multiplier *= motorcycleSpeedMultiplier;
+            multiplier = Mathf.Max(multiplier, motorcycleSpeedMultiplier);
 
         if (playerController != null)
             playerController.SetSpeedMultiplier(multiplier);

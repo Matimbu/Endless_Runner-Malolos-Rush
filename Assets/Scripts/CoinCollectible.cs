@@ -11,10 +11,6 @@ public class CoinCollectible : MonoBehaviour
     [Tooltip("How many coins this pickup is worth. Use 1 for individual coins, or more if this is a fused/grouped mesh.")]
     [SerializeField] private int coinValue = 1;
 
-    [Header("Pooling")]
-    [Tooltip("Must match the Pool 'tag' set on the ObjectPooler for this coin type")]
-    [SerializeField] private string poolTag = "Coin";
-
     private bool collected = false;
     private Transform playerTransform; // cached for Coin Magnet pull-toward logic
 
@@ -78,22 +74,24 @@ public class CoinCollectible : MonoBehaviour
             GameManager.Instance.AddCoins(totalValue);
         }
 
-        // Return to the pool instead of destroying, so it can be reused later (mobile performance)
+        // Return to RoadSpawner's pool (the system that actually spawned this coin),
+        // so it can be reused later (mobile performance) instead of destroyed.
         collected = false; // reset for next reuse
-        gameObject.SetActive(false);
 
-        if (ObjectPooler.Instance != null)
+        if (RoadSpawner.Instance != null)
         {
-            ObjectPooler.Instance.ReturnToPool(poolTag, gameObject);
+            RoadSpawner.Instance.CollectObject(gameObject);
         }
         else
         {
-            // Fallback if no pooler exists in the scene (e.g. testing a coin standalone)
+            // Not spawned by RoadSpawner (e.g. hand-placed in scene for testing) —
+            // nothing to return it to, so just clean it up.
+            gameObject.SetActive(false);
             Destroy(gameObject);
         }
     }
 
-    // Called automatically by ObjectPooler / OnEnable each time this coin is reused from the pool
+    // Called automatically by RoadSpawner / OnEnable each time this coin is reused from the pool
     private void OnEnable()
     {
         collected = false;

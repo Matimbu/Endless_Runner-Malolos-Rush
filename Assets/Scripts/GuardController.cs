@@ -125,6 +125,13 @@ public class GuardController : MonoBehaviour
     private void CatchPlayer()
     {
         if (!isActive) return;
+
+        if (playerController != null && playerController.IsInvincible)
+        {
+            playerController.PlayHitFeedback(); // Motorcycle absorbed the catch - flicker as feedback, chase continues
+            return;
+        }
+
         isActive = false;
 
         Debug.Log("Player caught by guard!");

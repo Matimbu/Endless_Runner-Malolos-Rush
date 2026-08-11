@@ -527,28 +527,28 @@ MonoBehaviour:
   - prefab: {fileID: 4092062417564743042, guid: 6f5f82bb3641b884a8c080c46e4c5314, type: 3}
     category: 3
     allowedLane: 3
-    weight: 1
+    weight: 3
     minDistanceToUnlock: 2
     baseSpeed: 0
     heightOffset: 1
   - prefab: {fileID: 2605201036763443049, guid: 372dfbc9064dcc2498ac67e7001072a6, type: 3}
     category: 3
     allowedLane: 3
-    weight: 1
+    weight: 3
     minDistanceToUnlock: 2
     baseSpeed: 0
     heightOffset: 1
   - prefab: {fileID: 7499531681904894787, guid: 52c88f824ba2ace4bb6fdde0017e9f57, type: 3}
     category: 3
     allowedLane: 3
-    weight: 1
+    weight: 2
     minDistanceToUnlock: 2
     baseSpeed: 0
     heightOffset: 1
   - prefab: {fileID: 3362131721824456469, guid: 2891172323ec1e5428790b11b7583f9a, type: 3}
     category: 3
     allowedLane: 3
-    weight: 1
+    weight: 2
     minDistanceToUnlock: 2
     baseSpeed: 0
     heightOffset: 1
@@ -1272,6 +1272,8 @@ MonoBehaviour:
   normalHeight: 2
   slideHeight: 1
   swipeThreshold: 50
+  hitFlickerDuration: 1.5
+  hitFlickerInterval: 0.1
 --- !u!1001 &306935901
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1467,6 +1469,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 329819317}
+  - component: {fileID: 329819319}
+  - component: {fileID: 329819318}
   m_Layer: 0
   m_Name: Guard
   m_TagString: Untagged
@@ -1483,13 +1487,54 @@ Transform:
   m_GameObject: {fileID: 329819316}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: -14}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 545365015}
   m_Father: {fileID: 598198896}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &329819318
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 329819316}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.006, y: 0.0039999997, z: 0.017999995}
+  m_Center: {x: 0.0000000016298145, y: -0.044999994, z: -0.008999998}
+--- !u!114 &329819319
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 329819316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d18d9a943f3b10d41a557fd53772ae84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuardController
+  player: {fileID: 291978719}
+  playerController: {fileID: 291978720}
+  farDistance: 12
+  closeDistance: 3
+  baseSpeed: 18
+  speedRampRate: 0.5
+  maxSpeed: 40
+  farBonusMultiplier: 1.5
 --- !u!1001 &357558736
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1559,6 +1604,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 9100000, guid: 1deb86431d02e7548ab4d1e806af2211, type: 2}
     - target: {fileID: 5866666021909216657, guid: 85a66545b1ab665489a88f8b17a41048, type: 3}
+      propertyPath: m_AnimatePhysics
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 85a66545b1ab665489a88f8b17a41048, type: 3}
       propertyPath: m_WarningMessage
       value: "\nBinding warning: Some generic clip(s) animate transforms that are
         already bound by a Humanoid avatar. These transforms can only be changed
@@ -1572,7 +1621,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 85a66545b1ab665489a88f8b17a41048, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1476086542}
   m_SourcePrefab: {fileID: 100100000, guid: 85a66545b1ab665489a88f8b17a41048, type: 3}
 --- !u!4 &357558737 stripped
 Transform:
@@ -1677,13 +1729,7 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 60eccb0417a24d443838130db0586b09, type: 3}
       insertIndex: -1
       addedObject: {fileID: 357558737}
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 60eccb0417a24d443838130db0586b09, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2090369580}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 60eccb0417a24d443838130db0586b09, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2090369581}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 60eccb0417a24d443838130db0586b09, type: 3}
 --- !u!1 &481210608 stripped
 GameObject:
@@ -3225,60 +3271,6 @@ MonoBehaviour:
   lookSmoothness: 8
   lookAheadDistance: 5
   lookHeight: 1.5
---- !u!1 &966361433
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 966361435}
-  - component: {fileID: 966361434}
-  m_Layer: 7
-  m_Name: CoinSpawner
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &966361434
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 966361433}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bf0f37e2347ff494b8207bf2e684c8fa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CoinSpawner
-  player: {fileID: 291978719}
-  spawnInterval: 15
-  spawnAheadDistance: 40
-  laneDistance: 1.8
-  coinHeightOffset: 1
-  spawnChance: 1
-  obstacleLayerMask:
-    serializedVersion: 2
-    m_Bits: 0
-  overlapCheckRadius: 1
---- !u!4 &966361435
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 966361433}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1.33633, y: 0, z: -21.769646}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1814716804}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1003191482 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
@@ -4324,21 +4316,77 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PowerUpManager
   playerController: {fileID: 291978720}
-  guardController: {fileID: 2090369580}
+  guardController: {fileID: 329819319}
   cobraSpeedMultiplier: 1.4
   cobraDuration: 2
   cobraBonusScorePerCoin: 5
   motorcycleSpeedMultiplier: 1.6
-  motorcycleDuration: 3
+  motorcycleDuration: 4
   crowdEvasionDuration: 2
   ambulanceClearRadiusAhead: 50
   obstacleLayer:
     serializedVersion: 2
     m_Bits: 128
+  ambulanceGuardSetback: 20
+  ambulanceHudDisplayDuration: 0.1
   coinMagnetDuration: 8
   coinMagnetRadius: 15
   coinMagnetPullSpeed: 20
   activePowerUpsText: {fileID: 1508073429}
+--- !u!1 &1476086540 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 85a66545b1ab665489a88f8b17a41048, type: 3}
+  m_PrefabInstance: {fileID: 357558736}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &1476086542
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1476086540}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: -8474651742996372913, guid: 85a66545b1ab665489a88f8b17a41048, type: 3}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!4 &1501007895 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
@@ -4735,8 +4783,6 @@ Transform:
   m_Children:
   - {fileID: 819285199}
   - {fileID: 1570963871}
-  - {fileID: 1960034503}
-  - {fileID: 966361435}
   - {fileID: 1471299301}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -5013,54 +5059,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
---- !u!1 &1960034501
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1960034503}
-  - component: {fileID: 1960034502}
-  m_Layer: 0
-  m_Name: ObjectPooler
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1960034502
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1960034501}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 17dd84bd7ba1b104ea55a6e518a98613, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ObjectPooler
-  pools:
-  - tag: Coin
-    prefab: {fileID: 0}
-    size: 20
---- !u!4 &1960034503
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1960034501}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1.33633, y: 0, z: -135.52667}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1814716804}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1976001181
 GameObject:
   m_ObjectHideFlags: 0
@@ -5362,52 +5360,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 596470727}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2090369577 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 60eccb0417a24d443838130db0586b09, type: 3}
-  m_PrefabInstance: {fileID: 397080025}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &2090369580
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2090369577}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d18d9a943f3b10d41a557fd53772ae84, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GuardController
-  player: {fileID: 291978719}
-  playerController: {fileID: 291978720}
-  farDistance: 12
-  closeDistance: 3
-  baseSpeed: 18
-  speedRampRate: 0.5
-  maxSpeed: 40
-  farBonusMultiplier: 1.5
---- !u!65 &2090369581
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2090369577}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.006, y: 0.0039999997, z: 0.017999995}
-  m_Center: {x: 0.0000000016298145, y: -0.044999994, z: -0.008999998}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

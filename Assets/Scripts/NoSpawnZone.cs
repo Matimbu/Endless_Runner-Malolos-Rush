@@ -14,8 +14,6 @@ using UnityEngine;
 /// 2. Attach this script - it will auto-configure the collider as a trigger and
 ///    set the correct layer.
 /// 3. Make sure the "NoSpawn" layer exists in Project Settings > Tags and Layers.
-/// 4. On CoinSpawner and ObstacleSpawner, add "NoSpawn" to their Layer Mask field
-///    alongside "Obstacle" - both spawners already check LayerMask, no code changes needed.
 /// </summary>
 [RequireComponent(typeof(Collider))]
 public class NoSpawnZone : MonoBehaviour
