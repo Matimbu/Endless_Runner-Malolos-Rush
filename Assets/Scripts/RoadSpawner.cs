@@ -494,6 +494,10 @@ public class RoadSpawner : MonoBehaviour
             var obj = activeObjects[i];
             if (obj.transform.position.z < cutoffZ)
             {
+                // Don't despawn a coin mid-flight to the player under Coin Magnet - let it finish the pull
+                CoinCollectible coin = obj.GetComponent<CoinCollectible>();
+                if (coin != null && coin.IsBeingPulled) continue;
+
                 activeObjects.RemoveAt(i);
                 ReturnToPool(obj);
             }

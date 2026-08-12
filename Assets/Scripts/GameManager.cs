@@ -26,6 +26,7 @@ public class GameManager : MonoBehaviour
     [Header("HUD (hidden during Game Over)")]
     [SerializeField] private GameObject hudScoreText;
     [SerializeField] private TMP_Text hudCoinText;
+    [SerializeField] private GameObject powerUpsText;
 
     [Header("Scene Names")]
     [Tooltip("Must match the exact Gameplay scene name in Build Profiles")]
@@ -73,6 +74,9 @@ public class GameManager : MonoBehaviour
             hudCoinText.gameObject.SetActive(true);
             hudCoinText.text = "Coins: 0";
         }
+
+        if (powerUpsText != null)
+            powerUpsText.SetActive(true);
 
         // Make sure gameplay isn't paused from a previous run
         Time.timeScale = 1f;
@@ -158,6 +162,9 @@ public class GameManager : MonoBehaviour
 
         if (hudCoinText != null)
             hudCoinText.gameObject.SetActive(false);
+
+        if (powerUpsText != null)
+            powerUpsText.SetActive(false);
 
         // Freeze gameplay behind the panel (optional - remove if you don't want a hard pause)
         Time.timeScale = 0f;

@@ -13,6 +13,11 @@ public class CoinCollectible : MonoBehaviour
 
     private bool collected = false;
     private Transform playerTransform; // cached for Coin Magnet pull-toward logic
+    private PlayerController playerController; // cached to read current run speed
+    private bool magnetLocked = false; // once true, keeps chasing even if the player pulls ahead of the radius
+
+    // True while the Coin Magnet has latched onto this coin - RoadSpawner should not despawn it mid-pull
+    public bool IsBeingPulled => magnetLocked;
 
     private void Reset()
     {
@@ -25,22 +30,43 @@ public class CoinCollectible : MonoBehaviour
     {
         // Coin Magnet: if active and player is within range, pull this coin toward them
         if (collected) return;
-        if (PowerUpManager.Instance == null || !PowerUpManager.Instance.IsCoinMagnetActive) return;
+        if (PowerUpManager.Instance == null || !PowerUpManager.Instance.IsCoinMagnetActive)
+        {
+            magnetLocked = false;
+            return;
+        }
 
         if (playerTransform == null)
         {
             GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
-            if (playerObj != null) playerTransform = playerObj.transform;
+            if (playerObj != null)
+            {
+                playerTransform = playerObj.transform;
+                playerController = playerObj.GetComponent<PlayerController>();
+            }
             else return;
         }
 
         float distance = Vector3.Distance(transform.position, playerTransform.position);
-        if (distance <= PowerUpManager.Instance.CoinMagnetRadius)
+
+        // Latch on once within radius; once latched, keep chasing regardless of distance so a
+        // coin that falls behind a fast/accelerating player is never abandoned mid-pull.
+        if (!magnetLocked && distance <= PowerUpManager.Instance.CoinMagnetRadius)
         {
+            magnetLocked = true;
+        }
+
+        if (magnetLocked)
+        {
+            // Close the gap faster than the player can run away: chase speed is the player's
+            // current forward speed plus the configured pull speed, guaranteeing catch-up.
+            float playerSpeed = playerController != null ? playerController.CurrentForwardSpeed : 0f;
+            float chaseSpeed = playerSpeed + PowerUpManager.Instance.CoinMagnetPullSpeed;
+
             transform.position = Vector3.MoveTowards(
                 transform.position,
                 playerTransform.position,
-                PowerUpManager.Instance.CoinMagnetPullSpeed * Time.deltaTime
+                chaseSpeed * Time.deltaTime
             );
         }
     }
@@ -60,6 +86,7 @@ public class CoinCollectible : MonoBehaviour
     private void Collect()
     {
         collected = true;
+        magnetLocked = false;
 
         int totalValue = coinValue;
 
@@ -95,5 +122,6 @@ public class CoinCollectible : MonoBehaviour
     private void OnEnable()
     {
         collected = false;
+        magnetLocked = false;
     }
 }

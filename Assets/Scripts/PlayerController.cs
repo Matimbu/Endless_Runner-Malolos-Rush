@@ -11,7 +11,11 @@ public class PlayerController : MonoBehaviour
     [Header("Forward Movement")]
     [SerializeField] private float initialForwardSpeed = 18f;
     [SerializeField] private float maxForwardSpeed = 38f;
-    [SerializeField] private float accelerationRate = 0.35f;
+    [Tooltip("Distance (world Z units traveled) at which currentForwardSpeed smoothly reaches maxForwardSpeed")]
+    [SerializeField] private float distanceToReachMaxSpeed = 5000f;
+
+    [Header("Debug")]
+    [SerializeField] private bool showDebugInfo = false;
 
     [Header("Three-Lane System")]
     [SerializeField] private float laneDistance = 3f;
@@ -255,12 +259,13 @@ public class PlayerController : MonoBehaviour
     }
 
     // ---------------- SPEED RAMP-UP ----------------
+    // Distance-based curve: currentForwardSpeed rises smoothly from initialForwardSpeed to
+    // maxForwardSpeed as CurrentDistance approaches distanceToReachMaxSpeed, instead of a
+    // flat per-second acceleration.
     private void HandleSpeedIncrease()
     {
-        if (currentForwardSpeed >= maxForwardSpeed) return;
-
-        currentForwardSpeed += accelerationRate * Time.deltaTime;
-        currentForwardSpeed = Mathf.Min(currentForwardSpeed, maxForwardSpeed);
+        float progress = Mathf.Clamp01(CurrentDistance / distanceToReachMaxSpeed);
+        currentForwardSpeed = Mathf.Lerp(initialForwardSpeed, maxForwardSpeed, progress);
     }
 
     // ---------------- MOVEMENT ----------------
@@ -353,5 +358,14 @@ public class PlayerController : MonoBehaviour
     {
         if (groundCheck == null) return;
         Gizmos.DrawWireSphere(groundCheck.position, groundCheckRadius);
+    }
+
+    // ---------------- DEBUG OVERLAY ----------------
+    private void OnGUI()
+    {
+        if (!showDebugInfo) return;
+
+        GUI.Label(new Rect(Screen.width - 260, 10, 250, 20), $"Distance: {CurrentDistance:F0}m");
+        GUI.Label(new Rect(Screen.width - 260, 30, 250, 20), $"Player Speed: {currentForwardSpeed:F1}");
     }
 }
