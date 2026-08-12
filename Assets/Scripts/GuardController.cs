@@ -3,8 +3,10 @@ using UnityEngine;
 /// <summary>
 /// Guard Chase System - matches the approved flowchart:
 ///   Spawn Guard Behind Player -> Chase -> Distance Check (Far/Normal/Close)
-///   Far = score multiplier bonus, Close = Game Over (caught).
-///   Guard speed increases over time to raise pressure as the player survives longer.
+///   Far = score multiplier bonus, Close = still just the score state (actual catch is
+///   physical collision - see CatchPlayer()).
+///   Guard speed increases over time (survival ramp) and in steps at each Zone Transition
+///   (every zoneTransitionInterval units traveled), to raise pressure as the run goes on.
 ///
 /// Setup: Attach to a Guard character GameObject placed behind the Player in the scene.
 /// Assign the Player reference in the Inspector.
@@ -29,10 +31,18 @@ public class GuardController : MonoBehaviour
     [Tooltip("How much guard speed increases per second of survival - creates rising pressure")]
     [SerializeField] private float speedRampRate = 0.15f;
     [SerializeField] private float maxSpeed = 36f;
+    [Tooltip("How fast the guard can shift sideways to match the player's lane - must exceed the player's lane-change speed or lane-juking becomes a permanent dodge")]
+    [SerializeField] private float lateralTrackingSpeed = 20f;
 
     [Header("Score Bonus")]
     [Tooltip("Score multiplier applied while guard is Far behind")]
     [SerializeField] private float farBonusMultiplier = 1.5f;
+
+    [Header("Zone Transition")]
+    [Tooltip("Distance (in player Z units traveled) between zone transitions")]
+    [SerializeField] private float zoneTransitionInterval = 200f;
+    [Tooltip("Guard speed boost applied at each zone transition, stacking on top of the survival-time ramp")]
+    [SerializeField] private float zoneSpeedBoost = 2f;
 
     public enum ProximityState { Far, Normal, Close }
     public ProximityState CurrentProximity { get; private set; } = ProximityState.Normal;
@@ -42,6 +52,8 @@ public class GuardController : MonoBehaviour
     private float survivalTime;
     private bool isActive = true;
     private bool isBlinded = false;
+    private float nextZoneTransitionDistance;
+    private float zoneSpeedBonus;
 
     /// <summary>Called by PowerUpManager (Crowd Evasion) - guard stops closing the gap while blinded.</summary>
     public void SetBlinded(bool blinded)
@@ -53,6 +65,7 @@ public class GuardController : MonoBehaviour
     {
         Instance = this;
         currentSpeed = baseSpeed;
+        nextZoneTransitionDistance = zoneTransitionInterval;
 
         if (player == null)
         {
@@ -67,21 +80,35 @@ public class GuardController : MonoBehaviour
 
         survivalTime += Time.deltaTime;
 
-        // Ramp up guard speed over time (rising pressure)
-        currentSpeed = Mathf.Min(baseSpeed + (survivalTime * speedRampRate), maxSpeed);
+        CheckZoneTransition();
+
+        // Ramp up guard speed over time (rising pressure) plus any zone transition step-ups
+        currentSpeed = Mathf.Min(baseSpeed + (survivalTime * speedRampRate) + zoneSpeedBonus, maxSpeed);
 
         ChasePlayer();
         CheckDistance();
+    }
+
+    // Zone Transition: every zoneTransitionInterval units the player travels, permanently
+    // step up the guard's speed (stacks with the survival-time ramp).
+    private void CheckZoneTransition()
+    {
+        if (player.position.z >= nextZoneTransitionDistance)
+        {
+            zoneSpeedBonus += zoneSpeedBoost;
+            nextZoneTransitionDistance += zoneTransitionInterval;
+        }
     }
 
     private void ChasePlayer()
     {
         if (isBlinded) return; // Crowd Evasion active - guard stops advancing entirely
 
-        // Guard only needs to move forward (Z) to chase - stays roughly behind on X
-        Vector3 targetPosition = new Vector3(player.position.x, transform.position.y, transform.position.z);
+        // Guard moves forward (Z) to chase and tracks the player's lane (X) at a fixed speed
+        // fast enough to actually catch up to a lane-switching player, not just asymptotically
+        // trail behind it (which let lane-juking dodge the catch collider indefinitely).
         transform.position = new Vector3(
-            Mathf.Lerp(transform.position.x, player.position.x, 5f * Time.deltaTime),
+            Mathf.MoveTowards(transform.position.x, player.position.x, lateralTrackingSpeed * Time.deltaTime),
             transform.position.y,
             transform.position.z + (currentSpeed * Time.deltaTime)
         );
