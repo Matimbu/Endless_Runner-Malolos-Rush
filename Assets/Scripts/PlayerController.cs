@@ -22,6 +22,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float laneChangeSpeed = 14f;
     private int currentLaneIndex = 1; // 0 = left, 1 = middle, 2 = right
     private float targetX;
+    // While > 0, player lane input is ignored - used by scripted moments like the
+    // landmark zone transitions, so the player can't fight the auto-steer.
+    private float laneLockTimer;
 
     [Header("Jump Settings")]
     [SerializeField] private float jumpForce = 9f;
@@ -141,6 +144,7 @@ public class PlayerController : MonoBehaviour
         if (isGameOver) return;
 
         CheckGrounded();
+        HandleLaneLockTimer();
         HandleInput();
         HandleSpeedIncrease();
         HandleSlideTimer();
@@ -212,6 +216,8 @@ public class PlayerController : MonoBehaviour
     // ---------------- LANE CHANGE ----------------
     private void ChangeLane(int direction)
     {
+        if (laneLockTimer > 0f) return; // scripted transition in progress - ignore player input
+
         int nextLaneIndex = currentLaneIndex + direction;
 
         if (nextLaneIndex < 0 || nextLaneIndex > 2)
@@ -219,6 +225,27 @@ public class PlayerController : MonoBehaviour
 
         currentLaneIndex = nextLaneIndex;
         targetX = (currentLaneIndex - 1) * laneDistance;
+    }
+
+    private void HandleLaneLockTimer()
+    {
+        if (laneLockTimer > 0f)
+            laneLockTimer -= Time.deltaTime;
+    }
+
+    /// <summary>
+    /// Steers the player into a specific lane (0 = left, 1 = middle, 2 = right) without
+    /// player input - used by LaneSteerTrigger for scripted landmark zone transitions.
+    /// The move still glides at laneChangeSpeed rather than snapping, because MovePlayer()
+    /// lerps toward targetX.
+    /// </summary>
+    /// <param name="lockDuration">Seconds to ignore player lane input afterward, so they
+    /// can't immediately swipe back out of the scripted move. 0 = no lock.</param>
+    public void ForceLane(int laneIndex, float lockDuration = 0f)
+    {
+        currentLaneIndex = Mathf.Clamp(laneIndex, 0, 2);
+        targetX = (currentLaneIndex - 1) * laneDistance;
+        laneLockTimer = Mathf.Max(laneLockTimer, lockDuration);
     }
 
     // ---------------- JUMP ----------------

@@ -27,6 +27,8 @@ public class GameManager : MonoBehaviour
     [SerializeField] private GameObject hudScoreText;
     [SerializeField] private TMP_Text hudCoinText;
     [SerializeField] private GameObject powerUpsText;
+    [SerializeField] private GameObject zoneDisplay;
+    [SerializeField] private GameObject guardProximityDisplay;
 
     [Header("Scene Names")]
     [Tooltip("Must match the exact Gameplay scene name in Build Profiles")]
@@ -77,6 +79,12 @@ public class GameManager : MonoBehaviour
 
         if (powerUpsText != null)
             powerUpsText.SetActive(true);
+
+        if (zoneDisplay != null)
+            zoneDisplay.SetActive(true);
+
+        if (guardProximityDisplay != null)
+            guardProximityDisplay.SetActive(true);
 
         // Make sure gameplay isn't paused from a previous run
         Time.timeScale = 1f;
@@ -165,6 +173,12 @@ public class GameManager : MonoBehaviour
 
         if (powerUpsText != null)
             powerUpsText.SetActive(false);
+
+        if (zoneDisplay != null)
+            zoneDisplay.SetActive(false);
+
+        if (guardProximityDisplay != null)
+            guardProximityDisplay.SetActive(false);
 
         // Freeze gameplay behind the panel (optional - remove if you don't want a hard pause)
         Time.timeScale = 0f;

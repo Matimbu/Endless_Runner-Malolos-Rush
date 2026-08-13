@@ -1,0 +1,133 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Tracks which of the 8 named Malolos landmark zones the player is currently in.
+///
+/// Zones advance two ways:
+///   1. ZoneTransitionTrigger - the player physically runs through a placed trigger at a
+///      landmark transition (e.g. the flyover underpass). This is the intended "BOOM,
+///      new landmark" moment.
+///   2. Distance fallback - zones also tick over at their Start Distance, so zones with
+///      no trigger placed yet still progress. Can be turned off entirely.
+/// Either way zones only ever move FORWARD, so the two can't fight each other.
+///
+/// Currently drives the HUD zone label. Per-zone visual theming and adjusted obstacle
+/// behavior (the fuller capstone-paper zone system) are not built yet - subscribe to
+/// OnZoneChanged to add them without modifying this script.
+/// </summary>
+public class LandmarkZoneManager : MonoBehaviour
+{
+    public static LandmarkZoneManager Instance { get; private set; }
+
+    [System.Serializable]
+    public class LandmarkZone
+    {
+        public string zoneName;
+        [Tooltip("Player Z distance (world units traveled) at which this zone begins.")]
+        public float startDistance;
+    }
+
+    [Header("References")]
+    [SerializeField] private Transform player;
+
+    [Header("Zones (must stay ordered by ascending Start Distance)")]
+    [SerializeField]
+    private List<LandmarkZone> zones = new List<LandmarkZone>
+    {
+        new LandmarkZone { zoneName = "STI College Malolos", startDistance = 0f },
+        new LandmarkZone { zoneName = "Malolos Flyover", startDistance = 400f },
+        new LandmarkZone { zoneName = "Paseo del Congreso", startDistance = 800f },
+        new LandmarkZone { zoneName = "Malolos Cathedral", startDistance = 1200f },
+        new LandmarkZone { zoneName = "Casa Real Shrine", startDistance = 1600f },
+        new LandmarkZone { zoneName = "Bahay Paaralan ng Kababaihan ng Malolos", startDistance = 2000f },
+        new LandmarkZone { zoneName = "Barasoain Church / First Philippine Republic Zone", startDistance = 2400f },
+        new LandmarkZone { zoneName = "Outer Road Transition", startDistance = 2800f },
+    };
+
+    [Header("Distance Fallback")]
+    [Tooltip("When on, zones also advance on their own once the player passes each zone's " +
+             "Start Distance. Leave on so zones with no ZoneTransitionTrigger placed yet still " +
+             "progress. Turn off to make zone changes happen ONLY at placed triggers.")]
+    [SerializeField] private bool useDistanceFallback = true;
+
+    [Header("Debug")]
+    [SerializeField] private bool logZoneChanges = false;
+
+    public string CurrentZoneName { get; private set; } = "";
+    public int CurrentZoneIndex { get; private set; } = 0;
+    public int ZoneCount => zones.Count;
+
+    /// <summary>Fires whenever the zone changes (index, name). Hook per-zone visual theming
+    /// or obstacle-behavior changes here later without touching this script.</summary>
+    public event System.Action<int, string> OnZoneChanged;
+
+    private void Awake()
+    {
+        Instance = this;
+    }
+
+    private void Start()
+    {
+        if (player == null)
+        {
+            Debug.LogWarning("LandmarkZoneManager: Player reference not assigned.");
+        }
+
+        if (zones.Count > 0)
+        {
+            CurrentZoneIndex = 0;
+            CurrentZoneName = zones[0].zoneName;
+            OnZoneChanged?.Invoke(CurrentZoneIndex, CurrentZoneName);
+        }
+    }
+
+    private void Update()
+    {
+        if (!useDistanceFallback || player == null || zones.Count == 0) return;
+
+        float distance = player.position.z;
+
+        // Zones are ordered by ascending startDistance. Only ever look FORWARD from the
+        // current zone, so a trigger that jumped us ahead is never dragged back by distance.
+        int candidate = CurrentZoneIndex;
+        for (int i = CurrentZoneIndex + 1; i < zones.Count; i++)
+        {
+            if (distance >= zones[i].startDistance) candidate = i;
+            else break;
+        }
+
+        if (candidate != CurrentZoneIndex) EnterZone(candidate);
+    }
+
+    /// <summary>
+    /// Moves the player into a specific zone. Called by ZoneTransitionTrigger when the
+    /// player physically reaches a landmark transition (e.g. the flyover underpass), and
+    /// internally by the distance fallback.
+    ///
+    /// Zones only ever move FORWARD - an endless runner never revisits a past landmark -
+    /// so a request for the current zone or an earlier one is ignored.
+    /// </summary>
+    public void EnterZone(int zoneIndex)
+    {
+        if (zones.Count == 0) return;
+
+        zoneIndex = Mathf.Clamp(zoneIndex, 0, zones.Count - 1);
+        if (zoneIndex <= CurrentZoneIndex) return;
+
+        CurrentZoneIndex = zoneIndex;
+        CurrentZoneName = zones[zoneIndex].zoneName;
+
+        if (logZoneChanges)
+            Debug.Log($"[LandmarkZoneManager] Entered zone {zoneIndex}: {CurrentZoneName}");
+
+        OnZoneChanged?.Invoke(CurrentZoneIndex, CurrentZoneName);
+    }
+
+    /// <summary>Advances to the next zone in order. Convenience for a trigger that just means
+    /// "whatever comes next" rather than naming a specific zone.</summary>
+    public void AdvanceToNextZone()
+    {
+        EnterZone(CurrentZoneIndex + 1);
+    }
+}
