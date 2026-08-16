@@ -22,7 +22,40 @@ The game combines **fast-paced endless-runner gameplay** with a stylized interpr
 - ♻️ **Object Pooling** — road content is reused for better runtime performance.
 - 🎯 **Pattern-Based Spawning** — obstacles, vehicles, coins, and power-ups are arranged through curated row patterns rather than uncontrolled lane randomness.
 
----
+**Malolos Rush** is a 3D low-poly endless runner created as a capstone
+project. Players run through Malolos-inspired streets, dodge traffic and
+obstacles, collect coins and power-ups, and escape a pursuing guard
+while progressing through recognizable local landmarks.
+
+The game combines **fast-paced endless-runner gameplay** with a stylized
+interpretation of **Malolos' streets, landmarks, vehicles, and local
+identity**.
+
+------------------------------------------------------------------------
+
+## 🎮 Game Features
+
+-   🏃 **3-Lane Endless Running** --- move between lanes, jump, and
+    slide.
+-   🚗 **Dynamic Road Traffic** --- vehicles and obstacles are spawned
+    using controlled patterns.
+-   🪙 **Coin Collection** --- collect coins while following readable
+    coin formations.
+-   ⚡ **Power-Ups** --- five gameplay power-ups with duration-based
+    effects.
+-   👮 **Guard Chase** --- a physical chase system that creates pressure
+    throughout the run.
+-   🏛️ **Malolos Landmarks** --- progress through Malolos-inspired
+    locations and environments.
+-   📈 **Distance-Based Difficulty** --- the longer the run, the faster
+    and more challenging the game becomes.
+-   ♻️ **Object Pooling** --- road content is reused for better runtime
+    performance.
+-   🎯 **Pattern-Based Spawning** --- obstacles, vehicles, coins, and
+    power-ups are arranged through curated row patterns rather than
+    uncontrolled lane randomness.
+
+------------------------------------------------------------------------
 
 ## 🛠️ Requirements
 
@@ -34,7 +67,8 @@ The game combines **fast-paced endless-runner gameplay** with a stylized interpr
 
 > **Recommendation:** Use the project's Unity version, or something very close to it, to avoid unnecessary compatibility issues.
 
----
+> **Recommendation:** Use the project's Unity version or a compatible
+> version to avoid unnecessary compatibility issues.
 
 ## 📥 Getting Started
 
@@ -65,7 +99,7 @@ Open `MainMenu`.
 
 Press **Play** from the `MainMenu` scene to test the full game loop.
 
----
+Open **Unity Hub** → **Add** → select the cloned project folder.
 
 ## 🗺️ Scenes
 
@@ -74,7 +108,7 @@ Press **Play** from the `MainMenu` scene to test the full game loop.
 | `MainMenu` | Main menu, settings, high score, and game start |
 | `GamePlay` | Main endless-runner gameplay |
 
----
+In the Unity Project window:
 
 ## 🧩 Core Architecture
 
@@ -105,7 +139,7 @@ The project uses a centralized architecture so gameplay systems are extended rat
 
 The goal is **controlled randomness** rather than fully random lane generation.
 
----
+### 4. Run the game
 
 ## 📈 Current Development
 
@@ -264,7 +298,34 @@ C# scripts merge easily and can be developed in parallel.
 
 > Status changes as development progresses. This README is a project overview, not a replacement for the team's detailed project planner.
 
----
+C# scripts are generally easier to merge and can be developed in
+parallel.
+
+------------------------------------------------------------------------
+
+## 📊 Project Status
+
+  System                             Status
+  ---------------------------------- -------------------------
+  Main Menu ↔ Gameplay               🟢 Working
+  Player movement                    🟢 Working
+  Lane switching                     🟢 Working
+  Jump / Slide                       🟢 Working
+  Coin collection                    🟢 Working
+  Score / High Score                 🟢 Working
+  Guard chase                        🟡 Tuning / development
+  RoadSpawner                        🟡 Active development
+  Pattern-based spawning             🟡 Active development
+  Distance-based difficulty          🟡 Active development
+  Vehicle progression                🟡 Active development
+  Coin patterns                      🟡 Active development
+  Power-up balancing                 🟡 Active development
+  Landmark/environment development   🟡 Active development
+
+> **Status changes as development progresses.** The README is a project
+> overview, not a replacement for the team's detailed project planner.
+
+------------------------------------------------------------------------
 
 ## 👥 Team
 
