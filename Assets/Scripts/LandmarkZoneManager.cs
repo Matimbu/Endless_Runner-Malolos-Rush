@@ -38,10 +38,10 @@ public class LandmarkZoneManager : MonoBehaviour
         new LandmarkZone { zoneName = "STI College Malolos", startDistance = 0f },
         new LandmarkZone { zoneName = "Malolos Flyover", startDistance = 400f },
         new LandmarkZone { zoneName = "Paseo del Congreso", startDistance = 800f },
-        new LandmarkZone { zoneName = "Malolos Cathedral", startDistance = 1200f },
+        new LandmarkZone { zoneName = "Barasoain Church / First Philippine Republic Zone", startDistance = 1200f },
         new LandmarkZone { zoneName = "Casa Real Shrine", startDistance = 1600f },
-        new LandmarkZone { zoneName = "Bahay Paaralan ng Kababaihan ng Malolos", startDistance = 2000f },
-        new LandmarkZone { zoneName = "Barasoain Church / First Philippine Republic Zone", startDistance = 2400f },
+        new LandmarkZone { zoneName = "Malolos Cathedral", startDistance = 2000f },
+        new LandmarkZone { zoneName = "Bahay Paaralan ng Kababaihan ng Malolos", startDistance = 2400f },
         new LandmarkZone { zoneName = "Outer Road Transition", startDistance = 2800f },
     };
 

@@ -40,7 +40,12 @@ public class PowerUpManager : MonoBehaviour
 
     [Header("Coin Magnet")]
     [SerializeField] private float coinMagnetDuration = 6f;
-    [SerializeField] private float coinMagnetRadius = 6f;
+    [Tooltip("Latch-on radius for a coin still ahead of (or level with) the player - the normal case.")]
+    [SerializeField] private float coinMagnetRadius = 8f;
+    [Tooltip("Latch-on radius specifically for a coin already BEHIND the player (e.g. off to one side and " +
+             "slightly passed). Wider than the front radius so coins the player just ran by still get caught, " +
+             "without making the magnet reach unnaturally far out in front.")]
+    [SerializeField] private float coinMagnetBehindRadius = 18f;
     [SerializeField] private float coinMagnetPullSpeed = 12f;
 
     [Header("Optional HUD Display")]
@@ -51,6 +56,7 @@ public class PowerUpManager : MonoBehaviour
 
     public bool IsCoinMagnetActive => activeTimers.ContainsKey(PowerUpType.CoinMagnet);
     public float CoinMagnetRadius => coinMagnetRadius;
+    public float CoinMagnetBehindRadius => coinMagnetBehindRadius;
     public float CoinMagnetPullSpeed => coinMagnetPullSpeed;
     public bool IsCobraActive => activeTimers.ContainsKey(PowerUpType.CobraEnergyDrink);
     public int CobraBonusScorePerCoin => cobraBonusScorePerCoin;
