@@ -193,7 +193,8 @@ public class PowerUpManager : MonoBehaviour
     {
         if (playerController == null) return;
 
-        Vector3 center = playerController.transform.position + Vector3.forward * (ambulanceClearRadiusAhead / 2f);
+        Vector3 center = playerController.transform.position
+                         + playerController.ForwardDirection * (ambulanceClearRadiusAhead / 2f);
         Collider[] hits = Physics.OverlapSphere(center, ambulanceClearRadiusAhead, obstacleLayer);
 
         foreach (Collider hit in hits)

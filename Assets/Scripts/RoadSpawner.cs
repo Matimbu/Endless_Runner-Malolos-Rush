@@ -10,6 +10,11 @@ using UnityEngine;
 /// vehicles spawn as curated lane-blocking combos, and a portion of rows are left
 /// deliberately clear for breathing room. This still preserves the rule that only
 /// one item can ever occupy a given lane+row slot (no overlap bugs).
+///
+/// Every pool and pacing number below is the DEFAULT, used by any zone that doesn't
+/// override it. A zone can supply its own ZoneProfile (see LandmarkZoneManager) to swap
+/// prefabs or retune pacing for that zone alone - so tuning a later landmark can never
+/// disturb the original straight route.
 /// </summary>
 public class RoadSpawner : MonoBehaviour
 {
@@ -18,16 +23,83 @@ public class RoadSpawner : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-
-        // Merge the category-specific pools into one list for lane-fill resolution.
-        // Each SpawnableItem's own allowedLane still restricts where it can land -
-        // this just lets patterns describe "which lane is blocked" generically
-        // instead of hard-wiring lane -> pool.
-        allBlockingItems = new List<SpawnableItem>();
-        allBlockingItems.AddRange(centerLaneObstacles);
-        allBlockingItems.AddRange(incomingLaneVehicles);
-        allBlockingItems.AddRange(sameDirectionVehicles);
+        // Cached here rather than in Start() because LandmarkZoneManager's debug zone-jump runs in
+        // its own Start() and calls back into NotifyDirectionChanged(), which needs this already set.
+        if (player != null) playerController = player.GetComponent<PlayerController>();
+        RebuildBlockingItems();
     }
+
+    private void OnDestroy()
+    {
+        if (LandmarkZoneManager.Instance != null)
+            LandmarkZoneManager.Instance.OnZoneChanged -= HandleZoneChanged;
+    }
+
+    private void HandleZoneChanged(int zoneIndex, string zoneName)
+    {
+        activeProfile = LandmarkZoneManager.Instance != null
+            ? LandmarkZoneManager.Instance.GetProfile(zoneIndex)
+            : null;
+
+        RebuildBlockingItems();
+
+        // Any coin shape mid-flight belongs to the zone we just left, and its pattern weights may
+        // not even exist in the new zone - drop it so the new zone starts on its own terms.
+        activeCoinPattern = null;
+
+        if (showDebugInfo)
+            Debug.Log($"[RoadSpawner] Zone -> {zoneName}, profile: " +
+                      (activeProfile != null ? activeProfile.name : "(none, using defaults)"));
+    }
+
+    // Merge the category-specific pools into one list for lane-fill resolution.
+    // Each SpawnableItem's own allowedLane still restricts where it can land -
+    // this just lets patterns describe "which lane is blocked" generically
+    // instead of hard-wiring lane -> pool.
+    private void RebuildBlockingItems()
+    {
+        allBlockingItems = new List<SpawnableItem>();
+        allBlockingItems.AddRange(CenterLaneObstacles);
+        allBlockingItems.AddRange(IncomingLaneVehicles);
+        allBlockingItems.AddRange(SameDirectionVehicles);
+    }
+
+    // ---------------- ACTIVE-ZONE RESOLUTION ----------------
+    // Each accessor returns the active zone's override when it has one, otherwise this
+    // component's own serialized value. An empty list or an off toggle means "inherit",
+    // which is what keeps un-profiled zones behaving exactly as they did before.
+
+    private static List<T> Pick<T>(List<T> profileList, List<T> fallback)
+        => (profileList != null && profileList.Count > 0) ? profileList : fallback;
+
+    private bool UseProfileDifficulty => activeProfile != null && activeProfile.overrideDifficulty;
+
+    private List<SpawnableItem> CenterLaneObstacles => Pick(activeProfile?.centerLaneObstacles, centerLaneObstacles);
+    private List<SpawnableItem> IncomingLaneVehicles => Pick(activeProfile?.incomingLaneVehicles, incomingLaneVehicles);
+    private List<SpawnableItem> SameDirectionVehicles => Pick(activeProfile?.sameDirectionVehicles, sameDirectionVehicles);
+    private List<SpawnableItem> CoinItems => Pick(activeProfile?.coinItems, coinItems);
+    private List<SpawnableItem> PowerUpItems => Pick(activeProfile?.powerUpItems, powerUpItems);
+    private List<ObstaclePattern> ObstaclePatterns => Pick(activeProfile?.obstaclePatterns, obstaclePatterns);
+    private List<PatternWeight> CoinPatternWeights => Pick(activeProfile?.coinPatternWeights, coinPatternWeights);
+
+    private float BaseObstacleRowChance => UseProfileDifficulty ? activeProfile.baseObstacleRowChance : baseObstacleRowChance;
+    private float ObstacleRowChanceRamp => UseProfileDifficulty ? activeProfile.obstacleRowChanceRampPer100Units : obstacleRowChanceRampPer100Units;
+    private float MaxObstacleRowChance => UseProfileDifficulty ? activeProfile.maxObstacleRowChance : maxObstacleRowChance;
+    private float ClearRowChance => UseProfileDifficulty ? activeProfile.clearRowChance : clearRowChance;
+    private float CoinPatternStartChance => UseProfileDifficulty ? activeProfile.coinPatternStartChance : coinPatternStartChance;
+    private float CoinPatternChanceRamp => UseProfileDifficulty ? activeProfile.coinPatternChanceRampPer100Units : coinPatternChanceRampPer100Units;
+    private float MaxCoinPatternStartChance => UseProfileDifficulty ? activeProfile.maxCoinPatternStartChance : maxCoinPatternStartChance;
+    private float PowerUpChance => UseProfileDifficulty ? activeProfile.powerUpChance : powerUpChance;
+    private float PowerUpChanceRamp => UseProfileDifficulty ? activeProfile.powerUpChanceRampPer100Units : powerUpChanceRampPer100Units;
+    private float MaxPowerUpChance => UseProfileDifficulty ? activeProfile.maxPowerUpChance : maxPowerUpChance;
+    private float MinPowerUpSpacing => UseProfileDifficulty ? activeProfile.minPowerUpSpacing : minPowerUpSpacing;
+    private float MinRowSpacing => UseProfileDifficulty ? activeProfile.minRowSpacing : minRowSpacing;
+    private float MaxRowSpacing => UseProfileDifficulty ? activeProfile.maxRowSpacing : maxRowSpacing;
+    private float VehicleSpeedRamp => UseProfileDifficulty ? activeProfile.vehicleSpeedRampPer100Units : vehicleSpeedRampPer100Units;
+    private float MaxVehicleSpeedMultiplier => UseProfileDifficulty ? activeProfile.maxVehicleSpeedMultiplier : maxVehicleSpeedMultiplier;
+
+    /// <summary>The zone profile currently driving spawning, or null when running on defaults.</summary>
+    public ZoneProfile ActiveProfile => activeProfile;
 
     /// <summary>
     /// Call this when something spawned by RoadSpawner is collected/consumed early
@@ -159,16 +231,35 @@ public class RoadSpawner : MonoBehaviour
     [SerializeField] private float vehicleSpeedRampPer100Units = 0.3f;
     [SerializeField] private float maxVehicleSpeedMultiplier = 1.8f;
 
+    [Header("No-Spawn Zones")]
+    [Tooltip("Layer used by NoSpawnZone volumes. Any lane+row slot inside one is left empty, so " +
+             "stretches where the painted lanes don't run straight (the flyover ramp split, a " +
+             "junction) can be dressed with hand-placed static props instead of spawned traffic " +
+             "that would sit crooked across the road markings.")]
+    [SerializeField] private LayerMask noSpawnLayer;
+    [Tooltip("How much clearance to demand around a spawn point when testing against a no-spawn " +
+             "volume. Roughly the half-width of the biggest thing that spawns.")]
+    [SerializeField] private float noSpawnCheckRadius = 2f;
+
     [Header("Debug")]
     [SerializeField] private bool showDebugInfo = false;
 
-    private float nextSpawnZ;
+    // Settings for the zone the player is currently in. Null = run on this component's own
+    // serialized defaults (which is the case for any zone with no profile assigned).
+    private ZoneProfile activeProfile;
+
+    private PlayerController playerController;
+    // Distance along the player's CURRENT segment (not world Z) where the next row goes.
+    // PlayerController.TurnAtCorner resets its own segmentDistance to 0 at a corner; this
+    // cursor gets collapsed to match via NotifyDirectionChanged() so spawning resumes right
+    // ahead of the player in the new direction instead of 60 units past the corner in the old one.
+    private float nextSpawnDistance;
     private readonly Dictionary<LaneType, SpawnableItem> lastUsedPerLane = new();
     private readonly Dictionary<GameObject, Queue<GameObject>> pools = new();
     private readonly List<GameObject> activeObjects = new();
     private List<SpawnableItem> allBlockingItems;
 
-    private float lastPowerUpZ;
+    private float lastPowerUpSegmentDistance;
     private int breathingRoomRowsRemaining;
 
     private CoinPatternType? activeCoinPattern;
@@ -185,32 +276,60 @@ public class RoadSpawner : MonoBehaviour
 
     private void Start()
     {
-        nextSpawnZ = player.position.z + spawnAheadDistance;
-        lastPowerUpZ = -9999f;
+        nextSpawnDistance = playerController.SegmentDistance + spawnAheadDistance;
+        lastPowerUpSegmentDistance = -9999f;
+
+        // Subscribed in Start, not OnEnable: Awake order between components isn't guaranteed, so in
+        // OnEnable LandmarkZoneManager.Instance may not exist yet and the subscription would be
+        // silently skipped - leaving zone profiles permanently inactive.
+        if (LandmarkZoneManager.Instance != null)
+        {
+            LandmarkZoneManager.Instance.OnZoneChanged += HandleZoneChanged;
+
+            // Its Start() may already have fired the opening zone event before this one ran, so read
+            // the current zone directly rather than relying on having caught that first event.
+            activeProfile = LandmarkZoneManager.Instance.GetProfile(LandmarkZoneManager.Instance.CurrentZoneIndex);
+            RebuildBlockingItems();
+        }
+    }
+
+    /// <summary>Called by PlayerController.TurnAtCorner right when a corner fires - collapses any
+    /// pre-spawned lead buffer so new rows resume immediately ahead of the player along the new
+    /// direction, instead of picking up 60 units past the corner in the old one.</summary>
+    public void NotifyDirectionChanged()
+    {
+        if (playerController == null) return;
+        nextSpawnDistance = playerController.SegmentDistance + MinRowSpacing;
+        // lastPowerUpSegmentDistance was measured against the OLD segment's distance - left alone, it would
+        // permanently block power-ups after the segment cursor resets near 0. Clear the spacing
+        // gate instead so it's re-earned fresh from the new segment.
+        lastPowerUpSegmentDistance = -9999f;
     }
 
     private void Update()
     {
         // Keep generating rows while we're within the look-ahead window
-        while (nextSpawnZ < player.position.z + spawnAheadDistance)
+        while (nextSpawnDistance < playerController.SegmentDistance + spawnAheadDistance)
         {
-            SpawnRow(nextSpawnZ);
-            nextSpawnZ += Random.Range(minRowSpacing, maxRowSpacing);
+            SpawnRow(nextSpawnDistance);
+            nextSpawnDistance += Random.Range(MinRowSpacing, MaxRowSpacing);
         }
 
         DespawnBehindPlayer();
     }
 
-    private void SpawnRow(float z)
+    private void SpawnRow(float segmentDist)
     {
         debugRowsGenerated++;
-        float distance = player.position.z;
+        // Ramps use total path distance (never resets at a corner), NOT segmentDist (which does) -
+        // difficulty should keep climbing through a turn, not reset every time the road bends.
+        float distance = playerController.CurrentDistance;
 
         // 1. Forced clear row - breathing-room cooldown after a hard pattern, or a random roll.
         bool forceClear = breathingRoomRowsRemaining > 0;
         if (forceClear) breathingRoomRowsRemaining--;
 
-        if (forceClear || Random.value < clearRowChance)
+        if (forceClear || Random.value < ClearRowChance)
         {
             debugClearRows++;
             return;
@@ -220,8 +339,8 @@ public class RoadSpawner : MonoBehaviour
 
         // 2. Obstacle/vehicle pattern
         float obstacleChance = Mathf.Min(
-            baseObstacleRowChance + (distance / 100f) * obstacleRowChanceRampPer100Units,
-            maxObstacleRowChance
+            BaseObstacleRowChance + (distance / 100f) * ObstacleRowChanceRamp,
+            MaxObstacleRowChance
         );
 
         if (Random.value < obstacleChance)
@@ -232,10 +351,12 @@ public class RoadSpawner : MonoBehaviour
                 bool spawnedAny = false;
                 foreach (LaneType lane in pattern.blockedLanes)
                 {
+                    if (IsBlockedByNoSpawnZone(lane, segmentDist)) continue;
+
                     var item = PickWeightedItem(allBlockingItems, lastUsedPerLane.GetValueOrDefault(lane), distance, lane);
                     if (item == null) continue;
 
-                    SpawnItem(item, lane, z);
+                    SpawnItem(item, lane, segmentDist);
                     lastUsedPerLane[lane] = item;
                     occupiedLanes.Add(lane);
                     spawnedAny = true;
@@ -251,8 +372,8 @@ public class RoadSpawner : MonoBehaviour
 
         // 3. Coin pattern
         float coinChance = Mathf.Min(
-            coinPatternStartChance + (distance / 100f) * coinPatternChanceRampPer100Units,
-            maxCoinPatternStartChance
+            CoinPatternStartChance + (distance / 100f) * CoinPatternChanceRamp,
+            MaxCoinPatternStartChance
         );
 
         if (activeCoinPattern == null && Random.value < coinChance)
@@ -266,11 +387,12 @@ public class RoadSpawner : MonoBehaviour
             foreach (LaneType lane in GetCoinPatternLanes(activeCoinPattern.Value, coinPatternRowIndex))
             {
                 if (occupiedLanes.Contains(lane)) continue;
+                if (IsBlockedByNoSpawnZone(lane, segmentDist)) continue;
 
-                var item = PickWeightedItem(coinItems, null, distance, lane);
+                var item = PickWeightedItem(CoinItems, null, distance, lane);
                 if (item == null) continue;
 
-                SpawnItem(item, lane, z);
+                SpawnItem(item, lane, segmentDist);
                 occupiedLanes.Add(lane);
                 spawnedCoin = true;
             }
@@ -284,26 +406,28 @@ public class RoadSpawner : MonoBehaviour
 
         // 4. Power-up - spacing gated, only in a lane nothing else has claimed this row.
         float currentPowerUpChance = Mathf.Min(
-            powerUpChance + (distance / 100f) * powerUpChanceRampPer100Units,
-            maxPowerUpChance
+            PowerUpChance + (distance / 100f) * PowerUpChanceRamp,
+            MaxPowerUpChance
         );
 
-        if (z - lastPowerUpZ >= minPowerUpSpacing && Random.value < currentPowerUpChance)
+        if (segmentDist - lastPowerUpSegmentDistance >= MinPowerUpSpacing && Random.value < currentPowerUpChance)
         {
             var openLanes = new List<LaneType>();
             foreach (LaneType lane in AllLanes)
             {
-                if (!occupiedLanes.Contains(lane)) openLanes.Add(lane);
+                if (occupiedLanes.Contains(lane)) continue;
+                if (IsBlockedByNoSpawnZone(lane, segmentDist)) continue;
+                openLanes.Add(lane);
             }
 
             if (openLanes.Count > 0)
             {
                 LaneType lane = openLanes[Random.Range(0, openLanes.Count)];
-                var item = PickWeightedItem(powerUpItems, null, distance, lane);
+                var item = PickWeightedItem(PowerUpItems, null, distance, lane);
                 if (item != null)
                 {
-                    SpawnItem(item, lane, z);
-                    lastPowerUpZ = z;
+                    SpawnItem(item, lane, segmentDist);
+                    lastPowerUpSegmentDistance = segmentDist;
                     debugPowerUpRows++;
                 }
             }
@@ -324,12 +448,13 @@ public class RoadSpawner : MonoBehaviour
 
     private CoinPatternType PickWeightedCoinPatternType()
     {
+        var weights = CoinPatternWeights;
         float totalWeight = 0f;
-        foreach (var pw in coinPatternWeights) totalWeight += pw.weight;
+        foreach (var pw in weights) totalWeight += pw.weight;
 
         float roll = Random.Range(0f, totalWeight);
         float cumulative = 0f;
-        foreach (var pw in coinPatternWeights)
+        foreach (var pw in weights)
         {
             cumulative += pw.weight;
             if (roll <= cumulative) return pw.type;
@@ -366,7 +491,7 @@ public class RoadSpawner : MonoBehaviour
     private ObstaclePattern PickObstaclePattern(float distance)
     {
         var eligible = new List<ObstaclePattern>();
-        foreach (var p in obstaclePatterns)
+        foreach (var p in ObstaclePatterns)
         {
             if (p.blockedLanes == null || p.blockedLanes.Length == 0) continue;
             if (p.minDistanceToUnlock > distance) continue;
@@ -437,24 +562,52 @@ public class RoadSpawner : MonoBehaviour
         };
     }
 
-    private void SpawnItem(SpawnableItem item, LaneType lane, float z)
+    /// <summary>World position of a given lane+row slot, in the player's current path frame.</summary>
+    private Vector3 GetSlotPosition(LaneType lane, float segmentDist, float height)
     {
+        Vector3 pos = playerController.SegmentOrigin
+                      + playerController.ForwardDirection * segmentDist
+                      + playerController.RightDirection * GetLaneX(lane);
+        pos.y = height;
+        return pos;
+    }
+
+    /// <summary>
+    /// True when a lane+row slot falls inside a NoSpawnZone volume. Used to keep spawned content out
+    /// of stretches that are dressed by hand instead - the flyover ramp split, a junction, a
+    /// construction site - where the painted lanes don't line up with the straight 3-lane grid.
+    /// </summary>
+    private bool IsBlockedByNoSpawnZone(LaneType lane, float segmentDist)
+    {
+        if (noSpawnLayer.value == 0) return false; // no layer configured - feature simply off
+
+        Vector3 pos = GetSlotPosition(lane, segmentDist, 0.5f);
+        return Physics.CheckSphere(pos, noSpawnCheckRadius, noSpawnLayer, QueryTriggerInteraction.Collide);
+    }
+
+    private void SpawnItem(SpawnableItem item, LaneType lane, float segmentDist)
+    {
+        Vector3 forward = playerController.ForwardDirection;
+        Vector3 worldPos = GetSlotPosition(lane, segmentDist, item.heightOffset);
+
         GameObject obj = GetFromPool(item.prefab);
-        obj.transform.position = new Vector3(GetLaneX(lane), item.heightOffset, z);
+        // Rotation matches the current path direction - identity in the straight-line case (same
+        // as before), and turns with everything else once a corner has fired.
+        obj.transform.SetPositionAndRotation(worldPos, Quaternion.LookRotation(forward, Vector3.up));
         obj.SetActive(true);
         activeObjects.Add(obj);
 
         if (showDebugInfo && item.category == SpawnCategory.Vehicle)
         {
-            Debug.Log($"[RoadSpawner] Spawned {item.prefab.name} | Lane: {lane} | X: {GetLaneX(lane)} | Z: {z}");
+            Debug.Log($"[RoadSpawner] Spawned {item.prefab.name} | Lane: {lane} | X: {GetLaneX(lane)} | SegDist: {segmentDist}");
         }
 
         if (item.category == SpawnCategory.Vehicle && obj.TryGetComponent(out VehicleMover mover))
         {
-            float distance = player.position.z;
+            float distance = playerController.CurrentDistance;
             float multiplier = Mathf.Min(
-                1f + (distance / 100f) * vehicleSpeedRampPer100Units,
-                maxVehicleSpeedMultiplier
+                1f + (distance / 100f) * VehicleSpeedRamp,
+                MaxVehicleSpeedMultiplier
             );
             mover.SetSpeed(item.baseSpeed * multiplier);
         }
@@ -504,11 +657,17 @@ public class RoadSpawner : MonoBehaviour
 
     private void DespawnBehindPlayer()
     {
-        float cutoffZ = player.position.z - despawnBehindDistance;
+        // "Behind" means behind along the player's CURRENT forward direction, not a fixed world-Z
+        // cutoff - right after a corner, this also naturally clears out anything left over from the
+        // old direction (which is exactly what should happen, masked by the transition flash/smoke).
+        Vector3 forward = playerController.ForwardDirection;
+        Vector3 playerPos = player.position;
+
         for (int i = activeObjects.Count - 1; i >= 0; i--)
         {
             var obj = activeObjects[i];
-            if (obj.transform.position.z < cutoffZ)
+            float distanceAhead = Vector3.Dot(obj.transform.position - playerPos, forward);
+            if (distanceAhead < -despawnBehindDistance)
             {
                 // Don't despawn a coin mid-flight to the player under Coin Magnet - let it finish the pull
                 CoinCollectible coin = obj.GetComponent<CoinCollectible>();

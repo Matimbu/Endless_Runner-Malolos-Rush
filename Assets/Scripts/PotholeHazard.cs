@@ -31,9 +31,9 @@ public class PotholeHazard : MonoBehaviour
     [Tooltip("Prevents this hazard from firing more than once (matters if it's pooled/reused).")]
     private bool hasTriggered = false;
 
-    // Cached so EndGame() (called later via Invoke) can still compute the distance score
-    // from where the player was when they fell in.
-    private Transform playerTransformAtFall;
+    // Cached so EndGame() (called later via Invoke) can still read the distance traveled
+    // as of when the player fell in.
+    private PlayerController playerControllerAtFall;
 
     private void OnEnable()
     {
@@ -55,10 +55,9 @@ public class PotholeHazard : MonoBehaviour
 
     private void TriggerFall(Collider playerCollider)
     {
-        playerTransformAtFall = playerCollider.transform;
-
         // Lock out player control immediately so they can't dodge/react after falling in.
         PlayerController pc = playerCollider.GetComponent<PlayerController>();
+        playerControllerAtFall = pc;
         if (pc != null)
         {
             pc.enabled = false; // stop further movement/lane input
@@ -86,8 +85,8 @@ public class PotholeHazard : MonoBehaviour
         if (GameManager.Instance != null)
         {
             // Same distance-score convention as PlayerController/GuardController's Game Over calls.
-            int finalScore = playerTransformAtFall != null
-                ? Mathf.RoundToInt(playerTransformAtFall.position.z)
+            int finalScore = playerControllerAtFall != null
+                ? Mathf.RoundToInt(playerControllerAtFall.CurrentDistance)
                 : 0;
             GameManager.Instance.EndGame(finalScore);
         }

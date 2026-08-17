@@ -21,10 +21,29 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float laneDistance = 3f;
     [SerializeField] private float laneChangeSpeed = 14f;
     private int currentLaneIndex = 1; // 0 = left, 1 = middle, 2 = right
-    private float targetX;
+    private float targetLaneOffset;   // desired offset along rightDirection
+    private float currentLaneOffset;  // eased offset along rightDirection - replaces raw world X
     // While > 0, player lane input is ignored - used by scripted moments like the
     // landmark zone transitions, so the player can't fight the auto-steer.
     private float laneLockTimer;
+
+    // The player always runs "forward" from its own point of view - these two axes define what
+    // that means in world space right now. PathTurnTrigger rotates them 90 degrees at a corner;
+    // everything else (camera, spawner, guard) reads them instead of assuming world +Z.
+    private Vector3 forwardDirection = Vector3.forward;
+    private Vector3 rightDirection = Vector3.right;
+    // World-space point the CURRENT straight segment is measured from, reset at every corner so
+    // SegmentDistance restarts at 0 for the new direction. totalDistanceTraveled never resets -
+    // that split is what keeps score/difficulty/zones sane across a turn and the eventual loop.
+    private Vector3 segmentOrigin;
+    private float totalDistanceTraveled;
+
+    public Vector3 ForwardDirection => forwardDirection;
+    public Vector3 RightDirection => rightDirection;
+    public Vector3 SegmentOrigin => segmentOrigin;
+    // Measured from actual position rather than accumulated, so it self-corrects if a collision
+    // ever holds the player back - RoadSpawner places rows off this, and drift would misalign them.
+    public float SegmentDistance => Vector3.Dot(transform.position - segmentOrigin, forwardDirection);
 
     [Header("Jump Settings")]
     [SerializeField] private float jumpForce = 9f;
@@ -112,12 +131,25 @@ public class PlayerController : MonoBehaviour
     // Public read-only access for other scripts (UI, GameManager, etc.)
     public float CurrentForwardSpeed => currentForwardSpeed;
     public int CurrentLaneIndex => currentLaneIndex;
-    public float CurrentDistance => transform.position.z;
+    // Total path distance traveled - NOT world position. Stays monotonically increasing through
+    // corner turns and the eventual loop-back, so score/difficulty/zone triggers never need to
+    // care which way the player happens to be facing in world space right now.
+    public float CurrentDistance => totalDistanceTraveled;
     public bool IsGameOver => isGameOver;
 
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+
+        // Path state is initialized in Awake, not Start, because RoadSpawner/LandmarkZoneManager
+        // read SegmentDistance/SegmentOrigin in their own Start() and script order isn't guaranteed.
+        currentLaneIndex = 1;
+        targetLaneOffset = 0f;
+        currentLaneOffset = 0f;
+        forwardDirection = Vector3.forward;
+        rightDirection = Vector3.right;
+        segmentOrigin = new Vector3(transform.position.x, 0f, transform.position.z);
+        totalDistanceTraveled = 0f;
 
         // Only track renderers that are visible by default, so flicker never
         // exposes a normally-hidden renderer (e.g. a placeholder collider mesh).
@@ -132,8 +164,6 @@ public class PlayerController : MonoBehaviour
     private void Start()
     {
         currentForwardSpeed = initialForwardSpeed;
-        currentLaneIndex = 1;
-        targetX = (currentLaneIndex - 1) * laneDistance;
 
         controller.height = normalHeight;
         controller.center = new Vector3(0f, normalHeight / 2f, 0f);
@@ -227,7 +257,7 @@ public class PlayerController : MonoBehaviour
             return;
 
         currentLaneIndex = nextLaneIndex;
-        targetX = (currentLaneIndex - 1) * laneDistance;
+        targetLaneOffset = (currentLaneIndex - 1) * laneDistance;
     }
 
     private void HandleLaneLockTimer()
@@ -247,8 +277,73 @@ public class PlayerController : MonoBehaviour
     public void ForceLane(int laneIndex, float lockDuration = 0f)
     {
         currentLaneIndex = Mathf.Clamp(laneIndex, 0, 2);
-        targetX = (currentLaneIndex - 1) * laneDistance;
+        targetLaneOffset = (currentLaneIndex - 1) * laneDistance;
         laneLockTimer = Mathf.Max(laneLockTimer, lockDuration);
+    }
+
+    // ---------------- CORNER TURN (Temple Run-style snap) ----------------
+    /// <summary>
+    /// Called by PathTurnTrigger when the player reaches a fixed corner in the level. Snaps
+    /// forwardDirection/rightDirection 90 degrees - an instant turn, not a smooth curve, matching
+    /// the reference (Temple Run) and masked by TransitionEffectManager's flash/smoke so the pop
+    /// isn't seen directly. Position doesn't jump: segmentOrigin is recomputed so the player's
+    /// world position is unchanged the instant this fires, only the facing direction changes.
+    /// </summary>
+    public void TurnAtCorner(bool turnRight)
+    {
+        Vector3 currentXZ = new Vector3(transform.position.x, 0f, transform.position.z);
+
+        Quaternion turn = Quaternion.AngleAxis(turnRight ? 90f : -90f, Vector3.up);
+        forwardDirection = (turn * forwardDirection).normalized;
+        rightDirection = (turn * rightDirection).normalized;
+
+        // Anchoring the new origin at the player's current position (backed off by its lane offset)
+        // makes SegmentDistance exactly 0 right now, without moving the player at all.
+        segmentOrigin = currentXZ - rightDirection * currentLaneOffset;
+
+        if (RoadSpawner.Instance != null)
+            RoadSpawner.Instance.NotifyDirectionChanged();
+
+        // The guard has to come round the corner too, or its old chase position reads as a massive
+        // sideways offset in the new frame and it ends up stranded off the road.
+        if (GuardController.Instance != null)
+            GuardController.Instance.RotateAroundCorner(currentXZ, turn);
+    }
+
+    /// <summary>
+    /// Places the player at an arbitrary point on the route facing an arbitrary direction, and sets
+    /// the distance already "traveled". Used by LandmarkZoneManager's Debug Start At Zone so a single
+    /// zone can be tested without running the whole route to reach it.
+    /// </summary>
+    /// <param name="distanceAlreadyTraveled">Seeds CurrentDistance, so score, difficulty ramps and
+    /// the Guard's leash behave as if the player genuinely ran here.</param>
+    public void TeleportToPathStart(Vector3 position, Vector3 forward, float distanceAlreadyTraveled)
+    {
+        forward.y = 0f;
+        if (forward.sqrMagnitude < 0.001f) forward = Vector3.forward;
+        forwardDirection = forward.normalized;
+        rightDirection = Vector3.Cross(Vector3.up, forwardDirection).normalized;
+
+        currentLaneIndex = 1;
+        targetLaneOffset = 0f;
+        currentLaneOffset = 0f;
+
+        // The CharacterController caches its own position and will fight a direct transform write,
+        // so it has to be off for the move.
+        bool controllerWasEnabled = controller.enabled;
+        controller.enabled = false;
+        transform.position = position;
+        transform.rotation = Quaternion.LookRotation(forwardDirection, Vector3.up);
+        controller.enabled = controllerWasEnabled;
+
+        segmentOrigin = new Vector3(position.x, 0f, position.z);
+        totalDistanceTraveled = distanceAlreadyTraveled;
+
+        if (RoadSpawner.Instance != null)
+            RoadSpawner.Instance.NotifyDirectionChanged();
+
+        if (GuardController.Instance != null)
+            GuardController.Instance.SnapBehindPlayer(transform.position, forwardDirection);
     }
 
     // ---------------- JUMP ----------------
@@ -301,9 +396,14 @@ public class PlayerController : MonoBehaviour
     // ---------------- MOVEMENT ----------------
     private void MovePlayer()
     {
-        // Smoothly interpolate toward the target lane's X position
-        float newX = Mathf.Lerp(transform.position.x, targetX, laneChangeSpeed * Time.deltaTime);
-        float xDisplacement = newX - transform.position.x;
+        float forwardStep = currentForwardSpeed * speedMultiplier * Time.deltaTime;
+        totalDistanceTraveled += forwardStep;
+
+        // Smoothly interpolate toward the target lane's offset (measured along rightDirection, not
+        // raw world X - after a corner turn those are no longer the same axis).
+        float previousLaneOffset = currentLaneOffset;
+        currentLaneOffset = Mathf.Lerp(currentLaneOffset, targetLaneOffset, laneChangeSpeed * Time.deltaTime);
+        float lateralStep = currentLaneOffset - previousLaneOffset;
 
         // Gravity handling
         if (isGrounded && verticalVelocity < 0f)
@@ -311,13 +411,15 @@ public class PlayerController : MonoBehaviour
 
         verticalVelocity += gravity * Time.deltaTime;
 
-        Vector3 displacement = new Vector3(
-            xDisplacement,
-            verticalVelocity * Time.deltaTime,
-            currentForwardSpeed * speedMultiplier * Time.deltaTime
-        );
+        Vector3 displacement = forwardDirection * forwardStep
+                               + rightDirection * lateralStep
+                               + Vector3.up * (verticalVelocity * Time.deltaTime);
 
         controller.Move(displacement);
+
+        // Face the current path direction - snaps the instant forwardDirection changes at a corner,
+        // matching the hard Temple Run-style turn rather than easing into it.
+        transform.rotation = Quaternion.LookRotation(forwardDirection, Vector3.up);
     }
 
     // ---------------- COLLISION / GAME OVER ----------------
@@ -383,7 +485,7 @@ public class PlayerController : MonoBehaviour
         isGameOver = true;
         currentForwardSpeed = 0f;
 
-        int finalScore = Mathf.RoundToInt(transform.position.z);
+        int finalScore = Mathf.RoundToInt(totalDistanceTraveled);
 
         Debug.Log("Game Over: Player hit an obstacle. Score: " + finalScore);
 

@@ -42,4 +42,48 @@ public class NoSpawnZone : MonoBehaviour
             );
         }
     }
+
+    // Draws the exclusion volume in the Scene view, same as the trigger scripts do, so it's easy to
+    // see which stretch of road is being kept clear for hand-placed props. Red to read as "keep out",
+    // distinct from ZoneTransitionTrigger (blue), LaneSteerTrigger (amber) and PathTurnTrigger (magenta).
+    private void OnDrawGizmos()
+    {
+        Collider col = GetComponent<Collider>();
+        if (col == null) return;
+
+        Gizmos.matrix = transform.localToWorldMatrix;
+
+        if (col is BoxCollider box)
+        {
+            Gizmos.color = new Color(1f, 0.2f, 0.2f, 0.18f);
+            Gizmos.DrawCube(box.center, box.size);
+            Gizmos.color = new Color(1f, 0.25f, 0.25f, 0.9f);
+            Gizmos.DrawWireCube(box.center, box.size);
+        }
+        else if (col is SphereCollider sphere)
+        {
+            Gizmos.color = new Color(1f, 0.2f, 0.2f, 0.18f);
+            Gizmos.DrawSphere(sphere.center, sphere.radius);
+            Gizmos.color = new Color(1f, 0.25f, 0.25f, 0.9f);
+            Gizmos.DrawWireSphere(sphere.center, sphere.radius);
+        }
+        else
+        {
+            // Any other collider shape - fall back to its world bounds so it's still visible.
+            Gizmos.matrix = Matrix4x4.identity;
+            Gizmos.color = new Color(1f, 0.25f, 0.25f, 0.9f);
+            Gizmos.DrawWireCube(col.bounds.center, col.bounds.size);
+        }
+    }
+
+    // Label it in the Scene view only when selected, so the viewport doesn't get noisy.
+    private void OnDrawGizmosSelected()
+    {
+        Collider col = GetComponent<Collider>();
+        if (col == null) return;
+
+        Gizmos.matrix = Matrix4x4.identity;
+        Gizmos.color = new Color(1f, 0.5f, 0.2f, 1f);
+        Gizmos.DrawWireCube(col.bounds.center, col.bounds.size);
+    }
 }
