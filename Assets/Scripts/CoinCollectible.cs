@@ -15,6 +15,7 @@ public class CoinCollectible : MonoBehaviour
     private Transform playerTransform; // cached for Coin Magnet pull-toward logic
     private PlayerController playerController; // cached to read current run speed
     private bool magnetLocked = false; // once true, keeps chasing even if the player pulls ahead of the radius
+    private CoinSpin coinSpin; // disabled while magnet-locked - its Y bob otherwise fights the magnet's pull
 
     // True while the Coin Magnet has latched onto this coin - RoadSpawner should not despawn it mid-pull
     public bool IsBeingPulled => magnetLocked;
@@ -26,12 +27,18 @@ public class CoinCollectible : MonoBehaviour
         if (col != null) col.isTrigger = true;
     }
 
+    private void Awake()
+    {
+        coinSpin = GetComponent<CoinSpin>();
+    }
+
     private void Update()
     {
         // Coin Magnet: if active and player is within range, pull this coin toward them
         if (collected) return;
         if (PowerUpManager.Instance == null || !PowerUpManager.Instance.IsCoinMagnetActive)
         {
+            if (magnetLocked && coinSpin != null) coinSpin.enabled = true; // magnet expired mid-chase - resume normal bob
             magnetLocked = false;
             return;
         }
@@ -51,8 +58,10 @@ public class CoinCollectible : MonoBehaviour
 
         // Coins behind the player get a wider latch-on radius than coins still ahead, so a
         // just-missed coin off to one side still gets caught without the magnet reaching
-        // unnaturally far out in front of the player.
-        bool isBehindPlayer = transform.position.z < playerTransform.position.z;
+        // unnaturally far out in front of the player. "Behind" is relative to the player's
+        // CURRENT path direction, not world Z, so this still reads correctly after a corner turn.
+        Vector3 forward = playerController != null ? playerController.ForwardDirection : Vector3.forward;
+        bool isBehindPlayer = Vector3.Dot(transform.position - playerTransform.position, forward) < 0f;
         float latchRadius = isBehindPlayer
             ? PowerUpManager.Instance.CoinMagnetBehindRadius
             : PowerUpManager.Instance.CoinMagnetRadius;
@@ -62,6 +71,11 @@ public class CoinCollectible : MonoBehaviour
         if (!magnetLocked && distance <= latchRadius)
         {
             magnetLocked = true;
+
+            // CoinSpin's bob effect resets the coin's Y position every frame, which otherwise
+            // fights the magnet's pull on that same axis and keeps the coin permanently
+            // hovering at spawn height - never actually reaching the player to be collected.
+            if (coinSpin != null) coinSpin.enabled = false;
         }
 
         if (magnetLocked)
@@ -131,5 +145,6 @@ public class CoinCollectible : MonoBehaviour
     {
         collected = false;
         magnetLocked = false;
+        if (coinSpin != null) coinSpin.enabled = true;
     }
 }

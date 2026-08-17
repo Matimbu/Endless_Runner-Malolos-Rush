@@ -53,8 +53,10 @@ public class VehicleMover : MonoBehaviour
 
     private void Update()
     {
+        // transform.forward, not world Vector3.forward - RoadSpawner rotates spawned items to face
+        // the current path direction, so this keeps moving along the road even after a corner turn.
         float direction = behavior == MovementBehavior.SameDirection ? 1f : -1f;
-        transform.position += Vector3.forward * direction * speed * Time.deltaTime;
+        transform.position += transform.forward * direction * speed * Time.deltaTime;
 
         if (!isSpawnerManaged && player != null)
         {

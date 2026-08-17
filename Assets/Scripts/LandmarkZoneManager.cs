@@ -24,12 +24,27 @@ public class LandmarkZoneManager : MonoBehaviour
     public class LandmarkZone
     {
         public string zoneName;
-        [Tooltip("Player Z distance (world units traveled) at which this zone begins.")]
+        [Tooltip("Total distance traveled at which this zone begins.")]
         public float startDistance;
+
+        [Tooltip("This zone's own spawn pools and pacing. Leave EMPTY to run on RoadSpawner's " +
+                 "defaults - which is how retuning one landmark stays isolated from the others.")]
+        public ZoneProfile profile;
+
+        [Tooltip("Container for this zone's art in the hierarchy. Purely organizational - nothing " +
+                 "enables or disables it - so each zone's assets can be edited without hunting " +
+                 "through every other zone's pieces.")]
+        public Transform environmentRoot;
+
+        [Tooltip("Empty GameObject at this zone's start, pointed the way the road runs there. " +
+                 "Only used by Debug Start At Zone, to drop the player straight into this zone " +
+                 "for testing instead of running the whole route to reach it.")]
+        public Transform testStartAnchor;
     }
 
     [Header("References")]
     [SerializeField] private Transform player;
+    private PlayerController playerController;
 
     [Header("Zones (must stay ordered by ascending Start Distance)")]
     [SerializeField]
@@ -53,10 +68,21 @@ public class LandmarkZoneManager : MonoBehaviour
 
     [Header("Debug")]
     [SerializeField] private bool logZoneChanges = false;
+    [Tooltip("Set to a zone index to START the run inside that zone, so it can be tested without " +
+             "surviving every zone before it. That zone needs a Test Start Anchor assigned. " +
+             "-1 = normal start. LEAVE AT -1 FOR BUILDS.")]
+    [SerializeField] private int debugStartAtZone = -1;
 
     public string CurrentZoneName { get; private set; } = "";
     public int CurrentZoneIndex { get; private set; } = 0;
     public int ZoneCount => zones.Count;
+
+    /// <summary>This zone's per-zone settings, or null when it runs on RoadSpawner's defaults.</summary>
+    public ZoneProfile GetProfile(int zoneIndex)
+    {
+        if (zoneIndex < 0 || zoneIndex >= zones.Count) return null;
+        return zones[zoneIndex].profile;
+    }
 
     /// <summary>Fires whenever the zone changes (index, name). Hook per-zone visual theming
     /// or obstacle-behavior changes here later without touching this script.</summary>
@@ -73,20 +99,66 @@ public class LandmarkZoneManager : MonoBehaviour
         {
             Debug.LogWarning("LandmarkZoneManager: Player reference not assigned.");
         }
-
-        if (zones.Count > 0)
+        else
         {
-            CurrentZoneIndex = 0;
-            CurrentZoneName = zones[0].zoneName;
-            OnZoneChanged?.Invoke(CurrentZoneIndex, CurrentZoneName);
+            playerController = player.GetComponent<PlayerController>();
         }
+
+        if (zones.Count == 0) return;
+
+        CurrentZoneIndex = 0;
+        CurrentZoneName = zones[0].zoneName;
+
+        if (debugStartAtZone > 0) JumpToZoneForTesting(debugStartAtZone);
+
+        OnZoneChanged?.Invoke(CurrentZoneIndex, CurrentZoneName);
+    }
+
+    /// <summary>
+    /// Drops the player straight into a zone so it can be tested on its own. Uses that zone's
+    /// Test Start Anchor for both position and path direction - the anchor's forward is the way the
+    /// road runs there, which matters because zones after a corner no longer face world +Z.
+    /// </summary>
+    private void JumpToZoneForTesting(int zoneIndex)
+    {
+        zoneIndex = Mathf.Clamp(zoneIndex, 0, zones.Count - 1);
+        LandmarkZone zone = zones[zoneIndex];
+
+        if (zone.testStartAnchor == null)
+        {
+            Debug.LogWarning($"[LandmarkZoneManager] Debug Start At Zone is {zoneIndex} " +
+                             $"({zone.zoneName}) but that zone has no Test Start Anchor assigned - " +
+                             "starting normally instead.");
+            return;
+        }
+
+        var playerController = player != null ? player.GetComponent<PlayerController>() : null;
+        if (playerController == null)
+        {
+            Debug.LogWarning("[LandmarkZoneManager] Debug Start At Zone needs the Player reference " +
+                             "to have a PlayerController - starting normally instead.");
+            return;
+        }
+
+        // Credit the distance this zone starts at, so score, difficulty ramps and the Guard's leash
+        // all behave as if the player really had run here rather than resetting to zero.
+        playerController.TeleportToPathStart(
+            zone.testStartAnchor.position,
+            zone.testStartAnchor.forward,
+            zone.startDistance);
+
+        CurrentZoneIndex = zoneIndex;
+        CurrentZoneName = zone.zoneName;
+
+        Debug.Log($"[LandmarkZoneManager] DEBUG START in zone {zoneIndex}: {CurrentZoneName} " +
+                  $"at {zone.testStartAnchor.position:F1}, facing {zone.testStartAnchor.forward:F1}.");
     }
 
     private void Update()
     {
-        if (!useDistanceFallback || player == null || zones.Count == 0) return;
+        if (!useDistanceFallback || player == null || playerController == null || zones.Count == 0) return;
 
-        float distance = player.position.z;
+        float distance = playerController.CurrentDistance;
 
         // Zones are ordered by ascending startDistance. Only ever look FORWARD from the
         // current zone, so a trigger that jumped us ahead is never dragged back by distance.

@@ -11,6 +11,9 @@ public class CameraFollow : MonoBehaviour
     public Transform player;
 
     [Header("Camera Offset")]
+    [Tooltip("Offset behind/above the player, relative to the player's CURRENT path direction - " +
+             "not a fixed world-space offset. This is what makes the camera swing through a corner " +
+             "turn instead of staying locked facing world +Z.")]
     public Vector3 offset = new Vector3(0f, 4.5f, -7f);
 
     [Header("Smooth Settings")]
@@ -21,14 +24,25 @@ public class CameraFollow : MonoBehaviour
     public float lookAheadDistance = 5f;
     public float lookHeight = 1.5f;
 
+    private PlayerController playerController;
+
+    private void Start()
+    {
+        if (player != null) playerController = player.GetComponent<PlayerController>();
+    }
+
     private void LateUpdate()
     {
         if (player == null) return; // safety check in case Player isn't assigned yet
 
-        // Target camera position behind the player
-        Vector3 desiredPosition = player.position + offset;
+        Vector3 forward = playerController != null ? playerController.ForwardDirection : Vector3.forward;
+        Quaternion pathRotation = Quaternion.LookRotation(forward, Vector3.up);
 
-        // Smoothly move the camera toward that position
+        // Target camera position behind the player, along the CURRENT path direction
+        Vector3 desiredPosition = player.position + pathRotation * offset;
+
+        // Smoothly move the camera toward that position - this lerp is what sells the corner
+        // turn cinematically: the player itself snaps instantly, the camera eases into the swing.
         transform.position = Vector3.Lerp(
             transform.position,
             desiredPosition,
@@ -36,7 +50,7 @@ public class CameraFollow : MonoBehaviour
         );
 
         // Camera looks slightly ahead of the player, not directly at them
-        Vector3 lookTarget = player.position + Vector3.forward * lookAheadDistance;
+        Vector3 lookTarget = player.position + forward * lookAheadDistance;
         lookTarget.y += lookHeight;
 
         Quaternion desiredRotation = Quaternion.LookRotation(lookTarget - transform.position);

@@ -90,6 +90,11 @@ public class ZoneTransitionTrigger : MonoBehaviour
         else
             LandmarkZoneManager.Instance.EnterZone(targetZoneIndex);
 
+        // Placeholder transition effect (screen flash + smoke puff) to mask the environment
+        // swap - see TransitionEffectManager for details.
+        if (TransitionEffectManager.Instance != null)
+            TransitionEffectManager.Instance.PlayTransition(transform.position);
+
         if (logTriggerHits)
             Debug.Log($"[ZoneTransitionTrigger] {name} fired -> now in zone: " +
                       LandmarkZoneManager.Instance.CurrentZoneName);

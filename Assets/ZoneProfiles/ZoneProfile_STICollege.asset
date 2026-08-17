@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c95bdfe6fd9b1648a9ea6932a1e9107, type: 3}
+  m_Name: ZoneProfile_STICollege
+  m_EditorClassIdentifier: Assembly-CSharp::ZoneProfile
+  zoneLabel: STI College Malolos (main straight route)
+  centerLaneObstacles: []
+  incomingLaneVehicles: []
+  sameDirectionVehicles: []
+  coinItems: []
+  powerUpItems: []
+  obstaclePatterns: []
+  coinPatternWeights: []
+  overrideDifficulty: 0
+  baseObstacleRowChance: 0.18
+  obstacleRowChanceRampPer100Units: 0.03
+  maxObstacleRowChance: 0.28
+  clearRowChance: 0.12
+  coinPatternStartChance: 0.55
+  coinPatternChanceRampPer100Units: 0.008
+  maxCoinPatternStartChance: 0.75
+  powerUpChance: 0.05
+  powerUpChanceRampPer100Units: 0.004
+  maxPowerUpChance: 0.15
+  minPowerUpSpacing: 80
+  minRowSpacing: 15
+  maxRowSpacing: 25
+  vehicleSpeedRampPer100Units: 0.3
+  maxVehicleSpeedMultiplier: 1.8
