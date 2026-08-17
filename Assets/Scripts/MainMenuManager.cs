@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -30,6 +31,14 @@ public class MainMenuManager : MonoBehaviour
 
     [Header("High Score UI")]
     [SerializeField] private TMP_Text highScoreText;
+
+    [Header("Achievements")]
+    [SerializeField] private GameObject achievementsPanel;
+    [Tooltip("Every relic definition in the game, same assets referenced by RelicManager in the GamePlay scene.")]
+    [SerializeField] private List<RelicDefinition> allRelics = new();
+    [Tooltip("One pre-placed AchievementEntryUI row per relic above, same order - " +
+             "duplicate the row object directly in the scene (Ctrl+D) rather than making a prefab.")]
+    [SerializeField] private List<AchievementEntryUI> achievementEntries = new();
 
     [Header("Gameplay Scene")]
     [Tooltip("Exact name of your gameplay scene, must be added in Build Settings")]
@@ -122,6 +131,33 @@ public class MainMenuManager : MonoBehaviour
         ShowMainMenu();
     }
 
+    // ---------------- ACHIEVEMENTS ----------------
+    public void OnAchievementsButtonPressed()
+    {
+        PopulateAchievements();
+        SetActivePanel(achievementsPanel);
+    }
+
+    public void OnAchievementsBackButtonPressed()
+    {
+        ShowMainMenu();
+    }
+
+    private void PopulateAchievements()
+    {
+        int count = Mathf.Min(allRelics.Count, achievementEntries.Count);
+
+        for (int i = 0; i < count; i++)
+        {
+            RelicDefinition relic = allRelics[i];
+            AchievementEntryUI entry = achievementEntries[i];
+            if (relic == null || entry == null) continue;
+
+            bool unlocked = PlayerPrefs.GetInt(RelicManager.RELIC_SAVE_PREFIX + relic.relicId, 0) == 1;
+            entry.Setup(relic, unlocked);
+        }
+    }
+
     // ---------------- EXIT ----------------
     public void OnExitButtonPressed()
     {
@@ -154,5 +190,9 @@ public class MainMenuManager : MonoBehaviour
         settingsPanel.SetActive(panelToShow == settingsPanel);
         highScorePanel.SetActive(panelToShow == highScorePanel);
         exitConfirmPanel.SetActive(panelToShow == exitConfirmPanel);
+
+        // Null-checked because existing scenes won't have this panel wired up yet.
+        if (achievementsPanel != null)
+            achievementsPanel.SetActive(panelToShow == achievementsPanel);
     }
 }
