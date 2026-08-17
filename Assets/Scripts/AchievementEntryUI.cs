@@ -23,8 +23,14 @@ public class AchievementEntryUI : MonoBehaviour
         if (descriptionText != null)
             descriptionText.text = unlocked ? relic.description : "Not yet discovered.";
 
-        if (iconImage != null && relic.icon != null)
-            iconImage.sprite = relic.icon;
+        if (iconImage != null)
+        {
+            // No icon art yet for most relics - hide the image entirely rather than showing
+            // Unity's default blank-white Image placeholder.
+            iconImage.gameObject.SetActive(relic.icon != null);
+            if (relic.icon != null)
+                iconImage.sprite = relic.icon;
+        }
 
         if (lockedOverlay != null)
             lockedOverlay.SetActive(!unlocked);

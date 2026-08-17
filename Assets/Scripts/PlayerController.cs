@@ -142,6 +142,9 @@ public class PlayerController : MonoBehaviour
     private void Update()
     {
         if (isGameOver) return;
+        // Time.timeScale = 0 alone doesn't stop Input.GetKeyDown from registering, so lane
+        // changes/jumps/slides need an explicit pause guard too, not just the movement math.
+        if (GameManager.Instance != null && GameManager.Instance.IsPaused) return;
 
         CheckGrounded();
         HandleLaneLockTimer();
@@ -325,6 +328,7 @@ public class PlayerController : MonoBehaviour
         if (isInvincible)
         {
             PlayHitFeedback(); // Motorcycle absorbed the hit - flicker as feedback, run continues
+            RemoveObstacle(hit.collider); // clear it out of the way so the player isn't physically blocked by it
             return;
         }
 
@@ -340,12 +344,26 @@ public class PlayerController : MonoBehaviour
         if (isInvincible)
         {
             PlayHitFeedback(); // Motorcycle absorbed the hit - flicker as feedback, run continues
+            RemoveObstacle(other);
             return;
         }
 
         if (IsAvoidedBySliding(other)) return;
 
         TriggerGameOver();
+    }
+
+    /// <summary>
+    /// Clears an obstacle the invincible player just smashed through, so its solid collider
+    /// doesn't keep physically blocking the CharacterController afterward. Returns it to
+    /// RoadSpawner's pool (or destroys it if it wasn't spawned by RoadSpawner).
+    /// </summary>
+    private void RemoveObstacle(Collider hitCollider)
+    {
+        if (RoadSpawner.Instance == null) return;
+
+        PooledObject pooled = hitCollider.GetComponentInParent<PooledObject>();
+        RoadSpawner.Instance.CollectObject(pooled != null ? pooled.gameObject : hitCollider.gameObject);
     }
 
     /// <summary>

@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0efa98da0a1ac1e47b5c2a1d60fe250c, type: 3}
-  m_Name: Relic_Zone8
+  m_Name: Relic_STICollege
   m_EditorClassIdentifier: Assembly-CSharp::RelicDefinition
-  relicId: 
-  relicName: 
-  description: 
+  relicId: sti_student_id
+  relicName: STI Student ID
+  description: Your first step at STI College Malolos - the beginning of the journey.
   icon: {fileID: 0}
-  landmarkZoneIndex: 8
+  landmarkZoneIndex: 0
   unlocksSkinName: 

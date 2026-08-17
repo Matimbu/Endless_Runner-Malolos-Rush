@@ -30,6 +30,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private GameObject zoneDisplay;
     [SerializeField] private GameObject guardProximityDisplay;
 
+    [Header("Pause")]
+    [SerializeField] private GameObject pausePanel;
+
     [Header("Scene Names")]
     [Tooltip("Must match the exact Gameplay scene name in Build Profiles")]
     [SerializeField] private string gameplaySceneName = "GamePlay";
@@ -46,11 +49,14 @@ public class GameManager : MonoBehaviour
     private const string TOTAL_COINS_KEY = "TotalCoins";
 
     private bool isGameOver = false;
+    private bool isPaused = false;
     private int coinsThisRun = 0;
     private float guardBonusAccumulator = 0f;
 
     public int CoinsThisRun => coinsThisRun;
     public int CurrentGuardBonus => Mathf.RoundToInt(guardBonusAccumulator);
+    public bool IsGameOver => isGameOver;
+    public bool IsPaused => isPaused;
 
     private void Awake()
     {
@@ -86,7 +92,11 @@ public class GameManager : MonoBehaviour
         if (guardProximityDisplay != null)
             guardProximityDisplay.SetActive(true);
 
+        if (pausePanel != null)
+            pausePanel.SetActive(false);
+
         // Make sure gameplay isn't paused from a previous run
+        isPaused = false;
         Time.timeScale = 1f;
     }
 
@@ -182,6 +192,40 @@ public class GameManager : MonoBehaviour
 
         // Freeze gameplay behind the panel (optional - remove if you don't want a hard pause)
         Time.timeScale = 0f;
+    }
+
+    // ---------------- PAUSE ----------------
+
+    // Wire this to the in-game Pause button's OnClick()
+    public void OnPauseButtonPressed()
+    {
+        if (isGameOver || isPaused) return;
+
+        isPaused = true;
+        Time.timeScale = 0f;
+
+        if (pausePanel != null)
+            pausePanel.SetActive(true);
+    }
+
+    // Wire this to the Pause panel's "Resume" button OnClick()
+    public void OnResumeButtonPressed()
+    {
+        if (!isPaused) return;
+
+        isPaused = false;
+        Time.timeScale = 1f;
+
+        if (pausePanel != null)
+            pausePanel.SetActive(false);
+    }
+
+    // Wire this to the Pause panel's "Main Menu" button OnClick()
+    public void OnPauseMainMenuButtonPressed()
+    {
+        isPaused = false;
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(mainMenuSceneName);
     }
 
     // ---------------- BUTTON HANDLERS ----------------

@@ -49,9 +49,17 @@ public class CoinCollectible : MonoBehaviour
 
         float distance = Vector3.Distance(transform.position, playerTransform.position);
 
+        // Coins behind the player get a wider latch-on radius than coins still ahead, so a
+        // just-missed coin off to one side still gets caught without the magnet reaching
+        // unnaturally far out in front of the player.
+        bool isBehindPlayer = transform.position.z < playerTransform.position.z;
+        float latchRadius = isBehindPlayer
+            ? PowerUpManager.Instance.CoinMagnetBehindRadius
+            : PowerUpManager.Instance.CoinMagnetRadius;
+
         // Latch on once within radius; once latched, keep chasing regardless of distance so a
         // coin that falls behind a fast/accelerating player is never abandoned mid-pull.
-        if (!magnetLocked && distance <= PowerUpManager.Instance.CoinMagnetRadius)
+        if (!magnetLocked && distance <= latchRadius)
         {
             magnetLocked = true;
         }

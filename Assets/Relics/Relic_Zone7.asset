@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0efa98da0a1ac1e47b5c2a1d60fe250c, type: 3}
   m_Name: Relic_Zone7
   m_EditorClassIdentifier: Assembly-CSharp::RelicDefinition
-  relicId: 
-  relicName: 
+  relicId: outer_road_transition
+  relicName: Outer Road Relic
   description: 
   icon: {fileID: 0}
   landmarkZoneIndex: 7

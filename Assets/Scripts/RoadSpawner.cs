@@ -109,8 +109,11 @@ public class RoadSpawner : MonoBehaviour
     [SerializeField] private int breathingRoomRowsAfterHardPattern = 1;
 
     [Header("Coin Patterns")]
-    [Tooltip("Chance an idle row (no pattern currently active) starts a new coin pattern")]
+    [Tooltip("Chance an idle row (no pattern currently active) starts a new coin pattern, at distance 0")]
     [Range(0f, 1f)][SerializeField] private float coinPatternStartChance = 0.55f;
+    [Tooltip("How much that chance ramps up per 100 units traveled")]
+    [SerializeField] private float coinPatternChanceRampPer100Units = 0.008f;
+    [Range(0f, 1f)][SerializeField] private float maxCoinPatternStartChance = 0.75f;
     [SerializeField] private int coinPatternMinRows = 4;
     [SerializeField] private int coinPatternMaxRows = 8;
     [SerializeField]
@@ -139,8 +142,11 @@ public class RoadSpawner : MonoBehaviour
     [Header("Power-Ups")]
     [Tooltip("Minimum world-Z distance between power-up spawns")]
     [SerializeField] private float minPowerUpSpacing = 80f;
-    [Tooltip("Chance to spawn a power-up once spacing allows")]
+    [Tooltip("Chance to spawn a power-up once spacing allows, at distance 0")]
     [Range(0f, 1f)][SerializeField] private float powerUpChance = 0.05f;
+    [Tooltip("How much that chance ramps up per 100 units traveled")]
+    [SerializeField] private float powerUpChanceRampPer100Units = 0.004f;
+    [Range(0f, 1f)][SerializeField] private float maxPowerUpChance = 0.15f;
 
     [Header("Item Pools")]
     [SerializeField] private List<SpawnableItem> centerLaneObstacles;   // potholes, cones, barriers, U-turn hazards
@@ -244,7 +250,12 @@ public class RoadSpawner : MonoBehaviour
         }
 
         // 3. Coin pattern
-        if (activeCoinPattern == null && Random.value < coinPatternStartChance)
+        float coinChance = Mathf.Min(
+            coinPatternStartChance + (distance / 100f) * coinPatternChanceRampPer100Units,
+            maxCoinPatternStartChance
+        );
+
+        if (activeCoinPattern == null && Random.value < coinChance)
         {
             StartNewCoinPattern();
         }
@@ -272,7 +283,12 @@ public class RoadSpawner : MonoBehaviour
         }
 
         // 4. Power-up - spacing gated, only in a lane nothing else has claimed this row.
-        if (z - lastPowerUpZ >= minPowerUpSpacing && Random.value < powerUpChance)
+        float currentPowerUpChance = Mathf.Min(
+            powerUpChance + (distance / 100f) * powerUpChanceRampPer100Units,
+            maxPowerUpChance
+        );
+
+        if (z - lastPowerUpZ >= minPowerUpSpacing && Random.value < currentPowerUpChance)
         {
             var openLanes = new List<LaneType>();
             foreach (LaneType lane in AllLanes)

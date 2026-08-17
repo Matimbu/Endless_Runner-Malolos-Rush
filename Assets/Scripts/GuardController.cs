@@ -5,8 +5,10 @@ using UnityEngine;
 ///   Spawn Guard Behind Player -> Chase -> Distance Check (Far/Normal/Close)
 ///   Far = score multiplier bonus, Close = still just the score state (actual catch is
 ///   physical collision - see CatchPlayer()).
-///   Guard speed increases over time (survival ramp) and in steps at each Zone Transition
-///   (every zoneTransitionInterval units traveled), to raise pressure as the run goes on.
+///   Guard speed is a proportional "leash" that settles at currentTargetGap behind the
+///   player (self-stabilizing, not a runaway ramp) - the leash tightens a little at each
+///   Zone Transition (every zoneTransitionInterval units traveled), so later parts of the
+///   run get harder instead of the whole run feeling uniformly easy or uniformly brutal.
 ///
 /// Setup: Attach to a Guard character GameObject placed behind the Player in the scene.
 /// Assign the Player reference in the Inspector.
@@ -26,13 +28,27 @@ public class GuardController : MonoBehaviour
     [SerializeField] private float closeDistance = 3f;
 
     [Header("Guard Speed")]
-    [Tooltip("Guard's base speed - should generally be slightly slower than the player's initial speed")]
-    [SerializeField] private float baseSpeed = 16f;
-    [Tooltip("How much guard speed increases per second of survival - creates rising pressure")]
-    [SerializeField] private float speedRampRate = 0.15f;
     [SerializeField] private float maxSpeed = 36f;
     [Tooltip("How fast the guard can shift sideways to match the player's lane - must exceed the player's lane-change speed or lane-juking becomes a permanent dodge")]
     [SerializeField] private float lateralTrackingSpeed = 20f;
+
+    [Header("Chase Leash (proportional catch-up)")]
+    [Tooltip("The gap (world Z units) the guard settles into and holds, early in the run. " +
+             "~5.7 units lands proximity around 70% with default Close=3/Far=12 thresholds - close and " +
+             "tense, but self-stabilizing instead of closing in indefinitely.")]
+    [SerializeField] private float targetGap = 5.7f;
+    [Tooltip("How much the target gap shrinks at each Zone Transition, tightening the leash as the run " +
+             "progresses so later zones genuinely get harder instead of the whole run feeling uniform.")]
+    [SerializeField] private float gapShrinkPerZone = 0.2f;
+    [Tooltip("Target gap never shrinks past this floor, so late-game is dangerous but not an instant, " +
+             "unavoidable catch the moment a zone transition lands.")]
+    [SerializeField] private float minTargetGap = 2f;
+    [Tooltip("How aggressively the guard corrects toward the target gap - speed correction = gap error * this. " +
+             "Higher = snaps to the target gap faster; lower = drifts toward it more gently.")]
+    [SerializeField] private float catchUpGain = 0.4f;
+    [Tooltip("Clamp on the correction itself so a huge gap error (e.g. right after spawn) can't produce an " +
+             "absurd instantaneous speed spike.")]
+    [SerializeField] private float maxSpeedCorrection = 15f;
 
     [Header("Score Bonus")]
     [Tooltip("Score multiplier applied while guard is Far behind")]
@@ -41,19 +57,16 @@ public class GuardController : MonoBehaviour
     [Header("Zone Transition")]
     [Tooltip("Distance (in player Z units traveled) between zone transitions")]
     [SerializeField] private float zoneTransitionInterval = 200f;
-    [Tooltip("Guard speed boost applied at each zone transition, stacking on top of the survival-time ramp")]
-    [SerializeField] private float zoneSpeedBoost = 2f;
 
     public enum ProximityState { Far, Normal, Close }
     public ProximityState CurrentProximity { get; private set; } = ProximityState.Normal;
     public float CurrentScoreMultiplier { get; private set; } = 1f;
 
     private float currentSpeed;
-    private float survivalTime;
     private bool isActive = true;
     private bool isBlinded = false;
     private float nextZoneTransitionDistance;
-    private float zoneSpeedBonus;
+    private float currentTargetGap;
 
     /// <summary>Called by PowerUpManager (Crowd Evasion) - guard stops closing the gap while blinded.</summary>
     public void SetBlinded(bool blinded)
@@ -64,8 +77,8 @@ public class GuardController : MonoBehaviour
     private void Start()
     {
         Instance = this;
-        currentSpeed = baseSpeed;
         nextZoneTransitionDistance = zoneTransitionInterval;
+        currentTargetGap = targetGap;
 
         if (player == null)
         {
@@ -78,31 +91,40 @@ public class GuardController : MonoBehaviour
         if (!isActive || player == null || playerController == null) return;
         if (playerController.IsGameOver) return;
 
-        survivalTime += Time.deltaTime;
-
         CheckZoneTransition();
-
-        // Ramp up guard speed over time (rising pressure) plus any zone transition step-ups
-        currentSpeed = Mathf.Min(baseSpeed + (survivalTime * speedRampRate) + zoneSpeedBonus, maxSpeed);
-
         ChasePlayer();
         CheckDistance();
     }
 
-    // Zone Transition: every zoneTransitionInterval units the player travels, permanently
-    // step up the guard's speed (stacks with the survival-time ramp).
+    // Zone Transition: every zoneTransitionInterval units the player travels, tighten the
+    // leash a little - the guard settles into a closer steady-state gap, harder to escape.
     private void CheckZoneTransition()
     {
         if (player.position.z >= nextZoneTransitionDistance)
         {
-            zoneSpeedBonus += zoneSpeedBoost;
+            currentTargetGap = Mathf.Max(minTargetGap, currentTargetGap - gapShrinkPerZone);
             nextZoneTransitionDistance += zoneTransitionInterval;
         }
     }
 
     private void ChasePlayer()
     {
-        if (isBlinded) return; // Crowd Evasion active - guard stops advancing entirely
+        if (isBlinded)
+        {
+            currentSpeed = 0f;
+            return; // Crowd Evasion active - guard stops advancing entirely
+        }
+
+        // Proportional "leash" chase: speed is the player's current speed plus a correction
+        // toward currentTargetGap. Gap too large -> speed up to close it. Gap too small ->
+        // slow down and let it open back up. Self-stabilizes at the target gap instead of
+        // compounding into a runaway chase, and only needs re-tuning currentTargetGap (via
+        // zone transitions) to make later parts of the run harder.
+        float playerSpeed = playerController.CurrentForwardSpeed;
+        float currentGap = player.position.z - transform.position.z;
+        float gapError = currentGap - currentTargetGap;
+        float speedCorrection = Mathf.Clamp(gapError * catchUpGain, -maxSpeedCorrection, maxSpeedCorrection);
+        currentSpeed = Mathf.Clamp(playerSpeed + speedCorrection, 0f, maxSpeed);
 
         // Guard moves forward (Z) to chase and tracks the player's lane (X) at a fixed speed
         // fast enough to actually catch up to a lane-switching player, not just asymptotically
