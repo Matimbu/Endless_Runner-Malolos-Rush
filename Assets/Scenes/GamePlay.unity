@@ -398,6 +398,128 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
   m_PrefabInstance: {fileID: 189932779}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &18472171
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1412742938}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -91.21599
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -30.70993
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.81106377
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.5849577
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 18472176}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 18472175}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &18472172 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 18472171}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &18472173 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 18472171}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &18472174 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 18472171}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &18472175
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 18472173}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &18472176
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 18472174}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1 &21869715
 GameObject:
   m_ObjectHideFlags: 0
@@ -498,6 +620,10 @@ PrefabInstance:
     - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -648,6 +774,10 @@ PrefabInstance:
     - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1268,6 +1398,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
       objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1361,6 +1495,128 @@ MonoBehaviour:
   toastText: {fileID: 9727725}
   toastIcon: {fileID: 0}
   displayDuration: 2
+--- !u!1001 &168515042
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 410361299}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -196.60242
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 425.7689
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.11320321
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9935719
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 168515047}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 168515046}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &168515043 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 168515042}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &168515044 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 168515042}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &168515045 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 168515042}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &168515046
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 168515044}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &168515047
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 168515045}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1 &177261703
 GameObject:
   m_ObjectHideFlags: 0
@@ -1593,6 +1849,128 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1078542332}
   m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!1001 &191264894
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 410361299}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -142.61417
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 191.92007
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.11320321
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9935719
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 191264899}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 191264898}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &191264895 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 191264894}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &191264896 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 191264894}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &191264897 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 191264894}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &191264898
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 191264896}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &191264899
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 191264897}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1 &203844586
 GameObject:
   m_ObjectHideFlags: 0
@@ -1837,6 +2215,10 @@ PrefabInstance:
     - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2155,6 +2537,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
       objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2424,7 +2810,7 @@ Transform:
   m_GameObject: {fileID: 291978713}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 30}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -3032,6 +3418,128 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 339386259}
   m_CullTransparentMesh: 1
+--- !u!1001 &339432222
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 410361299}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -122.368576
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 104.226776
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.11320321
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9935719
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 339432227}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 339432226}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &339432223 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 339432222}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &339432224 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 339432222}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &339432225 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 339432222}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &339432226
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 339432224}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &339432227
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 339432225}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1001 &343782203
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3083,6 +3591,10 @@ PrefabInstance:
     - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3501,6 +4013,54 @@ PrefabInstance:
       addedObject: {fileID: 357558737}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 60eccb0417a24d443838130db0586b09, type: 3}
+--- !u!1 &410361298
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 410361299}
+  m_Layer: 0
+  m_Name: LegC_SouthernRoad
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &410361299
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 410361298}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1772696353}
+  - {fileID: 168515043}
+  - {fileID: 835274784}
+  - {fileID: 1531821580}
+  - {fileID: 1127485094}
+  - {fileID: 1567408823}
+  - {fileID: 1701962735}
+  - {fileID: 1391022354}
+  - {fileID: 1166764464}
+  - {fileID: 191264895}
+  - {fileID: 575848374}
+  - {fileID: 1339753947}
+  - {fileID: 339432223}
+  - {fileID: 1420801616}
+  - {fileID: 455003972}
+  - {fileID: 1338154813}
+  - {fileID: 978273152}
+  m_Father: {fileID: 840111725}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &415670806
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3597,6 +4157,128 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!1001 &455003971
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 410361299}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -108.87151
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 45.764587
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.11320321
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9935719
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 455003976}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 455003975}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &455003972 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 455003971}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &455003973 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 455003971}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &455003974 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 455003971}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &455003975
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 455003973}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &455003976
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 455003974}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1001 &475255334
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3772,6 +4454,10 @@ PrefabInstance:
     - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4019,6 +4705,128 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1003191484}
   m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!1001 &575848373
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 410361299}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -135.86563
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 162.689
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.11320321
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9935719
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 575848378}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 575848377}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &575848374 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 575848373}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &575848375 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 575848373}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &575848376 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 575848373}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &575848377
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 575848375}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &575848378
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 575848376}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1 &587021236
 GameObject:
   m_ObjectHideFlags: 0
@@ -4215,6 +5023,74 @@ Transform:
   - {fileID: 329819317}
   m_Father: {fileID: 596470727}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &609245107
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 609245108}
+  - component: {fileID: 609245110}
+  - component: {fileID: 609245109}
+  m_Layer: 0
+  m_Name: Corner3_SouthernToEast
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &609245108
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 609245107}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.9935719, z: -0, w: 0.11320321}
+  m_LocalPosition: {x: -90.76608, y: 0.5, z: -32.658672}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1699138721}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &609245109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 609245107}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b948b35c38e8d234392be61880bb7e25, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PathTurnTrigger
+  turnAngle: -95.4
+  logTriggerHits: 0
+--- !u!65 &609245110
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 609245107}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 28, y: 3, z: 4}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &618504802 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2978646995805765622, guid: 4b245539c3a1c1f46a54066d28f83ccd, type: 3}
@@ -4385,6 +5261,10 @@ PrefabInstance:
     - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4769,6 +5649,10 @@ PrefabInstance:
     - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5238,6 +6122,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
       objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5690,6 +6578,128 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!1001 &835274783
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 410361299}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -189.85388
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 396.53778
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.11320321
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9935719
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 835274788}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 835274787}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &835274784 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 835274783}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &835274785 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 835274783}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &835274786 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 835274783}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &835274787
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 835274785}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &835274788
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 835274786}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1 &840111724
 GameObject:
   m_ObjectHideFlags: 0
@@ -5722,6 +6732,8 @@ Transform:
   m_Children:
   - {fileID: 1833587082}
   - {fileID: 27990997}
+  - {fileID: 410361299}
+  - {fileID: 1412742938}
   m_Father: {fileID: 189730195}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!64 &840111726
@@ -5857,6 +6869,10 @@ PrefabInstance:
     - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6369,6 +7385,128 @@ Transform:
   - {fileID: 227721602}
   m_Father: {fileID: 189730195}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &978273151
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 410361299}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -95.37445
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -12.697632
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.11320321
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9935719
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 978273156}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 978273155}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &978273152 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 978273151}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &978273153 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 978273151}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &978273154 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 978273151}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &978273155
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 978273153}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &978273156
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 978273154}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1001 &982935616
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6420,6 +7558,10 @@ PrefabInstance:
     - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -11706,6 +12848,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
       objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11746,6 +12892,128 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!1001 &1094666837
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1412742938}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -5.8171387
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -2.3015423
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.81106377
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.5849577
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1094666842}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1094666841}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &1094666838 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1094666837}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1094666839 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1094666837}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1094666840 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1094666837}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &1094666841
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1094666839}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &1094666842
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1094666840}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1001 &1100984743
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11797,6 +13065,10 @@ PrefabInstance:
     - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -12202,6 +13474,128 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1466756132}
   m_SourcePrefab: {fileID: 100100000, guid: 96c69914039fbad49a3ed7f1ae79ba07, type: 3}
+--- !u!1001 &1127485093
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 410361299}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -176.35683
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 338.0756
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.11320321
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9935719
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1127485098}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1127485097}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &1127485094 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1127485093}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1127485095 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1127485093}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1127485096 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1127485093}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &1127485097
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1127485095}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &1127485098
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1127485096}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1001 &1137968308
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12316,6 +13710,128 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 0}
+--- !u!1001 &1166764463
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 410361299}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -149.3627
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 221.15118
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.11320321
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9935719
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1166764468}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1166764467}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &1166764464 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1166764463}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1166764465 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1166764463}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1166764466 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1166764463}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &1166764467
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1166764465}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &1166764468
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1166764466}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1 &1191296778 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -7958528794995859202, guid: a7fb24b1b75f3ed4c99cfaea9ea229af, type: 3}
@@ -12709,6 +14225,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
       objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -12800,6 +14320,10 @@ PrefabInstance:
     - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -12901,11 +14425,377 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 328616147}
   m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!1001 &1338154812
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 410361299}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -102.122986
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 16.533478
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.11320321
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9935719
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1338154817}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1338154816}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &1338154813 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1338154812}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1338154814 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1338154812}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1338154815 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1338154812}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &1338154816
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1338154814}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &1338154817
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1338154815}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!1001 &1339753946
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 410361299}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -129.11711
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 133.45789
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.11320321
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9935719
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1339753951}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1339753950}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &1339753947 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1339753946}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1339753948 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1339753946}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1339753949 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1339753946}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &1339753950
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1339753948}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &1339753951
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1339753949}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!4 &1353129394 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 360903b3402ecaf41ac57a18d7bd26b4, type: 3}
   m_PrefabInstance: {fileID: 1746010455}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1391022353
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 410361299}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -156.11124
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 250.3823
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.11320321
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9935719
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1391022358}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1391022357}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &1391022354 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1391022353}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1391022355 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1391022353}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1391022356 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1391022353}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &1391022357
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1391022355}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &1391022358
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1391022356}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1 &1398200357
 GameObject:
   m_ObjectHideFlags: 0
@@ -13073,6 +14963,41 @@ Transform:
   - {fileID: 713550081}
   m_Father: {fileID: 101475003}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1412742937
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1412742938}
+  m_Layer: 0
+  m_Name: LegD_EastConnector
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1412742938
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1412742937}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 18472172}
+  - {fileID: 1736864199}
+  - {fileID: 2049047354}
+  - {fileID: 1094666838}
+  m_Father: {fileID: 840111725}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1416815320 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
@@ -13100,6 +15025,128 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!1001 &1420801615
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 410361299}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -115.62005
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 74.99567
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.11320321
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9935719
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1420801620}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1420801619}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &1420801616 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1420801615}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1420801617 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1420801615}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1420801618 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1420801615}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &1420801619
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1420801617}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &1420801620
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1420801618}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1001 &1434182284
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13151,6 +15198,10 @@ PrefabInstance:
     - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -13767,6 +15818,128 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -5190855286913158580, guid: ea8549836d40cc94c9d03dead7001479, type: 3}
+--- !u!1001 &1531821579
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 410361299}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -183.10536
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 367.3067
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.11320321
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9935719
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1531821584}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1531821583}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &1531821580 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1531821579}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1531821581 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1531821579}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1531821582 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1531821579}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &1531821583
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1531821581}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &1531821584
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1531821582}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1 &1554624029
 GameObject:
   m_ObjectHideFlags: 0
@@ -13837,6 +16010,128 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 28, y: 3, z: 4}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1001 &1567408822
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 410361299}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -169.60829
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 308.84448
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.11320321
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9935719
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1567408827}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1567408826}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &1567408823 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1567408822}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1567408824 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1567408822}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1567408825 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1567408822}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &1567408826
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1567408824}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &1567408827
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1567408825}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1 &1570963869
 GameObject:
   m_ObjectHideFlags: 0
@@ -13900,6 +16195,74 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4b245539c3a1c1f46a54066d28f83ccd, type: 3}
   m_PrefabInstance: {fileID: 496294718}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1596093944
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1596093945}
+  - component: {fileID: 1596093947}
+  - component: {fileID: 1596093946}
+  m_Layer: 0
+  m_Name: Corner4_EastToMacArthur
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1596093945
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1596093944}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.5849577, z: -0, w: 0.81106377}
+  m_LocalPosition: {x: 1.6631025, y: 0.5, z: 0.18680328}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1699138721}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1596093946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1596093944}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b948b35c38e8d234392be61880bb7e25, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PathTurnTrigger
+  turnAngle: -71.6
+  logTriggerHits: 0
+--- !u!65 &1596093947
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1596093944}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 28, y: 3, z: 4}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &1597871837 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: daaba7412b388254280310c17a280bba, type: 3}
@@ -13961,6 +16324,10 @@ PrefabInstance:
     - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -14249,6 +16616,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
       objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -14320,8 +16691,133 @@ Transform:
   m_Children:
   - {fileID: 1554624030}
   - {fileID: 2078462656}
+  - {fileID: 1956950687}
+  - {fileID: 609245108}
+  - {fileID: 1596093945}
   m_Father: {fileID: 189730195}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1701962734
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 410361299}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -162.85977
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 279.6134
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.11320321
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9935719
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1701962739}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1701962738}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &1701962735 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1701962734}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1701962736 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1701962734}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1701962737 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1701962734}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &1701962738
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1701962736}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &1701962739
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1701962737}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!4 &1711817711 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
@@ -14337,6 +16833,128 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
   m_PrefabInstance: {fileID: 1941083247}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1736864198
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1412742938}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -62.749706
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -21.240467
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.81106377
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.5849577
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1736864203}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1736864202}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &1736864199 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1736864198}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1736864200 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1736864198}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1736864201 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1736864198}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &1736864202
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1736864200}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &1736864203
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1736864201}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1001 &1746010455
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14668,6 +17286,128 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1772026923}
   m_CullTransparentMesh: 1
+--- !u!1001 &1772696352
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 410361299}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -203.35095
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 455
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.11320321
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9935719
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1772696357}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1772696356}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &1772696353 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1772696352}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1772696354 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1772696352}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1772696355 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 1772696352}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &1772696356
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1772696354}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &1772696357
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1772696355}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1 &1814716803
 GameObject:
   m_ObjectHideFlags: 0
@@ -14927,6 +17667,10 @@ PrefabInstance:
     - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
       propertyPath: m_Name
       value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -15234,6 +17978,74 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 126234423}
   m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!1 &1956950686
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1956950687}
+  - component: {fileID: 1956950689}
+  - component: {fileID: 1956950688}
+  m_Layer: 0
+  m_Name: Corner2_PaseoToSouthern
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1956950687
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1956950686}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0.7071068, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: -205.35095, y: 0.5, z: 455}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1699138721}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1956950688
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1956950686}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b948b35c38e8d234392be61880bb7e25, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PathTurnTrigger
+  turnAngle: -103
+  logTriggerHits: 0
+--- !u!65 &1956950689
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1956950686}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 28, y: 3, z: 4}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1958333699 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
@@ -15593,6 +18405,128 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1408253708}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &2049047353
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1412742938}
+    m_Modifications:
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -34.283424
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -11.771004
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.81106377
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.5849577
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458960730731914332, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      propertyPath: m_Name
+      value: SM_MacArt Road with Cables
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2049047358}
+    - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2049047357}
+  m_SourcePrefab: {fileID: 100100000, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+--- !u!4 &2049047354 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3939164802487779046, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 2049047353}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2049047355 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 2049047353}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2049047356 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
+  m_PrefabInstance: {fileID: 2049047353}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &2049047357
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2049047355}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
+--- !u!64 &2049047358
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2049047356}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1 &2078462655
 GameObject:
   m_ObjectHideFlags: 0
