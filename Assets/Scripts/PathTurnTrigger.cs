@@ -23,8 +23,10 @@ using UnityEngine;
 public class PathTurnTrigger : MonoBehaviour
 {
     [Header("Turn")]
-    [Tooltip("True = turn right (clockwise from above), false = turn left (counter-clockwise).")]
-    [SerializeField] private bool turnRight = true;
+    [Tooltip("How far to turn, clockwise seen from above: positive = right, negative = left. " +
+             "Does not have to be 90 - the real Malolos loop's four corners are roughly -90, -103, " +
+             "-95 and -72 degrees (all left turns, summing to -360 so the circuit closes).")]
+    [SerializeField] private float turnAngle = -90f;
 
     [Header("Debug")]
     [SerializeField] private bool logTriggerHits = false;
@@ -53,14 +55,15 @@ public class PathTurnTrigger : MonoBehaviour
         if (playerController == null) return;
 
         hasFired = true;
-        playerController.TurnAtCorner(turnRight);
+        playerController.TurnAtCorner(turnAngle);
 
         // Reuse the same placeholder flash/smoke as ZoneTransitionTrigger to mask the snap.
         if (TransitionEffectManager.Instance != null)
             TransitionEffectManager.Instance.PlayTransition(transform.position);
 
         if (logTriggerHits)
-            Debug.Log($"[PathTurnTrigger] {name} fired - turned {(turnRight ? "right" : "left")}.");
+            Debug.Log($"[PathTurnTrigger] {name} fired - turned {turnAngle:F0} degrees " +
+                      $"({(turnAngle >= 0f ? "right" : "left")}).");
     }
 
     // Draws the trigger volume in the Scene view so it's easy to place across the road.
