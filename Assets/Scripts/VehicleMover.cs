@@ -38,6 +38,20 @@ public class VehicleMover : MonoBehaviour
     private Transform player;
     private bool isSpawnerManaged;
 
+    // Which way "down the road" is, in world space. Set by RoadSpawner at spawn time so it survives
+    // a corner turn. NOT transform.forward: these prefabs bake in corrective rotations (the jeepneys
+    // sit at Y 90/270 to face the right way), so their own forward axis is not the travel direction.
+    private Vector3 pathForward = Vector3.forward;
+
+    /// <summary>Called by RoadSpawner right after spawning, so the vehicle drives along the road's
+    /// current direction rather than assuming world +Z.</summary>
+    public void SetPathDirection(Vector3 forward)
+    {
+        forward.y = 0f;
+        if (forward.sqrMagnitude < 0.001f) return;
+        pathForward = forward.normalized;
+    }
+
     private void Start()
     {
         // If RoadSpawner spawned this, it already tagged it with PooledObject —
@@ -53,14 +67,13 @@ public class VehicleMover : MonoBehaviour
 
     private void Update()
     {
-        // transform.forward, not world Vector3.forward - RoadSpawner rotates spawned items to face
-        // the current path direction, so this keeps moving along the road even after a corner turn.
         float direction = behavior == MovementBehavior.SameDirection ? 1f : -1f;
-        transform.position += transform.forward * direction * speed * Time.deltaTime;
+        transform.position += pathForward * direction * speed * Time.deltaTime;
 
         if (!isSpawnerManaged && player != null)
         {
-            if (transform.position.z < player.position.z - selfDespawnDistanceBehindPlayer)
+            // "Behind" measured along the road's direction, so this still works after a corner turn.
+            if (Vector3.Dot(transform.position - player.position, pathForward) < -selfDespawnDistanceBehindPlayer)
             {
                 Destroy(gameObject); // not pooled, so nothing to return — just clean it up
             }
