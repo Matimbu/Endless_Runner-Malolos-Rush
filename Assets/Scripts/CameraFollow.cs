@@ -24,7 +24,24 @@ public class CameraFollow : MonoBehaviour
     public float lookAheadDistance = 5f;
     public float lookHeight = 1.5f;
 
+    [Header("Landmark Focus")]
+    [Tooltip("How fast the camera swings onto a landmark and back. Uses unscaled time so the swing " +
+             "feels the same regardless of the showcase's slow motion.")]
+    public float focusBlendSpeed = 2f;
+
     private PlayerController playerController;
+
+    // Set by LandmarkShowcaseManager while a landmark moment is playing.
+    private Transform focusTarget;
+    private float focusWeight;
+    // Remembered so the camera can ease back off the building after the target is cleared -
+    // reading focusTarget directly would snap the moment it went null.
+    private Vector3 lastFocusPosition;
+
+    /// <summary>Turn the camera onto a landmark. Null clears it.</summary>
+    public void SetFocus(Transform target) => focusTarget = target;
+
+    public void ClearFocus() => focusTarget = null;
 
     private void Start()
     {
@@ -52,6 +69,14 @@ public class CameraFollow : MonoBehaviour
         // Camera looks slightly ahead of the player, not directly at them
         Vector3 lookTarget = player.position + forward * lookAheadDistance;
         lookTarget.y += lookHeight;
+
+        // During a landmark showcase, blend that look point onto the building. Unscaled time so the
+        // swing takes the same wall-clock duration whatever the slow motion is doing.
+        if (focusTarget != null) lastFocusPosition = focusTarget.position;
+        float desiredWeight = focusTarget != null ? 1f : 0f;
+        focusWeight = Mathf.MoveTowards(focusWeight, desiredWeight, focusBlendSpeed * Time.unscaledDeltaTime);
+        if (focusWeight > 0f)
+            lookTarget = Vector3.Lerp(lookTarget, lastFocusPosition, focusWeight);
 
         Quaternion desiredRotation = Quaternion.LookRotation(lookTarget - transform.position);
 
