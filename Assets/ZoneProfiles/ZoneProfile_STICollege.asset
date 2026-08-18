@@ -20,11 +20,11 @@ MonoBehaviour:
   powerUpItems: []
   obstaclePatterns: []
   coinPatternWeights: []
-  overrideDifficulty: 0
-  baseObstacleRowChance: 0.18
-  obstacleRowChanceRampPer100Units: 0.03
-  maxObstacleRowChance: 0.28
-  clearRowChance: 0.12
+  overrideDifficulty: 1
+  baseObstacleRowChance: 0.32
+  obstacleRowChanceRampPer100Units: 0.02
+  maxObstacleRowChance: 0.38
+  clearRowChance: 0.1
   coinPatternStartChance: 0.55
   coinPatternChanceRampPer100Units: 0.008
   maxCoinPatternStartChance: 0.75
@@ -32,7 +32,7 @@ MonoBehaviour:
   powerUpChanceRampPer100Units: 0.004
   maxPowerUpChance: 0.15
   minPowerUpSpacing: 80
-  minRowSpacing: 15
-  maxRowSpacing: 25
+  minRowSpacing: 14
+  maxRowSpacing: 20
   vehicleSpeedRampPer100Units: 0.3
   maxVehicleSpeedMultiplier: 1.8
