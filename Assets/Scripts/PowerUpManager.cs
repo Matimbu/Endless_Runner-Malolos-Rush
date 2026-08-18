@@ -105,6 +105,8 @@ public class PowerUpManager : MonoBehaviour
         float duration = GetDurationFor(type);
         activeTimers[type] = duration; // resets timer if already active (re-collecting refreshes it)
 
+        AudioManager.Play(AudioManager.Sfx.PowerUp);
+
         ApplyEffect(type);
         UpdateHudDisplay();
     }

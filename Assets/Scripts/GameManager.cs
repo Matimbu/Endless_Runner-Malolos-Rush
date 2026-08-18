@@ -101,6 +101,8 @@ public class GameManager : MonoBehaviour
         // Make sure gameplay isn't paused from a previous run
         isPaused = false;
         Time.timeScale = 1f;
+
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayGameplayMusic();
     }
 
     private void Update()

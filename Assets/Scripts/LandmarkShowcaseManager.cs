@@ -62,6 +62,8 @@ public class LandmarkShowcaseManager : MonoBehaviour
     {
         IsShowcasing = true;
 
+        AudioManager.Play(AudioManager.Sfx.LandmarkShowcase);
+
         if (landmarkNameText != null) landmarkNameText.text = landmarkName;
         if (historyText != null) historyText.text = history;
         if (showcasePanel != null) showcasePanel.SetActive(true);
