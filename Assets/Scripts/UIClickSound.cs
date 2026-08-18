@@ -12,6 +12,11 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Button))]
 public class UIClickSound : MonoBehaviour
 {
+    [Tooltip("Which sound this button plays. Leave on Button Click for ordinary navigation; switch " +
+             "positive actions like Play or Buy to Button Confirm, and Back/Cancel to Button Back. " +
+             "All three fall back silently until their clip is assigned.")]
+    [SerializeField] private AudioManager.Sfx sound = AudioManager.Sfx.ButtonClick;
+
     private void Awake()
     {
         var button = GetComponent<Button>();
@@ -21,6 +26,6 @@ public class UIClickSound : MonoBehaviour
 
     private void PlayClick()
     {
-        AudioManager.Play(AudioManager.Sfx.ButtonClick);
+        AudioManager.Play(sound);
     }
 }

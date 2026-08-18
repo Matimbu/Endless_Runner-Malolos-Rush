@@ -2481,6 +2481,8 @@ MonoBehaviour:
   menuMusic: {fileID: 0}
   gameplayMusic: {fileID: 0}
   buttonClick: {fileID: 0}
+  buttonConfirm: {fileID: 0}
+  buttonBack: {fileID: 0}
   coin: {fileID: 0}
   jump: {fileID: 0}
   slide: {fileID: 0}
@@ -3607,6 +3609,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5a0852b76b23bf4187a7cd9baf4ce39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIClickSound
+  sound: 2
 --- !u!1 &527847794
 GameObject:
   m_ObjectHideFlags: 0
@@ -3878,6 +3881,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5a0852b76b23bf4187a7cd9baf4ce39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIClickSound
+  sound: 1
 --- !u!1 &534478189
 GameObject:
   m_ObjectHideFlags: 0
@@ -5687,6 +5691,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5a0852b76b23bf4187a7cd9baf4ce39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIClickSound
+  sound: 0
 --- !u!1 &692427501
 GameObject:
   m_ObjectHideFlags: 0
@@ -6354,6 +6359,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5a0852b76b23bf4187a7cd9baf4ce39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIClickSound
+  sound: 1
 --- !u!1 &821260820
 GameObject:
   m_ObjectHideFlags: 0
@@ -7154,6 +7160,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5a0852b76b23bf4187a7cd9baf4ce39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIClickSound
+  sound: 1
 --- !u!1 &927798270
 GameObject:
   m_ObjectHideFlags: 0
@@ -7931,6 +7938,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5a0852b76b23bf4187a7cd9baf4ce39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIClickSound
+  sound: 2
 --- !u!1 &1125135174
 GameObject:
   m_ObjectHideFlags: 0
@@ -8214,6 +8222,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5a0852b76b23bf4187a7cd9baf4ce39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIClickSound
+  sound: 2
 --- !u!1 &1197844815
 GameObject:
   m_ObjectHideFlags: 0
@@ -8818,6 +8827,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5a0852b76b23bf4187a7cd9baf4ce39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIClickSound
+  sound: 0
 --- !u!1 &1317621762
 GameObject:
   m_ObjectHideFlags: 0
@@ -9051,6 +9061,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5a0852b76b23bf4187a7cd9baf4ce39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIClickSound
+  sound: 0
 --- !u!1 &1378494089
 GameObject:
   m_ObjectHideFlags: 0
@@ -9621,6 +9632,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5a0852b76b23bf4187a7cd9baf4ce39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIClickSound
+  sound: 2
 --- !u!1 &1494816123
 GameObject:
   m_ObjectHideFlags: 0
@@ -9767,6 +9779,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5a0852b76b23bf4187a7cd9baf4ce39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIClickSound
+  sound: 1
 --- !u!1 &1502127966
 GameObject:
   m_ObjectHideFlags: 0
@@ -10239,6 +10252,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5a0852b76b23bf4187a7cd9baf4ce39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIClickSound
+  sound: 1
 --- !u!1 &1578900072
 GameObject:
   m_ObjectHideFlags: 0
@@ -11260,6 +11274,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5a0852b76b23bf4187a7cd9baf4ce39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIClickSound
+  sound: 1
 --- !u!1 &1754885671
 GameObject:
   m_ObjectHideFlags: 0
@@ -11812,6 +11827,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5a0852b76b23bf4187a7cd9baf4ce39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIClickSound
+  sound: 1
 --- !u!1 &1832645041
 GameObject:
   m_ObjectHideFlags: 0
@@ -12879,6 +12895,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5a0852b76b23bf4187a7cd9baf4ce39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIClickSound
+  sound: 2
 --- !u!1 &2126339425
 GameObject:
   m_ObjectHideFlags: 0
@@ -13025,6 +13042,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5a0852b76b23bf4187a7cd9baf4ce39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIClickSound
+  sound: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
