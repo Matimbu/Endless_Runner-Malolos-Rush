@@ -20,6 +20,8 @@ public class AudioManager : MonoBehaviour
     public enum Sfx
     {
         ButtonClick,
+        ButtonConfirm,
+        ButtonBack,
         Coin,
         Jump,
         Slide,
@@ -40,7 +42,12 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioClip gameplayMusic;
 
     [Header("Sound Effects")]
+    [Tooltip("Ordinary navigation - a Kenney Interface Sounds 'click_00X' works well here.")]
     [SerializeField] private AudioClip buttonClick;
+    [Tooltip("Positive actions: Play, Buy, Equip. Something brighter - 'confirmation_00X'.")]
+    [SerializeField] private AudioClip buttonConfirm;
+    [Tooltip("Back and Cancel. A lower or softer click than the navigation one.")]
+    [SerializeField] private AudioClip buttonBack;
     [SerializeField] private AudioClip coin;
     [SerializeField] private AudioClip jump;
     [SerializeField] private AudioClip slide;
@@ -170,6 +177,10 @@ public class AudioManager : MonoBehaviour
         switch (which)
         {
             case Sfx.ButtonClick:      return buttonClick;
+            // Both fall back to the plain click, so assigning only buttonClick still gives every
+            // button a sound - the extra two are an upgrade, not a requirement.
+            case Sfx.ButtonConfirm:    return buttonConfirm != null ? buttonConfirm : buttonClick;
+            case Sfx.ButtonBack:       return buttonBack != null ? buttonBack : buttonClick;
             case Sfx.Coin:             return coin;
             case Sfx.Jump:             return jump;
             case Sfx.Slide:            return slide;
