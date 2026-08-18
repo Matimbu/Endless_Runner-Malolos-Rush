@@ -293,7 +293,9 @@ public class PlayerController : MonoBehaviour
     /// turns left. Any angle works, not just 90 - the real Malolos route's corners are 72-103
     /// degrees, and lanes/spawning/the guard all derive from the direction vector rather than
     /// assuming an axis-aligned grid.</param>
-    public void TurnAtCorner(float turnAngleDegrees)
+    /// <param name="cornerPoint">Where the new leg's centre line actually starts, in world space,
+    /// taken from the authored corner rather than inferred from the player.</param>
+    public void TurnAtCorner(float turnAngleDegrees, Vector3 cornerPoint)
     {
         Vector3 currentXZ = new Vector3(transform.position.x, 0f, transform.position.z);
 
@@ -301,17 +303,36 @@ public class PlayerController : MonoBehaviour
         forwardDirection = (turn * forwardDirection).normalized;
         rightDirection = (turn * rightDirection).normalized;
 
-        // Anchoring the new origin at the player's current position (backed off by its lane offset)
-        // makes SegmentDistance exactly 0 right now, without moving the player at all.
-        segmentOrigin = currentXZ - rightDirection * currentLaneOffset;
+        // Re-anchor on the authored corner, and re-measure how far off the new centre line the
+        // player physically is.
+        //
+        // This matters because movement is incremental - controller.Move() accumulates and nothing
+        // ever reconciles the player against a centre line. On a 90 degree turn the new "right" axis
+        // is the old "forward" axis, so however far past the corner the player happened to be when
+        // the trigger fired becomes their sideways offset on the new road. The capsule trips the
+        // trigger up to its own radius early, plus a frame of travel at speed, and previously that
+        // offset was baked into segmentOrigin and never corrected - so the player ran the whole next
+        // leg off-centre. Small from the middle lane, obvious from the outer ones, which is what
+        // made it look intermittent.
+        //
+        // Writing the real offset into currentLaneOffset lets MovePlayer's existing lerp toward
+        // targetLaneOffset ease the player back onto the true lane over the next half-second. No
+        // teleport, and the error can't accumulate from corner to corner.
+        cornerPoint.y = 0f;
+        Vector3 relativeToCorner = currentXZ - cornerPoint;
+
+        segmentOrigin = cornerPoint;
+        currentLaneOffset = Vector3.Dot(relativeToCorner, rightDirection);
 
         if (RoadSpawner.Instance != null)
             RoadSpawner.Instance.NotifyDirectionChanged();
 
         // The guard has to come round the corner too, or its old chase position reads as a massive
-        // sideways offset in the new frame and it ends up stranded off the road.
+        // sideways offset in the new frame and it ends up stranded off the road. Pivot on the
+        // authored corner for the same reason the player does - pivoting on the player's arrival
+        // position would inherit that position's error.
         if (GuardController.Instance != null)
-            GuardController.Instance.RotateAroundCorner(currentXZ, turn);
+            GuardController.Instance.RotateAroundCorner(cornerPoint, turn);
     }
 
     /// <summary>
