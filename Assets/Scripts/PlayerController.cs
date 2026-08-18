@@ -289,11 +289,15 @@ public class PlayerController : MonoBehaviour
     /// isn't seen directly. Position doesn't jump: segmentOrigin is recomputed so the player's
     /// world position is unchanged the instant this fires, only the facing direction changes.
     /// </summary>
-    public void TurnAtCorner(bool turnRight)
+    /// <param name="turnAngleDegrees">Clockwise seen from above: positive turns right, negative
+    /// turns left. Any angle works, not just 90 - the real Malolos route's corners are 72-103
+    /// degrees, and lanes/spawning/the guard all derive from the direction vector rather than
+    /// assuming an axis-aligned grid.</param>
+    public void TurnAtCorner(float turnAngleDegrees)
     {
         Vector3 currentXZ = new Vector3(transform.position.x, 0f, transform.position.z);
 
-        Quaternion turn = Quaternion.AngleAxis(turnRight ? 90f : -90f, Vector3.up);
+        Quaternion turn = Quaternion.AngleAxis(turnAngleDegrees, Vector3.up);
         forwardDirection = (turn * forwardDirection).normalized;
         rightDirection = (turn * rightDirection).normalized;
 

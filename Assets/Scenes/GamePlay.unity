@@ -15676,7 +15676,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b948b35c38e8d234392be61880bb7e25, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PathTurnTrigger
-  turnRight: 0
+  turnAngle: -90
   logTriggerHits: 1
 --- !u!1 &2119101287
 GameObject:

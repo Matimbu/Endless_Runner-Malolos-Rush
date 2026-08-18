@@ -127,11 +127,24 @@ If the player is meant to **slide** under it, leave more than `1.0` of clearance
 
 ## 🔀 Corners & Turns
 
-Turns are **instant 90° snaps** (the Temple Run approach), not curves. Consequences for layout:
+Turns are **instant snaps** (the Temple Run approach), not curves. Consequences for layout:
 
-- Corners must be **90°**. The route is rectilinear; no diagonal or curved roads.
+- A corner can be **any fixed angle**, not just 90°. `PathTurnTrigger` takes a `Turn Angle` in degrees — negative turns left, positive right.
+- **Smooth curves are not supported.** A road that bends continuously while you run it needs spline paths and per-item arc maths; that was deliberately ruled out. Approximate a curving real road with straight legs joined by shallow corners instead.
 - Put something visually blocking at each corner — a flyover, a building — so the snap is hidden rather than seen.
-- For a closed loop the legs must cancel: total north = total south, total east = total west, and turn angles must sum to 360°.
+- For a closed loop the turn angles must sum to 360° **and** the legs must vector-sum back to the start.
+
+### The Malolos circuit
+
+Traced from the satellite route, in the player's direction of travel. All four corners are **left** turns, and the real-world proportions close to within 2.8 m over 7 km — so scaling every leg by the same factor keeps the loop closed automatically. Fudging a single leg breaks closure.
+
+| Leg | Road | Real length | Turn at its end |
+|---|---|---|---|
+| A | MacArthur Highway (start → flyover) | 2553 m | −90° |
+| B | Paseo del Congreso | 1141 m | −103° |
+| C | Southern road (Kaldag St) | 2797 m | −95° |
+| D | East connector | 538 m | −72° |
+| | **Circuit total** | **7029 m** | **−360°** |
 
 Road **width may change at a corner** for free, since the turn already masks the seam. This is why the wide highway can become a narrow downtown street exactly at the flyover.
 
