@@ -591,9 +591,15 @@ public class RoadSpawner : MonoBehaviour
         Vector3 worldPos = GetSlotPosition(lane, segmentDist, item.heightOffset);
 
         GameObject obj = GetFromPool(item.prefab);
-        // Rotation matches the current path direction - identity in the straight-line case (same
-        // as before), and turns with everything else once a corner has fired.
-        obj.transform.SetPositionAndRotation(worldPos, Quaternion.LookRotation(forward, Vector3.up));
+
+        // Compose the path rotation ON TOP of the prefab's own authored rotation - never replace it.
+        // Several prefabs bake in a corrective rotation (Z-up models need X+90 to stand upright, the
+        // jeepneys use Y 90/270 to face the right way down the road), and overwriting that lays them
+        // flat or points them sideways. Composing means the straight leg reproduces the prefab exactly
+        // as authored (path rotation is identity there), while the turned leg carries that same
+        // authored orientation around the corner with the road.
+        Quaternion pathRotation = Quaternion.LookRotation(forward, Vector3.up);
+        obj.transform.SetPositionAndRotation(worldPos, pathRotation * item.prefab.transform.rotation);
         obj.SetActive(true);
         activeObjects.Add(obj);
 
@@ -604,6 +610,8 @@ public class RoadSpawner : MonoBehaviour
 
         if (item.category == SpawnCategory.Vehicle && obj.TryGetComponent(out VehicleMover mover))
         {
+            mover.SetPathDirection(forward);
+
             float distance = playerController.CurrentDistance;
             float multiplier = Mathf.Min(
                 1f + (distance / 100f) * VehicleSpeedRamp,
