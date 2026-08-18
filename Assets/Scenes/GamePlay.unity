@@ -1116,6 +1116,7 @@ MonoBehaviour:
     heightOffset: 1
   vehicleSpeedRampPer100Units: 0.3
   maxVehicleSpeedMultiplier: 1.8
+  clearRunwayAfterTurn: 60
   noSpawnLayer:
     serializedVersion: 2
     m_Bits: 256
@@ -14013,8 +14014,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LandmarkShowcaseTrigger
   landmarkName: Barasoain Church
-  history: Cradle of Democracy in the East. The Malolos Congress convened here in
-    1898 and proclaimed the First Philippine Republic in 1899.
+  history: Built by Augustinian friars in the 19th century, Barasoain Church became
+    the 'Cradle of Democracy in the East' when the Malolos Congress convened here
+    in 1898, proclaiming the First Philippine Republic in 1899 under President Emilio
+    Aguinaldo.
   focusTarget: {fileID: 1539334839}
   slowMoTimeScale: 0.35
   logTriggerHits: 0
@@ -19190,7 +19193,7 @@ Transform:
   m_GameObject: {fileID: 2114847799}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -120, y: 9, z: 429}
+  m_LocalPosition: {x: -120, y: 9, z: 502.5}
   m_LocalScale: {x: 24, y: 18, z: 30}
   m_ConstrainProportionsScale: 0
   m_Children:
