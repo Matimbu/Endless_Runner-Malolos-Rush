@@ -40,6 +40,20 @@ public class MainMenuManager : MonoBehaviour
              "duplicate the row object directly in the scene (Ctrl+D) rather than making a prefab.")]
     [SerializeField] private List<AchievementEntryUI> achievementEntries = new();
 
+    [Header("Shop")]
+    [SerializeField] private GameObject shopPanel;
+    [Tooltip("Every skin in the game, in the order they should appear in the shop.")]
+    [SerializeField] private List<SkinDefinition> allSkins = new();
+    [Tooltip("One pre-placed SkinEntryUI row per skin above, same order - duplicate the row object " +
+             "in the scene (Ctrl+D) rather than making a prefab, same as the achievement rows. " +
+             "Spare rows are hidden automatically.")]
+    [SerializeField] private List<SkinEntryUI> skinEntries = new();
+
+    [Header("Coins")]
+    [Tooltip("Coin balance shown in the corner of the menu - the coins banked across all runs, " +
+             "which is what the shop spends.")]
+    [SerializeField] private TMP_Text coinBalanceText;
+
     [Header("Gameplay Scene")]
     [Tooltip("Exact name of your gameplay scene, must be added in Build Settings")]
     [SerializeField] private string gameplaySceneName = "Gameplay";
@@ -51,7 +65,59 @@ public class MainMenuManager : MonoBehaviour
     private void Start()
     {
         LoadSavedSettings();
+        RefreshCoinBalance();
         ShowMainMenu();
+    }
+
+    // ---------------- SHOP ----------------
+    public void OnShopButtonPressed()
+    {
+        PopulateShop();
+        SetActivePanel(shopPanel);
+    }
+
+    public void OnShopBackButtonPressed()
+    {
+        ShowMainMenu();
+    }
+
+    /// <summary>
+    /// Rebuilds every row from saved state. Called on opening the shop and again after any purchase
+    /// or equip, so one code path decides how a row looks and the list can't get out of step with
+    /// what's actually saved.
+    /// </summary>
+    private void PopulateShop()
+    {
+        for (int i = 0; i < skinEntries.Count; i++)
+        {
+            SkinEntryUI entry = skinEntries[i];
+            if (entry == null) continue;
+
+            // More rows than skins - hide the spares rather than leaving empty ones on screen.
+            if (i >= allSkins.Count) { entry.gameObject.SetActive(false); continue; }
+
+            SkinDefinition skin = allSkins[i];
+            entry.Setup(skin, () => OnSkinPressed(skin));
+        }
+
+        RefreshCoinBalance();
+    }
+
+    /// <summary>One button per row, and what it does depends on whether the skin is owned yet.</summary>
+    private void OnSkinPressed(SkinDefinition skin)
+    {
+        if (skin == null) return;
+
+        if (SkinShop.IsOwned(skin)) SkinShop.TryEquip(skin);
+        else if (SkinShop.TryPurchase(skin)) SkinShop.TryEquip(skin); // wear it straight away
+
+        PopulateShop();
+    }
+
+    private void RefreshCoinBalance()
+    {
+        if (coinBalanceText != null)
+            coinBalanceText.text = SkinShop.GetCoins().ToString();
     }
 
     // ---------------- MAIN MENU ----------------
@@ -191,8 +257,11 @@ public class MainMenuManager : MonoBehaviour
         highScorePanel.SetActive(panelToShow == highScorePanel);
         exitConfirmPanel.SetActive(panelToShow == exitConfirmPanel);
 
-        // Null-checked because existing scenes won't have this panel wired up yet.
+        // Null-checked because existing scenes won't have these panels wired up yet.
         if (achievementsPanel != null)
             achievementsPanel.SetActive(panelToShow == achievementsPanel);
+
+        if (shopPanel != null)
+            shopPanel.SetActive(panelToShow == shopPanel);
     }
 }

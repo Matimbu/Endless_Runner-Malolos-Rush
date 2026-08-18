@@ -46,7 +46,10 @@ public class GameManager : MonoBehaviour
     [SerializeField] private float bonusPointsPerSecond = 5f;
 
     private const string HIGH_SCORE_KEY = "HighScore";
-    private const string TOTAL_COINS_KEY = "TotalCoins";
+
+    /// <summary>Coins banked across all runs. Public because SkinShop spends from this same bank -
+    /// one key shared deliberately, so a shop balance can never drift from what was actually earned.</summary>
+    public const string TOTAL_COINS_KEY = "TotalCoins";
 
     private bool isGameOver = false;
     private bool isPaused = false;
