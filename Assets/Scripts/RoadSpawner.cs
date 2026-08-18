@@ -231,6 +231,13 @@ public class RoadSpawner : MonoBehaviour
     [SerializeField] private float vehicleSpeedRampPer100Units = 0.3f;
     [SerializeField] private float maxVehicleSpeedMultiplier = 1.8f;
 
+    [Header("Corner Turns")]
+    [Tooltip("Clear road the player gets immediately after a corner turn, before anything spawns " +
+             "again. Coming out of a turn the camera is still swinging and the player has to re-read " +
+             "a road they have never seen, so they need at least the normal Spawn Ahead Distance of " +
+             "warning - otherwise an obstacle can be on top of them within a fraction of a second.")]
+    [SerializeField] private float clearRunwayAfterTurn = 60f;
+
     [Header("No-Spawn Zones")]
     [Tooltip("Layer used by NoSpawnZone volumes. Any lane+row slot inside one is left empty, so " +
              "stretches where the painted lanes don't run straight (the flyover ramp split, a " +
@@ -299,7 +306,18 @@ public class RoadSpawner : MonoBehaviour
     public void NotifyDirectionChanged()
     {
         if (playerController == null) return;
-        nextSpawnDistance = playerController.SegmentDistance + MinRowSpacing;
+
+        // Hold off spawning until the player has had a full runway to read the new road. Using
+        // MinRowSpacing here meant the first row landed 15 units out - a quarter of the warning a
+        // row normally gives - so a turn could put an obstacle in the player's face before the
+        // camera had even finished swinging round.
+        nextSpawnDistance = playerController.SegmentDistance + clearRunwayAfterTurn;
+
+        // Anything already sitting in that runway came from the leg we just left. Near the corner
+        // the two legs are close enough that an old row can end up straddling the new path, so
+        // clear the window rather than trusting it to be empty.
+        ClearSpawnedWithinRunway();
+
         // lastPowerUpSegmentDistance was measured against the OLD segment's distance - left alone, it would
         // permanently block power-ups after the segment cursor resets near 0. Clear the spacing
         // gate instead so it's re-earned fresh from the new segment.
@@ -316,6 +334,41 @@ public class RoadSpawner : MonoBehaviour
         }
 
         DespawnBehindPlayer();
+    }
+
+    /// <summary>
+    /// Returns anything sitting in the post-turn runway to the pool, so the player comes out of a
+    /// corner onto genuinely clear road. Only touches what is ahead of them on the new path - things
+    /// behind or off to the side are left to the normal despawn.
+    /// </summary>
+    private void ClearSpawnedWithinRunway()
+    {
+        Vector3 forward = playerController.ForwardDirection;
+        Vector3 playerPos = player.position;
+        int examined = activeObjects.Count, cleared = 0;
+
+        for (int i = activeObjects.Count - 1; i >= 0; i--)
+        {
+            var obj = activeObjects[i];
+            Vector3 offset = obj.transform.position - playerPos;
+
+            // Reach slightly behind the player too. At the instant of a turn an object can be sitting
+            // right on top of them - which is the most unfair hit of all, since it was never on the
+            // road they were looking at - and a strict "ahead only" test skips it by a hair.
+            float ahead = Vector3.Dot(offset, forward);
+            if (ahead < -6f || ahead > clearRunwayAfterTurn) continue;
+
+            // Far enough off to the side that it isn't on the road anyway - leave it be.
+            float lateral = Mathf.Abs(Vector3.Dot(offset, playerController.RightDirection));
+            if (lateral > 8f) continue;
+
+            activeObjects.RemoveAt(i);
+            ReturnToPool(obj);
+            cleared++;
+        }
+
+        if (showDebugInfo)
+            Debug.Log($"[RoadSpawner] Corner runway: examined {examined} tracked objects, cleared {cleared}.");
     }
 
     private void SpawnRow(float segmentDist)
