@@ -218,6 +218,27 @@ Button artwork should **not** contain baked-in text, so the same asset can be re
 
 ---
 
+## 📐 3D Asset Specifications
+
+Roads, vehicles, obstacles, and landmark environments have **hard measurements the gameplay code depends on**. Assets that ignore them look fine on their own but break in play — the player falls through the road, gets hit while dodging correctly, or vehicles drive sideways.
+
+**→ [`docs/ART_ASSET_SPECS.md`](docs/ART_ASSET_SPECS.md)**
+
+The essentials:
+
+| Constraint | Value |
+|---|---|
+| Scale | 1 Unity unit ≈ 1 metre — model at real-world scale |
+| Minimum drivable road width | **6 units** of clear asphalt |
+| Road segment tiling step | 30 units |
+| Maximum vehicle width | **~2.0 units** at current lane spacing |
+| Maximum jump-over obstacle height | 1.0 unit |
+| Road collision | MeshCollider **with its Mesh field assigned**, applied to the prefab |
+
+> ⚠️ The road-collider point has already caused a bug: a MeshCollider with an empty Mesh field gives a prefab **no collision at all**, and the player sinks straight through any fresh copy.
+
+---
+
 ## ⚠️ Git Workflow
 
 Unity scene files (`.unity`) and prefabs can be difficult to merge if multiple people edit them simultaneously.
