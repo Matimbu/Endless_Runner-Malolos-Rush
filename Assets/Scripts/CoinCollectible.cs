@@ -123,6 +123,8 @@ public class CoinCollectible : MonoBehaviour
             GameManager.Instance.AddCoins(totalValue);
         }
 
+        AudioManager.Play(AudioManager.Sfx.Coin);
+
         // Return to RoadSpawner's pool (the system that actually spawned this coin),
         // so it can be reused later (mobile performance) instead of destroyed.
         collected = false; // reset for next reuse

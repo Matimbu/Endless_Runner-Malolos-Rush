@@ -26,7 +26,10 @@ public class MainMenuManager : MonoBehaviour
     [SerializeField] private GameObject exitConfirmPanel;
 
     [Header("Settings UI")]
+    [Tooltip("Music volume.")]
     [SerializeField] private Slider volumeSlider;
+    [Tooltip("Sound effects volume - jumps, coins, crashes, clicks.")]
+    [SerializeField] private Slider sfxVolumeSlider;
     [SerializeField] private Toggle muteToggle;
 
     [Header("High Score UI")]
@@ -67,6 +70,8 @@ public class MainMenuManager : MonoBehaviour
         LoadSavedSettings();
         RefreshCoinBalance();
         ShowMainMenu();
+
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayMenuMusic();
     }
 
     // ---------------- SHOP ----------------
@@ -139,43 +144,37 @@ public class MainMenuManager : MonoBehaviour
         SetActivePanel(settingsPanel);
     }
 
+    // Sliders now show what AudioManager actually loaded, rather than reading PlayerPrefs
+    // separately - two places reading the same keys is how they drift apart.
     private void LoadSavedSettings()
     {
-        float savedVolume = PlayerPrefs.GetFloat(VOLUME_KEY, 1f);
-        bool savedMute = PlayerPrefs.GetInt(MUTE_KEY, 0) == 1;
+        var audio = AudioManager.Instance;
 
-        if (volumeSlider != null)
-            volumeSlider.value = savedVolume;
+        float music = audio != null ? audio.MusicVolume : PlayerPrefs.GetFloat(VOLUME_KEY, 1f);
+        float sfx = audio != null ? audio.SfxVolume : 1f;
+        bool muted = audio != null ? audio.IsMuted : PlayerPrefs.GetInt(MUTE_KEY, 0) == 1;
 
-        if (muteToggle != null)
-            muteToggle.isOn = savedMute;
-
-        ApplyAudioSettings(savedVolume, savedMute);
+        if (volumeSlider != null) volumeSlider.value = music;
+        if (sfxVolumeSlider != null) sfxVolumeSlider.value = sfx;
+        if (muteToggle != null) muteToggle.isOn = muted;
     }
 
-    // Call this from the Slider's OnValueChanged and Toggle's OnValueChanged in the Inspector
+    /// <summary>Hook to both sliders' and the toggle's OnValueChanged. Previews live, doesn't save.</summary>
     public void OnVolumeOrMuteChanged()
     {
-        float volume = volumeSlider != null ? volumeSlider.value : 1f;
-        bool isMuted = muteToggle != null && muteToggle.isOn;
+        if (AudioManager.Instance == null) return;
 
-        ApplyAudioSettings(volume, isMuted);
-    }
-
-    private void ApplyAudioSettings(float volume, bool isMuted)
-    {
-        AudioListener.volume = isMuted ? 0f : volume;
+        AudioManager.Instance.SetVolumes(
+            volumeSlider != null ? volumeSlider.value : 1f,
+            sfxVolumeSlider != null ? sfxVolumeSlider.value : 1f,
+            muteToggle != null && muteToggle.isOn);
     }
 
     // "Save and Return to Main Menu"
     public void OnSettingsSaveButtonPressed()
     {
-        float volume = volumeSlider != null ? volumeSlider.value : 1f;
-        bool isMuted = muteToggle != null && muteToggle.isOn;
-
-        PlayerPrefs.SetFloat(VOLUME_KEY, volume);
-        PlayerPrefs.SetInt(MUTE_KEY, isMuted ? 1 : 0);
-        PlayerPrefs.Save();
+        OnVolumeOrMuteChanged();          // make sure the manager has the latest slider values
+        if (AudioManager.Instance != null) AudioManager.Instance.SaveSettings();
 
         ShowMainMenu();
     }

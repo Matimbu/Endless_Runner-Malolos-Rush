@@ -376,6 +376,7 @@ public class PlayerController : MonoBehaviour
     {
         if (!isGrounded || isSliding) return;
         verticalVelocity = jumpForce;
+        AudioManager.Play(AudioManager.Sfx.Jump);
     }
 
     // ---------------- SLIDE ----------------
@@ -385,6 +386,7 @@ public class PlayerController : MonoBehaviour
 
         isSliding = true;
         slideTimer = slideDuration;
+        AudioManager.Play(AudioManager.Sfx.Slide);
 
         controller.height = slideHeight;
         controller.center = new Vector3(0f, slideHeight / 2f, 0f);
@@ -509,6 +511,8 @@ public class PlayerController : MonoBehaviour
 
         isGameOver = true;
         currentForwardSpeed = 0f;
+
+        AudioManager.Play(AudioManager.Sfx.Crash);
 
         int finalScore = Mathf.RoundToInt(totalDistanceTraveled);
 

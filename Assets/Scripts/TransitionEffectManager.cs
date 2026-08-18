@@ -37,6 +37,8 @@ public class TransitionEffectManager : MonoBehaviour
     /// <summary>Call when a ZoneTransitionTrigger fires. worldPosition is where the puff spawns (e.g. the trigger's position).</summary>
     public void PlayTransition(Vector3 worldPosition)
     {
+        AudioManager.Play(AudioManager.Sfx.ZoneTransition);
+
         if (smokePuff != null)
         {
             smokePuff.transform.position = worldPosition;
