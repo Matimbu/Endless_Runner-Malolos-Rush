@@ -39,6 +39,23 @@ public class PathTurnTrigger : MonoBehaviour
         if (col != null) col.isTrigger = true;
     }
 
+    /// <summary>
+    /// The exact point the new leg's centre line starts from: the middle of this volume's leading
+    /// edge, i.e. where the road actually bends. The player crosses somewhere inside the volume
+    /// depending on speed and frame timing, so their own position can't be used for this - see
+    /// PlayerController.TurnAtCorner.
+    /// </summary>
+    private Vector3 GetCornerPoint()
+    {
+        if (GetComponent<Collider>() is BoxCollider box)
+        {
+            Vector3 centre = transform.TransformPoint(box.center);
+            float halfDepth = box.size.z * 0.5f * Mathf.Abs(transform.lossyScale.z);
+            return centre - transform.forward * halfDepth;
+        }
+        return transform.position;
+    }
+
     private void OnEnable()
     {
         hasFired = false;
@@ -55,7 +72,7 @@ public class PathTurnTrigger : MonoBehaviour
         if (playerController == null) return;
 
         hasFired = true;
-        playerController.TurnAtCorner(turnAngle);
+        playerController.TurnAtCorner(turnAngle, GetCornerPoint());
 
         // Reuse the same placeholder flash/smoke as ZoneTransitionTrigger to mask the snap.
         if (TransitionEffectManager.Instance != null)
