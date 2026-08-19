@@ -81,6 +81,11 @@ public class AudioManager : MonoBehaviour
             return;
         }
         Instance = this;
+
+        // DontDestroyOnLoad only accepts root objects - on a child it logs a warning and does
+        // nothing, so the manager would quietly fail to survive a scene load. Detaching first means
+        // it works no matter where someone parents it in the hierarchy.
+        if (transform.parent != null) transform.SetParent(null, true);
         DontDestroyOnLoad(gameObject);
 
         if (musicSource == null)
