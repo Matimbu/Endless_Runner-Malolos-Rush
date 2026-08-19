@@ -45,40 +45,56 @@ public class TransitionEffectManager : MonoBehaviour
             smokePuff.Play(true);
         }
 
-        if (flashRoutine != null) StopCoroutine(flashRoutine);
-        flashRoutine = StartCoroutine(FlashRoutine());
+        PlayFlash(flashColor, flashMaxAlpha, flashInDuration, flashHoldDuration, flashOutDuration);
     }
 
-    private IEnumerator FlashRoutine()
+    /// <summary>
+    /// Flash the screen any colour - the zone transition uses it, and so does the crash. Reuses the
+    /// one full-screen Image rather than each effect owning its own, so they can't ever stack up.
+    /// </summary>
+    public void PlayFlash(Color color, float maxAlpha, float inDuration, float holdDuration, float outDuration)
     {
-        if (screenFlash == null) yield break;
+        if (screenFlash == null) return;
 
+        if (flashRoutine != null) StopCoroutine(flashRoutine);
+        flashRoutine = StartCoroutine(FlashRoutine(color, maxAlpha, inDuration, holdDuration, outDuration));
+    }
+
+    // Unscaled time throughout, so the crash flash still runs after Game Over sets timeScale to 0 -
+    // scaled time would freeze it mid-fade and leave the screen tinted.
+    private IEnumerator FlashRoutine(Color color, float maxAlpha, float inDuration,
+                                     float holdDuration, float outDuration)
+    {
         float t = 0f;
-        while (t < flashInDuration)
+        while (t < inDuration)
         {
-            t += Time.deltaTime;
-            SetFlashAlpha(Mathf.Lerp(0f, flashMaxAlpha, t / flashInDuration));
+            t += Time.unscaledDeltaTime;
+            SetFlash(color, Mathf.Lerp(0f, maxAlpha, t / inDuration));
             yield return null;
         }
-        SetFlashAlpha(flashMaxAlpha);
+        SetFlash(color, maxAlpha);
 
-        yield return new WaitForSeconds(flashHoldDuration);
+        float held = 0f;
+        while (held < holdDuration)
+        {
+            held += Time.unscaledDeltaTime;
+            yield return null;
+        }
 
         t = 0f;
-        while (t < flashOutDuration)
+        while (t < outDuration)
         {
-            t += Time.deltaTime;
-            SetFlashAlpha(Mathf.Lerp(flashMaxAlpha, 0f, t / flashOutDuration));
+            t += Time.unscaledDeltaTime;
+            SetFlash(color, Mathf.Lerp(maxAlpha, 0f, t / outDuration));
             yield return null;
         }
-        SetFlashAlpha(0f);
+        SetFlash(color, 0f);
         flashRoutine = null;
     }
 
-    private void SetFlashAlpha(float alpha)
+    private void SetFlash(Color color, float alpha)
     {
-        Color c = flashColor;
-        c.a = alpha;
-        screenFlash.color = c;
+        color.a = alpha;
+        screenFlash.color = color;
     }
 }

@@ -102,6 +102,8 @@ public class PlayerController : MonoBehaviour
     /// so the player can see that hit was survived ("one more chance"), without changing invincibility itself.</summary>
     public void PlayHitFeedback()
     {
+        JuiceManager.PlaySurvivedHit();
+
         if (flickerRoutine != null) StopCoroutine(flickerRoutine);
         flickerRoutine = StartCoroutine(FlickerRoutine());
     }
@@ -513,6 +515,7 @@ public class PlayerController : MonoBehaviour
         currentForwardSpeed = 0f;
 
         AudioManager.Play(AudioManager.Sfx.Crash);
+        JuiceManager.PlayCrash();
 
         int finalScore = Mathf.RoundToInt(totalDistanceTraveled);
 

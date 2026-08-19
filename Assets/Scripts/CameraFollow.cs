@@ -43,6 +43,26 @@ public class CameraFollow : MonoBehaviour
 
     public void ClearFocus() => focusTarget = null;
 
+    // ---------------- SHAKE ----------------
+    private float shakeTimeLeft;
+    private float shakeDuration;
+    private float shakeMagnitude;
+
+    /// <summary>
+    /// Knock the camera about briefly - used on a crash. Lives here rather than in its own component
+    /// because CameraFollow writes transform.position in LateUpdate; a separate shake component would
+    /// have to fight it for ordering, whereas applying the offset at the end of this method can't lose.
+    /// </summary>
+    public void AddShake(float duration, float magnitude)
+    {
+        // Don't let a weaker shake cut short a stronger one already running.
+        if (shakeTimeLeft > 0f && magnitude < shakeMagnitude) return;
+
+        shakeDuration = duration;
+        shakeTimeLeft = duration;
+        shakeMagnitude = magnitude;
+    }
+
     private void Start()
     {
         if (player != null) playerController = player.GetComponent<PlayerController>();
@@ -86,5 +106,27 @@ public class CameraFollow : MonoBehaviour
             desiredRotation,
             lookSmoothness * Time.deltaTime
         );
+
+        ApplyShake();
+    }
+
+    /// <summary>
+    /// Offsets the camera after it has been positioned, so the shake rides on top of the follow
+    /// rather than being smoothed away by it. Unscaled time throughout: a crash sets timeScale to 0,
+    /// which would otherwise freeze the shake on its first frame.
+    /// </summary>
+    private void ApplyShake()
+    {
+        if (shakeTimeLeft <= 0f) return;
+
+        shakeTimeLeft -= Time.unscaledDeltaTime;
+        if (shakeTimeLeft <= 0f) return;
+
+        // Falls off toward the end so it settles instead of stopping dead.
+        float strength = shakeMagnitude * (shakeTimeLeft / shakeDuration);
+        transform.position += new Vector3(
+            (UnityEngine.Random.value - 0.5f) * 2f * strength,
+            (UnityEngine.Random.value - 0.5f) * 2f * strength,
+            0f);
     }
 }

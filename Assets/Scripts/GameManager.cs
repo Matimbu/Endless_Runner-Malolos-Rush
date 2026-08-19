@@ -131,7 +131,49 @@ public class GameManager : MonoBehaviour
         coinsThisRun += amount;
 
         if (hudCoinText != null)
+        {
             hudCoinText.text = "Coins: " + coinsThisRun;
+            PunchCoinText();
+        }
+    }
+
+    [Header("Coin Counter Punch")]
+    [Tooltip("How much the coin counter scales up when a coin lands. 1 = no punch.")]
+    [SerializeField] private float coinPunchScale = 1.25f;
+    [SerializeField] private float coinPunchDuration = 0.18f;
+
+    private Coroutine coinPunchRoutine;
+
+    /// <summary>
+    /// Pops the coin counter so the number visibly reacts instead of silently ticking over. Restarts
+    /// rather than stacking, so a run of coins under the magnet reads as continuous pulsing.
+    /// </summary>
+    private void PunchCoinText()
+    {
+        if (coinPunchScale <= 1f || !isActiveAndEnabled) return;
+
+        if (coinPunchRoutine != null) StopCoroutine(coinPunchRoutine);
+        coinPunchRoutine = StartCoroutine(CoinPunchRoutine());
+    }
+
+    private System.Collections.IEnumerator CoinPunchRoutine()
+    {
+        Transform t = hudCoinText.transform;
+        Vector3 baseScale = Vector3.one;
+        float elapsed = 0f;
+
+        while (elapsed < coinPunchDuration)
+        {
+            elapsed += Time.unscaledDeltaTime; // survives the showcase's slow motion
+            float k = elapsed / coinPunchDuration;
+            // Out and back within the one duration.
+            float scale = Mathf.Lerp(coinPunchScale, 1f, k);
+            t.localScale = baseScale * scale;
+            yield return null;
+        }
+
+        t.localScale = baseScale;
+        coinPunchRoutine = null;
     }
 
     /// <summary>
