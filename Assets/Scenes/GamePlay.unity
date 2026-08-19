@@ -14035,12 +14035,10 @@ PrefabInstance:
       value: SM_MacArt Road with Cables
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1094666842}
     - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1094666841}
@@ -14053,11 +14051,6 @@ Transform:
 --- !u!1 &1094666839 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
-  m_PrefabInstance: {fileID: 1094666837}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &1094666840 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
   m_PrefabInstance: {fileID: 1094666837}
   m_PrefabAsset: {fileID: 0}
 --- !u!64 &1094666841
@@ -14082,28 +14075,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
---- !u!64 &1094666842
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1094666840}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1001 &1100984743
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17319,7 +17290,7 @@ Transform:
   m_GameObject: {fileID: 1539334838}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.05555556, z: 0.40000004}
+  m_LocalPosition: {x: -0.199, y: -0.05555556, z: 0.40000004}
   m_LocalScale: {x: 0.041666668, y: 0.05555556, z: 0.033333335}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -19029,32 +19000,32 @@ MonoBehaviour:
     environmentRoot: {fileID: 0}
     testStartAnchor: {fileID: 717881944}
   - zoneName: Paseo del Congreso
-    startDistance: 800
+    startDistance: 470
     profile: {fileID: 11400000, guid: f2dfe31e217212543a503bbfc4d306cd, type: 2}
     environmentRoot: {fileID: 27990997}
     testStartAnchor: {fileID: 713550081}
   - zoneName: Barasoain Church / First Philippine Republic Zone
-    startDistance: 1200
+    startDistance: 505
     profile: {fileID: 0}
     environmentRoot: {fileID: 0}
     testStartAnchor: {fileID: 0}
   - zoneName: Casa Real Shrine
-    startDistance: 1600
+    startDistance: 620
     profile: {fileID: 0}
     environmentRoot: {fileID: 0}
     testStartAnchor: {fileID: 0}
   - zoneName: Malolos Cathedral
-    startDistance: 2000
+    startDistance: 700
     profile: {fileID: 0}
     environmentRoot: {fileID: 0}
     testStartAnchor: {fileID: 0}
   - zoneName: Bahay Paaralan ng Kababaihan ng Malolos
-    startDistance: 2400
+    startDistance: 900
     profile: {fileID: 0}
     environmentRoot: {fileID: 0}
     testStartAnchor: {fileID: 0}
   - zoneName: Outer Road Transition
-    startDistance: 2800
+    startDistance: 1160
     profile: {fileID: 0}
     environmentRoot: {fileID: 0}
     testStartAnchor: {fileID: 0}
