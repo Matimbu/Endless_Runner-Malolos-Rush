@@ -8828,12 +8828,10 @@ PrefabInstance:
       value: SM_MacArt Road with Cables
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 978273156}
     - targetCorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 978273155}
@@ -8846,11 +8844,6 @@ Transform:
 --- !u!1 &978273153 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8116815650312339992, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
-  m_PrefabInstance: {fileID: 978273151}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &978273154 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8903017604053035610, guid: 94c1834a2984e34419b53912e3328b9c, type: 3}
   m_PrefabInstance: {fileID: 978273151}
   m_PrefabAsset: {fileID: 0}
 --- !u!64 &978273155
@@ -8875,28 +8868,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -4293576660251104675, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
---- !u!64 &978273156
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 978273154}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 1961291049675484586, guid: 866bdfbf11bbfbf47aed807cc4db79bc, type: 3}
 --- !u!1001 &982935616
 PrefabInstance:
   m_ObjectHideFlags: 0
