@@ -1178,7 +1178,7 @@ MonoBehaviour:
   - 4
   - 0.1
   coinBalanceText: {fileID: 351150225}
-  gameplaySceneName: Gameplay
+  gameplaySceneName: GamePlay
 --- !u!4 &71398747
 Transform:
   m_ObjectHideFlags: 0
