@@ -43,6 +43,11 @@ public class MainMenuManager : MonoBehaviour
              "duplicate the row object directly in the scene (Ctrl+D) rather than making a prefab.")]
     [SerializeField] private List<AchievementEntryUI> achievementEntries = new();
 
+    [Header("Tutorial")]
+    [Tooltip("Static how-to-play panel. Content is authored in the scene rather than driven from " +
+             "here - it never changes at runtime.")]
+    [SerializeField] private GameObject tutorialPanel;
+
     [Header("Shop")]
     [SerializeField] private GameObject shopPanel;
     [Tooltip("Every skin in the game, in the order they should appear in the shop.")]
@@ -72,6 +77,17 @@ public class MainMenuManager : MonoBehaviour
         ShowMainMenu();
 
         if (AudioManager.Instance != null) AudioManager.Instance.PlayMenuMusic();
+    }
+
+    // ---------------- TUTORIAL ----------------
+    public void OnTutorialButtonPressed()
+    {
+        SetActivePanel(tutorialPanel);
+    }
+
+    public void OnTutorialBackButtonPressed()
+    {
+        ShowMainMenu();
     }
 
     // ---------------- SHOP ----------------
@@ -262,5 +278,8 @@ public class MainMenuManager : MonoBehaviour
 
         if (shopPanel != null)
             shopPanel.SetActive(panelToShow == shopPanel);
+
+        if (tutorialPanel != null)
+            tutorialPanel.SetActive(panelToShow == tutorialPanel);
     }
 }
