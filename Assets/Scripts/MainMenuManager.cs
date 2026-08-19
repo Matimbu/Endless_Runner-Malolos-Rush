@@ -57,6 +57,22 @@ public class MainMenuManager : MonoBehaviour
              "Spare rows are hidden automatically.")]
     [SerializeField] private List<SkinEntryUI> skinEntries = new();
 
+    [Header("Power-Up Upgrades")]
+    [Tooltip("The power-ups offered for upgrade, in shop order. Ambulance can be listed - it shows " +
+             "as INSTANT and can't be bought, since its effect has no duration to extend.")]
+    [SerializeField]
+    private List<PowerUpType> upgradeablePowerUps = new()
+    {
+        PowerUpType.CoinMagnet, PowerUpType.CobraEnergyDrink,
+        PowerUpType.Motorcycle, PowerUpType.CrowdEvasion, PowerUpType.Ambulance,
+    };
+    [Tooltip("One pre-placed PowerUpEntryUI row per entry above, same order. Spares are hidden.")]
+    [SerializeField] private List<PowerUpEntryUI> powerUpEntries = new();
+    [Tooltip("Base durations, read from the GamePlay scene's PowerUpManager. Kept here because the " +
+             "menu has no PowerUpManager to ask - keep in step if those are retuned.")]
+    [SerializeField]
+    private List<float> powerUpBaseDurations = new() { 6f, 6f, 5f, 4f, 0.1f };
+
     [Header("Coins")]
     [Tooltip("Coin balance shown in the corner of the menu - the coins banked across all runs, " +
              "which is what the shop spends.")]
@@ -121,7 +137,34 @@ public class MainMenuManager : MonoBehaviour
             entry.Setup(skin, () => OnSkinPressed(skin));
         }
 
+        PopulatePowerUpUpgrades();
         RefreshCoinBalance();
+    }
+
+    /// <summary>
+    /// Power-up upgrade rows, rebuilt from saved state the same way the skin rows are - one code
+    /// path decides how a row looks, so the list can't drift from what's actually saved.
+    /// </summary>
+    private void PopulatePowerUpUpgrades()
+    {
+        for (int i = 0; i < powerUpEntries.Count; i++)
+        {
+            PowerUpEntryUI entry = powerUpEntries[i];
+            if (entry == null) continue;
+
+            if (i >= upgradeablePowerUps.Count) { entry.gameObject.SetActive(false); continue; }
+            entry.gameObject.SetActive(true);
+
+            PowerUpType type = upgradeablePowerUps[i];
+            float baseDuration = i < powerUpBaseDurations.Count ? powerUpBaseDurations[i] : 5f;
+            entry.Setup(type, baseDuration, () => OnPowerUpUpgradePressed(type));
+        }
+    }
+
+    private void OnPowerUpUpgradePressed(PowerUpType type)
+    {
+        PowerUpUpgrades.TryUpgrade(type);
+        PopulateShop();
     }
 
     /// <summary>One button per row, and what it does depends on whether the skin is owned yet.</summary>

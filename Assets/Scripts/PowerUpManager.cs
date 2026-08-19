@@ -113,6 +113,17 @@ public class PowerUpManager : MonoBehaviour
 
     private float GetDurationFor(PowerUpType type)
     {
+        float baseDuration = GetBaseDurationFor(type);
+
+        // Shop upgrades extend duration, applied here so the upgraded value can never disagree with
+        // the one actually used. At level 1 the multiplier is exactly 1, so an un-upgraded game runs
+        // identically to before upgrades existed.
+        return baseDuration * PowerUpUpgrades.GetDurationMultiplier(type);
+    }
+
+    /// <summary>Duration before any shop upgrade - the value tuned in the Inspector.</summary>
+    public float GetBaseDurationFor(PowerUpType type)
+    {
         switch (type)
         {
             case PowerUpType.CobraEnergyDrink: return cobraDuration;
