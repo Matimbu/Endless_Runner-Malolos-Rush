@@ -44,9 +44,8 @@ public class MainMenuManager : MonoBehaviour
     [SerializeField] private List<AchievementEntryUI> achievementEntries = new();
 
     [Header("Performance")]
-    [Tooltip("Button that flips between 30 and 60 FPS. Its label is rewritten to show the current setting.")]
-    [SerializeField] private Button frameRateButton;
-    [SerializeField] private TMP_Text frameRateLabel;
+    [Tooltip("On = 60 FPS, off = 30 FPS. Same style as the mute toggle.")]
+    [SerializeField] private Toggle frameRateToggle;
 
     [Header("Tutorial")]
     [Tooltip("Static how-to-play panel. Content is authored in the scene rather than driven from " +
@@ -227,18 +226,31 @@ public class MainMenuManager : MonoBehaviour
 
     // ---------------- FRAME RATE ----------------
 
-    /// <summary>Wire to the frame rate button's OnClick. Flips 30 / 60 and applies immediately.</summary>
-    public void OnFrameRateButtonPressed()
+    /// <summary>
+    /// Wire to the frame rate toggle's OnValueChanged. Applies straight away so the change can be
+    /// felt while still in the menu - it does not close the panel, only Save does that.
+    /// </summary>
+    public void OnFrameRateToggleChanged()
     {
-        DisplaySettings.Toggle();
-        RefreshFrameRateLabel();
+        if (syncingSettings || frameRateToggle == null) return;
+
+        DisplaySettings.SetTargetFrameRate(
+            frameRateToggle.isOn ? DisplaySettings.Fps60 : DisplaySettings.Fps30);
     }
 
     private void RefreshFrameRateLabel()
     {
-        if (frameRateLabel != null)
-            frameRateLabel.text = DisplaySettings.TargetFrameRate + " FPS";
+        if (frameRateToggle == null) return;
+
+        // Guarded so writing the saved value into the toggle doesn't come straight back as if the
+        // player had flipped it.
+        syncingSettings = true;
+        frameRateToggle.isOn = DisplaySettings.Is60;
+        syncingSettings = false;
     }
+
+    // True while settings controls are being populated from saved values rather than by the player.
+    private bool syncingSettings;
 
     /// <summary>Hook to both sliders' and the toggle's OnValueChanged. Previews live, doesn't save.</summary>
     public void OnVolumeOrMuteChanged()
