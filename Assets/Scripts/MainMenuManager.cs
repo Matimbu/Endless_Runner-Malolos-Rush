@@ -43,6 +43,11 @@ public class MainMenuManager : MonoBehaviour
              "duplicate the row object directly in the scene (Ctrl+D) rather than making a prefab.")]
     [SerializeField] private List<AchievementEntryUI> achievementEntries = new();
 
+    [Header("Performance")]
+    [Tooltip("Button that flips between 30 and 60 FPS. Its label is rewritten to show the current setting.")]
+    [SerializeField] private Button frameRateButton;
+    [SerializeField] private TMP_Text frameRateLabel;
+
     [Header("Tutorial")]
     [Tooltip("Static how-to-play panel. Content is authored in the scene rather than driven from " +
              "here - it never changes at runtime.")]
@@ -216,6 +221,23 @@ public class MainMenuManager : MonoBehaviour
         if (volumeSlider != null) volumeSlider.value = music;
         if (sfxVolumeSlider != null) sfxVolumeSlider.value = sfx;
         if (muteToggle != null) muteToggle.isOn = muted;
+
+        RefreshFrameRateLabel();
+    }
+
+    // ---------------- FRAME RATE ----------------
+
+    /// <summary>Wire to the frame rate button's OnClick. Flips 30 / 60 and applies immediately.</summary>
+    public void OnFrameRateButtonPressed()
+    {
+        DisplaySettings.Toggle();
+        RefreshFrameRateLabel();
+    }
+
+    private void RefreshFrameRateLabel()
+    {
+        if (frameRateLabel != null)
+            frameRateLabel.text = DisplaySettings.TargetFrameRate + " FPS";
     }
 
     /// <summary>Hook to both sliders' and the toggle's OnValueChanged. Previews live, doesn't save.</summary>
