@@ -107,3 +107,6 @@ InitTestScene*.unity*
 
 # Local Claude Code session notes - not project content
 /conversation_summary.txt
+
+# Burst debug info - regenerated every build, and the folder name says it
+/*_BurstDebugInformation_DoNotShip/
