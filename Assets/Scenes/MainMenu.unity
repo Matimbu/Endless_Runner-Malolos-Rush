@@ -1152,7 +1152,6 @@ MonoBehaviour:
   - {fileID: 219539682}
   - {fileID: 617978739}
   - {fileID: 479851617}
-  frameRateToggle: {fileID: 172085411}
   tutorialPanel: {fileID: 1375983753}
   shopPanel: {fileID: 434579473}
   allSkins:

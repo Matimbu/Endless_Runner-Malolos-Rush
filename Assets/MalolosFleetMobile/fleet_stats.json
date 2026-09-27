@@ -1,0 +1,260 @@
+[
+  {
+    "asset": "01_Silaya_EJeep",
+    "original_triangles": 458442,
+    "lods": [
+      {
+        "level": 0,
+        "triangles": 33641,
+        "vertices": 22980,
+        "materials": 2,
+        "dimensions_m": [
+          2.5850000381469727,
+          7.126999855041504,
+          3.122854232788086
+        ]
+      },
+      {
+        "level": 1,
+        "triangles": 20968,
+        "vertices": 15566,
+        "materials": 2,
+        "dimensions_m": [
+          2.5850000381469727,
+          7.126999855041504,
+          3.120452880859375
+        ]
+      },
+      {
+        "level": 2,
+        "triangles": 13317,
+        "vertices": 9189,
+        "materials": 2,
+        "dimensions_m": [
+          2.557746410369873,
+          7.103976726531982,
+          3.1213600635528564
+        ]
+      }
+    ],
+    "texture_size": 128,
+    "material_slots": 2,
+    "mobile_tested": false,
+    "right_passenger_door": true,
+    "passenger_side": "-X (front -Y, up +Z)"
+  },
+  {
+    "asset": "02_Kalaya_White",
+    "original_triangles": 373223,
+    "lods": [
+      {
+        "level": 0,
+        "triangles": 35189,
+        "vertices": 23577,
+        "materials": 2,
+        "dimensions_m": [
+          2.6050000190734863,
+          7.226041793823242,
+          3.1539742946624756
+        ]
+      },
+      {
+        "level": 1,
+        "triangles": 20602,
+        "vertices": 14592,
+        "materials": 2,
+        "dimensions_m": [
+          2.6050000190734863,
+          7.226041793823242,
+          3.150763988494873
+        ]
+      },
+      {
+        "level": 2,
+        "triangles": 13712,
+        "vertices": 9026,
+        "materials": 2,
+        "dimensions_m": [
+          2.5913732051849365,
+          7.191577434539795,
+          3.148263454437256
+        ]
+      }
+    ],
+    "texture_size": 128,
+    "material_slots": 2,
+    "mobile_tested": false,
+    "right_passenger_door": true,
+    "passenger_side": "-X (front -Y, up +Z)"
+  },
+  {
+    "asset": "03_Kalaya_Blue",
+    "original_triangles": 258626,
+    "lods": [
+      {
+        "level": 0,
+        "triangles": 38885,
+        "vertices": 25228,
+        "materials": 2,
+        "dimensions_m": [
+          2.5160000324249268,
+          5.956500053405762,
+          3.1144089698791504
+        ]
+      },
+      {
+        "level": 1,
+        "triangles": 24318,
+        "vertices": 16581,
+        "materials": 2,
+        "dimensions_m": [
+          2.499077081680298,
+          5.950605869293213,
+          3.113487958908081
+        ]
+      },
+      {
+        "level": 2,
+        "triangles": 17375,
+        "vertices": 10919,
+        "materials": 2,
+        "dimensions_m": [
+          2.5160000324249268,
+          5.929499626159668,
+          3.1144089698791504
+        ]
+      }
+    ],
+    "texture_size": 128,
+    "material_slots": 2,
+    "mobile_tested": false,
+    "right_passenger_door": true,
+    "passenger_side": "-X (front -Y, up +Z)"
+  },
+  {
+    "asset": "04_Golden_Grace_Coach",
+    "original_triangles": 421709,
+    "lods": [
+      {
+        "level": 0,
+        "triangles": 44577,
+        "vertices": 27707,
+        "materials": 2,
+        "dimensions_m": [
+          3.257999897003174,
+          11.691197395324707,
+          3.52700138092041
+        ]
+      },
+      {
+        "level": 1,
+        "triangles": 26774,
+        "vertices": 17629,
+        "materials": 2,
+        "dimensions_m": [
+          3.257999897003174,
+          11.691197395324707,
+          3.5244054794311523
+        ]
+      },
+      {
+        "level": 2,
+        "triangles": 16992,
+        "vertices": 10308,
+        "materials": 2,
+        "dimensions_m": [
+          3.257999897003174,
+          11.682394981384277,
+          3.525777816772461
+        ]
+      }
+    ],
+    "texture_size": 128,
+    "material_slots": 2,
+    "mobile_tested": false
+  },
+  {
+    "asset": "05_Malolos_Karatig",
+    "original_triangles": 147467,
+    "lods": [
+      {
+        "level": 0,
+        "triangles": 23157,
+        "vertices": 13325,
+        "materials": 2,
+        "dimensions_m": [
+          2.15952205657959,
+          4.1529998779296875,
+          2.164346933364868
+        ]
+      },
+      {
+        "level": 1,
+        "triangles": 13030,
+        "vertices": 7679,
+        "materials": 2,
+        "dimensions_m": [
+          2.1375157833099365,
+          4.145641326904297,
+          2.1631522178649902
+        ]
+      },
+      {
+        "level": 2,
+        "triangles": 9553,
+        "vertices": 5488,
+        "materials": 2,
+        "dimensions_m": [
+          2.104504108428955,
+          4.132113456726074,
+          2.158442974090576
+        ]
+      }
+    ],
+    "texture_size": 128,
+    "material_slots": 2,
+    "mobile_tested": false
+  },
+  {
+    "asset": "Tricycle_Green_SideDoor",
+    "original_triangles": 266140,
+    "lods": [
+      {
+        "level": 0,
+        "triangles": 28711,
+        "vertices": 15634,
+        "materials": 2,
+        "dimensions_m": [
+          2.666714668273926,
+          2.9612319469451904,
+          2.4253323078155518
+        ]
+      },
+      {
+        "level": 1,
+        "triangles": 17387,
+        "vertices": 9884,
+        "materials": 2,
+        "dimensions_m": [
+          2.666714668273926,
+          2.9612319469451904,
+          2.4253323078155518
+        ]
+      },
+      {
+        "level": 2,
+        "triangles": 11720,
+        "vertices": 6332,
+        "materials": 2,
+        "dimensions_m": [
+          2.6547415256500244,
+          2.9612319469451904,
+          2.4251298904418945
+        ]
+      }
+    ],
+    "texture_size": 128,
+    "material_slots": 2,
+    "mobile_tested": false
+  }
+]
