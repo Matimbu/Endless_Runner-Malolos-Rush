@@ -216,6 +216,7 @@ Both are **development pre-releases**, not the finished game.
 | Flyover construction-zone remodel | Planned |
 | Saint Elizabeth church (Lucero St) | Planned — the seventh landmark; a reserved lot is already in place on the map |
 | Lucero and School Rd shops | Planned |
+| Town traffic (motorcycles, sedans, L300 van, multicab) | Planned — zones already use separate highway and town vehicle sets |
 | Database storage (SQLite) and Game Over records | Scheduled after the 3D work |
 | Final signed release build | Not started |
 

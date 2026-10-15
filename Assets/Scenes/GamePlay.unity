@@ -189863,27 +189863,27 @@ MonoBehaviour:
     testStartAnchor: {fileID: 713550081}
   - zoneName: Barasoain Church / First Philippine Republic Zone
     startDistance: 1042
-    profile: {fileID: 0}
+    profile: {fileID: 11400000, guid: 9f30b847f68e7d84bb9e6d267aab8bc8, type: 2}
     environmentRoot: {fileID: 0}
     testStartAnchor: {fileID: 1158601308}
   - zoneName: Casa Real Shrine
     startDistance: 1244
-    profile: {fileID: 0}
+    profile: {fileID: 11400000, guid: 9f30b847f68e7d84bb9e6d267aab8bc8, type: 2}
     environmentRoot: {fileID: 0}
     testStartAnchor: {fileID: 1101548002}
   - zoneName: Malolos Cathedral
     startDistance: 1354
-    profile: {fileID: 0}
+    profile: {fileID: 11400000, guid: 9f30b847f68e7d84bb9e6d267aab8bc8, type: 2}
     environmentRoot: {fileID: 0}
     testStartAnchor: {fileID: 417230023}
   - zoneName: Bahay Paaralan ng Kababaihan ng Malolos
     startDistance: 1534
-    profile: {fileID: 0}
+    profile: {fileID: 11400000, guid: 9f30b847f68e7d84bb9e6d267aab8bc8, type: 2}
     environmentRoot: {fileID: 0}
     testStartAnchor: {fileID: 229122155}
   - zoneName: Outer Road Transition
     startDistance: 1869
-    profile: {fileID: 0}
+    profile: {fileID: 11400000, guid: 9f30b847f68e7d84bb9e6d267aab8bc8, type: 2}
     environmentRoot: {fileID: 0}
     testStartAnchor: {fileID: 1491835175}
   useDistanceFallback: 1
