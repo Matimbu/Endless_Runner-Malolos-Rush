@@ -340,6 +340,7 @@ This is the most important section for the team. Each entry gives the symptom as
 - **Oncoming vehicles** can drive into showcase areas after spawning legally.
 - **A car waiting at a junction** blocks its lane just before the turn; if this feels unfair, waiting cars can pull onto the shoulder.
 - **Slide pose** — verified to play; a close visual review on device is still recommended.
-- **Content still to add:** Saint Elizabeth church (photos needed), shops along Lucero and School Rd, pedestrian and motorcycle obstacles.
+- **Content still to add:** Saint Elizabeth church on Lucero St (the seventh landmark; photos needed), shops along Lucero and School Rd, pedestrian obstacles.
+- **Town traffic models:** each zone now has its own vehicle set — the highway keeps buses and trucks; the town streets use jeepneys, tricycles and Karatigs only. Still needed for the town streets: motorcycles with riders, sedans, an L300-style van, a multicab, more tricycle variants, and oncoming versions of the tricycle and Karatig. Avoid vehicles that do not represent Malolos (large SUVs such as the Fortuner, luxury or foreign-style vehicles). See `VISUAL_REFERENCE.md`, Section 6.
 - **Technical requirements from the capstone paper** (SQLite storage, Game Over fields) are scheduled after the 3D work.
 - **Release build:** a proper signing keystore is needed before any Play Store upload.

@@ -126,7 +126,35 @@ Vehicles driving away from the runner stop before a corner and queue, with brake
 
 ---
 
-## 6. Checklist for a new asset
+## 6. Vehicles: what represents Malolos
+
+Traffic must look like Malolos, not like a generic city. Each zone now has its own vehicle set (set in `Assets/ZoneProfiles/`):
+
+| Zone | Real traffic | In the game now |
+|---|---|---|
+| **MacArthur Highway** (SKI College, Robinzons, flyover) | Buses, jeepneys, trucks, everything | Full mix: buses, e-jeeps, jeepneys, Karatig, tricycles, container hauler |
+| **Town streets** (Paseo del Congreso, the old town, Lucero St, School Rd) | Tricycles, motorcycles, sedans, L300 vans, Karatigs, jeepneys — **no buses** | E-jeeps and jeepneys oncoming; mostly tricycles, then Karatigs and the odd jeepney |
+
+### Note for the next 3D models
+
+**Needed** — vehicles that make the town streets feel like Malolos:
+- **Motorcycles** (with riders) as moving traffic — the most common vehicle on Malolos side streets
+- **Sedans** — ordinary local cars, older and modest models
+- **L300-style van** (fictionalised name)
+- **Multicab**
+- **More tricycles** — different colors and sidecar styles
+- **Oncoming versions** of the tricycle and Karatig (currently they only drive away from the runner; this is a prefab setting, not new modelling)
+
+**Avoid** — vehicles that look cool but do not represent Malolos street life:
+- Large SUVs such as the Toyota Fortuner, luxury cars, sports cars
+- Foreign-style vehicles (yellow cabs, double-decker buses, American pickups)
+- Any real brand or logo — fictionalise names as with the existing fleet
+
+Rule of thumb: **if you would not see it on Lucero St or Paseo del Congreso on a normal day, it does not go in the town zones.**
+
+---
+
+## 7. Checklist for a new asset
 
 - [ ] Rounded silhouette from the running camera; no blocky or voxel look
 - [ ] Real-world scale; stands upright with the correct front in Unity
@@ -134,4 +162,5 @@ Vehicles driving away from the runner stop before a corner and queue, with brake
 - [ ] Recognizable real features kept (for landmarks: fence, gate, plaza, signage)
 - [ ] Brand names fictionalised
 - [ ] Measurements from `ART_ASSET_SPECS.md` respected (road width, vehicle width, obstacle height)
+- [ ] Vehicles: something you would actually see on Malolos streets (see Section 6)
 - [ ] Viewed in the `GamePlay` scene next to existing assets before committing

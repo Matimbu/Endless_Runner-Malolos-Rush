@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c95bdfe6fd9b1648a9ea6932a1e9107, type: 3}
+  m_Name: ZoneProfile_OldTown
+  m_EditorClassIdentifier: Assembly-CSharp::ZoneProfile
+  zoneLabel: Old town streets (Barasoain to Lucero / School Rd) - town traffic only
+  centerLaneObstacles: []
+  incomingLaneVehicles:
+  - prefab: {fileID: 8165804085248327616, guid: acad6b67a856eba48b6a870ce9c0e0bd, type: 3}
+    category: 1
+    allowedLane: 0
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 8
+    heightOffset: 0
+  - prefab: {fileID: 5783606012613997781, guid: 7eab75495c091d145b6fa93580014e8a, type: 3}
+    category: 1
+    allowedLane: 0
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 8
+    heightOffset: 0
+  - prefab: {fileID: 6022288184272334564, guid: 7b9606a9164509b4c8bb53680956cd48, type: 3}
+    category: 1
+    allowedLane: 0
+    weight: 0.6
+    minDistanceToUnlock: 0
+    baseSpeed: 8
+    heightOffset: 0
+  sameDirectionVehicles:
+  - prefab: {fileID: 8631208189964949404, guid: 8ecfbd32ec1bda04d93a0c5214dfca93, type: 3}
+    category: 1
+    allowedLane: 2
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 3418130367387604075, guid: fd0b1e10a4f226a45ad3ad3d4c933ca2, type: 3}
+    category: 1
+    allowedLane: 2
+    weight: 0.7
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 5727394455775757822, guid: 3dee44fffe465f5499179ac5f71a673b, type: 3}
+    category: 1
+    allowedLane: 2
+    weight: 0.35
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  coinItems: []
+  powerUpItems: []
+  obstaclePatterns: []
+  coinPatternWeights: []
+  overrideDifficulty: 0
+  baseObstacleRowChance: 0.18
+  obstacleRowChanceRampPer100Units: 0.03
+  maxObstacleRowChance: 0.28
+  clearRowChance: 0.12
+  coinPatternStartChance: 0.55
+  coinPatternChanceRampPer100Units: 0.008
+  maxCoinPatternStartChance: 0.75
+  powerUpChance: 0.05
+  powerUpChanceRampPer100Units: 0.004
+  maxPowerUpChance: 0.15
+  minPowerUpSpacing: 80
+  minRowSpacing: 15
+  maxRowSpacing: 25
+  vehicleSpeedRampPer100Units: 0.3
+  maxVehicleSpeedMultiplier: 1.8
