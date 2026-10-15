@@ -207,14 +207,15 @@ Both are **development pre-releases**, not the finished game.
 | Area | Status |
 |---|---|
 | Core gameplay (three lanes, jump, slide, guard chase) | Complete, being tuned |
-| Malolos route with real landmarks | Main route complete; some streets still to be dressed |
-| Landmark showcases | Complete |
+| Malolos route with real landmarks | Six landmarks in place; one still to be built (Saint Elizabeth church on Lucero St); some streets still to be dressed |
+| Landmark showcases | Working, needs improvement; showcase for the Saint Elizabeth church still to be added |
 | Coins, power-ups, relics | Complete, being balanced |
 | Traffic and obstacles | Complete, being tuned |
-| Menus, settings, shop, tutorial, audio | Complete; new UI designs drafted |
+| Menus, settings, shop, tutorial, audio | Working, needs improvement; new UI designs drafted for review |
 | Android build | Working; tested on Android 15 |
 | Flyover construction-zone remodel | Planned |
-| Saint Elizabeth church; Lucero and School Rd shops | Planned |
+| Saint Elizabeth church (Lucero St) | Planned — the seventh landmark; a reserved lot is already in place on the map |
+| Lucero and School Rd shops | Planned |
 | Database storage (SQLite) and Game Over records | Scheduled after the 3D work |
 | Final signed release build | Not started |
 

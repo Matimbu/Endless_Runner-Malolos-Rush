@@ -322,7 +322,10 @@ C# scripts merge easily and can be developed in parallel.
 | Flyover construction remodel | 🟡 Planned |
 | Distance-based difficulty | 🟡 Active development |
 | Power-up balancing | 🟡 Active development |
-| Remaining environment (Saint Elizabeth, Lucero and School Rd shops) | 🟡 Active development |
+| Landmark showcases | 🟡 Working, needs improvement |
+| Menus, settings, shop, tutorial, audio | 🟡 Working, needs improvement |
+| Saint Elizabeth church (Lucero St) — seventh landmark | 🟡 Planned |
+| Lucero and School Rd shops | 🟡 Planned |
 | SQLite storage / Game Over fields | ⚪ Scheduled after 3D work |
 
 > Status changes as development progresses. This README is a project overview, not a replacement for the team's detailed project planner.
