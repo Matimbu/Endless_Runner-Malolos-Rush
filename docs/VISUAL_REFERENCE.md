@@ -152,6 +152,8 @@ Traffic must look like Malolos, not like a generic city. Each zone now has its o
 
 Rule of thumb: **if you would not see it on Lucero St or Paseo del Congreso on a normal day, it does not go in the town zones.**
 
+The full prioritized list (with sizes and the flyover construction set) is in **[`TOWN_ASSET_PLAN.md`](TOWN_ASSET_PLAN.md)**.
+
 ---
 
 ## 7. Checklist for a new asset

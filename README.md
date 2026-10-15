@@ -148,6 +148,8 @@ Screenshots of every landmark and of the route from the runner's view, together 
 
 **→ [`docs/VISUAL_REFERENCE.md`](docs/VISUAL_REFERENCE.md)**
 
+The prioritized list of 3D assets still needed for the town streets and the flyover construction zone is in **[`docs/TOWN_ASSET_PLAN.md`](docs/TOWN_ASSET_PLAN.md)**.
+
 > ⚠️ Read its **"Working with the editor tools"** section before rebuilding the map. In short: save the scene before running any tool, change the map only in `MalolosRoute.cs`, and move landmarks by hand in the scene.
 
 ---
