@@ -130,6 +130,14 @@ The goal is **controlled randomness** rather than fully random lane generation.
 
 ---
 
+## 🗓️ Progress Timeline
+
+A dated, month-by-month summary of everything built since August 2026 — gameplay, menus, 3D models, the Malolos map and releases — written for the capstone adviser:
+
+**→ [`docs/PROGRESS_TIMELINE.md`](docs/PROGRESS_TIMELINE.md)**
+
+---
+
 ## 📓 Development Log
 
 The full record of the October 2026 sprint — the map rebuild, the flyover and corner strategy, every bug found and how it was fixed, and the rules for using the map tools — is in:
