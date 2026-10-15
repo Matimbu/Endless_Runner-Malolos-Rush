@@ -1,0 +1,69 @@
+{
+  "assets": [
+    {
+      "stem": "Relic_Student_ID",
+      "id": "sti_student_id",
+      "name": "Student ID Card",
+      "zone": "STI College Malolos",
+      "startsUnlocked": true,
+      "description": "Your first identity token for the Malolos Rush journey.",
+      "triangles": 4134
+    },
+    {
+      "stem": "Relic_Flyover_Sign",
+      "id": "malolos_flyover_sign",
+      "name": "Malolos Flyover Sign",
+      "zone": "Malolos Flyover",
+      "description": "A compact sign celebrating the elevated roads of modern Malolos.",
+      "triangles": 1202
+    },
+    {
+      "stem": "Relic_Congress_Medal",
+      "id": "malolos_congress_medal",
+      "name": "Malolos Congress Medal",
+      "zone": "Paseo del Congreso",
+      "description": "An original commemorative delegate medal inspired by the Malolos Congress of 1898.",
+      "triangles": 2517
+    },
+    {
+      "stem": "Relic_Barasoain_Scroll",
+      "id": "barasoain_republic_scroll",
+      "name": "Barasoain Republic Scroll",
+      "zone": "Barasoain Church",
+      "description": "An open ceremonial scroll honouring the First Philippine Republic of 1899.",
+      "triangles": 2270
+    },
+    {
+      "stem": "Relic_Printing_Block",
+      "id": "casa_real_printing_block",
+      "name": "Casa Real Printing Block",
+      "zone": "Casa Real Shrine",
+      "description": "A small printing forme and ink roller inspired by Casa Real\u2019s printing heritage.",
+      "triangles": 1894
+    },
+    {
+      "stem": "Relic_Kababaihan_Petition",
+      "id": "kababaihan_petition",
+      "name": "Kababaihan Petition Letter",
+      "zone": "Bahay Paaralan ng Kababaihan",
+      "description": "A folded petition and quill honouring the women\u2019s request for a school in 1888.",
+      "triangles": 1364
+    },
+    {
+      "stem": "Relic_Cathedral_Bell",
+      "id": "malolos_cathedral_bell",
+      "name": "Malolos Cathedral Bell",
+      "zone": "Malolos Cathedral",
+      "description": "A warm bronze bell with a visible hollow mouth and clapper.",
+      "triangles": 2466
+    },
+    {
+      "stem": "Relic_Elizabeth_Key",
+      "id": "saint_elizabeth_heritage_key",
+      "name": "Saint Elizabeth Heritage Key",
+      "zone": "Saint Elizabeth of Hungary Parish",
+      "description": "An original ornate heritage key with a quatrefoil bow and cross motif.",
+      "triangles": 1896
+    }
+  ]
+}

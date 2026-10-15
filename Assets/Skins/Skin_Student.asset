@@ -19,3 +19,6 @@ MonoBehaviour:
   icon: {fileID: 0}
   previewColor: {r: 0.45, g: 0.55, b: 0.85, a: 1}
   ownedByDefault: 1
+  visualPrefab: {fileID: 2329047356496694567, guid: 402a32517e48749499d9cfc76b71ff33, type: 3}
+  motorcycleFit: {fileID: 11400000, guid: 94eea25ed11a2204597e6bdc3163fda7, type: 2}
+  animatorController: {fileID: 0}

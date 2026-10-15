@@ -1,0 +1,136 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5783606012613997781
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1585703459973599824}
+  - component: {fileID: 8153029643549245102}
+  - component: {fileID: 4037381067761974002}
+  m_Layer: 0
+  m_Name: 03_Kismi_EJeep_Game
+  m_TagString: Obstacle
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1585703459973599824
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5783606012613997781}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5556919170300459072}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8153029643549245102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5783606012613997781}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c726e717724ac6447982df2f84d6de10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  behavior: 1
+  speed: 4
+  isLowVehicle: 0
+  selfDespawnDistanceBehindPlayer: 20
+--- !u!65 &4037381067761974002
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5783606012613997781}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.4108007, y: 3.2650008, z: 7.1084075}
+  m_Center: {x: -9.166846e-11, y: 1.6324999, z: 0.0010485649}
+--- !u!1001 &3610317421328785127
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1585703459973599824}
+    m_Modifications:
+    - target: {fileID: 5990311751501721854, guid: 850de12aff34435489c3c34b8882eb14, type: 3}
+      propertyPath: m_Name
+      value: 03_Kismi_EJeep
+      objectReference: {fileID: 0}
+    - target: {fileID: 9152519619899418279, guid: 850de12aff34435489c3c34b8882eb14, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9152519619899418279, guid: 850de12aff34435489c3c34b8882eb14, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9152519619899418279, guid: 850de12aff34435489c3c34b8882eb14, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9152519619899418279, guid: 850de12aff34435489c3c34b8882eb14, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9152519619899418279, guid: 850de12aff34435489c3c34b8882eb14, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9152519619899418279, guid: 850de12aff34435489c3c34b8882eb14, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9152519619899418279, guid: 850de12aff34435489c3c34b8882eb14, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9152519619899418279, guid: 850de12aff34435489c3c34b8882eb14, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9152519619899418279, guid: 850de12aff34435489c3c34b8882eb14, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9152519619899418279, guid: 850de12aff34435489c3c34b8882eb14, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 8826942206476831450, guid: 850de12aff34435489c3c34b8882eb14, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 850de12aff34435489c3c34b8882eb14, type: 3}
+--- !u!4 &5556919170300459072 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 9152519619899418279, guid: 850de12aff34435489c3c34b8882eb14, type: 3}
+  m_PrefabInstance: {fileID: 3610317421328785127}
+  m_PrefabAsset: {fileID: 0}

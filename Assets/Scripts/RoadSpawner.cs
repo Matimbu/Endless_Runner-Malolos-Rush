@@ -109,6 +109,11 @@ public class RoadSpawner : MonoBehaviour
     /// </summary>
     public void CollectObject(GameObject obj)
     {
+        // Hand-placed level dressing (fixed obstacle runs, coin trails) hides and comes back for the next lap
+        // instead of being destroyed - see HandPlacedItem.
+        var handPlaced = obj.GetComponentInParent<HandPlacedItem>();
+        if (handPlaced != null) { handPlaced.Consume(); return; }
+
         activeObjects.Remove(obj); // no-op safely if it wasn't tracked (e.g. hand-placed)
         ReturnToPool(obj);
     }
@@ -211,6 +216,11 @@ public class RoadSpawner : MonoBehaviour
         new ObstaclePattern { name = "Incoming + SameDirection", blockedLanes = new[] { LaneType.Incoming, LaneType.SameDirection }, weight = 1f, minDistanceToUnlock = 250f, isHard = true },
     };
 
+    [Header("Vehicle Frequency")]
+    [Tooltip("Scales the weight of every obstacle pattern that puts a vehicle in a road lane (also for zone " +
+             "profiles). 1 = as authored, 0.5 = half as many vehicle rows, the rest go to center-lane obstacles.")]
+    [Range(0f, 2f)][SerializeField] private float vehiclePatternWeightScale = 0.5f;
+
     [Header("Power-Ups")]
     [Tooltip("Minimum world-Z distance between power-up spawns")]
     [SerializeField] private float minPowerUpSpacing = 80f;
@@ -248,6 +258,51 @@ public class RoadSpawner : MonoBehaviour
              "volume. Roughly the half-width of the biggest thing that spawns.")]
     [SerializeField] private float noSpawnCheckRadius = 2f;
 
+    [Header("Coins Near Obstacles")]
+    [Tooltip("No coin in a lane within this many units AFTER an obstacle/vehicle in that lane - it would be hidden behind it.")]
+    [SerializeField] private float coinClearBehindBlocker = 25f;
+    [Tooltip("Coins already placed this many units BEFORE a new obstacle in their lane are removed, so a coin trail " +
+             "never leads straight into a crash.")]
+    [SerializeField] private float coinClearBeforeBlocker = 15f;
+    [Tooltip("Same, for oncoming vehicles - they drive toward the player through the coins in front of them.")]
+    [SerializeField] private float coinClearBeforeOncoming = 45f;
+
+    [Header("Coin Trails")]
+    [Tooltip("Rows are decided this far beyond Spawn Ahead Distance before they are built, so coin trails can see the " +
+             "obstacles coming and steer round them. Must cover Coin Clear Before Oncoming.")]
+    [SerializeField] private float planLeadDistance = 55f;
+    [Tooltip("Coins appear this far ahead of the player")]
+    [SerializeField] private float coinSpawnAhead = 60f;
+    [SerializeField] private float coinSpacing = 2.4f;
+    [SerializeField] private int trailMinCoins = 10;
+    [SerializeField] private int trailMaxCoins = 24;
+    [SerializeField] private float trailGapMin = 12f;
+    [SerializeField] private float trailGapMax = 35f;
+    [Tooltip("Fallback length of a trail's lane-change curve. In play it is sized from the runner's own lane change " +
+             "(Lane Change Duration x current speed) so the coins sit exactly where a swipe takes you.")]
+    [SerializeField] private float laneChangeLength = 9f;
+    [Tooltip("Curve length = runner's lane-change distance x this (1 = coins follow the exact path of a swipe)")]
+    [SerializeField] private float laneCurveMatch = 1f;
+    [Tooltip("Chance a trail weaves from lane to lane on its own (snake), instead of only steering round blockers")]
+    [Range(0f, 1f)][SerializeField] private float snakeTrailChance = 0.3f;
+    [Tooltip("Jump arcs of coins over low obstacles. OFF: coins in front of an obstacle hide it from the camera " +
+             "(potholes especially - user, 16 Oct). With it off, trails steer out of the lane instead.")]
+    [SerializeField] private bool jumpArcs = false;
+    [Tooltip("Obstacles lower than this (cones, low barriers, potholes) get a jump arc of coins over them")]
+    [SerializeField] private float jumpableMaxHeight = 1.25f;
+    [Tooltip("No coin in an obstacle's lane this far in front of it. From the run camera (4.4 m up, 5.8 m back) a " +
+             "coin hides a flat obstacle up to ~15 m behind it, so this keeps every obstacle in clear view.")]
+    [SerializeField] private float coinClearSightBeforeObstacle = 18f;
+
+    [Header("Stumble Hazards (potholes)")]
+    [Tooltip("Minimum road distance between two potholes (anything with a StumbleHazard)")]
+    [SerializeField] private float minStumbleSpacing = 300f;
+    private float lastStumbleDistance = -9999f;
+    [Tooltip("Fallback arc peak. In play the arc copies the runner's real jump (Jump Height, and Jump Air Time x speed).")]
+    [SerializeField] private float jumpArcHeight = 1.7f;
+    [Tooltip("Fallback half-length of a jump arc")]
+    [SerializeField] private float jumpArcHalfLength = 5.5f;
+
     [Header("Debug")]
     [SerializeField] private bool showDebugInfo = false;
 
@@ -265,6 +320,25 @@ public class RoadSpawner : MonoBehaviour
     private readonly Dictionary<GameObject, Queue<GameObject>> pools = new();
     private readonly List<GameObject> activeObjects = new();
     private List<SpawnableItem> allBlockingItems;
+    // ---- planning: rows are decided planLeadDistance before they are built (cleared at every corner)
+    private struct PlannedSpawn { public SpawnableItem item; public LaneType lane; public float dist; }
+    private struct PlannedCoin { public SpawnableItem item; public float dist, x, y; }
+    // what the coin trail must steer round, in segment distance: [from, to] in one lane
+    private struct CoinBlock { public int lane; public float from, to, at; public bool jumpable, skipOnly; }
+    private readonly Queue<PlannedSpawn> plannedSpawns = new();
+    private readonly Queue<PlannedCoin> plannedCoins = new();
+    private readonly List<CoinBlock> coinBlocks = new();
+    private readonly Dictionary<GameObject, float> prefabTopHeight = new();
+
+    // coin trail state
+    private float coinCursor;
+    private int trailCoinsLeft;
+    private float trailGapEnd;
+    private int trailLane = 1;
+    private bool trailSnake;
+    private float nextSnakeAt;
+    private bool trailSwitching;
+    private float switchStart, switchFromX;
 
     private float lastPowerUpSegmentDistance;
     private int breathingRoomRowsRemaining;
@@ -284,6 +358,7 @@ public class RoadSpawner : MonoBehaviour
     private void Start()
     {
         nextSpawnDistance = playerController.SegmentDistance + spawnAheadDistance;
+        coinCursor = nextSpawnDistance;
         lastPowerUpSegmentDistance = -9999f;
 
         // Subscribed in Start, not OnEnable: Awake order between components isn't guaranteed, so in
@@ -312,6 +387,14 @@ public class RoadSpawner : MonoBehaviour
         // row normally gives - so a turn could put an obstacle in the player's face before the
         // camera had even finished swinging round.
         nextSpawnDistance = playerController.SegmentDistance + clearRunwayAfterTurn;
+        // plans were made in the old leg's frame - start the new leg fresh
+        plannedSpawns.Clear();
+        plannedCoins.Clear();
+        coinBlocks.Clear();
+        coinCursor = nextSpawnDistance;
+        trailCoinsLeft = 0;
+        trailSwitching = false;
+        trailGapEnd = coinCursor;
 
         // Anything already sitting in that runway came from the leg we just left. Near the corner
         // the two legs are close enough that an old row can end up straddling the new path, so
@@ -327,10 +410,28 @@ public class RoadSpawner : MonoBehaviour
     private void Update()
     {
         // Keep generating rows while we're within the look-ahead window
-        while (nextSpawnDistance < playerController.SegmentDistance + spawnAheadDistance)
+        float playerS = playerController.SegmentDistance;
+
+        // 1. decide rows well ahead of where they are built
+        while (nextSpawnDistance < playerS + spawnAheadDistance + planLeadDistance)
         {
             SpawnRow(nextSpawnDistance);
             nextSpawnDistance += Random.Range(MinRowSpacing, MaxRowSpacing);
+        }
+
+        // 2. lay coin trails up to where no future row can still change them
+        PlanCoinsUpTo(nextSpawnDistance - Mathf.Max(coinClearBeforeOncoming, coinClearBeforeBlocker));
+
+        // 3. build what is now in reach
+        while (plannedSpawns.Count > 0 && plannedSpawns.Peek().dist < playerS + spawnAheadDistance)
+        {
+            var p = plannedSpawns.Dequeue();
+            SpawnItem(p.item, p.lane, p.dist);
+        }
+        while (plannedCoins.Count > 0 && plannedCoins.Peek().dist < playerS + coinSpawnAhead)
+        {
+            var c = plannedCoins.Dequeue();
+            SpawnCoin(c);
         }
 
         DespawnBehindPlayer();
@@ -409,7 +510,7 @@ public class RoadSpawner : MonoBehaviour
                     var item = PickWeightedItem(allBlockingItems, lastUsedPerLane.GetValueOrDefault(lane), distance, lane);
                     if (item == null) continue;
 
-                    SpawnItem(item, lane, segmentDist);
+                    Plan(item, lane, segmentDist);
                     lastUsedPerLane[lane] = item;
                     occupiedLanes.Add(lane);
                     spawnedAny = true;
@@ -423,39 +524,7 @@ public class RoadSpawner : MonoBehaviour
             }
         }
 
-        // 3. Coin pattern
-        float coinChance = Mathf.Min(
-            CoinPatternStartChance + (distance / 100f) * CoinPatternChanceRamp,
-            MaxCoinPatternStartChance
-        );
-
-        if (activeCoinPattern == null && Random.value < coinChance)
-        {
-            StartNewCoinPattern();
-        }
-
-        if (activeCoinPattern != null)
-        {
-            bool spawnedCoin = false;
-            foreach (LaneType lane in GetCoinPatternLanes(activeCoinPattern.Value, coinPatternRowIndex))
-            {
-                if (occupiedLanes.Contains(lane)) continue;
-                if (IsBlockedByNoSpawnZone(lane, segmentDist)) continue;
-
-                var item = PickWeightedItem(CoinItems, null, distance, lane);
-                if (item == null) continue;
-
-                SpawnItem(item, lane, segmentDist);
-                occupiedLanes.Add(lane);
-                spawnedCoin = true;
-            }
-
-            if (spawnedCoin) debugCoinRows++;
-
-            coinPatternRowIndex++;
-            coinPatternRowsRemaining--;
-            if (coinPatternRowsRemaining <= 0) activeCoinPattern = null;
-        }
+        // 3. Coins are no longer per row - see PlanCoinsUpTo (continuous trails that steer round what is planned here)
 
         // 4. Power-up - spacing gated, only in a lane nothing else has claimed this row.
         float currentPowerUpChance = Mathf.Min(
@@ -479,7 +548,7 @@ public class RoadSpawner : MonoBehaviour
                 var item = PickWeightedItem(PowerUpItems, null, distance, lane);
                 if (item != null)
                 {
-                    SpawnItem(item, lane, segmentDist);
+                    Plan(item, lane, segmentDist);
                     lastPowerUpSegmentDistance = segmentDist;
                     debugPowerUpRows++;
                 }
@@ -553,16 +622,23 @@ public class RoadSpawner : MonoBehaviour
         if (eligible.Count == 0) return null;
 
         float totalWeight = 0f;
-        foreach (var p in eligible) totalWeight += p.weight;
+        foreach (var p in eligible) totalWeight += PatternWeightOf(p);
 
         float roll = Random.Range(0f, totalWeight);
         float cumulative = 0f;
         foreach (var p in eligible)
         {
-            cumulative += p.weight;
+            cumulative += PatternWeightOf(p);
             if (roll <= cumulative) return p;
         }
         return eligible[eligible.Count - 1];
+    }
+
+    private float PatternWeightOf(ObstaclePattern p)
+    {
+        foreach (var lane in p.blockedLanes)
+            if (lane == LaneType.Incoming || lane == LaneType.SameDirection) return p.weight * vehiclePatternWeightScale;
+        return p.weight;
     }
 
     private SpawnableItem PickWeightedItem(List<SpawnableItem> pool, SpawnableItem exclude, float distance, LaneType lane)
@@ -575,6 +651,7 @@ public class RoadSpawner : MonoBehaviour
             if (item.allowedLane != LaneType.Any && item.allowedLane != lane) continue; // lane restriction
             if (item == exclude) continue; // anti-redundancy: don't repeat last item in this lane
             if (item.minDistanceToUnlock > distance) continue; // difficulty gating
+            if (IsStumbleHazard(item) && distance - lastStumbleDistance < minStumbleSpacing) continue;   // potholes spaced out
             eligible.Add(item);
         }
         if (eligible.Count == 0)
@@ -586,6 +663,7 @@ public class RoadSpawner : MonoBehaviour
             {
                 if (item.allowedLane != LaneType.Any && item.allowedLane != lane) continue;
                 if (item.minDistanceToUnlock > distance) continue;
+                if (IsStumbleHazard(item) && distance - lastStumbleDistance < minStumbleSpacing) continue;
                 eligible.Add(item);
             }
         }
@@ -674,6 +752,250 @@ public class RoadSpawner : MonoBehaviour
         }
     }
 
+    // ================= PLANNING =================
+
+    /// <summary>Queues an obstacle / vehicle / power-up to be built when the player gets within Spawn Ahead
+    /// Distance, and tells the coin trails what to steer round.</summary>
+    private static bool IsStumbleHazard(SpawnableItem item) =>
+        item != null && item.prefab != null && item.prefab.GetComponentInChildren<StumbleHazard>(true) != null;
+
+    private void Plan(SpawnableItem item, LaneType lane, float dist)
+    {
+        if (IsStumbleHazard(item))
+            lastStumbleDistance = playerController.CurrentDistance;   // same measure PickWeightedItem compares against
+        plannedSpawns.Enqueue(new PlannedSpawn { item = item, lane = lane, dist = dist });
+        var block = new CoinBlock { lane = LaneIndex(lane), at = dist };
+        if (item.category == SpawnCategory.Vehicle && lane == LaneType.Incoming)
+        {
+            // drives toward the player through everything in front of it
+            block.from = dist - coinClearBeforeOncoming; block.to = dist + 6f;
+        }
+        else if (item.category == SpawnCategory.Vehicle)
+        {
+            // drives away slowly - and may stop and queue at the next corner - so keep coins out of its lane well ahead
+            block.from = dist - coinClearBeforeBlocker; block.to = dist + coinClearBehindBlocker + 60f;
+        }
+        else if (jumpArcs && item.category == SpawnCategory.Obstacle && TopHeight(item.prefab) <= jumpableMaxHeight)
+        {
+            float half = ArcHalf;
+            block.jumpable = true; block.from = dist - half; block.to = dist + half;
+        }
+        else if (item.category == SpawnCategory.Obstacle)
+        {
+            block.from = dist - coinClearSightBeforeObstacle; block.to = dist + 12f;
+        }
+        else
+        {
+            block.skipOnly = true; block.from = dist - 3f; block.to = dist + 3f;   // power-up: leave its spot to it
+        }
+        coinBlocks.Add(block);
+    }
+
+    private static int LaneIndex(LaneType lane) => lane == LaneType.Incoming ? 0 : lane == LaneType.SameDirection ? 2 : 1;
+    private float LaneXByIndex(int i) => i == 0 ? incomingLaneX : i == 2 ? sameDirectionLaneX : centerLaneX;
+
+    /// <summary>Top of the prefab's meshes above its pivot (cached) - decides "jump over" vs "steer round".</summary>
+    private float TopHeight(GameObject prefab)
+    {
+        if (prefab == null) return 99f;
+        if (prefabTopHeight.TryGetValue(prefab, out float h)) return h;
+        h = 0f;
+        // measured as spawned: with the prefab's own rotation and scale (several models are Z-up, turned X+90)
+        Matrix4x4 toRoot = Matrix4x4.TRS(Vector3.zero, prefab.transform.rotation, prefab.transform.lossyScale)
+                           * prefab.transform.worldToLocalMatrix;
+        foreach (var mf in prefab.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if (mf.sharedMesh == null) continue;
+            Matrix4x4 m = toRoot * mf.transform.localToWorldMatrix;
+            Bounds b = mf.sharedMesh.bounds;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 corner = b.center + Vector3.Scale(b.extents,
+                    new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                h = Mathf.Max(h, m.MultiplyPoint3x4(corner).y);
+            }
+        }
+        prefabTopHeight[prefab] = h;
+        return h;
+    }
+
+    /// <summary>True if lane i has something the trail can't jump over anywhere in [a, b].</summary>
+    private bool HardBlocked(int i, float a, float b)
+    {
+        foreach (var k in coinBlocks)
+            if (k.lane == i && !k.jumpable && !k.skipOnly && k.from <= b && k.to >= a) return true;
+        return false;
+    }
+
+    /// <summary>Clear running room in lane i from s (0 if s itself is blocked), capped at max.</summary>
+    private float FreeLength(int i, float s, float max)
+    {
+        float free = max;
+        foreach (var k in coinBlocks)
+        {
+            if (k.lane != i || k.jumpable || k.skipOnly || k.to < s) continue;
+            if (k.from <= s) return 0f;
+            free = Mathf.Min(free, k.from - s);
+        }
+        return free;
+    }
+
+    /// <summary>
+    /// Lays coin TRAILS (one coin every coinSpacing) instead of a coin per row: long readable lines that curve
+    /// smoothly into a free lane before anything they can't pass, arc over low obstacles (showing where to jump),
+    /// sometimes snake from lane to lane, and never sit behind a blocker or run into an oncoming vehicle.
+    /// </summary>
+    // the coin arc over a low obstacle is the runner's own jump: same peak, same distance flown at today's speed
+    private float ArcPeak => playerController != null ? playerController.JumpHeight : jumpArcHeight;
+    private float ArcHalf => playerController == null ? jumpArcHalfLength
+        : Mathf.Max(3f, playerController.CurrentForwardSpeed * playerController.ActiveSpeedMultiplier * playerController.JumpAirTime * .5f);
+
+    private float CurveLength => playerController == null ? laneChangeLength
+        : Mathf.Clamp(playerController.CurrentForwardSpeed * playerController.ActiveSpeedMultiplier
+                      * playerController.LaneChangeDuration * laneCurveMatch, 3f, 12f);
+
+    private void PlanCoinsUpTo(float horizon)
+    {
+        float curve = CurveLength;
+        while (coinCursor < horizon)
+        {
+            float s = coinCursor;
+            coinCursor += coinSpacing;
+            float distance = playerController.CurrentDistance + (s - playerController.SegmentDistance);
+
+            // ---- between trails
+            if (trailCoinsLeft <= 0)
+            {
+                if (s < trailGapEnd) continue;
+                float chance = Mathf.Min(CoinPatternStartChance + distance / 100f * CoinPatternChanceRamp, MaxCoinPatternStartChance);
+                if (Random.value > chance) { trailGapEnd = s + 6f; continue; }
+                int best = -1; float bestFree = 0f;
+                int first = Random.Range(0, 3);
+                for (int n = 0; n < 3; n++)
+                {
+                    int i = (first + n) % 3;
+                    float free = FreeLength(i, s, 40f) + (i == trailLane ? 3f : 0f);   // slight preference to carry on
+                    if (free > bestFree) { bestFree = free; best = i; }
+                }
+                if (best < 0 || bestFree < 14f) { trailGapEnd = s + 4f; continue; }
+                trailLane = best;
+                trailCoinsLeft = Random.Range(trailMinCoins, trailMaxCoins + 1);
+                trailSwitching = false;
+                trailSnake = Random.value < snakeTrailChance;
+                nextSnakeAt = s + Random.Range(10f, 16f);
+            }
+
+            // ---- steering
+            if (!trailSwitching)
+            {
+                bool mustMove = HardBlocked(trailLane, s, s + curve + 4f);
+                bool snakeNow = trailSnake && s >= nextSnakeAt;
+                if (mustMove || snakeNow)
+                {
+                    int target = PickTrailTarget(trailLane, s, curve);
+                    if (target < 0)
+                    {
+                        if (mustMove) { EndTrail(s); continue; }      // nowhere to go: end the line before the blocker
+                        nextSnakeAt = s + 6f;
+                    }
+                    else
+                    {
+                        trailSwitching = true;
+                        switchStart = s;
+                        switchFromX = LaneXByIndex(trailLane);
+                        trailLane = target;
+                        nextSnakeAt = s + curve + Random.Range(10f, 16f);
+                    }
+                }
+            }
+
+            float x = LaneXByIndex(trailLane);
+            if (trailSwitching)
+            {
+                float k = (s - switchStart) / curve;
+                if (k >= 1f) trailSwitching = false;
+                else x = Mathf.Lerp(switchFromX, x, 1f - Mathf.Pow(1f - k, 3f));   // same ease-out as the runner
+            }
+
+            // the lane the coin is visually in (mid-curve: the nearest one)
+            int nearLane = 0; float nearD = float.MaxValue;
+            for (int i = 0; i < 3; i++)
+            {
+                float d = Mathf.Abs(LaneXByIndex(i) - x);
+                if (d < nearD) { nearD = d; nearLane = i; }
+            }
+
+            if (IsNoSpawnAt(s, x)) { EndTrail(s); continue; }
+
+            bool skip = false; float lift = 0f;
+            foreach (var kb in coinBlocks)
+            {
+                if (kb.lane != nearLane || s < kb.from || s > kb.to) continue;
+                if (kb.jumpable)
+                {
+                    float u = (s - kb.at) / Mathf.Max(kb.to - kb.at, .1f);       // -1..1 across the jump
+                    lift = Mathf.Max(lift, ArcPeak * (1f - u * u));
+                }
+                else skip = true;          // a power-up's spot, or mid-curve brushing a blocker: leave that coin out
+            }
+            trailCoinsLeft--;
+            if (trailCoinsLeft <= 0) trailGapEnd = s + Random.Range(trailGapMin, trailGapMax);
+            if (skip) continue;
+
+            var item = PickWeightedItem(CoinItems, null, distance, LaneType.Center);
+            if (item == null) continue;
+            plannedCoins.Enqueue(new PlannedCoin { item = item, dist = s, x = x, y = item.heightOffset + lift });
+            debugCoinRows++;
+        }
+
+        // forget blocks the trails are long past
+        float behind = playerController.SegmentDistance - 30f;
+        coinBlocks.RemoveAll(k => k.to < behind);
+    }
+
+    private void EndTrail(float s)
+    {
+        trailCoinsLeft = 0;
+        trailSwitching = false;
+        trailGapEnd = s + Random.Range(trailGapMin * .5f, trailGapMax * .5f);
+    }
+
+    /// <summary>A lane to curve into: free for the curve and with a good run after it. Adjacent lanes first;
+    /// a two-lane hop only if the middle lane is passable during the curve.</summary>
+    private int PickTrailTarget(int from, float s, float curve)
+    {
+        int best = -1; float bestFree = 0f;
+        foreach (int c in new[] { from - 1, from + 1, from - 2, from + 2 })
+        {
+            if (c < 0 || c > 2) continue;
+            if (Mathf.Abs(c - from) == 2 && (best >= 0 || HardBlocked(1, s, s + curve))) continue;
+            if (HardBlocked(c, s, s + curve + 6f)) continue;
+            float free = FreeLength(c, s, 60f);
+            if (free > bestFree) { bestFree = free; best = c; }
+        }
+        return best;
+    }
+
+    private bool IsNoSpawnAt(float segmentDist, float x)
+    {
+        if (noSpawnLayer.value == 0) return false;
+        Vector3 pos = playerController.SegmentOrigin + playerController.ForwardDirection * segmentDist
+                      + playerController.RightDirection * x;
+        pos.y = 0.5f;
+        return Physics.CheckSphere(pos, 1f, noSpawnLayer, QueryTriggerInteraction.Collide);
+    }
+
+    private void SpawnCoin(PlannedCoin c)
+    {
+        Vector3 forward = playerController.ForwardDirection;
+        Vector3 pos = playerController.SegmentOrigin + forward * c.dist + playerController.RightDirection * c.x;
+        pos.y = c.y;
+        GameObject obj = GetFromPool(c.item.prefab);
+        obj.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(forward, Vector3.up) * c.item.prefab.transform.rotation);
+        obj.SetActive(true);
+        activeObjects.Add(obj);
+    }
+
     private GameObject GetFromPool(GameObject prefab)
     {
         if (!pools.ContainsKey(prefab)) pools[prefab] = new Queue<GameObject>();
@@ -756,7 +1078,7 @@ public class RoadSpawner : MonoBehaviour
             GUI.Label(new Rect(10, 55, 350, 20), $"Rows generated: {debugRowsGenerated}");
             GUI.Label(new Rect(10, 75, 350, 20), $"Clear: {pct(debugClearRows):F0}% (target 10-15%)");
             GUI.Label(new Rect(10, 95, 350, 20), $"Obstacle/Vehicle: {pct(debugObstacleRows):F0}% (target 15-25%)");
-            GUI.Label(new Rect(10, 115, 350, 20), $"Coin: {pct(debugCoinRows):F0}% (target 60-75%)");
+            GUI.Label(new Rect(10, 115, 350, 20), $"Coins laid in trails: {debugCoinRows}");
             GUI.Label(new Rect(10, 135, 350, 20), $"Power-up: {pct(debugPowerUpRows):F0}% (target 3-8%)");
         }
     }

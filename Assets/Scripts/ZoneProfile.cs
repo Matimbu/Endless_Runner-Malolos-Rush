@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Per-zone settings for one landmark zone (STI College, Paseo del Congreso, Barasoain, ...).
+/// Per-zone settings for one landmark zone (SKI College, Paseo del Congreso, Barasoain, ...).
 /// Assign one of these to a zone on LandmarkZoneManager and RoadSpawner will use it while the
 /// player is inside that zone.
 ///
 /// The whole point is ISOLATION: retuning Paseo del Congreso must not change the main straight
-/// STI College route. So every field here is an OPT-IN override:
+/// SKI College route. So every field here is an OPT-IN override:
 ///   - Leave a prefab list EMPTY  -> that zone keeps using RoadSpawner's own list for it.
 ///   - Leave an override toggle OFF -> that zone keeps using RoadSpawner's own numbers.
 /// A zone with no profile at all, or an all-empty profile, behaves exactly as before this existed -

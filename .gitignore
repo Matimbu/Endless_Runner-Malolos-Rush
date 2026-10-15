@@ -113,3 +113,6 @@ InitTestScene*.unity*
 
 # Unity IL2CPP build backup - never commit
 *_BackUpThisFolder_ButDontShipItWithYourGame/
+
+# Local script backups made while editing - not project content
+/_Backups/
