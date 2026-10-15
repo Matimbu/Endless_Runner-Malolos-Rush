@@ -19,7 +19,15 @@ public class PlayerController : MonoBehaviour
 
     [Header("Three-Lane System")]
     [SerializeField] private float laneDistance = 3f;
+    [Tooltip("Old exponential glide speed - no longer used (see Lane Change Duration).")]
     [SerializeField] private float laneChangeSpeed = 14f;
+    [Tooltip("Seconds to move one lane. Eased: quick off the mark, soft landing (Subway Surfers is ~0.2 s). " +
+             "Coin trails size their curves from this, so coins sit where a swipe actually takes you.")]
+    [SerializeField] private float laneChangeDuration = 0.22f;
+    [Tooltip("How far the runner turns its body toward a lane change (degrees)")]
+    [SerializeField] private float laneChangeLean = 12f;
+    private float laneMoveFrom, laneMoveTarget, laneMoveT = 1f;
+    public float LaneChangeDuration => laneChangeDuration;
     private int currentLaneIndex = 1; // 0 = left, 1 = middle, 2 = right
     private float targetLaneOffset;   // desired offset along rightDirection
     private float currentLaneOffset;  // eased offset along rightDirection - replaces raw world X
@@ -46,8 +54,19 @@ public class PlayerController : MonoBehaviour
     public float SegmentDistance => Vector3.Dot(transform.position - segmentOrigin, forwardDirection);
 
     [Header("Jump Settings")]
+    [Tooltip("Peak of a jump, feet above the road (m). With Jump Air Time this sets jump force and gravity.")]
+    [SerializeField] private float jumpHeight = 1.7f;
+    [Tooltip("Seconds from take-off to landing. Coin jump arcs are sized from this x running speed.")]
+    [SerializeField] private float jumpAirTime = 0.62f;
+    [Tooltip("Swipe down in the air: drop at this many times the jump's take-off speed, then slide on landing")]
+    [SerializeField] private float fastDropMultiplier = 1.6f;
+    [Tooltip("Derived from Jump Height / Air Time at start - shown for reference")]
     [SerializeField] private float jumpForce = 9f;
+    [Tooltip("Derived from Jump Height / Air Time at start - shown for reference")]
     [SerializeField] private float gravity = -28f;
+    private bool slideOnLanding;
+    public float JumpHeight => jumpHeight;
+    public float JumpAirTime => jumpAirTime;
 
     [Header("Ground Check")]
     [SerializeField] private Transform groundCheck;
@@ -55,17 +74,29 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private LayerMask groundLayer;
 
     [Header("Slide Settings")]
-    [SerializeField] private float slideDuration = 0.55f;
+    [SerializeField] private float slideDuration = 0.8f;
     [SerializeField] private float normalHeight = 2f;
     [SerializeField] private float slideHeight = 1f;
 
     [Header("Swipe Input")]
     [SerializeField] private float swipeThreshold = 50f;
 
+    [Header("Animation (Malolos Rush School Boy)")]
+    [Tooltip("Animator on the character model child. Auto-found in children if left empty. " +
+             "Uses triggers: Jump, Caught, Restart (School_Boy.controller).")]
+    [SerializeField] private Animator animator;
+
     [Header("Hit Feedback (Motorcycle shield)")]
     [Tooltip("How long the model flickers after surviving a hit while invincible - visual cue that the hit was absorbed")]
     [SerializeField] private float hitFlickerDuration = 1.5f;
     [SerializeField] private float hitFlickerInterval = 0.1f;
+
+    [Header("Stumble (potholes)")]
+    [Tooltip("Speed while stumbling, as a fraction of normal speed")]
+    [SerializeField, Range(0.2f, 1f)] private float stumbleSpeedFactor = 0.6f;
+    [Tooltip("How long the stumble slow-down lasts (seconds)")]
+    [SerializeField] private float stumbleDuration = 0.7f;
+    private float stumbleTimer;
 
     private CharacterController controller;
     private Vector2 touchStartPosition;
@@ -85,6 +116,34 @@ public class PlayerController : MonoBehaviour
     private Coroutine flickerRoutine;
 
     public bool IsInvincible => isInvincible;
+    public bool IsMotorcycleRiding { get; private set; }
+    public float ActiveSpeedMultiplier => speedMultiplier;
+    public Animator CharacterAnimator => animator;
+
+    public void SetMotorcycleRiding(bool riding) => IsMotorcycleRiding = riding;
+
+    // Skin changes update the existing animation and hit-feedback references.
+    public void SetCharacterAnimator(Animator next)
+    {
+        if (flickerRoutine != null)
+        {
+            StopCoroutine(flickerRoutine);
+            if (renderers != null) foreach (var r in renderers) if (r != null) r.enabled = true;
+            flickerRoutine = null;
+        }
+        animator = next;
+        var visible = new System.Collections.Generic.List<Renderer>();
+        foreach (var r in GetComponentsInChildren<Renderer>()) if (r.enabled) visible.Add(r);
+        renderers = visible.ToArray();
+    }
+
+    public void ResumeRunAnimation()
+    {
+        if (animator == null || !animator.enabled || isGameOver) return;
+        animator.ResetTrigger("Jump");
+        int run = Animator.StringToHash("Base Layer.Run");
+        if (animator.HasState(0, run)) animator.CrossFadeInFixedTime(run, 0.12f);
+    }
 
     /// <summary>Called by PowerUpManager to boost/restore forward speed (e.g. Cobra Energy Drink, Motorcycle).</summary>
     public void SetSpeedMultiplier(float multiplier)
@@ -142,6 +201,12 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        // a jump is designed by its height and air time; take-off speed and gravity follow from them
+        if (jumpHeight > 0.1f && jumpAirTime > 0.1f)
+        {
+            jumpForce = 4f * jumpHeight / jumpAirTime;
+            gravity = -8f * jumpHeight / (jumpAirTime * jumpAirTime);
+        }
 
         // Path state is initialized in Awake, not Start, because RoadSpawner/LandmarkZoneManager
         // read SegmentDistance/SegmentOrigin in their own Start() and script order isn't guaranteed.
@@ -161,6 +226,33 @@ public class PlayerController : MonoBehaviour
             if (r.enabled) visibleRenderers.Add(r);
         }
         renderers = visibleRenderers.ToArray();
+
+        if (animator == null) animator = GetComponentInChildren<Animator>();
+    }
+
+    /// <summary>Plays the stumble-backwards fall that holds on the ground (guard catch / crash).
+    /// Safe to call more than once - only the first call triggers the animation.</summary>
+    public void PlayCaughtAnimation()
+    {
+        if (caughtAnimationPlayed) return;
+        var ride = GetComponent<MotorcycleRideController>();
+        if (ride != null) ride.EndRide();
+        if (animator == null) return;
+        caughtAnimationPlayed = true;
+        animator.ResetTrigger("Jump");
+        animator.SetTrigger("Caught");
+    }
+
+    private bool caughtAnimationPlayed;
+
+    /// <summary>Called by GuardController when the guard catches the player: stops the run and
+    /// plays the fall, without the obstacle-crash sound/score path (the guard ends the game).</summary>
+    public void StopForCatch()
+    {
+        if (isGameOver) return;
+        isGameOver = true;
+        currentForwardSpeed = 0f;
+        PlayCaughtAnimation();
     }
 
     private void Start()
@@ -173,12 +265,22 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
-        if (isGameOver) return;
+        if (isGameOver)
+        {
+            // Keep falling after a crash/catch - otherwise clipping an obstacle mid-jump freezes
+            // the player in the air and the fall animation plays while levitating.
+            CheckGrounded();
+            if (isGrounded && verticalVelocity < 0f) verticalVelocity = -3f;
+            else verticalVelocity += gravity * Time.deltaTime;
+            controller.Move(Vector3.up * (verticalVelocity * Time.deltaTime));
+            return;
+        }
         // Time.timeScale = 0 alone doesn't stop Input.GetKeyDown from registering, so lane
         // changes/jumps/slides need an explicit pause guard too, not just the movement math.
         if (GameManager.Instance != null && GameManager.Instance.IsPaused) return;
 
         CheckGrounded();
+        if (slideOnLanding && isGrounded) { slideOnLanding = false; Slide(); }
         HandleLaneLockTimer();
         HandleInput();
         HandleSpeedIncrease();
@@ -379,16 +481,29 @@ public class PlayerController : MonoBehaviour
         if (!isGrounded || isSliding) return;
         verticalVelocity = jumpForce;
         AudioManager.Play(AudioManager.Sfx.Jump);
+        if (animator != null && !IsMotorcycleRiding) animator.SetTrigger("Jump");
     }
 
     // ---------------- SLIDE ----------------
     private void Slide()
     {
+        // in the air: drop fast and slide the moment the feet touch down (Subway Surfers style)
+        if (!isGrounded && !isSliding)
+        {
+            verticalVelocity = Mathf.Min(verticalVelocity, -jumpForce * fastDropMultiplier);
+            slideOnLanding = true;
+            return;
+        }
         if (isSliding || !isGrounded) return;
 
         isSliding = true;
         slideTimer = slideDuration;
         AudioManager.Play(AudioManager.Sfx.Slide);
+        if (animator != null && animator.enabled && !IsMotorcycleRiding)
+        {
+            animator.ResetTrigger("Jump");
+            animator.SetTrigger("Slide");
+        }
 
         controller.height = slideHeight;
         controller.center = new Vector3(0f, slideHeight / 2f, 0f);
@@ -425,13 +540,33 @@ public class PlayerController : MonoBehaviour
     // ---------------- MOVEMENT ----------------
     private void MovePlayer()
     {
-        float forwardStep = currentForwardSpeed * speedMultiplier * Time.deltaTime;
+        float stumbleSlow = 1f;
+        if (stumbleTimer > 0f)
+        {
+            stumbleTimer -= Time.deltaTime;
+            stumbleSlow = stumbleSpeedFactor;
+        }
+        float forwardStep = currentForwardSpeed * speedMultiplier * stumbleSlow * Time.deltaTime;
         totalDistanceTraveled += forwardStep;
 
         // Smoothly interpolate toward the target lane's offset (measured along rightDirection, not
         // raw world X - after a corner turn those are no longer the same axis).
         float previousLaneOffset = currentLaneOffset;
-        currentLaneOffset = Mathf.Lerp(currentLaneOffset, targetLaneOffset, laneChangeSpeed * Time.deltaTime);
+        // timed, eased lane move (any writer of targetLaneOffset - swipes, auto-steer, resets - restarts it)
+        if (!Mathf.Approximately(targetLaneOffset, laneMoveTarget))
+        {
+            laneMoveFrom = currentLaneOffset;
+            laneMoveTarget = targetLaneOffset;
+            laneMoveT = 0f;
+        }
+        if (laneMoveT < 1f)
+        {
+            float span = Mathf.Max(1f, Mathf.Abs(laneMoveTarget - laneMoveFrom) / Mathf.Max(laneDistance, .01f));
+            laneMoveT = Mathf.Min(1f, laneMoveT + Time.deltaTime / (laneChangeDuration * span));
+            float e = 1f - Mathf.Pow(1f - laneMoveT, 3f);                 // ease-out cubic
+            currentLaneOffset = Mathf.LerpUnclamped(laneMoveFrom, laneMoveTarget, e);
+        }
+        else currentLaneOffset = targetLaneOffset;
         float lateralStep = currentLaneOffset - previousLaneOffset;
 
         // Gravity handling
@@ -447,14 +582,17 @@ public class PlayerController : MonoBehaviour
         controller.Move(displacement);
 
         // Face the current path direction - snaps the instant forwardDirection changes at a corner,
-        // matching the hard Temple Run-style turn rather than easing into it.
-        transform.rotation = Quaternion.LookRotation(forwardDirection, Vector3.up);
+        // matching the hard Temple Run-style turn rather than easing into it. During a lane change the
+        // body turns a little toward the move and back, so the switch reads as a step, not a teleport.
+        float lean = laneMoveT < 1f ? Mathf.Sign(laneMoveTarget - laneMoveFrom) * laneChangeLean * Mathf.Sin(laneMoveT * Mathf.PI) : 0f;
+        transform.rotation = Quaternion.LookRotation(forwardDirection, Vector3.up) * Quaternion.Euler(0f, lean, 0f);
     }
 
     // ---------------- COLLISION / GAME OVER ----------------
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
         if (!hit.collider.CompareTag("Obstacle")) return;
+        if (HandleStumble(hit.collider)) return;
 
         if (isInvincible)
         {
@@ -465,12 +603,14 @@ public class PlayerController : MonoBehaviour
 
         if (IsAvoidedBySliding(hit.collider)) return;
 
+        StopCrashedVehicle(hit.collider);
         TriggerGameOver();
     }
 
     private void OnTriggerEnter(Collider other)
     {
         if (!other.CompareTag("Obstacle")) return;
+        if (HandleStumble(other)) return;
 
         if (isInvincible)
         {
@@ -481,7 +621,29 @@ public class PlayerController : MonoBehaviour
 
         if (IsAvoidedBySliding(other)) return;
 
+        StopCrashedVehicle(other);
         TriggerGameOver();
+    }
+
+    /// <summary>Potholes (StumbleHazard) trip the player instead of ending the run: a short slow-down and the
+    /// guard closes right in. Stumbling again while he is still that close gets you caught.
+    /// Returns true when the collider was a stumble hazard (handled here, no Game Over).</summary>
+    private bool HandleStumble(Collider hitCollider)
+    {
+        var hazard = hitCollider.GetComponentInParent<StumbleHazard>();
+        if (hazard == null) return false;
+        if (isGameOver || !hazard.TryUse()) return true;
+
+        if (isInvincible)
+        {
+            PlayHitFeedback();
+            return true;
+        }
+
+        stumbleTimer = stumbleDuration;
+        PlayHitFeedback();
+        if (GuardController.Instance != null) GuardController.Instance.OnPlayerStumbled();
+        return true;
     }
 
     /// <summary>
@@ -495,6 +657,13 @@ public class PlayerController : MonoBehaviour
 
         PooledObject pooled = hitCollider.GetComponentInParent<PooledObject>();
         RoadSpawner.Instance.CollectObject(pooled != null ? pooled.gameObject : hitCollider.gameObject);
+    }
+
+    /// <summary>The vehicle the player ran into stops, and the traffic behind it piles up.</summary>
+    private void StopCrashedVehicle(Collider hitCollider)
+    {
+        var vehicle = hitCollider.GetComponentInParent<VehicleMover>();
+        if (vehicle != null) vehicle.CrashStop();
     }
 
     /// <summary>
@@ -516,6 +685,7 @@ public class PlayerController : MonoBehaviour
 
         AudioManager.Play(AudioManager.Sfx.Crash);
         JuiceManager.PlayCrash();
+        PlayCaughtAnimation();
 
         int finalScore = Mathf.RoundToInt(totalDistanceTraveled);
 

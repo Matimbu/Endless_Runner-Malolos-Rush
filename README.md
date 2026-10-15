@@ -12,12 +12,13 @@ The game combines **fast-paced endless-runner gameplay** with a stylized interpr
 
 ## 🎮 Game Features
 
-- 🏃 **3-Lane Endless Running** — move between lanes, jump, and slide.
-- 🚗 **Dynamic Road Traffic** — vehicles and obstacles spawned using controlled patterns.
-- 🪙 **Coin Collection** — collect coins while following readable coin formations.
-- ⚡ **Power-Ups** — five gameplay power-ups with duration-based effects.
-- 👮 **Guard Chase** — a physical chase system that creates pressure throughout the run.
-- 🏛️ **Malolos Landmarks** — progress through Malolos-inspired locations and environments.
+- 🏃 **3-Lane Endless Running** — eased lane changes, a designed jump with an air drop, and an animated slide.
+- 🗺️ **A Real Malolos Loop** — a ~2.7 km route following the real street order, from SKI College past the flyover, Barasoain, Casa Real, the Cathedral and Bahay Paaralan.
+- 🚗 **Living Traffic** — vehicles stop and queue at junctions with brake lights, and pile up after a crash.
+- 🪙 **Coin Trails** — continuous coin lines that steer around obstacles and never hide them.
+- ⚡ **Power-Ups & Relics** — five power-ups and eight zone relics, each with a glow so it is never mistaken for a coin.
+- 👮 **Guard Chase** — the guard closes in when you stumble on a pothole; stumble twice and you are caught.
+- 🏛️ **Landmark Showcases** — slow-motion moments that turn the camera onto Malolos landmarks.
 - 📈 **Distance-Based Difficulty** — the longer the run, the faster and more challenging the game becomes.
 - ♻️ **Object Pooling** — road content is reused for better runtime performance.
 - 🎯 **Pattern-Based Spawning** — obstacles, vehicles, coins, and power-ups are arranged through curated row patterns rather than uncontrolled lane randomness.
@@ -91,19 +92,36 @@ The project uses a centralized architecture so gameplay systems are extended rat
 | `MainMenuManager.cs` | Main menu navigation and UI panels |
 | `HUDManager.cs` | In-game score and coin display |
 | `CoinCollectible.cs` | Coin collection behavior |
+| `VehicleMover.cs` | Vehicle driving, junction stops, queues, crash pile-ups, brake lights |
+| `StumbleHazard.cs` | Potholes: a stumble instead of a crash |
+| `PickupAura.cs` | Glow, ripple ring and bounce on power-ups and relics |
+| `RoutePlacement.cs` | Keeps hand adjustments to landmarks across map rebuilds |
+| `Editor/MalolosRoute.cs` | **The single map layout** read by every map tool |
+| `Editor/RouteBuilder.cs` and companions | Map build tools under **Tools → Malolos Rush** |
 
 ### Road Spawning
 
 `RoadSpawner.cs` is the **single authority for gameplay objects spawned on the road**. It uses:
 
-- Row-by-row spawning
+- Rows planned 55 m before they appear, so coin trails can see what is coming
 - Object pooling
-- Curated `RowTemplate` patterns
-- Distance-based template unlocking
-- Weighted item selection
+- Curated obstacle patterns with distance-based unlocking
+- Weighted item selection, with potholes kept at least 300 m apart
+- Continuous coin trails that steer around blockers and keep obstacles in clear view
+- No-spawn volumes around corners, showcases and the flyover stretch
 - Debug information through its existing `Show Debug Info` overlay
 
 The goal is **controlled randomness** rather than fully random lane generation.
+
+---
+
+## 📓 Development Log
+
+The full record of the October 2026 sprint — the map rebuild, the flyover and corner strategy, every bug found and how it was fixed, and the rules for using the map tools — is in:
+
+**→ [`docs/DEVELOPMENT_LOG.md`](docs/DEVELOPMENT_LOG.md)**
+
+> ⚠️ Read its **"Working with the editor tools"** section before rebuilding the map. In short: save the scene before running any tool, change the map only in `MalolosRoute.cs`, and move landmarks by hand in the scene.
 
 ---
 
@@ -157,14 +175,9 @@ This makes the road feel more intentional and readable.
 
 ### Coins
 
-Coins are designed around formations such as:
-- Straight lines
-- Center lines
-- Left/right lines
-- Zigzags
-- Two-lane formations
+Coins are laid as **continuous trails**: straight lines that curve into a free lane before a blocker, and weaving trails that move from lane to lane. Each lane-change curve is sized from the runner's real lane-change time at the current speed, so a well-timed swipe collects every coin.
 
-Coin patterns should guide movement while remaining reachable.
+A coin is never placed where it would hide an obstacle from the camera (18 m in front of it, or just behind it).
 
 ### Power-Ups
 
@@ -270,18 +283,20 @@ C# scripts merge easily and can be developed in parallel.
 |---|---|
 | Main Menu ↔ Gameplay | 🟢 Working |
 | Player movement | 🟢 Working |
-| Lane switching | 🟢 Working |
-| Jump / Slide | 🟢 Working |
-| Coin collection | 🟢 Working |
+| Lane switching (eased) | 🟢 Working |
+| Jump / Air drop / Slide (animated) | 🟢 Working |
+| Coin trails | 🟢 Working |
 | Score / High Score | 🟢 Working |
-| Guard chase | 🟡 Tuning / development |
-| RoadSpawner | 🟡 Active development |
-| Pattern-based spawning | 🟡 Active development |
+| Malolos route and corners | 🟢 Working |
+| Traffic (junction stops, queues, pile-ups) | 🟢 Working |
+| Pothole stumble + guard | 🟢 Working |
+| Power-up and relic visuals | 🟢 Working |
+| Android build (tested on Android 15) | 🟢 Working |
+| Flyover construction remodel | 🟡 Planned |
 | Distance-based difficulty | 🟡 Active development |
-| Vehicle progression | 🟡 Active development |
-| Coin patterns | 🟡 Active development |
 | Power-up balancing | 🟡 Active development |
-| Landmark/environment development | 🟡 Active development |
+| Remaining environment (Saint Elizabeth, Lucero and School Rd shops) | 🟡 Active development |
+| SQLite storage / Game Over fields | ⚪ Scheduled after 3D work |
 
 > Status changes as development progresses. This README is a project overview, not a replacement for the team's detailed project planner.
 
@@ -291,9 +306,9 @@ C# scripts merge easily and can be developed in parallel.
 
 | Member | Role |
 |---|---|
-| **Camua, Charles Vincent M.** | 3D Environment Artist |
+| **Camua, Charles Vincent M.** | 3D Modeler |
 | **De Guzman, Oneil C.** | Quality Assurance, Documentation Officer |
-| **Martin, Raywel Francis T.** | Project Manager, Technical Writer |
+| **Martin, Raywel Francis T.** | Project Manager, Technical Writer, 3D Environment Artist |
 | **Tongol, Daniel Josef T.** | Lead Game Developer, Database Engineer |
 
 ---

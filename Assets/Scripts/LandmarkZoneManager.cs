@@ -50,7 +50,7 @@ public class LandmarkZoneManager : MonoBehaviour
     [SerializeField]
     private List<LandmarkZone> zones = new List<LandmarkZone>
     {
-        new LandmarkZone { zoneName = "STI College Malolos", startDistance = 0f },
+        new LandmarkZone { zoneName = "SKI College Malolos", startDistance = 0f },
         new LandmarkZone { zoneName = "Malolos Flyover", startDistance = 400f },
         new LandmarkZone { zoneName = "Paseo del Congreso", startDistance = 800f },
         new LandmarkZone { zoneName = "Barasoain Church / First Philippine Republic Zone", startDistance = 1200f },
@@ -65,6 +65,12 @@ public class LandmarkZoneManager : MonoBehaviour
              "Start Distance. Leave on so zones with no ZoneTransitionTrigger placed yet still " +
              "progress. Turn off to make zone changes happen ONLY at placed triggers.")]
     [SerializeField] private bool useDistanceFallback = true;
+    [Tooltip("Distance from the lap-start trigger to where the player spawns, so the first lap's Start Distances " +
+             "line up with every later lap (Start Distances are measured from the lap start). Set by the Route tool.")]
+    [SerializeField] private float firstLapOffset = 0f;
+
+    // Total distance at which the current lap began (negative on the first lap: the player spawns past the lap start).
+    private float lapStartDistance;
 
     [Header("Debug")]
     [SerializeField] private bool logZoneChanges = false;
@@ -108,6 +114,7 @@ public class LandmarkZoneManager : MonoBehaviour
 
         CurrentZoneIndex = 0;
         CurrentZoneName = zones[0].zoneName;
+        lapStartDistance = -firstLapOffset;
 
         if (debugStartAtZone > 0) JumpToZoneForTesting(debugStartAtZone);
 
@@ -149,6 +156,7 @@ public class LandmarkZoneManager : MonoBehaviour
 
         CurrentZoneIndex = zoneIndex;
         CurrentZoneName = zone.zoneName;
+        lapStartDistance = 0f;   // the credited distance is already measured from the lap start
 
         Debug.Log($"[LandmarkZoneManager] DEBUG START in zone {zoneIndex}: {CurrentZoneName} " +
                   $"at {zone.testStartAnchor.position:F1}, facing {zone.testStartAnchor.forward:F1}.");
@@ -158,7 +166,7 @@ public class LandmarkZoneManager : MonoBehaviour
     {
         if (!useDistanceFallback || player == null || playerController == null || zones.Count == 0) return;
 
-        float distance = playerController.CurrentDistance;
+        float distance = playerController.CurrentDistance - lapStartDistance;   // distance into this lap
 
         // Zones are ordered by ascending startDistance. Only ever look FORWARD from the
         // current zone, so a trigger that jumped us ahead is never dragged back by distance.
@@ -194,6 +202,21 @@ public class LandmarkZoneManager : MonoBehaviour
             Debug.Log($"[LandmarkZoneManager] Entered zone {zoneIndex}: {CurrentZoneName}");
 
         OnZoneChanged?.Invoke(CurrentZoneIndex, CurrentZoneName);
+    }
+
+    /// <summary>
+    /// Called by the lap-start ZoneTransitionTrigger when the loop comes back round: zones begin again from the first
+    /// one (the only time a zone index moves backward) and the distance fallback measures from here.
+    /// </summary>
+    public void StartNewLap()
+    {
+        if (zones.Count == 0) return;
+        if (playerController != null) lapStartDistance = playerController.CurrentDistance;
+        bool changed = CurrentZoneIndex != 0;
+        CurrentZoneIndex = 0;
+        CurrentZoneName = zones[0].zoneName;
+        if (logZoneChanges) Debug.Log($"[LandmarkZoneManager] New lap - back to zone 0: {CurrentZoneName}");
+        if (changed) OnZoneChanged?.Invoke(CurrentZoneIndex, CurrentZoneName);
     }
 
     /// <summary>Advances to the next zone in order. Convenience for a trigger that just means

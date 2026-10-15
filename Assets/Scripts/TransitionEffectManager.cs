@@ -29,6 +29,11 @@ public class TransitionEffectManager : MonoBehaviour
 
     private Coroutine flashRoutine;
 
+    [Header("Turns & Zone Changes")]
+    [Tooltip("Flash + smoke puff when the player turns a corner or enters a new zone. OFF: the corners stay clear now " +
+             "and the camera swing reads fine on its own - the flash only felt wrong (user, 16 Oct). The crash flash is separate.")]
+    [SerializeField] private bool flashOnTransition = false;
+
     private void Awake()
     {
         Instance = this;
@@ -38,6 +43,7 @@ public class TransitionEffectManager : MonoBehaviour
     public void PlayTransition(Vector3 worldPosition)
     {
         AudioManager.Play(AudioManager.Sfx.ZoneTransition);
+        if (!flashOnTransition) return;
 
         if (smokePuff != null)
         {
