@@ -11,6 +11,8 @@ using UnityEngine;
 /// </summary>
 public static class SkinShop
 {
+    public static event System.Action<SkinDefinition> EquippedChanged;
+
     private const string OWNED_PREFIX = "SkinOwned_";
     private const string EQUIPPED_KEY = "EquippedSkin";
 
@@ -61,6 +63,7 @@ public static class SkinShop
 
         PlayerPrefs.SetString(EQUIPPED_KEY, skin.skinId);
         PlayerPrefs.Save();
+        EquippedChanged?.Invoke(skin);
         return true;
     }
 
@@ -77,5 +80,6 @@ public static class SkinShop
         }
         PlayerPrefs.DeleteKey(EQUIPPED_KEY);
         PlayerPrefs.Save();
+        EquippedChanged?.Invoke(null);
     }
 }

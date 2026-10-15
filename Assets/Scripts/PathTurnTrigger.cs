@@ -83,6 +83,12 @@ public class PathTurnTrigger : MonoBehaviour
                       $"({(turnAngle >= 0f ? "right" : "left")}).");
     }
 
+    // Re-arm once the player has left the volume, so this works again on the next lap of the loop.
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.GetComponentInParent<PlayerController>() != null) hasFired = false;
+    }
+
     // Draws the trigger volume in the Scene view so it's easy to place across the road.
     private void OnDrawGizmos()
     {

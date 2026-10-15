@@ -1,0 +1,18 @@
+{
+  "assets": [
+    {
+      "stem": "PowerUp_Cobra",
+      "id": "cobra_energy_drink",
+      "name": "Malo Rush Energy",
+      "description": "Original MALO RUSH sun-and-lightning label on a rounded yellow energy bottle.",
+      "triangles": 2527
+    },
+    {
+      "stem": "PowerUp_Motorcycle",
+      "id": "motorcycle",
+      "name": "Motorcycle",
+      "description": "Rounded red commuter underbone motorcycle.",
+      "triangles": 7124
+    }
+  ]
+}

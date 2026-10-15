@@ -3,10 +3,8 @@ using UnityEngine;
 /// <summary>
 /// One purchasable player skin. Create via: Assets > Create > Malolos Rush > Skin.
 ///
-/// Deliberately holds no model reference yet - the character art doesn't exist, and the shop
-/// (buying, owning, equipping, saving) is worth having working before it does. When the real skins
-/// arrive, add the prefab/material field here and read it where the player is spawned; nothing else
-/// in the shop needs to change.
+/// Optional prepared visual and riding profile connect the existing shop to character art.
+/// Skins without a model keep their existing save keys and shop data.
 /// </summary>
 [CreateAssetMenu(fileName = "Skin_", menuName = "Malolos Rush/Skin", order = 1)]
 public class SkinDefinition : ScriptableObject
@@ -33,4 +31,11 @@ public class SkinDefinition : ScriptableObject
 
     [Tooltip("Tick for the starting skin so the player always owns at least one.")]
     public bool ownedByDefault;
+
+    [Header("Character visual and motorcycle fit")]
+    [Tooltip("Visual-only prefab with a baked RiderSkinBinding; no player collider or controller.")]
+    public GameObject visualPrefab;
+    public MalolosRush.Riding.SkinSwap.RideFitProfile motorcycleFit;
+    [Tooltip("Optional override; otherwise the player's existing running controller is reused.")]
+    public RuntimeAnimatorController animatorController;
 }

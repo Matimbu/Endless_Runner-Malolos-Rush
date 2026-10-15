@@ -28,6 +28,9 @@ public class ZoneTransitionTrigger : MonoBehaviour
     [SerializeField] private int targetZoneIndex = 1;
     [Tooltip("Ignore Target Zone Index and just move to the next zone in order.")]
     [SerializeField] private bool advanceToNextZone = false;
+    [Tooltip("This trigger is where a lap of the loop begins: zones restart from the first one, and the distance " +
+             "fallback measures from here again.")]
+    [SerializeField] private bool startsNewLap = false;
 
     [Header("Lane Requirement")]
     [Tooltip("Which lane the player must be in for this transition to fire. " +
@@ -85,7 +88,9 @@ public class ZoneTransitionTrigger : MonoBehaviour
 
         hasFired = true;
 
-        if (advanceToNextZone)
+        if (startsNewLap)
+            LandmarkZoneManager.Instance.StartNewLap();
+        else if (advanceToNextZone)
             LandmarkZoneManager.Instance.AdvanceToNextZone();
         else
             LandmarkZoneManager.Instance.EnterZone(targetZoneIndex);
@@ -101,6 +106,12 @@ public class ZoneTransitionTrigger : MonoBehaviour
     }
 
     // Draws the trigger volume in the Scene view so it's easy to place across the road.
+    // Re-arm once the player has left the volume, so this works again on the next lap of the loop.
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.GetComponentInParent<PlayerController>() != null) hasFired = false;
+    }
+
     private void OnDrawGizmos()
     {
         Collider col = GetComponent<Collider>();
