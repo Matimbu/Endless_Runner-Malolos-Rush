@@ -309,7 +309,7 @@ C# scripts merge easily and can be developed in parallel.
 | **Camua, Charles Vincent M.** | 3D Modeler |
 | **De Guzman, Oneil C.** | Quality Assurance, Documentation Officer |
 | **Martin, Raywel Francis T.** | Project Manager, Technical Writer, 3D Environment Artist |
-| **Tongol, Daniel Josef T.** | Database Programmer |
+| **Tongol, Daniel Josef T.** | Lead Game Developer, Database Engineer |
 
 ---
 
