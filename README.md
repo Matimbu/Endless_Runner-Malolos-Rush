@@ -25,6 +25,21 @@ The game combines **fast-paced endless-runner gameplay** with a stylized interpr
 
 ---
 
+## 📲 Download (Development Builds)
+
+> ⚠️ **Malolos Rush is still in development.** These are test builds for the team and testers, not the finished game.
+
+| Build | Date | Download |
+|---|---|---|
+| **v0.2.0-dev** — Malolos route development build | October 16, 2026 | [**Download APK**](https://github.com/Matimbu/Endless_Runner-Malolos-Rush/releases/tag/v0.2.0-dev) |
+| v0.1.0 — First playable build | August 20, 2026 | [Download APK](https://github.com/Matimbu/Endless_Runner-Malolos-Rush/releases/tag/v0.1.0) |
+
+**→ [All releases](https://github.com/Matimbu/Endless_Runner-Malolos-Rush/releases)**
+
+To install: open the APK on an Android phone and allow installing from unknown sources when asked. Requires a 64-bit Android phone (Android 7.1 or newer). The repository is private, so downloads work only for collaborators.
+
+---
+
 ## 🛠️ Requirements
 
 | Requirement | Version / Notes |
