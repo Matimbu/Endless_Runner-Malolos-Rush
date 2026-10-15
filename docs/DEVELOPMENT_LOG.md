@@ -2,6 +2,8 @@
 
 This document records what was built, changed, and fixed during the October 2026 development sprint. It covers the map rebuild, the flyover and corner strategy, the gameplay systems that were redesigned, the debugging history, and how to safely rebuild the map with the editor tools.
 
+For screenshots of the game and the Rounded Style 03 art rules, see **[`VISUAL_REFERENCE.md`](VISUAL_REFERENCE.md)**.
+
 It is written for the team. Anyone continuing work on the map, the spawner, or the tools should read **Sections 3, 4, 7 and 8** before changing anything.
 
 ---
@@ -92,6 +94,8 @@ The route follows the real order of the streets, confirmed against Google Maps w
 | C8 | School Rd | computed (≈ −326, −120) | −70° | School Rd, eastbound |
 | C9 | Back to MacArthur | (0, −120) | −90° (left) | MacArthur, northbound — the lap repeats |
 
+![The old town from above: the Cathedral block, the road along its west side, the river bridge, and Casa Real](images/overview_old_town.jpg)
+
 C8 is **computed** from C7 so that the Lucero leg is always exactly 20°. When C6 was moved 27 m east (so the road runs right along the Cathedral's side), C8 moved with it automatically.
 
 ### 3.3 The build chain
@@ -152,6 +156,10 @@ The 20° turns (the flyover jog and the Lucero leg) use the same system. Their c
 3. The fixed sequence was simplified for a calmer first lap: three single-lane moments about 23 m apart (cones in the centre, a parked jeepney on the right, a barrier on the left), plus a coin trail along the open path.
 4. The flyover showcase and the zone-change trigger before the left turn under the flyover were removed; they added a flash without adding anything to play.
 
+| Approach (Catmon Bridge, then the jog) | The one-way flyover stretch |
+|---|---|
+| ![Flyover approach](images/gameplay_02_flyover_approach.jpg) | ![Flyover stretch](images/gameplay_03_flyover_stretch.jpg) |
+
 Planned: the team will remodel this area so it reads as a construction zone, which explains visually why the runner never goes onto the flyover itself.
 
 ---
@@ -171,6 +179,8 @@ Coins are laid as continuous trails (one coin every 2.4 m, 10–24 coins per tra
 - **No coin may hide an obstacle.** From the run camera (4.4 m up, 5.8 m back), a coin hides a flat obstacle up to about 15 m behind it, so no coin is placed in an obstacle's lane for 18 m in front of it, or just behind it.
 - No coins in front of an oncoming vehicle (it drives through them), or in the lane of a car that may stop at the next corner.
 - Jump arcs over low obstacles exist but are **switched off**, because the arc coins hid potholes.
+
+![A coin trail passing between vehicles](images/system_coin_trail.jpg)
 
 ### 6.3 Lane change, jump and slide (`PlayerController.cs`)
 
@@ -195,11 +205,15 @@ Hitting a pothole no longer ends the run. The runner slows to 60% for 0.7 s and 
 - Cars stop at junctions and queue behind each other (Section 4.3), with brake lights.
 - **Crash pile-up:** the vehicle the player hits stops, and the cars behind it brake one after another.
 
+![Two buses stopped and queued before the Paseo corner, brake lights on](images/system_junction_queue.jpg)
+
 ### 6.7 Power-ups, relics and the aura
 
 - The five power-up prefabs use Style 03 models scaled to about 1.1 m.
 - Eight relics, one per zone, are placed along the route, each in a short no-spawn strip.
 - Every power-up and relic has a `PickupAura`: a camera-facing halo, a ripple ring on the road, and a bounce (cyan for power-ups, violet with a light beam for relics) so they are never mistaken for coins.
+
+![Power-ups (cyan) and a relic (violet, with a light beam)](images/system_pickup_auras.jpg)
 
 ### 6.8 Landmark showcases
 
