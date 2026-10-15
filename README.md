@@ -121,6 +121,10 @@ The full record of the October 2026 sprint — the map rebuild, the flyover and 
 
 **→ [`docs/DEVELOPMENT_LOG.md`](docs/DEVELOPMENT_LOG.md)**
 
+Screenshots of every landmark and of the route from the runner's view, together with the **Rounded Style 03** art rules, are in:
+
+**→ [`docs/VISUAL_REFERENCE.md`](docs/VISUAL_REFERENCE.md)**
+
 > ⚠️ Read its **"Working with the editor tools"** section before rebuilding the map. In short: save the scene before running any tool, change the map only in `MalolosRoute.cs`, and move landmarks by hand in the scene.
 
 ---
