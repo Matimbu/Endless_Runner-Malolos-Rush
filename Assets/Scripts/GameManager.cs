@@ -219,6 +219,25 @@ public class GameManager : MonoBehaviour
         if (newHighScoreLabel != null)
             newHighScoreLabel.gameObject.SetActive(isNewHighScore);
 
+        // Let the "caught" moment play out (player stumbles back and falls, guard walks up)
+        // before the panel appears and gameplay freezes.
+        if (gameOverDelay > 0f) StartCoroutine(ShowGameOverAfterDelay());
+        else ShowGameOverPanel();
+    }
+
+    [Header("Caught Moment")]
+    [Tooltip("Seconds of real time between the catch/crash and the Game Over panel + freeze, " +
+             "so the fall and the guard's walk-up can play. 0 = old instant behaviour.")]
+    [SerializeField] private float gameOverDelay = 2.2f;
+
+    private System.Collections.IEnumerator ShowGameOverAfterDelay()
+    {
+        yield return new WaitForSecondsRealtime(gameOverDelay);
+        ShowGameOverPanel();
+    }
+
+    private void ShowGameOverPanel()
+    {
         if (gameOverPanel != null)
             gameOverPanel.SetActive(true);
 

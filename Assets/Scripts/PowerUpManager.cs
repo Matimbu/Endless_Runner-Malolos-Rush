@@ -26,6 +26,7 @@ public class PowerUpManager : MonoBehaviour
     [Header("Motorcycle")]
     [SerializeField] private float motorcycleSpeedMultiplier = 1.6f;
     [SerializeField] private float motorcycleDuration = 5f;
+    [SerializeField] private MotorcycleRideController motorcycleRideController;
 
     [Header("Crowd Evasion")]
     [SerializeField] private float crowdEvasionDuration = 4f;
@@ -54,6 +55,9 @@ public class PowerUpManager : MonoBehaviour
     // Tracks remaining duration per active power-up type
     private Dictionary<PowerUpType, float> activeTimers = new Dictionary<PowerUpType, float>();
 
+    public bool IsMotorcycleActive => activeTimers.ContainsKey(PowerUpType.Motorcycle);
+    public float GetRemainingDuration(PowerUpType type) => activeTimers.TryGetValue(type, out float seconds) ? seconds : 0f;
+
     public bool IsCoinMagnetActive => activeTimers.ContainsKey(PowerUpType.CoinMagnet);
     public float CoinMagnetRadius => coinMagnetRadius;
     public float CoinMagnetBehindRadius => coinMagnetBehindRadius;
@@ -64,10 +68,28 @@ public class PowerUpManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        if (motorcycleRideController == null && playerController != null)
+            motorcycleRideController = playerController.GetComponent<MotorcycleRideController>();
+    }
+
+    private void OnDisable() => ClearActivePowerUps();
+    private void OnDestroy() { if (Instance == this) Instance = null; }
+
+    public void ClearActivePowerUps()
+    {
+        var types = new List<PowerUpType>(activeTimers.Keys);
+        activeTimers.Clear();
+        foreach (var type in types) DeactivateEffect(type);
+        UpdateHudDisplay();
     }
 
     private void Update()
     {
+        if (playerController != null && playerController.IsGameOver)
+        {
+            if (activeTimers.Count > 0) ClearActivePowerUps();
+            return;
+        }
         if (activeTimers.Count == 0) return;
 
         List<PowerUpType> toRemove = null;
@@ -89,8 +111,8 @@ public class PowerUpManager : MonoBehaviour
         {
             foreach (PowerUpType type in toRemove)
             {
-                DeactivateEffect(type);
                 activeTimers.Remove(type);
+                DeactivateEffect(type);
             }
         }
 
@@ -102,6 +124,7 @@ public class PowerUpManager : MonoBehaviour
     /// </summary>
     public void ActivatePowerUp(PowerUpType type)
     {
+        if (playerController != null && playerController.IsGameOver) return;
         float duration = GetDurationFor(type);
         activeTimers[type] = duration; // resets timer if already active (re-collecting refreshes it)
 
@@ -146,6 +169,7 @@ public class PowerUpManager : MonoBehaviour
             case PowerUpType.Motorcycle:
                 RecalculateSpeedMultiplier();
                 if (playerController != null) playerController.SetInvincible(true);
+                if (motorcycleRideController != null) motorcycleRideController.BeginRide();
                 break;
 
             case PowerUpType.CrowdEvasion:
@@ -174,6 +198,7 @@ public class PowerUpManager : MonoBehaviour
             case PowerUpType.Motorcycle:
                 RecalculateSpeedMultiplier();
                 if (playerController != null) playerController.SetInvincible(false);
+                if (motorcycleRideController != null) motorcycleRideController.EndRide();
                 break;
 
             case PowerUpType.CrowdEvasion:

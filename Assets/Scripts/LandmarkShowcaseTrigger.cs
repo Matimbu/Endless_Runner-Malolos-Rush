@@ -77,6 +77,12 @@ public class LandmarkShowcaseTrigger : MonoBehaviour
             Debug.Log($"[LandmarkShowcaseTrigger] {name} fired for '{landmarkName}'.");
     }
 
+    // Re-arm once the player has left the volume, so this works again on the next lap of the loop.
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.GetComponentInParent<PlayerController>() != null) hasFired = false;
+    }
+
     private void OnDrawGizmos()
     {
         Collider col = GetComponent<Collider>();

@@ -35,6 +35,32 @@ public class VehicleMover : MonoBehaviour
              "by RoadSpawner's pooling and this is skipped for them.")]
     [SerializeField] private float selfDespawnDistanceBehindPlayer = 20f;
 
+    [Header("Crash Pile-Up")]
+    [Tooltip("When the player crashes into this vehicle it stops; cars behind it in its lane brake one after another")]
+    [SerializeField] private float pileUpLookBehind = 45f;
+    [Tooltip("Delay before the next car back starts braking (seconds)")]
+    [SerializeField] private float pileUpDelay = 0.25f;
+    [Tooltip("Braking strength of the cars behind (units/s per second)")]
+    [SerializeField] private float brakeDeceleration = 22f;
+
+    [Header("Junctions & Queues")]
+    [Tooltip("Cars driving away from the player stop this far before a corner's centre (the side road starts ~8 m before it)")]
+    [SerializeField] private float cornerStopBefore = 10f;
+    [Tooltip("Gap kept to a stopped or slower car ahead in the same lane (bumper to bumper)")]
+    [SerializeField] private float queueGap = 3f;
+    [Tooltip("Braking used to stop at a junction or behind a car")]
+    [SerializeField] private float stopDeceleration = 14f;
+
+    // every vehicle currently on the road, so a crash can find the cars queued behind it
+    private static readonly System.Collections.Generic.List<VehicleMover> active = new();
+    private static PathTurnTrigger[] corners;
+    private bool braking;
+    private float cruiseSpeed = -1f;   // the speed it was sent off at; it returns to it once the way is clear
+    private float halfLength = 2.5f;
+    private Transform[] brakeLights;
+    private static Material brakeGlow;
+    private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+
     private Transform player;
     private bool isSpawnerManaged;
 
@@ -50,6 +76,137 @@ public class VehicleMover : MonoBehaviour
         forward.y = 0f;
         if (forward.sqrMagnitude < 0.001f) return;
         pathForward = forward.normalized;
+        MeasureAndBuildBrakeLights();   // now it is placed and facing down the road
+        SetBrakeLights(false);
+    }
+
+    private void OnEnable()
+    {
+        braking = false;   // pooled: drive again when reused
+        cruiseSpeed = -1f;
+        active.Add(this);
+        SetBrakeLights(false);
+    }
+
+    private void OnDisable() => active.Remove(this);
+
+    /// <summary>Called by PlayerController when the player runs into this vehicle: it stops dead, and the
+    /// cars behind it in the same lane brake one after another, like a pile-up.</summary>
+    public void CrashStop()
+    {
+        if (braking) return;
+        braking = true;
+        speed = 0f;
+        SetBrakeLights(true);
+        StartCoroutine(BrakeQueueBehind());
+    }
+
+    private void BrakeBehind()
+    {
+        if (braking) return;
+        braking = true;
+        StartCoroutine(BrakeQueueBehind());
+    }
+
+    private System.Collections.IEnumerator BrakeQueueBehind()
+    {
+        yield return new WaitForSeconds(pileUpDelay);
+        // "behind" this car = opposite to the way it drives
+        Vector3 travel = pathForward * (behavior == MovementBehavior.SameDirection ? 1f : -1f);
+        VehicleMover next = null;
+        float nearest = pileUpLookBehind;
+        foreach (var v in active)
+        {
+            if (v == this || v.braking || v.behavior != behavior) continue;
+            Vector3 d = v.transform.position - transform.position;
+            float back = -Vector3.Dot(d, travel);
+            float side = Vector3.Cross(travel, d).magnitude;
+            if (back > 0f && back < nearest && side < 1.5f) { nearest = back; next = v; }
+        }
+        if (next != null) next.BrakeBehind();
+    }
+
+    /// <summary>A car driving away from the player can't turn: instead of driving off the end of the road at a
+    /// corner it brakes and waits before the junction, and cars behind it queue up (brake lights on).</summary>
+    private void StopForJunctionsAndQueues()
+    {
+        if (cruiseSpeed < 0f) cruiseSpeed = speed;
+        Vector3 pos = transform.position;
+        float room = float.MaxValue;   // distance the front bumper may still travel
+
+        if (corners == null || corners.Length == 0 || corners[0] == null)
+            corners = FindObjectsByType<PathTurnTrigger>(FindObjectsSortMode.None);
+        foreach (var c in corners)
+        {
+            if (c == null || !c.isActiveAndEnabled) continue;
+            Vector3 d = c.transform.position - pos; d.y = 0f;
+            float ahead = Vector3.Dot(d, pathForward);
+            // a corner just behind the nose still counts (the car is already in the junction): stop where it is
+            if (ahead <= -(halfLength + 10f) || ahead > 80f) continue;
+            if (Vector3.Cross(pathForward, d).magnitude > 12f) continue;   // a corner on some other road
+            room = Mathf.Min(room, ahead - cornerStopBefore - halfLength);
+        }
+        foreach (var v in active)
+        {
+            if (v == this || v.behavior != behavior) continue;
+            Vector3 d = v.transform.position - pos; d.y = 0f;
+            float ahead = Vector3.Dot(d, pathForward);
+            if (ahead <= 0f || ahead > 60f || Vector3.Cross(pathForward, d).magnitude > 1.5f) continue;
+            room = Mathf.Min(room, ahead - halfLength - v.halfLength - queueGap);
+        }
+
+        // the fastest speed that can still stop in the room left
+        float allowed = room <= 0f ? 0f : Mathf.Sqrt(2f * stopDeceleration * room);
+        float target = Mathf.Min(cruiseSpeed, allowed);
+        speed = target < speed ? Mathf.MoveTowards(speed, target, stopDeceleration * 1.5f * Time.deltaTime)
+                               : Mathf.MoveTowards(speed, target, 4f * Time.deltaTime);   // pull away gently
+    }
+
+    private void MeasureAndBuildBrakeLights()
+    {
+        var rs = GetComponentsInChildren<Renderer>();
+        if (rs.Length == 0) return;
+        Bounds b = default; bool any = false;
+        foreach (var r in rs)
+        {
+            if (r is ParticleSystemRenderer || r.name.StartsWith("BrakeLight")) continue;
+            if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+        }
+        if (!any) return;
+        Vector3 travel = pathForward * (behavior == MovementBehavior.SameDirection ? 1f : -1f);
+        halfLength = Mathf.Abs(Vector3.Dot(b.extents, new Vector3(Mathf.Abs(travel.x), 0f, Mathf.Abs(travel.z))));
+        if (brakeLights != null || behavior != MovementBehavior.SameDirection) return;   // only cars you follow show tail lights
+
+        if (brakeGlow == null) brakeGlow = Resources.Load<Material>("M_BrakeGlow");
+        if (brakeGlow == null) return;
+        Vector3 side = Vector3.Cross(Vector3.up, travel).normalized;
+        float halfWidth = Mathf.Abs(Vector3.Dot(b.extents, new Vector3(Mathf.Abs(side.x), 0f, Mathf.Abs(side.z))));
+        brakeLights = new Transform[2];
+        for (int i = 0; i < 2; i++)
+        {
+            var g = new GameObject("BrakeLight" + i);
+            g.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+            var mr = g.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = brakeGlow;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var mpb = new MaterialPropertyBlock();
+            mpb.SetColor(BaseColor, new Color(1f, .08f, .05f, 1f));
+            mr.SetPropertyBlock(mpb);
+            g.transform.SetParent(transform, true);
+            g.transform.position = b.center - travel * (halfLength + .05f) + side * (i == 0 ? -1f : 1f) * halfWidth * .75f
+                                   + Vector3.up * (b.min.y + b.size.y * .35f - b.center.y);
+            g.transform.rotation = Quaternion.LookRotation(travel);    // the quad faces back toward the player
+            float s = Mathf.Clamp(halfWidth * .55f, .45f, 1.1f);
+            g.transform.localScale = Vector3.one;
+            g.transform.localScale = new Vector3(s / transform.lossyScale.x, s / transform.lossyScale.y, 1f / transform.lossyScale.z);
+            brakeLights[i] = g.transform;
+        }
+    }
+
+    private void SetBrakeLights(bool on)
+    {
+        if (brakeLights == null) return;
+        foreach (var l in brakeLights) if (l != null && l.gameObject.activeSelf != on) l.gameObject.SetActive(on);
     }
 
     private void Start()
@@ -62,11 +219,16 @@ public class VehicleMover : MonoBehaviour
         {
             var playerObj = GameObject.FindGameObjectWithTag("Player");
             if (playerObj != null) player = playerObj.transform;
+            MeasureAndBuildBrakeLights();   // hand-placed: never gets SetPathDirection
+            SetBrakeLights(false);
         }
     }
 
     private void Update()
     {
+        if (braking) speed = Mathf.MoveTowards(speed, 0f, brakeDeceleration * Time.deltaTime);
+        else if (behavior == MovementBehavior.SameDirection) StopForJunctionsAndQueues();
+        SetBrakeLights(braking || (cruiseSpeed > 0f && speed < cruiseSpeed - .5f));
         float direction = behavior == MovementBehavior.SameDirection ? 1f : -1f;
         transform.position += pathForward * direction * speed * Time.deltaTime;
 
@@ -86,6 +248,8 @@ public class VehicleMover : MonoBehaviour
     /// </summary>
     public void SetSpeed(float newSpeed)
     {
+        if (braking) return;
         speed = newSpeed;
+        cruiseSpeed = newSpeed;
     }
 }

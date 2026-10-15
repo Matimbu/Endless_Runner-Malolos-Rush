@@ -110,3 +110,9 @@ InitTestScene*.unity*
 
 # Burst debug info - regenerated every build, and the folder name says it
 /*_BurstDebugInformation_DoNotShip/
+
+# Unity IL2CPP build backup - never commit
+*_BackUpThisFolder_ButDontShipItWithYourGame/
+
+# Local script backups made while editing - not project content
+/_Backups/
