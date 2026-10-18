@@ -15,6 +15,10 @@ public class RelicDefinition : ScriptableObject
 
     public string relicName;
 
+    [Tooltip("Landmark shown on the Relics screen. Leave empty to derive it from the relic " +
+             "name (\"Barasoain Church Relic\" -> \"Barasoain Church\").")]
+    public string landmark;
+
     [TextArea]
     public string description;
 

@@ -21,6 +21,7 @@ public class RelicsScreen : MenuScreen
     /// <summary>"Barasoain Church Relic" -> "Barasoain Church".</summary>
     static string Landmark(RelicDefinition r)
     {
+        if (!string.IsNullOrEmpty(r.landmark)) return r.landmark;
         string n = r.relicName ?? "";
         return n.EndsWith(" Relic") ? n.Substring(0, n.Length - 6) : n;
     }
