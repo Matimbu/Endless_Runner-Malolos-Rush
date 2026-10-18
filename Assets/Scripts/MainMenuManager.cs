@@ -98,6 +98,11 @@ public class MainMenuManager : MonoBehaviour
     // ---------------- TUTORIAL ----------------
     public void OnTutorialButtonPressed()
     {
+        if (NewUI(out var canvas))
+        {
+            MenuScreen.Open<HowToPlayScreen>(canvas, s => s.OnPlay = OnPlayButtonPressed, RefreshHome);
+            return;
+        }
         SetActivePanel(tutorialPanel);
     }
 
@@ -109,6 +114,14 @@ public class MainMenuManager : MonoBehaviour
     // ---------------- SHOP ----------------
     public void OnShopButtonPressed()
     {
+        if (NewUI(out var canvas))
+        {
+            MenuScreen.Open<ShopScreen>(canvas, s =>
+            {
+                s.Skins = allSkins; s.PowerUps = upgradeablePowerUps; s.BaseDurations = powerUpBaseDurations;
+            }, RefreshHome);
+            return;
+        }
         PopulateShop();
         SetActivePanel(shopPanel);
     }
@@ -200,6 +213,7 @@ public class MainMenuManager : MonoBehaviour
     // ---------------- SETTINGS ----------------
     public void OnSettingsButtonPressed()
     {
+        if (NewUI(out var canvas)) { MenuScreen.Open<SettingsScreen>(canvas, null, RefreshHome); return; }
         SetActivePanel(settingsPanel);
     }
 
@@ -243,8 +257,29 @@ public class MainMenuManager : MonoBehaviour
     }
 
     // ---------------- HIGH SCORE ----------------
+    [Header("Leaderboard")]
+    [Tooltip("Title font for the leaderboard card (Barlow Condensed)")]
+    [SerializeField] private TMP_FontAsset leaderboardTitleFont;
+    [Tooltip("Body font for the leaderboard card (Montserrat)")]
+    [SerializeField] private TMP_FontAsset leaderboardBodyFont;
+
     public void OnHighScoreButtonPressed()
     {
+        // The Leaderboards page: Top 5 + Personal Best from the on-device SQLite database.
+        var canvas = mainMenuPanel != null ? mainMenuPanel.GetComponentInParent<Canvas>() : null;
+        if (canvas != null)
+        {
+            try
+            {
+                LeaderboardUI.ShowBoard(canvas.rootCanvas, leaderboardTitleFont, leaderboardBodyFont, RefreshHome);
+                return;
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("[MainMenu] Leaderboard unavailable, showing the simple high score: " + ex.Message);
+            }
+        }
+
         int highScore = PlayerPrefs.GetInt(HIGH_SCORE_KEY, 0);
 
         if (highScoreText != null)
@@ -262,6 +297,7 @@ public class MainMenuManager : MonoBehaviour
     // ---------------- ACHIEVEMENTS ----------------
     public void OnAchievementsButtonPressed()
     {
+        if (NewUI(out var canvas)) { MenuScreen.Open<RelicsScreen>(canvas, s => s.Relics = allRelics, RefreshHome); return; }
         PopulateAchievements();
         SetActivePanel(achievementsPanel);
     }
@@ -269,6 +305,18 @@ public class MainMenuManager : MonoBehaviour
     public void OnAchievementsBackButtonPressed()
     {
         ShowMainMenu();
+    }
+
+    public int RelicsTotal => allRelics.Count;
+    public int RelicsFound
+    {
+        get
+        {
+            int n = 0;
+            foreach (var relic in allRelics)
+                if (relic != null && PlayerPrefs.GetInt(RelicManager.RELIC_SAVE_PREFIX + relic.relicId, 0) == 1) n++;
+            return n;
+        }
     }
 
     private void PopulateAchievements()
@@ -289,7 +337,29 @@ public class MainMenuManager : MonoBehaviour
     // ---------------- EXIT ----------------
     public void OnExitButtonPressed()
     {
+        if (NewUI(out var canvas))
+        {
+            ConfirmPopup.Show(canvas, "LEAVING ALREADY?", "Your coins, relics and scores are saved.\nThe guard will be waiting!",
+                              "EXIT", "STAY", OnExitConfirmYesPressed, null);
+            return;
+        }
         SetActivePanel(exitConfirmPanel);
+    }
+
+    // ---------------- NEW SCREENS ----------------
+
+    /// <summary>True when the restyled screens can be used (art asset found); they open over the home screen.</summary>
+    private bool NewUI(out Canvas canvas)
+    {
+        canvas = mainMenuPanel != null ? mainMenuPanel.GetComponentInParent<Canvas>() : null;
+        return canvas != null && MalolosUI.Art != null && mainMenuPanel.GetComponent<MainMenuHome>() != null;
+    }
+
+    /// <summary>Coins, best score and relic count on the home screen may have changed.</summary>
+    private void RefreshHome()
+    {
+        var home = mainMenuPanel != null ? mainMenuPanel.GetComponent<MainMenuHome>() : null;
+        if (home != null) home.Refresh();
     }
 
     // "Confirm Exit? -> No"

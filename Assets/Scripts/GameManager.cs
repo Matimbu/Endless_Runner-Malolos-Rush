@@ -59,7 +59,8 @@ public class GameManager : MonoBehaviour
     public int CoinsThisRun => coinsThisRun;
     public int CurrentGuardBonus => Mathf.RoundToInt(guardBonusAccumulator);
     public bool IsGameOver => isGameOver;
-    public bool IsPaused => isPaused;
+    // the "Continue?" card counts as paused: no input, showcases wait
+    public bool IsPaused => isPaused || offeringRevive;
 
     private void Awake()
     {
@@ -83,7 +84,7 @@ public class GameManager : MonoBehaviour
         if (hudCoinText != null)
         {
             hudCoinText.gameObject.SetActive(true);
-            hudCoinText.text = "Coins: 0";
+            hudCoinText.text = "0";
         }
 
         if (powerUpsText != null)
@@ -132,7 +133,7 @@ public class GameManager : MonoBehaviour
 
         if (hudCoinText != null)
         {
-            hudCoinText.text = "Coins: " + coinsThisRun;
+            hudCoinText.text = coinsThisRun.ToString("N0");
             PunchCoinText();
         }
     }
@@ -182,7 +183,75 @@ public class GameManager : MonoBehaviour
     /// coins collected to compute the capstone-design Final Score:
     ///   Final Score = Distance Score + Coin Score (Coins x pointsPerCoin)
     /// </summary>
+    [Header("Revive")]
+    [Tooltip("Coins for the first revive in a run; each further revive in the same run doubles it (100, 200, 400...)")]
+    [SerializeField] private int reviveBaseCost = 100;
+    [Tooltip("Seconds of the fall shown before the Continue card appears (real time)")]
+    [SerializeField] private float reviveOfferDelay = 1.0f;
+    [Tooltip("Seconds the Continue card waits before it counts as No")]
+    [SerializeField] private float reviveCountdown = 5f;
+    [Tooltip("Invincible seconds after a revive")]
+    [SerializeField] private float reviveGrace = 2f;
+    private int revivesThisRun;
+    private bool offeringRevive;
+    private int pendingDistanceScore;
+
+    public int ReviveCost => reviveBaseCost << Mathf.Min(revivesThisRun, 10);
+    private int CoinsAvailable => PlayerPrefs.GetInt(TOTAL_COINS_KEY, 0) + coinsThisRun;
+
     public void EndGame(int distanceScore)
+    {
+        if (isGameOver || offeringRevive) return;
+
+        // Revive offer first (when affordable): the fall plays, then "Continue?" - if declined, Game Over goes on.
+        if (CoinsAvailable >= ReviveCost && gameOverPanel != null)
+        {
+            offeringRevive = true;
+            pendingDistanceScore = distanceScore;
+            StartCoroutine(OfferRevive());
+            return;
+        }
+        FinishGameOver(distanceScore, false);
+    }
+
+    private System.Collections.IEnumerator OfferRevive()
+    {
+        yield return new WaitForSecondsRealtime(reviveOfferDelay);
+        Time.timeScale = 0f;
+        var canvas = gameOverPanel.GetComponentInParent<Canvas>();
+        if (canvas == null) { DeclineRevive(); yield break; }
+        LeaderboardUI.ShowRevive(canvas.rootCanvas, ReviveCost, CoinsAvailable, reviveCountdown,
+                                 finalScoreText != null ? finalScoreText.font : null, leaderboardBodyFont,
+                                 AcceptRevive, DeclineRevive);
+    }
+
+    private void AcceptRevive()
+    {
+        int cost = ReviveCost;
+        int bank = PlayerPrefs.GetInt(TOTAL_COINS_KEY, 0);
+        int fromBank = Mathf.Min(bank, cost);
+        PlayerPrefs.SetInt(TOTAL_COINS_KEY, bank - fromBank);
+        PlayerPrefs.Save();
+        coinsThisRun = Mathf.Max(0, coinsThisRun - (cost - fromBank));   // the rest comes out of this run's coins
+        if (hudCoinText != null) hudCoinText.text = coinsThisRun.ToString("N0");
+        revivesThisRun++;
+
+        offeringRevive = false;
+        Time.timeScale = 1f;
+        var pc = FindFirstObjectByType<PlayerController>();
+        if (pc != null) pc.Revive(reviveGrace);
+        if (GuardController.Instance != null) GuardController.Instance.ResetAfterRevive(6f);
+        if (RoadSpawner.Instance != null) RoadSpawner.Instance.ClearAroundPlayer(35f);
+        AudioManager.Play(AudioManager.Sfx.ButtonConfirm);
+    }
+
+    private void DeclineRevive()
+    {
+        offeringRevive = false;
+        FinishGameOver(pendingDistanceScore, true);   // the fall already played
+    }
+
+    private void FinishGameOver(int distanceScore, bool skipDelay)
     {
         if (isGameOver) return;
         isGameOver = true;
@@ -206,9 +275,11 @@ public class GameManager : MonoBehaviour
         PlayerPrefs.Save();
 
         int highScoreToShow = isNewHighScore ? finalScore : previousHighScore;
+        lastFinalScore = finalScore;
+        lastDistanceScore = distanceScore;
 
         if (finalScoreText != null)
-            finalScoreText.text = "Score: " + finalScore;
+            finalScoreText.text = finalScore.ToString("N0");
 
         if (highScoreText != null)
             highScoreText.text = "Best: " + highScoreToShow;
@@ -221,7 +292,7 @@ public class GameManager : MonoBehaviour
 
         // Let the "caught" moment play out (player stumbles back and falls, guard walks up)
         // before the panel appears and gameplay freezes.
-        if (gameOverDelay > 0f) StartCoroutine(ShowGameOverAfterDelay());
+        if (gameOverDelay > 0f && !skipDelay) StartCoroutine(ShowGameOverAfterDelay());
         else ShowGameOverPanel();
     }
 
@@ -236,10 +307,34 @@ public class GameManager : MonoBehaviour
         ShowGameOverPanel();
     }
 
+    [Header("Leaderboard")]
+    [Tooltip("Show the SQLite leaderboard (Top 5 + Personal Best, name entry on a top score) at Game Over")]
+    [SerializeField] private bool showLeaderboard = true;
+    [Tooltip("Body font for the leaderboard card (Montserrat). Titles use the Final Score text's font.")]
+    [SerializeField] private TMP_FontAsset leaderboardBodyFont;
+    private int lastFinalScore, lastDistanceScore;
+
     private void ShowGameOverPanel()
     {
         if (gameOverPanel != null)
             gameOverPanel.SetActive(true);
+
+        if (showLeaderboard && gameOverPanel != null)
+        {
+            var canvas = gameOverPanel.GetComponentInParent<Canvas>();
+            if (canvas != null)
+            {
+                try
+                {
+                    LeaderboardUI.ShowAfterRun(canvas.rootCanvas, lastFinalScore, coinsThisRun, lastDistanceScore,
+                                               finalScoreText != null ? finalScoreText.font : null, leaderboardBodyFont);
+                }
+                catch (System.Exception ex)
+                {
+                    Debug.LogWarning("[GameManager] Leaderboard unavailable: " + ex.Message);   // never block Game Over
+                }
+            }
+        }
 
         if (hudScoreText != null)
             hudScoreText.SetActive(false);
@@ -280,7 +375,9 @@ public class GameManager : MonoBehaviour
         if (!isPaused) return;
 
         isPaused = false;
-        Time.timeScale = 1f;
+        // back to the speed the game was at - the slow motion of a landmark showcase if one was playing
+        var showcase = LandmarkShowcaseManager.Instance;
+        Time.timeScale = showcase != null && showcase.IsShowcasing ? showcase.ShowcaseTimeScale : 1f;
 
         if (pausePanel != null)
             pausePanel.SetActive(false);

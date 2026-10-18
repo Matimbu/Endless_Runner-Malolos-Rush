@@ -77,11 +77,8 @@ public class LandmarkShowcaseTrigger : MonoBehaviour
             Debug.Log($"[LandmarkShowcaseTrigger] {name} fired for '{landmarkName}'.");
     }
 
-    // Re-arm once the player has left the volume, so this works again on the next lap of the loop.
-    private void OnTriggerExit(Collider other)
-    {
-        if (other.GetComponentInParent<PlayerController>() != null) hasFired = false;
-    }
+    // Each showcase plays once per run: after the first lap the run flows on without stopping for the same
+    // landmarks again (user, 16 Oct). A new run reloads the scene, which arms every showcase again.
 
     private void OnDrawGizmos()
     {

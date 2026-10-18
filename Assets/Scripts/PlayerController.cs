@@ -67,6 +67,7 @@ public class PlayerController : MonoBehaviour
     private bool slideOnLanding;
     public float JumpHeight => jumpHeight;
     public float JumpAirTime => jumpAirTime;
+    public float SlideDuration => slideDuration;
 
     [Header("Ground Check")]
     [SerializeField] private Transform groundCheck;
@@ -74,12 +75,26 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private LayerMask groundLayer;
 
     [Header("Slide Settings")]
-    [SerializeField] private float slideDuration = 0.8f;
+    [SerializeField] private float slideDuration = 1.0f;
     [SerializeField] private float normalHeight = 2f;
     [SerializeField] private float slideHeight = 1f;
 
     [Header("Swipe Input")]
+    [Tooltip("Fallback swipe distance in pixels, used only if the screen DPI is unknown")]
     [SerializeField] private float swipeThreshold = 50f;
+    [Tooltip("Swipe distance as a physical length (inches), so it feels the same on every phone. ~0.18 in = about 4.5 mm")]
+    [SerializeField] private float swipeDistanceInches = 0.18f;
+    [Tooltip("Backward travel needed to re-arm a same-direction swipe (fallback pixels). Scales with the DPI-adjusted swipe distance.")]
+    [SerializeField, Min(1f)] private float swipeRearmDistance = 20f;
+#if UNITY_EDITOR
+    [Tooltip("Test the same swipe detector with a left mouse drag in the Editor Game view.")]
+    [SerializeField] private bool editorMouseSwipes = true;
+    private bool mouseSwipeHeld;
+#endif
+    private int swipeFingerId = -1;
+    private readonly MalolosRush.Controls.SwipeGestureTracker swipeGesture = new MalolosRush.Controls.SwipeGestureTracker();
+    public int RecognizedSwipeCount { get; private set; }
+    public MalolosRush.Controls.SwipeDirection LastRecognizedSwipe { get; private set; }
 
     [Header("Animation (Malolos Rush School Boy)")]
     [Tooltip("Animator on the character model child. Auto-found in children if left empty. " +
@@ -98,8 +113,19 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float stumbleDuration = 0.7f;
     private float stumbleTimer;
 
+    [Header("Side Bumps")]
+    [Tooltip("Clipping the SIDE of a vehicle or obstacle while changing lanes is a bump, not a crash: the runner bounces " +
+             "back to the lane it came from and stumbles (the guard closes in). Head-on hits still end the run.")]
+    [SerializeField] private bool sideBumps = true;
+    [Tooltip("How far the obstacle may reach ahead of the runner's centre and still count as a side hit (m)")]
+    [SerializeField] private float sideBumpAheadTolerance = 0.6f;
+    private int laneBeforeChange = 1;
+    private float normalStepOffset = -1f;
+    [Tooltip("How fast the runner is pulled back onto its lane line after being pushed off it by a collision (m/s)")]
+    [SerializeField] private float realignSpeed = 8f;
+    private float bumpCooldown;
+
     private CharacterController controller;
-    private Vector2 touchStartPosition;
 
     private float currentForwardSpeed;
     private float verticalVelocity;
@@ -244,6 +270,36 @@ public class PlayerController : MonoBehaviour
     }
 
     private bool caughtAnimationPlayed;
+    private float speedBeforeStop;
+
+    /// <summary>Revive (coins spent at the "Continue?" card): back on the feet at the speed the run had, with a few
+    /// seconds of invincibility to get clear. Called by GameManager.</summary>
+    public void Revive(float graceSeconds)
+    {
+        isGameOver = false;
+        caughtAnimationPlayed = false;
+        currentForwardSpeed = Mathf.Max(speedBeforeStop, initialForwardSpeed);
+        verticalVelocity = 0f;
+        stumbleTimer = 0f;
+        if (isSliding) StopSlide();
+        if (animator != null)
+        {
+            animator.speed = 1f;
+            animator.ResetTrigger("Caught");
+            foreach (var p in animator.parameters) if (p.name == "Restart") { animator.SetTrigger("Restart"); break; }
+        }
+        ResumeRunAnimation();
+        StartCoroutine(ReviveGrace(graceSeconds));
+    }
+
+    private System.Collections.IEnumerator ReviveGrace(float seconds)
+    {
+        bool wasInvincible = isInvincible;
+        isInvincible = true;
+        PlayHitFeedback();                        // the flicker shows the grace period
+        yield return new WaitForSeconds(seconds);
+        if (!IsMotorcycleRiding) isInvincible = wasInvincible;   // the motorcycle manages its own invincibility
+    }
 
     /// <summary>Called by GuardController when the guard catches the player: stops the run and
     /// plays the fall, without the obstacle-crash sound/score path (the guard ends the game).</summary>
@@ -251,6 +307,7 @@ public class PlayerController : MonoBehaviour
     {
         if (isGameOver) return;
         isGameOver = true;
+        speedBeforeStop = currentForwardSpeed;
         currentForwardSpeed = 0f;
         PlayCaughtAnimation();
     }
@@ -267,6 +324,7 @@ public class PlayerController : MonoBehaviour
     {
         if (isGameOver)
         {
+            ResetTouchSwipe();
             // Keep falling after a crash/catch - otherwise clipping an obstacle mid-jump freezes
             // the player in the air and the fall animation plays while levitating.
             CheckGrounded();
@@ -277,10 +335,15 @@ public class PlayerController : MonoBehaviour
         }
         // Time.timeScale = 0 alone doesn't stop Input.GetKeyDown from registering, so lane
         // changes/jumps/slides need an explicit pause guard too, not just the movement math.
-        if (GameManager.Instance != null && GameManager.Instance.IsPaused) return;
+        if (GameManager.Instance != null && GameManager.Instance.IsPaused)
+        {
+            ResetTouchSwipe();
+            return;
+        }
 
         CheckGrounded();
         if (slideOnLanding && isGrounded) { slideOnLanding = false; Slide(); }
+        if (bumpCooldown > 0f) bumpCooldown -= Time.deltaTime;
         HandleLaneLockTimer();
         HandleInput();
         HandleSpeedIncrease();
@@ -321,34 +384,99 @@ public class PlayerController : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow))
             Slide();
 
-        // Mobile swipe controls
-        if (Input.touchCount <= 0) return;
+        // React at the distance threshold, then require a deliberate return or direction change.
+        HandleTouchSwipes();
+#if UNITY_EDITOR
+        HandleEditorMouseSwipes();
+#endif
+    }
 
-        Touch touch = Input.GetTouch(0);
+    private float SwipeDistancePixels =>
+        Screen.dpi > 0f ? Mathf.Max(20f, Screen.dpi * swipeDistanceInches) : Mathf.Max(1f, swipeThreshold);
 
-        if (touch.phase == TouchPhase.Began)
+    private void ResetTouchSwipe()
+    {
+        swipeFingerId = -1;
+        swipeGesture.Reset();
+#if UNITY_EDITOR
+        mouseSwipeHeld = false;
+#endif
+    }
+
+    private void OnDisable() => ResetTouchSwipe();
+    private void OnApplicationFocus(bool focused) { if (!focused) ResetTouchSwipe(); }
+    private void OnApplicationPause(bool paused) { if (paused) ResetTouchSwipe(); }
+
+    private void HandleTouchSwipes()
+    {
+        bool trackedFingerPresent = false;
+        for (int i = 0; i < Input.touchCount; i++)
         {
-            touchStartPosition = touch.position;
+            Touch touch = Input.GetTouch(i);
+            if (touch.phase == TouchPhase.Began && swipeFingerId < 0)
+            {
+                swipeFingerId = touch.fingerId;
+                swipeGesture.Begin(touch.position.x, touch.position.y);
+            }
+            if (touch.fingerId != swipeFingerId) continue;
+            trackedFingerPresent = true;
+
+            if (touch.phase == TouchPhase.Canceled)
+            {
+                ResetTouchSwipe();
+                continue;
+            }
+
+            if (touch.phase == TouchPhase.Moved || touch.phase == TouchPhase.Ended)
+            {
+                float need = SwipeDistancePixels;
+                float rearm = swipeRearmDistance * need / Mathf.Max(1f, swipeThreshold);
+                var direction = swipeGesture.Move(touch.position.x, touch.position.y, need, rearm);
+                ApplySwipeDirection(direction);
+            }
+
+            // Ended also samples the final position, so a fast flick between frames is not lost.
+            if (touch.phase == TouchPhase.Ended) ResetTouchSwipe();
         }
-        else if (touch.phase == TouchPhase.Ended)
+        // Missing/canceled touches, focus changes and pause must not leave a stale finger lock.
+        if (!trackedFingerPresent && swipeFingerId >= 0) ResetTouchSwipe();
+    }
+
+    private void ApplySwipeDirection(MalolosRush.Controls.SwipeDirection direction)
+    {
+        if (direction == MalolosRush.Controls.SwipeDirection.None) return;
+        RecognizedSwipeCount++;
+        LastRecognizedSwipe = direction;
+        switch (direction)
         {
-            Vector2 swipeDelta = touch.position - touchStartPosition;
-
-            if (swipeDelta.magnitude < swipeThreshold) return;
-
-            if (Mathf.Abs(swipeDelta.x) > Mathf.Abs(swipeDelta.y))
-            {
-                ChangeLane(swipeDelta.x > 0 ? 1 : -1);
-            }
-            else
-            {
-                if (swipeDelta.y > 0)
-                    Jump();
-                else
-                    Slide();
-            }
+            case MalolosRush.Controls.SwipeDirection.Left: ChangeLane(-1); break;
+            case MalolosRush.Controls.SwipeDirection.Right: ChangeLane(1); break;
+            case MalolosRush.Controls.SwipeDirection.Up: Jump(); break;
+            case MalolosRush.Controls.SwipeDirection.Down: Slide(); break;
         }
     }
+
+#if UNITY_EDITOR
+    private void HandleEditorMouseSwipes()
+    {
+        // Real/simulated touches already own this gesture: never double-dispatch mouse emulation.
+        if (!editorMouseSwipes || Input.touchCount > 0 || swipeFingerId >= 0) return;
+        Vector3 p = Input.mousePosition;
+        if (Input.GetMouseButtonDown(0))
+        {
+            mouseSwipeHeld = true;
+            swipeGesture.Begin(p.x, p.y);
+        }
+        if (!mouseSwipeHeld) return;
+        if (Input.GetMouseButton(0) || Input.GetMouseButtonUp(0))
+        {
+            float need = SwipeDistancePixels;
+            ApplySwipeDirection(swipeGesture.Move(p.x, p.y, need,
+                swipeRearmDistance * need / Mathf.Max(1f, swipeThreshold)));
+        }
+        if (Input.GetMouseButtonUp(0) || !Input.GetMouseButton(0)) ResetTouchSwipe();
+    }
+#endif
 
     // ---------------- LANE CHANGE ----------------
     private void ChangeLane(int direction)
@@ -360,6 +488,7 @@ public class PlayerController : MonoBehaviour
         if (nextLaneIndex < 0 || nextLaneIndex > 2)
             return;
 
+        laneBeforeChange = currentLaneIndex;
         currentLaneIndex = nextLaneIndex;
         targetLaneOffset = (currentLaneIndex - 1) * laneDistance;
     }
@@ -478,7 +607,13 @@ public class PlayerController : MonoBehaviour
     // ---------------- JUMP ----------------
     private void Jump()
     {
-        if (!isGrounded || isSliding) return;
+        if (!isGrounded) return;
+        if (isSliding)
+        {
+            // jump straight out of a slide to escape a tight spot - unless something is still overhead
+            if (ObstacleOverhead()) return;
+            StopSlide();
+        }
         verticalVelocity = jumpForce;
         AudioManager.Play(AudioManager.Sfx.Jump);
         if (animator != null && !IsMotorcycleRiding) animator.SetTrigger("Jump");
@@ -507,6 +642,10 @@ public class PlayerController : MonoBehaviour
 
         controller.height = slideHeight;
         controller.center = new Vector3(0f, slideHeight / 2f, 0f);
+        // the CharacterController lifts itself by stepOffset to climb kerbs while moving - that lift raised the sliding
+        // runner straight into slide-under bars. No stepping while sliding.
+        normalStepOffset = controller.stepOffset;
+        controller.stepOffset = 0f;
     }
 
     private void StopSlide()
@@ -515,6 +654,7 @@ public class PlayerController : MonoBehaviour
 
         controller.height = normalHeight;
         controller.center = new Vector3(0f, normalHeight / 2f, 0f);
+        if (normalStepOffset >= 0f) controller.stepOffset = normalStepOffset;
     }
 
     private void HandleSlideTimer()
@@ -523,8 +663,25 @@ public class PlayerController : MonoBehaviour
 
         slideTimer -= Time.deltaTime;
 
-        if (slideTimer <= 0f)
+        // never stand up into something: stay low while an obstacle is still above the runner's head
+        if (slideTimer <= 0f && !ObstacleOverhead())
             StopSlide();
+    }
+
+    /// <summary>True if a solid obstacle is in the space the runner would fill standing up (between slide height
+    /// and full height) - e.g. still under a slide-under barrier.</summary>
+    private bool ObstacleOverhead()
+    {
+        float r = controller.radius * .9f;
+        Vector3 bottom = transform.position + Vector3.up * (slideHeight + r + .02f);
+        Vector3 top = transform.position + Vector3.up * (normalHeight - r);
+        foreach (var c in Physics.OverlapCapsule(bottom, top, r, ~0, QueryTriggerInteraction.Ignore))
+            if (c != controller && !c.transform.IsChildOf(transform) && IsObstacle(c)) return true;
+        // ...or about to be: standing up takes a moment, so also look a short way ahead along the run
+        float ahead = currentForwardSpeed * speedMultiplier * .2f + .3f;
+        foreach (var h in Physics.CapsuleCastAll(bottom, top, r, forwardDirection, ahead, ~0, QueryTriggerInteraction.Ignore))
+            if (h.collider != controller && !h.collider.transform.IsChildOf(transform) && IsObstacle(h.collider)) return true;
+        return false;
     }
 
     // ---------------- SPEED RAMP-UP ----------------
@@ -568,6 +725,12 @@ public class PlayerController : MonoBehaviour
         }
         else currentLaneOffset = targetLaneOffset;
         float lateralStep = currentLaneOffset - previousLaneOffset;
+        // Re-aim at the true lane line every frame. A collision (brushing a bus, a side bump) can shove the
+        // CharacterController sideways; adding only the planned step never undid that, so the runner kept running
+        // between lanes. Measure where the body really is and pull it back, smoothly (at most realignSpeed m/s).
+        float actualOffset = Vector3.Dot(transform.position - segmentOrigin, rightDirection);
+        float drift = previousLaneOffset - actualOffset;
+        lateralStep += Mathf.Clamp(drift, -realignSpeed * Time.deltaTime, realignSpeed * Time.deltaTime);
 
         // Gravity handling
         if (isGrounded && verticalVelocity < 0f)
@@ -591,8 +754,9 @@ public class PlayerController : MonoBehaviour
     // ---------------- COLLISION / GAME OVER ----------------
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
-        if (!hit.collider.CompareTag("Obstacle")) return;
+        if (!IsObstacle(hit.collider)) return;
         if (HandleStumble(hit.collider)) return;
+        if (HandleSideBump(hit.collider)) return;
 
         if (isInvincible)
         {
@@ -609,8 +773,9 @@ public class PlayerController : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (!other.CompareTag("Obstacle")) return;
+        if (!IsObstacle(other)) return;
         if (HandleStumble(other)) return;
+        if (HandleSideBump(other)) return;
 
         if (isInvincible)
         {
@@ -640,9 +805,52 @@ public class PlayerController : MonoBehaviour
             return true;
         }
 
+        Stumble();
+        return true;
+    }
+
+    /// <summary>The shared "bump, not a crash" reaction (potholes, side hits): a short slow-down, the hit
+    /// flicker/knock, and the guard rushes in. A second stumble while the guard is still close gets you caught.</summary>
+    private void Stumble()
+    {
         stumbleTimer = stumbleDuration;
         PlayHitFeedback();
         if (GuardController.Instance != null) GuardController.Instance.OnPlayerStumbled();
+    }
+
+    /// <summary>Obstacle tag on the collider or anywhere above it (some vehicle colliders sit on untagged children,
+    /// which used to let the runner scrape along a vehicle's side with no reaction at all).</summary>
+    private static bool IsObstacle(Collider c)
+    {
+        if (c.CompareTag("Obstacle")) return true;
+        if (c.GetComponentInParent<VehicleMover>() != null) return true;
+        for (var t = c.transform.parent; t != null; t = t.parent) if (t.CompareTag("Obstacle")) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// Clipping the side of something while changing lanes: bounce back to the lane we came from and stumble
+    /// instead of crashing (Subway Surfers style). It is a side hit when we are moving sideways TOWARD it and it
+    /// is beside us rather than in front (its nearest point is level with the runner, not ahead).
+    /// </summary>
+    private bool HandleSideBump(Collider c)
+    {
+        if (!sideBumps || isGameOver || isInvincible) return false;
+        if (bumpCooldown > 0f) return true;                                  // already bouncing off this one
+        if (laneMoveT >= 1f) return false;                                   // not changing lanes: head-on
+        Vector3 me = transform.position + Vector3.up * .8f;
+        Vector3 d = c.bounds.ClosestPoint(me) - me;
+        float ahead = Vector3.Dot(d, forwardDirection);
+        float side = Vector3.Dot(d, rightDirection);
+        float moving = Mathf.Sign(laneMoveTarget - laneMoveFrom);
+        if (ahead > sideBumpAheadTolerance) return false;                    // it is in front of us: a real crash
+        if (Mathf.Abs(side) > .02f && Mathf.Sign(side) != moving) return false;
+
+        // bounce back where we came from
+        currentLaneIndex = laneBeforeChange;
+        targetLaneOffset = (currentLaneIndex - 1) * laneDistance;
+        bumpCooldown = .6f;
+        Stumble();
         return true;
     }
 
@@ -681,6 +889,7 @@ public class PlayerController : MonoBehaviour
         if (isGameOver) return;
 
         isGameOver = true;
+        speedBeforeStop = currentForwardSpeed;
         currentForwardSpeed = 0f;
 
         AudioManager.Play(AudioManager.Sfx.Crash);

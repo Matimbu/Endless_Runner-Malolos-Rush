@@ -57,7 +57,7 @@ public class HUDManager : MonoBehaviour
         int guardBonus = (GameManager.Instance != null ? GameManager.Instance.CurrentGuardBonus : 0);
         int liveScore = distanceScore + coinScore + guardBonus;
 
-        scoreText.text = "Score: " + liveScore;
+        scoreText.text = liveScore.ToString("N0");
 
         if (zoneText != null && LandmarkZoneManager.Instance != null)
             zoneText.text = LandmarkZoneManager.Instance.CurrentZoneName;

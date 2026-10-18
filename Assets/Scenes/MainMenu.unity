@@ -1179,6 +1179,8 @@ MonoBehaviour:
   - 0.1
   coinBalanceText: {fileID: 351150225}
   gameplaySceneName: GamePlay
+  leaderboardTitleFont: {fileID: 11400000, guid: 7d149eb8a55b3464c847e802caeefd9e, type: 2}
+  leaderboardBodyFont: {fileID: 11400000, guid: da123d126e6a50348976acbdbf965160, type: 2}
 --- !u!4 &71398747
 Transform:
   m_ObjectHideFlags: 0
@@ -3283,7 +3285,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 673205277}
   m_Direction: 2
   m_Value: 1
-  m_Size: 0.43522727
+  m_Size: 0.43522725
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -10119,8 +10121,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1388646393}
   m_HandleRect: {fileID: 1388646392}
   m_Direction: 0
-  m_Value: 0
-  m_Size: 1
+  m_Value: 1
+  m_Size: 0.9999999
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -15954,7 +15956,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: HIGH SCORES
+  m_text: LEADERBOARD
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 7d149eb8a55b3464c847e802caeefd9e, type: 2}
   m_sharedMaterial: {fileID: -8124564938737190685, guid: 7d149eb8a55b3464c847e802caeefd9e, type: 2}
@@ -19530,6 +19532,7 @@ GameObject:
   - component: {fileID: 2063520666}
   - component: {fileID: 2063520668}
   - component: {fileID: 2063520667}
+  - component: {fileID: 2063520669}
   m_Layer: 5
   m_Name: MainMenuPanel
   m_TagString: Untagged
@@ -19603,6 +19606,34 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2063520665}
   m_CullTransparentMesh: 1
+--- !u!114 &2063520669
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2063520665}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6fb594236203c34ca61ee1e19aa1db6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MainMenuHome
+  manager: {fileID: 71398746}
+  titleFont: {fileID: 11400000, guid: e48f4dea825cc504c802acaa68dd8fa0, type: 2}
+  bodyFont: {fileID: 11400000, guid: da123d126e6a50348976acbdbf965160, type: 2}
+  background: {fileID: 21300000, guid: 76e20e169f6203c429f79b5e054751de, type: 3}
+  runners: {fileID: 21300000, guid: 90875af6f26007740a9041611783ba10, type: 3}
+  sun: {fileID: 21300000, guid: f38da37bdb06f66419c65b719de57693, type: 3}
+  glow: {fileID: 21300000, guid: 841fd4d1112387a47b0c686ee145a539, type: 3}
+  gradient: {fileID: 21300000, guid: 25bf4b7f4d3a2274e81faf747f2b7316, type: 3}
+  coinIcon: {fileID: 21300000, guid: 874fbb2d8e742b144b5079db5661e66d, type: 3}
+  trophyIcon: {fileID: 21300000, guid: fb4338d420b768943a062d69d3d92d04, type: 3}
+  shopIcon: {fileID: 21300000, guid: fe719d2fd423bfc49a592cc3ce4fe02e, type: 3}
+  gearIcon: {fileID: 21300000, guid: 672f62a637ddb9744b06e5508d1e0ee2, type: 3}
+  helpIcon: {fileID: 21300000, guid: a85082d52b4dd974ca3af8557276d4bf, type: 3}
+  powerIcon: {fileID: 21300000, guid: 97d7a2eb65de6be4ca01a2880e22c37f, type: 3}
+  starIcon: {fileID: 21300000, guid: 2f2d35bce735cdd42a2a258b4216ce82, type: 3}
+  relicIcon: {fileID: 21300000, guid: d409947ac6f938147ba5126f7e931395, type: 3}
 --- !u!1 &2069050618
 GameObject:
   m_ObjectHideFlags: 0

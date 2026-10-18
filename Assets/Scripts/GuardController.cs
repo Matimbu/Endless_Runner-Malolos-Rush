@@ -306,6 +306,23 @@ public class GuardController : MonoBehaviour
     /// Zone) - otherwise the guard keeps its scene spawn point and spends the first ~20 seconds
     /// sliding in from off the road, which makes a mid-route zone impossible to test honestly.
     /// </summary>
+    /// <summary>True while the guard is chasing (not caught, not idle) - for tests and the HUD.</summary>
+    public bool IsChasing => isActive && !caughtSequence;
+
+    /// <summary>After a revive: stop the caught walk-up, drop back behind the runner and chase again.</summary>
+    public void ResetAfterRevive(float extraGap)
+    {
+        caughtSequence = false;
+        arrivedAtPlayer = false;
+        isActive = true;
+        stumbleTimer = 0f;
+        if (animator != null) animator.speed = 1f;     // the caught moment froze the run animation; let it run again
+        Vector3 forward = playerController.ForwardDirection;
+        Vector3 target = player.position - forward * (currentTargetGap + extraGap);
+        transform.position = new Vector3(target.x, transform.position.y, target.z);
+        transform.rotation = Quaternion.LookRotation(forward, Vector3.up);
+    }
+
     public void SnapBehindPlayer(Vector3 playerPosition, Vector3 forward)
     {
         Vector3 target = playerPosition - forward * currentTargetGap;

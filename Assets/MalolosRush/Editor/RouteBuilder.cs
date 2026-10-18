@@ -247,6 +247,8 @@ namespace MalolosRush.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
             log.AppendLine($"lap length {lapDist:F0} m, first-lap offset {PlayerSpawnZ - SchoolZ:F0} m");
 
+            // Preserve the approved construction zone when this route is regenerated.
+            CodexConstructionIntegration.ApplyToCurrentScene(false);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Directory.CreateDirectory("Logs");
@@ -544,3 +546,4 @@ namespace MalolosRush.EditorTools
     }
 }
 #endif
+

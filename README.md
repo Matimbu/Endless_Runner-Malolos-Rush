@@ -240,6 +240,12 @@ The game uses landmarks, roads, vehicles, and environmental elements inspired by
 
 ## 🖥️ UI Asset Direction
 
+**Current UI style (18 Oct 2026): the chunky "Takbo" style.** It takes the principles of the Subway Surfers UI/UX revamp and gives them a Malolos identity: thick ink outlines, beveled sticker buttons, jeepney colours, the Philippine sun, and a home screen that *is* the game world (tap anywhere to run). Every screen is built in code from one style kit (`Assets/Scripts/UI/MalolosUI.cs`).
+
+**→ [`docs/UI_STYLE_GUIDE.md`](docs/UI_STYLE_GUIDE.md)** covers the screens, the reasoning, the palette and type rules, and the asset specs for Codex.
+
+<img src="docs/ui/01_home.png" width="220"> <img src="docs/ui/02_shop_runners.png" width="220"> <img src="docs/ui/04_relics.png" width="220">
+
 UI buttons are designed as reusable 2D assets for Unity Canvas.
 
 ```text
@@ -350,3 +356,7 @@ C# scripts merge easily and can be developed in parallel.
 **Malolos Rush** is being developed as a capstone project with the goal of combining an engaging endless-runner experience with a stylized representation of Malolos, Bulacan.
 
 The project aims to make local landmarks and surroundings part of the gameplay experience rather than simply presenting them as background scenery.
+
+## Codex handoff — 16 October 2026
+
+For Claude Code and other developers: read [README_CODEX_CHANGES.md](README_CODEX_CHANGES.md) for the installed flyover construction, swipe-control changes, backups, validation results and remaining checks.

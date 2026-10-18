@@ -15,6 +15,6 @@ MonoBehaviour:
   relicId: paseo_del_congreso
   relicName: Paseo del Congreso Relic
   description: 
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: fc1319515662c0e408241e44ed938958, type: 3}
   landmarkZoneIndex: 2
   unlocksSkinName: 

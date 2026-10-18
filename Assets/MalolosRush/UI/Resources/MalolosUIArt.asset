@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e70a40bfda3631a479a40a77d95278a4, type: 3}
+  m_Name: MalolosUIArt
+  m_EditorClassIdentifier: Assembly-CSharp::MalolosUIArt
+  titleFont: {fileID: 11400000, guid: e48f4dea825cc504c802acaa68dd8fa0, type: 2}
+  bodyFont: {fileID: 11400000, guid: da123d126e6a50348976acbdbf965160, type: 2}
+  backdrop: {fileID: 21300000, guid: 653c83be679554f4aafd3f388bc5dd1c, type: 3}
+  halftone: {fileID: 21300000, guid: 1bae2b9159d6b5f4b838a3746109a94e, type: 3}
+  splat: {fileID: 21300000, guid: a83c65a0a20a7e040b784209fa0c88b4, type: 3}
+  sun: {fileID: 21300000, guid: f38da37bdb06f66419c65b719de57693, type: 3}
+  glow: {fileID: 21300000, guid: 841fd4d1112387a47b0c686ee145a539, type: 3}
+  gradient: {fileID: 21300000, guid: 25bf4b7f4d3a2274e81faf747f2b7316, type: 3}
+  coin: {fileID: 21300000, guid: 874fbb2d8e742b144b5079db5661e66d, type: 3}
+  trophy: {fileID: 21300000, guid: fb4338d420b768943a062d69d3d92d04, type: 3}
+  shop: {fileID: 21300000, guid: fe719d2fd423bfc49a592cc3ce4fe02e, type: 3}
+  gear: {fileID: 21300000, guid: 672f62a637ddb9744b06e5508d1e0ee2, type: 3}
+  help: {fileID: 21300000, guid: a85082d52b4dd974ca3af8557276d4bf, type: 3}
+  power: {fileID: 21300000, guid: 97d7a2eb65de6be4ca01a2880e22c37f, type: 3}
+  star: {fileID: 21300000, guid: 2f2d35bce735cdd42a2a258b4216ce82, type: 3}
+  relic: {fileID: 21300000, guid: d409947ac6f938147ba5126f7e931395, type: 3}
+  check: {fileID: 21300000, guid: 5cd700e1d48aaf6489b41109659da6f2, type: 3}
+  lockIcon: {fileID: 21300000, guid: dd2262440dcf9f8408f7c578dbafdfa0, type: 3}
+  close: {fileID: 21300000, guid: d0c95c123ef6325439472c5a0638bda9, type: 3}
+  swipe: {fileID: 21300000, guid: a54723fd4b88337419dd4a7f9dfd38e1, type: 3}
+  runnerStudent: {fileID: 21300000, guid: b4c290dc33e3e204093725c4279230ec, type: 3}
+  guard: {fileID: 21300000, guid: 29b99bdfa23a1cf4aa611672e0ba560f, type: 3}
+  puMagnet: {fileID: 21300000, guid: 7bbb8143a580e134dac2a5844457d219, type: 3}
+  puEnergy: {fileID: 21300000, guid: 504c20f1456c2024eb55ce907486810e, type: 3}
+  puMotorcycle: {fileID: 21300000, guid: c171b44a0f37b344f81c3632746747d7, type: 3}
+  puCrowd: {fileID: 21300000, guid: a6d37259add9b2a4fb72cc35a942af31, type: 3}
+  puAmbulance: {fileID: 21300000, guid: 48f0bc1438e2002428faab299bc0c8d8, type: 3}

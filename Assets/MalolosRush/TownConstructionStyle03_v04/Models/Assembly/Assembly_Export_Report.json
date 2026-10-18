@@ -1,0 +1,66 @@
+{
+  "assets": [
+    {
+      "lod": 0,
+      "meshes": 36,
+      "triangles": 34399,
+      "bounds_blender_m": [
+        [
+          -12.357818603515625,
+          -2.220446049250313e-16,
+          -0.10000000149011612
+        ],
+        [
+          -8.881784197001252e-16,
+          40.20365524291992,
+          2.205000162124634
+        ]
+      ],
+      "file": "FlyoverConstruction_v04.fbx",
+      "bounds_error_m": 6.549060344696045e-06,
+      "reimport": "passed"
+    },
+    {
+      "lod": 1,
+      "meshes": 36,
+      "triangles": 29669,
+      "bounds_blender_m": [
+        [
+          -12.357818603515625,
+          -2.220446049250313e-16,
+          -0.10000000149011612
+        ],
+        [
+          -8.881784197001252e-16,
+          40.20365524291992,
+          2.205000162124634
+        ]
+      ],
+      "file": "FlyoverConstruction_v04_LOD1.fbx",
+      "bounds_error_m": 6.549060344696045e-06,
+      "reimport": "passed"
+    },
+    {
+      "lod": 2,
+      "meshes": 36,
+      "triangles": 6797,
+      "bounds_blender_m": [
+        [
+          -12.357818603515625,
+          -2.220446049250313e-16,
+          -0.10000000149011612
+        ],
+        [
+          -8.881784197001252e-16,
+          40.20365524291992,
+          2.205000162124634
+        ]
+      ],
+      "file": "FlyoverConstruction_v04_LOD2.fbx",
+      "bounds_error_m": 6.549060344696045e-06,
+      "reimport": "passed"
+    }
+  ],
+  "preview_context_exported": false,
+  "shared_material": "M_MR_ConstructionStyle03"
+}

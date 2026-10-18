@@ -15,6 +15,6 @@ MonoBehaviour:
   relicId: casa_real_shrine
   relicName: Casa Real Shrine Relic
   description: 
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a3b8749cb4c10fe47bd7dd79f9e77844, type: 3}
   landmarkZoneIndex: 4
   unlocksSkinName: 
