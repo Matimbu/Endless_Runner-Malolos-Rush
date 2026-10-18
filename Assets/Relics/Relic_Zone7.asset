@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RelicDefinition
   relicId: outer_road_transition
   relicName: Outer Road Relic
-  description: 
+  description: "Leaving the old town behind, the outer road carries you toward the church of Saint Elizabeth and the rest of Bulacan."
   icon: {fileID: 21300000, guid: 64aac19286ac85c44967f229e8d0d308, type: 3}
   landmarkZoneIndex: 7
   unlocksSkinName: 
