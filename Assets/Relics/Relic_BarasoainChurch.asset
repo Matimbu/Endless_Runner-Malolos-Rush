@@ -15,6 +15,6 @@ MonoBehaviour:
   relicId: barasoain_church
   relicName: Barasoain Church Relic
   description: Found near the historic Barasoain Church.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ba7b46c2f66f35c4686f092a92308b57, type: 3}
   landmarkZoneIndex: 3
   unlocksSkinName: Barong Skin

@@ -282,6 +282,11 @@ This is the most important section for the team. Each entry gives the symptom as
 | 31 | A random white flash before the left turn under the flyover | An old zone-transition trigger that did nothing else | Trigger switched off; transition flash disabled globally |
 | 32 | The zone name overlapped the score on narrow screens | Banner anchored near the top centre | Moved below the score and coins, with auto-sizing |
 | 33 | The brown placeholder pothole | Old prototype prefab | Replaced in every spawn pool by the road-kit pothole |
+| 34 | Outlined titles showed grey boxes behind the letters | TextMesh Pro computes glyph padding before the shadow is switched on, so the shadow was clipped to each glyph's quad | `UpdateMeshPadding()` after styling, plus a wide-padding "Chunky" title font (atlas padding 20) |
+| 35 | Menu screen threw `MissingComponentException` every frame | `GetComponent<CanvasGroup>() ?? AddComponent(...)`: Unity's "missing" component is not C# `null`, so `??` never added it | Component added when the screen is built; never use `??` / `?.` with Unity objects |
+| 36 | Game Over panel did not cover tall phones | Panel was a fixed 376×557 rectangle from the old layout | Stretched to the full screen when the new card is built |
+
+**UI redesign (18 Oct 2026).** Every menu and in-game screen was rebuilt in the chunky "Takbo" style, from one code kit, keeping all original handlers. Full write-up, reasoning and Codex asset specs: [`UI_STYLE_GUIDE.md`](UI_STYLE_GUIDE.md).
 
 ---
 

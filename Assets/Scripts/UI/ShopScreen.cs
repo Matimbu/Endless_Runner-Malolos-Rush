@@ -1,0 +1,263 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// Shop: RUNNERS tab (a big preview card for the selected runner, then a grid of runner cards - green border and
+/// tick when equipped, grey with a lock and price when not owned) and POWER-UPS tab (one row per power-up with
+/// level pips, duration and an upgrade button). Buying and equipping use the same SkinShop / PowerUpUpgrades
+/// calls as before, so saved data is unchanged.
+/// </summary>
+public class ShopScreen : MenuScreen
+{
+    public List<SkinDefinition> Skins = new();
+    public List<PowerUpType> PowerUps = new();
+    public List<float> BaseDurations = new();
+    public int StartTab;
+
+    int tab;
+    SkinDefinition preview;
+    RectTransform page;
+
+    protected override string Title => "SHOP";
+    protected override string Subtitle => "Spend the coins you grab on the road";
+
+    static readonly Dictionary<PowerUpType, string> Blurb = new()
+    {
+        { PowerUpType.CoinMagnet, "Pulls nearby coins to you." },
+        { PowerUpType.CobraEnergyDrink, "Faster run, coins worth more." },
+        { PowerUpType.Motorcycle, "Ride through obstacles." },
+        { PowerUpType.CrowdEvasion, "The guard can't close in." },
+        { PowerUpType.Ambulance, "Clears the road ahead once." },
+    };
+
+    /// <summary>Equipped, or the default runner when nothing has been equipped yet.</summary>
+    static bool Equipped(SkinDefinition s) =>
+        s != null && (SkinShop.IsEquipped(s) || (string.IsNullOrEmpty(SkinShop.GetEquippedId()) && s.ownedByDefault));
+
+    protected override void BuildContent()
+    {
+        tab = StartTab;
+        preview = null;
+        foreach (var s in Skins) if (s != null && Equipped(s)) preview = s;
+        if (preview == null && Skins.Count > 0) preview = Skins[0];
+        Rebuild();
+    }
+
+    void Rebuild()
+    {
+        ClearChildren(Content);
+        Tabs(Content, 38f, new[] { "RUNNERS", "POWER-UPS" }, tab, i => { tab = i; Rebuild(); });
+        page = MalolosUI.Rect(Content, "Page");
+        page.anchorMin = Vector2.zero; page.anchorMax = Vector2.one; page.offsetMin = Vector2.zero; page.offsetMax = new Vector2(0f, -100f);
+        if (tab == 0) BuildRunners(); else BuildPowerUps();
+        RefreshCoins();
+    }
+
+    // ---------------------------------------------------------------- runners
+
+    void BuildRunners()
+    {
+        float avail = ContentH - 100f;
+        var items = ScrollArea(page, 0f, avail);
+        float heroH = 400f;
+
+        // preview card
+        var hero = MalolosUI.Card(items, "Preview", Color.white, out var hf);
+        MalolosUI.PlaceC(hero, 350f, 20f + heroH / 2f, 700f, heroH);
+        var halo = MalolosUI.Img(hf, "Halo", Art.glow, new Color(.55f, .82f, 1f, .9f)).rectTransform;
+        MalolosUI.PlaceC(halo, 170f, heroH / 2f, 380f, 380f);
+        Portrait(hf, preview, 170f, heroH / 2f, 330f);
+
+        var name = MalolosUI.Text(hf, preview != null ? preview.displayName.ToUpper() : "-", 58, TitleFont, MalolosUI.Ink, TextAlignmentOptions.Left);
+        MalolosUI.PlaceC(name.rectTransform, 520f, 70f, 330f, 70f);
+        name.textWrappingMode = TextWrappingModes.Normal; name.enableAutoSizing = true; name.fontSizeMin = 36; name.fontSizeMax = 58;
+        var desc = Body(hf, preview != null ? preview.description : "", 25, new Color(.25f, .3f, .42f));
+        MalolosUI.PlaceC(desc.rectTransform, 520f, 165f, 320f, 120f);
+        if (preview != null && preview.visualPrefab == null && !preview.ownedByDefault)
+        {
+            var soon = MalolosUI.Chunky(hf, "Soon", MalolosUI.Orange, MalolosUI.OrangeDark, out var sf, 4f, 4f);
+            MalolosUI.PlaceC(soon, 470f, 250f, 220f, 40f);
+            MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(sf, "3D MODEL COMING SOON", 24, TitleFont, Color.white), .2f, 0f));
+        }
+        ActionButton(hf, 520f, heroH - 60f);
+
+        // grid
+        float cw = 160f, ch = 214f, gap = 20f, y0 = heroH + 60f;
+        for (int i = 0; i < Skins.Count; i++)
+        {
+            var skin = Skins[i];
+            if (skin == null) continue;
+            int col = i % 4, row = i / 4;
+            RunnerCard(items, skin, col * (cw + gap) + cw / 2f, y0 + row * (ch + gap + 10f) + ch / 2f, cw, ch);
+        }
+        int rows = (Skins.Count + 3) / 4;
+        SetScrollHeight(items, y0 + rows * (ch + gap + 10f) + 20f);
+    }
+
+    void Portrait(Transform parent, SkinDefinition skin, float cx, float cy, float size)
+    {
+        bool isStudent = skin != null && skin.visualPrefab != null && Art.runnerStudent != null;
+        if (skin != null && skin.icon != null)
+            MalolosUI.PlaceC(MalolosUI.Img(parent, "Portrait", skin.icon, Color.white).rectTransform, cx, cy, size, size);
+        else if (isStudent)
+            MalolosUI.PlaceC(MalolosUI.Img(parent, "Portrait", Art.runnerStudent, Color.white).rectTransform, cx, cy, size, size);
+        else
+        {
+            // no art yet: the student silhouette in the runner's colour with their initial
+            var sil = MalolosUI.Img(parent, "Silhouette", Art.runnerStudent, new Color(.12f, .16f, .3f, .85f)).rectTransform;
+            MalolosUI.PlaceC(sil, cx, cy, size, size);
+            var col = skin != null ? skin.previewColor : Color.grey;
+            var badge = MalolosUI.Chunky(parent, "Initial", col, Color.Lerp(col, MalolosUI.Ink, .35f), out var bf, 4f, 4f);
+            MalolosUI.PlaceC(badge, cx, cy, size * .3f, size * .3f);
+            MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(bf, skin != null && skin.displayName.Length > 0 ? skin.displayName.Substring(0, 1) : "?", size * .2f, TitleFont, Color.white), .22f, 0f));
+        }
+    }
+
+    void ActionButton(Transform parent, float cx, float cy)
+    {
+        if (preview == null) return;
+        bool owned = SkinShop.IsOwned(preview), equipped = Equipped(preview);
+        string label; Color face, edge; System.Action act = null;
+        if (equipped) { label = "SELECTED"; face = MalolosUI.Green; edge = MalolosUI.GreenDark; }
+        else if (owned) { label = "SELECT"; face = MalolosUI.Sky; edge = MalolosUI.SkyDark; act = () => { SkinShop.TryEquip(preview); Rebuild(); }; }
+        else if (SkinShop.CanAfford(preview)) { label = $"BUY  {preview.price:N0}"; face = MalolosUI.Yellow; edge = MalolosUI.YellowDark; act = () => { if (SkinShop.TryPurchase(preview)) SkinShop.TryEquip(preview); Rebuild(); }; }
+        else { label = $"NEED {preview.price:N0}"; face = MalolosUI.Grey; edge = MalolosUI.GreyDark; act = () => Nudge(parent); }
+
+        var b = MalolosUI.Chunky(parent, "Action", face, edge, out var f, 9f, 5f, act ?? (() => { }));
+        MalolosUI.PlaceC(b, cx, cy, 300f, 86f);
+        bool coin = !owned;
+        var t = MalolosUI.Text(f, label, 46, TitleFont, Color.white);
+        MalolosUI.Outlined(t, .26f, .8f);
+        MalolosUI.Fill(t, coin ? 56f : 0f, 0f);
+        if (coin) MalolosUI.PlaceC(MalolosUI.Img(f, "Coin", Art.coin, Color.white).rectTransform, 44f, 43f, 64f, 64f);
+        if (equipped) MalolosUI.PlaceC(MalolosUI.Img(b, "Tick", Art.check, Color.white).rectTransform, 290f, 6f, 60f, 60f);
+    }
+
+    void RunnerCard(Transform parent, SkinDefinition skin, float cx, float cy, float w, float h)
+    {
+        bool owned = SkinShop.IsOwned(skin), equipped = Equipped(skin), selected = skin == preview;
+        Color face = owned ? Color.white : new Color(.86f, .88f, .93f);
+        if (equipped) face = new Color(.9f, 1f, .86f);
+        var card = MalolosUI.Card(parent, "Runner_" + skin.skinId, face, out var cf, () => { preview = skin; Rebuild(); });
+        MalolosUI.PlaceC(card, cx, cy, w, h);
+        if (equipped || selected)
+        {
+            var ring = MalolosUI.Img(card, "Ring", MalolosUI.Rounded, equipped ? MalolosUI.Green : MalolosUI.Sky).rectTransform;
+            MalolosUI.Stretch(ring, -10f); ring.SetSiblingIndex(1);
+        }
+        Portrait(cf, skin, w / 2f, h / 2f - 18f, w * .95f);
+        if (!owned)
+        {
+            var dim = MalolosUI.Img(cf, "Dim", MalolosUI.Rounded, new Color(.85f, .87f, .92f, .45f)).rectTransform; MalolosUI.Stretch(dim);
+            MalolosUI.PlaceC(MalolosUI.Img(card, "Lock", Art.lockIcon, Color.white).rectTransform, w - 20f, 18f, 58f, 58f);
+        }
+        var label = MalolosUI.Chunky(cf, "Label", owned ? MalolosUI.Sky : MalolosUI.Yellow, owned ? MalolosUI.SkyDark : MalolosUI.YellowDark, out var lf, 4f, 3f);
+        MalolosUI.PlaceC(label, w / 2f, h - 30f, w - 18f, 42f);
+        string text = owned ? skin.displayName.Split(' ')[0].ToUpper() : skin.price.ToString("N0");
+        var t = MalolosUI.Text(lf, text, 28, TitleFont, Color.white);
+        MalolosUI.Outlined(t, .22f, 0f);
+        MalolosUI.Fill(t, owned ? 0f : 30f, 0f);
+        if (!owned) MalolosUI.PlaceC(MalolosUI.Img(lf, "Coin", Art.coin, Color.white).rectTransform, 22f, 21f, 40f, 40f);
+        if (equipped) MalolosUI.PlaceC(MalolosUI.Img(card, "Tick", Art.check, Color.white).rectTransform, w - 18f, 16f, 56f, 56f);
+    }
+
+    // ---------------------------------------------------------------- power-ups
+
+    void BuildPowerUps()
+    {
+        float avail = ContentH - 100f;
+        var items = ScrollArea(page, 0f, avail);
+        float rh = 150f, gap = 26f;
+        for (int i = 0; i < PowerUps.Count; i++)
+        {
+            var type = PowerUps[i];
+            float baseDur = i < BaseDurations.Count ? BaseDurations[i] : 5f;
+            PowerRow(items, type, baseDur, 20f + i * (rh + gap) + rh / 2f, rh);
+        }
+        SetScrollHeight(items, 20f + PowerUps.Count * (rh + gap) + 10f);
+    }
+
+    void PowerRow(Transform parent, PowerUpType type, float baseDur, float cy, float h)
+    {
+        var row = MalolosUI.Card(parent, "Row_" + type, Color.white, out var rf);
+        MalolosUI.PlaceC(row, 350f, cy, 700f, h);
+
+        var tile = MalolosUI.Chunky(rf, "Tile", new Color(.86f, .94f, 1f), new Color(.6f, .74f, .9f), out var tf, 5f, 4f);
+        MalolosUI.PlaceC(tile, 72f, h / 2f, 116f, 116f);
+        MalolosUI.Stretch(MalolosUI.Img(tf, "Icon", Art.PowerUp(type), Color.white).rectTransform, 4f);
+
+        var name = MalolosUI.Text(rf, PowerUpUpgrades.DisplayName(type).ToUpper(), 40, TitleFont, MalolosUI.Ink, TextAlignmentOptions.Left);
+        MalolosUI.PlaceC(name.rectTransform, 300f, 32f, 330f, 46f);
+        name.enableAutoSizing = true; name.fontSizeMin = 28; name.fontSizeMax = 40;
+        var blurb = Body(rf, Blurb.TryGetValue(type, out var b) ? b : "", 21, new Color(.3f, .35f, .48f));
+        MalolosUI.PlaceC(blurb.rectTransform, 300f, 70f, 330f, 30f);
+
+        bool upgradeable = PowerUpUpgrades.IsUpgradeable(type);
+        if (upgradeable)
+        {
+            int level = PowerUpUpgrades.GetLevel(type);
+            for (int p = 0; p < PowerUpUpgrades.MaxLevel; p++)
+            {
+                var pip = MalolosUI.Img(rf, "Pip", MalolosUI.Rounded, p < level ? MalolosUI.Orange : new Color(.82f, .85f, .9f)).rectTransform;
+                MalolosUI.PlaceC(pip, 160f + p * 58f, 112f, 50f, 20f);
+                var pipOutline = MalolosUI.Img(rf, "PipOutline", MalolosUI.Rounded, MalolosUI.Ink).rectTransform;
+                MalolosUI.PlaceC(pipOutline, 160f + p * 58f, 112f, 56f, 26f); pipOutline.SetSiblingIndex(pip.GetSiblingIndex());
+            }
+            float dur = baseDur * PowerUpUpgrades.GetDurationMultiplier(type);
+            var d = MalolosUI.Text(rf, $"{dur:0.0}s", 30, TitleFont, MalolosUI.Ink, TextAlignmentOptions.Left);
+            MalolosUI.PlaceC(d.rectTransform, 430f, 112f, 100f, 34f);
+        }
+        else
+        {
+            var d = MalolosUI.Text(rf, "INSTANT - NO UPGRADE NEEDED", 26, TitleFont, MalolosUI.GreyDark, TextAlignmentOptions.Left);
+            MalolosUI.PlaceC(d.rectTransform, 300f, 112f, 330f, 34f);
+        }
+
+        // upgrade button
+        if (!upgradeable) return;
+        bool max = PowerUpUpgrades.IsMaxLevel(type);
+        int cost = PowerUpUpgrades.GetUpgradeCost(type);
+        bool afford = PowerUpUpgrades.CanAfford(type);
+        Color face = max ? MalolosUI.Grey : afford ? MalolosUI.Green : MalolosUI.Grey;
+        Color edge = max ? MalolosUI.GreyDark : afford ? MalolosUI.GreenDark : MalolosUI.GreyDark;
+        var btn = MalolosUI.Chunky(rf, "Upgrade", face, edge, out var bf, 8f, 5f, () =>
+        {
+            if (PowerUpUpgrades.TryUpgrade(type)) Rebuild(); else Nudge(row);
+        });
+        MalolosUI.PlaceC(btn, 610f, h / 2f, 140f, 96f);
+        if (max)
+            MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(bf, "MAX", 44, TitleFont, Color.white), .24f, .8f));
+        else
+        {
+            var up = MalolosUI.Text(bf, "UPGRADE", 26, TitleFont, Color.white);
+            MalolosUI.Outlined(up, .22f, 0f);
+            MalolosUI.PlaceC(up.rectTransform, 70f, 26f, 140f, 30f);
+            MalolosUI.PlaceC(MalolosUI.Img(bf, "Coin", Art.coin, Color.white).rectTransform, 34f, 64f, 40f, 40f);
+            var c = MalolosUI.Text(bf, cost.ToString("N0"), 34, TitleFont, Color.white, TextAlignmentOptions.Left);
+            MalolosUI.Outlined(c, .22f, 0f);
+            MalolosUI.PlaceC(c.rectTransform, 92f, 64f, 90f, 36f);
+        }
+    }
+
+    /// <summary>Little shake when the player can't afford something.</summary>
+    void Nudge(Transform t)
+    {
+        AudioManager.Play(AudioManager.Sfx.ButtonConfirm);
+        StartCoroutine(Shake(t as RectTransform));
+    }
+
+    System.Collections.IEnumerator Shake(RectTransform rt)
+    {
+        if (rt == null) yield break;
+        var start = rt.anchoredPosition;
+        for (float t = 0f; t < .3f; t += Time.unscaledDeltaTime)
+        {
+            if (rt == null) yield break;
+            rt.anchoredPosition = start + new Vector2(Mathf.Sin(t * 60f) * 10f * (1f - t / .3f), 0f);
+            yield return null;
+        }
+        if (rt != null) rt.anchoredPosition = start;
+    }
+}

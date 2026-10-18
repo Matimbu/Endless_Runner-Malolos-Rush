@@ -1,0 +1,330 @@
+{
+  "asset": "CementPallet",
+  "style": "Rounded Style 03 - rich palette",
+  "orientation": "Blender front -Y, up +Z; FBX exported -Z forward, Y up (same as the Malolos fleet)",
+  "pivot": "Fixed original centred ground origin (0,0,0)",
+  "lods": [
+    {
+      "file": "CementPallet.fbx",
+      "lod": 0,
+      "triangles": 1584,
+      "dimensions_m": [
+        1.2,
+        0.9,
+        0.745
+      ],
+      "bounds_m": [
+        [
+          -0.6000000238418579,
+          -0.44999995827674866,
+          -6.647164241257997e-08
+        ],
+        [
+          0.6000000238418579,
+          0.45000001788139343,
+          0.7449999451637268
+        ]
+      ],
+      "max_position_error_m": 1.3328003944934608e-07,
+      "bounds_error_m": 6.647164241257997e-08,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "material_slots": 1,
+      "uv_layers": 1,
+      "fbx_reimport": "passed"
+    },
+    {
+      "file": "CementPallet_LOD1.fbx",
+      "lod": 1,
+      "triangles": 1512,
+      "dimensions_m": [
+        1.2,
+        0.9,
+        0.74
+      ],
+      "bounds_m": [
+        [
+          -0.6000000238418579,
+          -0.44999995827674866,
+          -6.647164241257997e-08
+        ],
+        [
+          0.6000000238418579,
+          0.45000001788139343,
+          0.7400000691413879
+        ]
+      ],
+      "max_position_error_m": 1.3328003944934608e-07,
+      "bounds_error_m": 6.647164241257997e-08,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "material_slots": 1,
+      "uv_layers": 1,
+      "fbx_reimport": "passed"
+    },
+    {
+      "file": "CementPallet_LOD2.fbx",
+      "lod": 2,
+      "triangles": 168,
+      "dimensions_m": [
+        1.2,
+        0.9,
+        0.74
+      ],
+      "bounds_m": [
+        [
+          -0.6000000238418579,
+          -0.44999995827674866,
+          -6.842669364459653e-08
+        ],
+        [
+          0.6000000238418579,
+          0.45000001788139343,
+          0.7400000691413879
+        ]
+      ],
+      "max_position_error_m": 1.3328003944934608e-07,
+      "bounds_error_m": 6.842669364459653e-08,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "material_slots": 1,
+      "uv_layers": 1,
+      "fbx_reimport": "passed"
+    }
+  ],
+  "material_slots": 1,
+  "textures": {
+    "size": 128,
+    "BaseColor": "sRGB",
+    "MetallicSmoothness": "linear, metallic R, smoothness A",
+    "Emission": "sRGB, head/tail/marker lamps"
+  },
+  "palette": {
+    "Amber": {
+      "cell": [
+        0,
+        0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.5,
+      "emissive": false
+    },
+    "Asphalt": {
+      "cell": [
+        1,
+        0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.05,
+      "emissive": false
+    },
+    "Black": {
+      "cell": [
+        2,
+        0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.15,
+      "emissive": false
+    },
+    "Blue": {
+      "cell": [
+        3,
+        0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.25,
+      "emissive": false
+    },
+    "BlueDark": {
+      "cell": [
+        4,
+        0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.2,
+      "emissive": false
+    },
+    "Cement": {
+      "cell": [
+        5,
+        0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.14,
+      "emissive": false
+    },
+    "Concrete": {
+      "cell": [
+        6,
+        0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emissive": false
+    },
+    "ConcreteDark": {
+      "cell": [
+        7,
+        0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emissive": false
+    },
+    "Cream": {
+      "cell": [
+        0,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.24,
+      "emissive": false
+    },
+    "Frame": {
+      "cell": [
+        1,
+        1
+      ],
+      "metallic": 0.15,
+      "smoothness": 0.25,
+      "emissive": false
+    },
+    "Glass": {
+      "cell": [
+        2,
+        1
+      ],
+      "metallic": 0.03,
+      "smoothness": 0.6,
+      "emissive": false
+    },
+    "Gold": {
+      "cell": [
+        3,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.35,
+      "emissive": false
+    },
+    "Grass": {
+      "cell": [
+        4,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.05,
+      "emissive": false
+    },
+    "Metal": {
+      "cell": [
+        5,
+        1
+      ],
+      "metallic": 0.3,
+      "smoothness": 0.4,
+      "emissive": false
+    },
+    "MetalDark": {
+      "cell": [
+        6,
+        1
+      ],
+      "metallic": 0.2,
+      "smoothness": 0.32,
+      "emissive": false
+    },
+    "Orange": {
+      "cell": [
+        7,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.28,
+      "emissive": false
+    },
+    "OrangeDark": {
+      "cell": [
+        0,
+        2
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.2,
+      "emissive": false
+    },
+    "Rock": {
+      "cell": [
+        1,
+        2
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.08,
+      "emissive": false
+    },
+    "Rubber": {
+      "cell": [
+        2,
+        2
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.08,
+      "emissive": false
+    },
+    "Soil": {
+      "cell": [
+        3,
+        2
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.06,
+      "emissive": false
+    },
+    "SoilDark": {
+      "cell": [
+        4,
+        2
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.05,
+      "emissive": false
+    },
+    "Teal": {
+      "cell": [
+        5,
+        2
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.16,
+      "emissive": false
+    },
+    "White": {
+      "cell": [
+        6,
+        2
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.32,
+      "emissive": false
+    },
+    "Wood": {
+      "cell": [
+        7,
+        2
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.12,
+      "emissive": false
+    }
+  },
+  "shared_material": "M_MR_ConstructionStyle03"
+}

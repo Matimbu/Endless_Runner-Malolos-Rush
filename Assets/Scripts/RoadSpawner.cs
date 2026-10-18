@@ -294,6 +294,17 @@ public class RoadSpawner : MonoBehaviour
              "coin hides a flat obstacle up to ~15 m behind it, so this keeps every obstacle in clear view.")]
     [SerializeField] private float coinClearSightBeforeObstacle = 18f;
 
+    [Header("Fair Obstacle Rows")]
+    [Tooltip("Reaction time allowed between seeing that you must move and starting to move (seconds)")]
+    [SerializeField] private float reactionTime = 0.3f;
+    [Tooltip("Typical speed of an oncoming vehicle, used to judge how much sooner it arrives")]
+    [SerializeField] private float oncomingSpeedAllowance = 8f;
+    // the last obstacle row on this straight: which lanes it blocked, and which of those can be jumped or slid
+    private float lastObstacleRowDist = -9999f;
+    private readonly bool[] lastRowBlocked = new bool[3];
+    private readonly bool[] lastRowJump = new bool[3];
+    private readonly bool[] lastRowSlide = new bool[3];
+
     [Header("Stumble Hazards (potholes)")]
     [Tooltip("Minimum road distance between two potholes (anything with a StumbleHazard)")]
     [SerializeField] private float minStumbleSpacing = 300f;
@@ -387,6 +398,7 @@ public class RoadSpawner : MonoBehaviour
         // row normally gives - so a turn could put an obstacle in the player's face before the
         // camera had even finished swinging round.
         nextSpawnDistance = playerController.SegmentDistance + clearRunwayAfterTurn;
+        lastObstacleRowDist = -9999f;      // a new straight: nothing behind constrains the next row
         // plans were made in the old leg's frame - start the new leg fresh
         plannedSpawns.Clear();
         plannedCoins.Clear();
@@ -442,6 +454,25 @@ public class RoadSpawner : MonoBehaviour
     /// corner onto genuinely clear road. Only touches what is ahead of them on the new path - things
     /// behind or off to the side are left to the normal despawn.
     /// </summary>
+    /// <summary>After a revive: remove everything on the road from just behind the runner to `ahead` metres in front.</summary>
+    public void ClearAroundPlayer(float ahead)
+    {
+        Vector3 forward = playerController.ForwardDirection;
+        Vector3 playerPos = player.position;
+        for (int i = activeObjects.Count - 1; i >= 0; i--)
+        {
+            var obj = activeObjects[i];
+            if (obj == null) { activeObjects.RemoveAt(i); continue; }
+            Vector3 offset = obj.transform.position - playerPos;
+            float a = Vector3.Dot(offset, forward);
+            if (a < -8f || a > ahead) continue;
+            if (Mathf.Abs(Vector3.Dot(offset, playerController.RightDirection)) > 8f) continue;
+            if (obj.GetComponent<CoinCollectible>() != null) continue;        // keep the coins
+            activeObjects.RemoveAt(i);
+            ReturnToPool(obj);
+        }
+    }
+
     private void ClearSpawnedWithinRunway()
     {
         Vector3 forward = playerController.ForwardDirection;
@@ -499,10 +530,17 @@ public class RoadSpawner : MonoBehaviour
 
         if (Random.value < obstacleChance)
         {
-            ObstaclePattern pattern = PickObstaclePattern(distance);
+            // only patterns the player can actually get through from wherever the last row left them
+            ObstaclePattern pattern = null;
+            for (int attempt = 0; attempt < 8 && pattern == null; attempt++)
+            {
+                var candidate = PickObstaclePattern(distance);
+                if (candidate != null && IsRowReachable(candidate, segmentDist)) pattern = candidate;
+            }
             if (pattern != null)
             {
                 bool spawnedAny = false;
+                var placedBlocked = new bool[3]; var placedJump = new bool[3]; var placedSlide = new bool[3];
                 foreach (LaneType lane in pattern.blockedLanes)
                 {
                     if (IsBlockedByNoSpawnZone(lane, segmentDist)) continue;
@@ -514,10 +552,19 @@ public class RoadSpawner : MonoBehaviour
                     lastUsedPerLane[lane] = item;
                     occupiedLanes.Add(lane);
                     spawnedAny = true;
+                    int li = LaneIndex(lane);
+                    placedBlocked[li] = true;
+                    if (item.category == SpawnCategory.Obstacle)
+                    {
+                        placedJump[li] = TopHeight(item.prefab) <= jumpableMaxHeight;
+                        placedSlide[li] = SlideUnderClearance(item.prefab) >= slideClearanceNeeded;
+                    }
                 }
 
                 if (spawnedAny)
                 {
+                    lastObstacleRowDist = segmentDist;
+                    for (int k = 0; k < 3; k++) { lastRowBlocked[k] = placedBlocked[k]; lastRowJump[k] = placedJump[k]; lastRowSlide[k] = placedSlide[k]; }
                     debugObstacleRows++;
                     if (pattern.isHard) breathingRoomRowsRemaining = breathingRoomRowsAfterHardPattern;
                 }
@@ -789,6 +836,74 @@ public class RoadSpawner : MonoBehaviour
             block.skipOnly = true; block.from = dist - 3f; block.to = dist + 3f;   // power-up: leave its spot to it
         }
         coinBlocks.Add(block);
+    }
+
+    [Tooltip("Gap needed under an obstacle to slide through it (the sliding player is 1 m tall)")]
+    [SerializeField] private float slideClearanceNeeded = 1.05f;
+    private readonly Dictionary<GameObject, float> prefabSlideClearance = new();
+
+    /// <summary>Height of the gap under the prefab's solid colliders (0 = solid from the ground) - a raised barrier
+    /// the player can slide under has a clearance above the sliding player's height.</summary>
+    private float SlideUnderClearance(GameObject prefab)
+    {
+        if (prefab == null) return 0f;
+        if (prefabSlideClearance.TryGetValue(prefab, out float c)) return c;
+        c = float.MaxValue;
+        Matrix4x4 frame = Matrix4x4.TRS(Vector3.zero, prefab.transform.rotation, prefab.transform.lossyScale) * prefab.transform.worldToLocalMatrix;
+        foreach (var col in prefab.GetComponentsInChildren<BoxCollider>(true))
+        {
+            if (col.isTrigger && col.GetComponentInParent<StumbleHazard>() != null) continue;
+            Matrix4x4 m = frame * col.transform.localToWorldMatrix;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 corner = col.center + Vector3.Scale(col.size * .5f,
+                    new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                c = Mathf.Min(c, m.MultiplyPoint3x4(corner).y);
+            }
+        }
+        if (c == float.MaxValue) c = 0f;
+        prefabSlideClearance[prefab] = c;
+        return c;
+    }
+
+    /// <summary>
+    /// True if, from EVERY lane the player could be in after passing the previous obstacle row, they can reach an
+    /// open lane of this pattern in time - at the current speed, with the real lane-change time, a reaction
+    /// allowance, and the time still spent in the air or sliding when the previous row was jumped or slid.
+    /// Stops "jump the barrier and land on the next one" and "the only gap is two lanes away" combinations.
+    /// </summary>
+    private bool IsRowReachable(ObstaclePattern p, float segmentDist)
+    {
+        float v = Mathf.Max(8f, playerController.CurrentForwardSpeed * playerController.ActiveSpeedMultiplier);
+        float gap = segmentDist - lastObstacleRowDist;
+        if (gap > v * 2.5f) return true;                       // more than 2.5 s apart: always fair
+
+        var blocked = new bool[3];
+        bool oncoming = false;
+        foreach (var lane in p.blockedLanes)
+        {
+            if (IsBlockedByNoSpawnZone(lane, segmentDist)) continue;
+            blocked[LaneIndex(lane)] = true;
+            if (lane == LaneType.Incoming) oncoming = true;
+        }
+        float time = gap / v;
+        if (oncoming) time *= v / (v + oncomingSpeedAllowance);   // an oncoming vehicle closes the gap from its side too
+
+        float lc = playerController.LaneChangeDuration;
+        for (int f = 0; f < 3; f++)
+        {
+            bool usable = !lastRowBlocked[f] || lastRowJump[f] || lastRowSlide[f];
+            if (!usable) continue;
+            // still in the air / on the ground sliding for a while after passing the previous row in this lane
+            float busy = !lastRowBlocked[f] ? 0f
+                       : lastRowJump[f] ? playerController.JumpAirTime * .5f
+                       : playerController.SlideDuration * .5f;
+            bool ok = false;
+            for (int l = 0; l < 3 && !ok; l++)
+                if (!blocked[l] && Mathf.Abs(l - f) * lc + reactionTime + busy <= time) ok = true;
+            if (!ok) return false;                              // a player in lane f would be trapped
+        }
+        return true;
     }
 
     private static int LaneIndex(LaneType lane) => lane == LaneType.Incoming ? 0 : lane == LaneType.SameDirection ? 2 : 1;

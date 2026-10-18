@@ -1,0 +1,210 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// Base for the full-screen menu pages (Shop, Relics, Settings, How to Play): a sky backdrop with the Philippine
+/// sun's rays, a slate top bar with paint drips and the coin pill, a big outlined title, a content area and a dark
+/// halftone bottom bar with the red close button on a paint splat. Subclasses fill <see cref="Content"/>.
+/// Built on top of whatever canvas it is given; closing destroys it and calls <see cref="OnClosed"/>.
+/// The device Back button closes it too.
+/// </summary>
+public abstract class MenuScreen : MonoBehaviour
+{
+    protected RectTransform Design, Content;
+    protected float H, Top, Bottom;
+    protected TMP_Text CoinsText;
+    public Action OnClosed;
+    float shown;
+    RectTransform animated;
+    Vector2 animatedBase;
+    CanvasGroup animatedGroup;
+
+    protected static MalolosUIArt Art => MalolosUI.Art;
+    protected static TMP_FontAsset TitleFont => MalolosUI.TitleFont;
+    protected static TMP_FontAsset BodyFont => MalolosUI.BodyFont;
+
+    /// <summary>Opens a screen on the canvas. <paramref name="configure"/> runs before it builds (pass data in there).</summary>
+    public static T Open<T>(Canvas canvas, Action<T> configure = null, Action onClosed = null) where T : MenuScreen
+    {
+        var go = new GameObject(typeof(T).Name, typeof(RectTransform));
+        go.transform.SetParent(canvas.rootCanvas.transform, false);
+        MalolosUI.Stretch((RectTransform)go.transform);
+        go.transform.SetAsLastSibling();
+        var s = go.AddComponent<T>();
+        s.OnClosed = onClosed;
+        configure?.Invoke(s);
+        s.BuildFrame();
+        return s;
+    }
+
+    /// <summary>Height of <see cref="Content"/> in design units (its width is 700).</summary>
+    protected float ContentH;
+
+    protected abstract string Title { get; }
+    protected virtual string Subtitle => null;
+    protected abstract void BuildContent();
+
+    void BuildFrame()
+    {
+        Design = MalolosUI.DesignRoot((RectTransform)transform, "Screen", out H);
+        Top = Screen.height > 0 ? (Screen.height - Screen.safeArea.yMax) / Screen.height * H : 0f;
+        Bottom = Screen.height > 0 ? Screen.safeArea.yMin / Screen.height * H : 0f;
+
+        // backdrop (blocks clicks to the home screen behind)
+        var bg = MalolosUI.Img(Design, "Backdrop", Art.backdrop, Color.white, true);
+        bg.preserveAspect = false;
+        var bgr = bg.rectTransform; bgr.anchorMin = Vector2.zero; bgr.anchorMax = Vector2.one;
+        bgr.offsetMin = new Vector2(-40f, -40f); bgr.offsetMax = new Vector2(40f, 40f);
+
+        // top bar
+        float barH = Top + 108f;
+        var bar = MalolosUI.Img(Design, "TopBar", null, MalolosUI.Slate).rectTransform;
+        bar.anchorMin = new Vector2(0f, 1f); bar.anchorMax = Vector2.one; bar.pivot = new Vector2(.5f, 1f);
+        bar.offsetMin = new Vector2(-30f, -barH); bar.offsetMax = new Vector2(30f, 0f);
+        var lip = MalolosUI.Img(bar, "Lip", null, MalolosUI.Ink).rectTransform;
+        lip.anchorMin = Vector2.zero; lip.anchorMax = new Vector2(1f, 0f); lip.pivot = new Vector2(.5f, 1f); lip.sizeDelta = new Vector2(0f, 8f);
+        MalolosUI.Drips(bar, MalolosUI.Slate, -6f, 11, 1.3f);
+        MalolosUI.Drips(bar, MalolosUI.Slate, -6f, 37, 1.1f);
+        CoinsText = CoinPill(Design, 40f, Top + 54f);
+
+        // title
+        var title = MalolosUI.Text(Design, Title, 96, TitleFont, Color.white);
+        MalolosUI.Outlined(MalolosUI.Gradient(title, Color.white, new Color(.85f, .93f, 1f)), .3f, 1.4f);
+        MalolosUI.PlaceC(title.rectTransform, 380f, Top + 190f, 720f, 110f);
+        float contentTop = Top + 250f;
+        if (!string.IsNullOrEmpty(Subtitle))
+        {
+            var sub = MalolosUI.Text(Design, Subtitle, 28, BodyFont, Color.white);
+            MalolosUI.Outlined(sub, .18f, 0f);
+            MalolosUI.PlaceC(sub.rectTransform, 380f, Top + 258f, 700f, 40f);
+            contentTop += 36f;
+        }
+
+        // bottom bar with the close button
+        float bottomH = Bottom + 120f;
+        var bb = MalolosUI.Img(Design, "BottomBar", null, MalolosUI.Ink).rectTransform;
+        bb.anchorMin = Vector2.zero; bb.anchorMax = new Vector2(1f, 0f); bb.pivot = new Vector2(.5f, 0f);
+        bb.offsetMin = new Vector2(-30f, -30f); bb.offsetMax = new Vector2(30f, bottomH);
+        var dots = MalolosUI.Img(bb, "Halftone", Art.halftone, new Color(1f, 1f, 1f, .08f));
+        dots.type = Image.Type.Tiled; dots.preserveAspect = false; MalolosUI.Stretch(dots.rectTransform);
+        var stripe = MalolosUI.Img(bb, "Stripe", null, MalolosUI.Sky).rectTransform;
+        stripe.anchorMin = new Vector2(0f, 1f); stripe.anchorMax = Vector2.one; stripe.pivot = new Vector2(.5f, 1f); stripe.sizeDelta = new Vector2(0f, 8f);
+
+        var splat = MalolosUI.Img(Design, "Splat", Art.splat, MalolosUI.Sky).rectTransform;
+        MalolosUI.PlaceC(splat, 380f, H - bottomH - 4f, 210f, 210f);
+        var close = MalolosUI.Img(Design, "Close", Art.close, Color.white).rectTransform;
+        MalolosUI.PlaceC(close, 380f, H - bottomH - 4f, 120f, 120f);
+        MalolosUI.Clickable(close.GetComponent<Image>(), Close);
+
+        Content = MalolosUI.Rect(Design, "Content");
+        Content.anchorMin = Vector2.zero; Content.anchorMax = Vector2.one;
+        Content.offsetMin = new Vector2(30f, bottomH + 120f); Content.offsetMax = new Vector2(-30f, -contentTop);
+        ContentH = H - contentTop - bottomH - 120f;
+        Content.SetSiblingIndex(splat.GetSiblingIndex());          // under the close button
+        animated = Content;
+        animatedBase = Content.anchoredPosition;
+        animatedGroup = Content.gameObject.AddComponent<CanvasGroup>();
+
+        BuildContent();
+        RefreshCoins();
+    }
+
+    /// <summary>Coin pill like the home screen's (icon, amount, green plus that opens the shop).</summary>
+    protected TMP_Text CoinPill(Transform parent, float x, float y)
+    {
+        float w = 260f;
+        var pill = MalolosUI.Img(parent, "Coins", MalolosUI.Rounded, MalolosUI.Glass).rectTransform;
+        MalolosUI.PlaceC(pill, x + w / 2f, y, w, 62f);
+        var ic = MalolosUI.Img(pill, "Icon", Art.coin, Color.white).rectTransform;
+        MalolosUI.PlaceC(ic, 14f, 31f, 88f, 88f);
+        var t = MalolosUI.Text(pill, "0", 44, TitleFont, MalolosUI.Yellow, TextAlignmentOptions.Left);
+        MalolosUI.Outlined(t, .22f, .8f);
+        MalolosUI.Fill(t, 64f, 14f);
+        return t;
+    }
+
+    protected void RefreshCoins()
+    {
+        if (CoinsText != null) CoinsText.text = SkinShop.GetCoins().ToString("N0");
+    }
+
+    public void Close()
+    {
+        OnClosed?.Invoke();
+        Destroy(gameObject);
+    }
+
+    protected virtual void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape)) { Close(); return; }
+        // content slides up into place
+        shown += Mathf.Min(Time.unscaledDeltaTime, .05f);
+        if (animated != null)
+        {
+            float k = Mathf.Clamp01(shown / .35f);
+            float e = 1f - Mathf.Pow(1f - k, 3f);
+            animated.anchoredPosition = animatedBase + new Vector2(0f, Mathf.Lerp(-80f, 0f, e));
+            animatedGroup.alpha = e;
+            if (k >= 1f) animated = null;
+        }
+    }
+
+    // ---------------------------------------------------------------- shared pieces for subclasses
+
+    /// <summary>Two (or more) tabs in a blue bar, like the reference's Characters / Boards.</summary>
+    protected Button[] Tabs(Transform parent, float y, string[] labels, int active, Action<int> onPick)
+    {
+        var buttons = new Button[labels.Length];
+        float w = 700f / labels.Length;
+        for (int i = 0; i < labels.Length; i++)
+        {
+            int idx = i;
+            bool on = i == active;
+            var tab = MalolosUI.Chunky(parent, "Tab" + i, on ? MalolosUI.Sky : MalolosUI.SkyDark, on ? MalolosUI.SkyDark : MalolosUI.Ink,
+                                       out var face, 8f, 5f, () => onPick(idx));
+            MalolosUI.PlaceC(tab, 350f - 350f + w * (i + .5f), y, w - 10f, 76f);
+            var t = MalolosUI.Text(face, labels[i], on ? 44 : 40, TitleFont, on ? Color.white : new Color(.75f, .85f, 1f));
+            MalolosUI.Outlined(t, .24f, on ? .8f : 0f);
+            MalolosUI.Fill(t);
+            buttons[i] = tab.GetComponent<Button>();
+        }
+        return buttons;
+    }
+
+    /// <summary>A vertical scroll area placed at <paramref name="y"/> in Content; returns the scrolling rect
+    /// (700 wide, place children from its top-left) - set its height with <see cref="SetScrollHeight"/>.</summary>
+    protected RectTransform ScrollArea(Transform parent, float y, float height)
+    {
+        var view = MalolosUI.Rect(parent, "Scroll");
+        MalolosUI.PlaceC(view, 350f, y + height / 2f, 760f, height);
+        view.gameObject.AddComponent<RectMask2D>().padding = new Vector4(0f, -4f, 0f, -4f);
+        var hit = view.gameObject.AddComponent<Image>(); hit.color = new Color(0, 0, 0, 0);
+        var content = MalolosUI.Rect(view, "Items");
+        content.anchorMin = new Vector2(0f, 1f); content.anchorMax = new Vector2(1f, 1f); content.pivot = new Vector2(.5f, 1f);
+        content.offsetMin = new Vector2(30f, 0f); content.offsetMax = new Vector2(-30f, 0f);
+        var sr = view.gameObject.AddComponent<ScrollRect>();
+        sr.horizontal = false; sr.viewport = view; sr.content = content;
+        sr.movementType = ScrollRect.MovementType.Elastic; sr.scrollSensitivity = 30f;
+        return content;
+    }
+
+    protected static void SetScrollHeight(RectTransform items, float h)
+    {
+        items.sizeDelta = new Vector2(items.sizeDelta.x, h);
+    }
+
+    protected static void ClearChildren(Transform t)
+    {
+        for (int i = t.childCount - 1; i >= 0; i--) Destroy(t.GetChild(i).gameObject);
+    }
+
+    /// <summary>Wrapped body text inside a rect.</summary>
+    protected static TMP_Text Body(Transform parent, string text, float size, Color color, TextAlignmentOptions align = TextAlignmentOptions.TopLeft)
+    {
+        var t = MalolosUI.Text(parent, text, size, BodyFont, color, align);
+        t.textWrappingMode = TextWrappingModes.Normal;
+        return t;
+    }
+}

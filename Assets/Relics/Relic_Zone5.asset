@@ -15,6 +15,6 @@ MonoBehaviour:
   relicId: malolos_cathedral
   relicName: Malolos Cathedral Relic
   description: 
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 513e3b10e55aaff49a6d52b53f201a92, type: 3}
   landmarkZoneIndex: 5
   unlocksSkinName: 

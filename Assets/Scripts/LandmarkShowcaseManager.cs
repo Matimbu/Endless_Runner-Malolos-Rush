@@ -58,9 +58,19 @@ public class LandmarkShowcaseManager : MonoBehaviour
         routine = StartCoroutine(ShowcaseRoutine(landmarkName, history, focusTarget, slowMoTimeScale));
     }
 
+    /// <summary>The time scale the showcase is currently using - Resume restores this, so pausing mid-showcase
+    /// continues the slow motion where it stopped instead of snapping back to full speed.</summary>
+    public float ShowcaseTimeScale { get; private set; } = 1f;
+    private bool aborted;
+
+    private bool Paused => GameManager.Instance != null && GameManager.Instance.IsPaused;
+    private bool Over => GameManager.Instance != null && GameManager.Instance.IsGameOver;
+
     private IEnumerator ShowcaseRoutine(string landmarkName, string history, Transform focusTarget, float slowMoTimeScale)
     {
         IsShowcasing = true;
+        aborted = false;
+        ShowcaseTimeScale = 1f;
 
         AudioManager.Play(AudioManager.Sfx.LandmarkShowcase);
 
@@ -70,18 +80,20 @@ public class LandmarkShowcaseManager : MonoBehaviour
         if (cameraFollow != null) cameraFollow.SetFocus(focusTarget);
 
         // Ease into slow motion. Real time throughout, so the beat lasts the same wall-clock
-        // duration no matter how far timeScale drops.
+        // duration no matter how far timeScale drops. Pausing freezes the beat; game over ends it.
         yield return RampTimeScale(1f, slowMoTimeScale, easeInDuration, true);
+        if (aborted) yield break;
 
         float held = 0f;
         while (held < holdDuration)
         {
-            if (IsInterrupted()) { Cleanup(); yield break; }
-            held += Time.unscaledDeltaTime;
+            if (Over) { Abort(); yield break; }
+            if (!Paused) held += Time.unscaledDeltaTime;
             yield return null;
         }
 
         yield return RampTimeScale(slowMoTimeScale, 1f, easeOutDuration, false);
+        if (aborted) yield break;
 
         Cleanup();
     }
@@ -91,33 +103,34 @@ public class LandmarkShowcaseManager : MonoBehaviour
         float t = 0f;
         while (t < duration)
         {
-            if (IsInterrupted()) { Cleanup(); yield break; }
+            if (Over) { Abort(); yield break; }
+            if (Paused) { yield return null; continue; }      // hold everything while the pause menu is up
 
             t += Time.unscaledDeltaTime;
             float k = Mathf.SmoothStep(0f, 1f, t / duration);
-            Time.timeScale = Mathf.Lerp(from, to, k);
+            ShowcaseTimeScale = Mathf.Lerp(from, to, k);
+            Time.timeScale = ShowcaseTimeScale;
             if (panelGroup != null) panelGroup.alpha = fadeCardIn ? k : 1f - k;
             yield return null;
         }
 
-        Time.timeScale = to;
+        ShowcaseTimeScale = to;
+        if (!Paused && !Over) Time.timeScale = to;
         if (panelGroup != null) panelGroup.alpha = fadeCardIn ? 1f : 0f;
     }
 
-    /// <summary>
-    /// Game over and the pause menu both drive Time.timeScale themselves. If either takes over
-    /// mid-showcase we must bail out without stomping their value on the way out.
-    /// </summary>
-    private bool IsInterrupted()
+    /// <summary>Game over took over mid-showcase: tidy up without touching the time scale it set.</summary>
+    private void Abort()
     {
-        if (GameManager.Instance == null) return false;
-        return GameManager.Instance.IsGameOver || GameManager.Instance.IsPaused;
+        aborted = true;
+        Cleanup();
     }
 
     private void Cleanup()
     {
         // Only hand time back if nothing else has claimed it.
-        if (!IsInterrupted()) Time.timeScale = 1f;
+        if (!Over && !Paused) Time.timeScale = 1f;
+        ShowcaseTimeScale = 1f;
 
         if (showcasePanel != null) showcasePanel.SetActive(false);
         if (panelGroup != null) panelGroup.alpha = 0f;
@@ -130,7 +143,7 @@ public class LandmarkShowcaseManager : MonoBehaviour
     private void OnDisable()
     {
         // Never leave the game stuck in slow motion because this object went away mid-beat.
-        if (IsShowcasing && !IsInterrupted()) Time.timeScale = 1f;
+        if (IsShowcasing && !Over && !Paused) Time.timeScale = 1f;
         IsShowcasing = false;
     }
 }

@@ -15,6 +15,6 @@ MonoBehaviour:
   relicId: sti_student_id
   relicName: STI Student ID
   description: Your first step at STI College Malolos - the beginning of the journey.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: b4c39e4cabdbce3459242c85fac0cf96, type: 3}
   landmarkZoneIndex: 0
   unlocksSkinName: 
