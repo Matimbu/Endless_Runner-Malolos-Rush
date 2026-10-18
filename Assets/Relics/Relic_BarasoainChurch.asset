@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RelicDefinition
   relicId: barasoain_church
   relicName: Barasoain Church Relic
-  description: Found near the historic Barasoain Church.
+  description: "Here the Malolos Congress met in 1898, and the First Philippine Republic was inaugurated on 23 January 1899."
   icon: {fileID: 21300000, guid: ba7b46c2f66f35c4686f092a92308b57, type: 3}
   landmarkZoneIndex: 3
   unlocksSkinName: Barong Skin

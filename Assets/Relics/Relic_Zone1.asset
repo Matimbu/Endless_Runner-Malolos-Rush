@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RelicDefinition
   relicId: malolos_flyover
   relicName: Malolos Flyover Relic
-  description: 
+  description: "The Malolos flyovers lift MacArthur Highway traffic over the city's busiest crossroads - the modern gateway into the old capital."
   icon: {fileID: 21300000, guid: 8a59670d0e7a4c54093ade2c895110da, type: 3}
   landmarkZoneIndex: 1
   unlocksSkinName: 

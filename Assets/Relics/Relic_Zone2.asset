@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RelicDefinition
   relicId: paseo_del_congreso
   relicName: Paseo del Congreso Relic
-  description: 
+  description: "Named after the Malolos Congress of 1898, this old main street is still lined with ancestral houses from that era."
   icon: {fileID: 21300000, guid: fc1319515662c0e408241e44ed938958, type: 3}
   landmarkZoneIndex: 2
   unlocksSkinName: 

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RelicDefinition
   relicId: malolos_cathedral
   relicName: Malolos Cathedral Relic
-  description: 
+  description: "The cathedral's convent served as Emilio Aguinaldo's presidential palace during the First Philippine Republic."
   icon: {fileID: 21300000, guid: 513e3b10e55aaff49a6d52b53f201a92, type: 3}
   landmarkZoneIndex: 5
   unlocksSkinName: 

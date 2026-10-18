@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RelicDefinition
   relicId: casa_real_shrine
   relicName: Casa Real Shrine Relic
-  description: 
+  description: "A Spanish-era royal house that held the revolutionary government's printing press in 1898-99. Today it is a museum shrine."
   icon: {fileID: 21300000, guid: a3b8749cb4c10fe47bd7dd79f9e77844, type: 3}
   landmarkZoneIndex: 4
   unlocksSkinName: 
