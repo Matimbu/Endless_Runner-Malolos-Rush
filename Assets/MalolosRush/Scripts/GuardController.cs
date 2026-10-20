@@ -77,6 +77,8 @@ public class GuardController : MonoBehaviour
     [Tooltip("The chase never brings him closer than this, so he can't run into the player by himself (his catch box " +
              "touches at ~1.85 m) - the catch comes from the stumble rule")]
     [SerializeField] private float minChaseGap = 2.5f;
+    [Tooltip("A trigger touch only counts as a catch when he's really this close (m) - filters out phantom touches")]
+    [SerializeField] private float touchCatchGap = 1.3f;
     private float pressure;
 
     [Header("Stumble (potholes)")]
@@ -230,6 +232,9 @@ public class GuardController : MonoBehaviour
         // drifting out over several seconds
         float gain = onHeels ? stumbleCatchUpGain : InStartShow ? Mathf.Max(catchUpGain, 2f) : catchUpGain;
         float speedCorrection = Mathf.Clamp(gapError * gain, -maxSpeedCorrection, maxSpeedCorrection);
+        // a hitch frame (the load at the start of a run) would apply a whole third of a second of catch-up in one jump -
+        // just keep pace with the runner through it
+        if (Time.deltaTime > 0.1f) speedCorrection = 0f;
         currentSpeed = Mathf.Clamp(playerSpeed + speedCorrection, 0f, maxSpeed);
 
         // Guard moves forward to chase and tracks the player's lane at a fixed lateral speed fast
@@ -299,12 +304,16 @@ public class GuardController : MonoBehaviour
     // and the Player to have a Collider + be tagged "Player".
     // This guarantees the catch only fires when the models actually visually touch,
     // regardless of any pivot/origin offset between the two character rigs.
+    //
+    // The touch has to be real: the Player's extra BoxCollider is synced to physics a step late, so after a long
+    // frame (the load hitch at the start of a run) it can sit metres behind the runner and "touch" the guard while
+    // he's still 2.5 m+ back. That caught players the instant they pressed Play. Check the actual gap.
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player"))
-        {
-            CatchPlayer();
-        }
+        if (!other.CompareTag("Player")) return;
+        if (player != null && playerController != null &&
+            Vector3.Dot(player.position - transform.position, playerController.ForwardDirection) > touchCatchGap) return;
+        CatchPlayer();
     }
 
     private void CatchPlayer()

@@ -35,6 +35,7 @@ public class GuardIntroTest : MonoBehaviour
             if (!RealRun && fi < fails.Length && t >= fails[fi].at) { pc.SendMessage("Stumble"); ev = "  <- " + fails[fi].label; fi++; }
             float gap = Vector3.Dot(pc.transform.position - guard.transform.position, pc.ForwardDirection);
             minGap = Mathf.Min(minGap, gap);
+            if (t < 1f) sb.AppendLine($"  f{Time.frameCount} dt {Time.deltaTime:F3} gap {gap:F2} player {pc.transform.position:F2} guard {guard.transform.position:F2}");
             if (t < next && ev == "") continue;
             if (ev == "") next += 0.5f;
             Vector3 vp = cam.WorldToViewportPoint(guard.transform.position + Vector3.up * 1.8f);
