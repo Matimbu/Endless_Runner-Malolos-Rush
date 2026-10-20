@@ -25,14 +25,14 @@ namespace MalolosRush.EditorTools
     /// </summary>
     public static class ShopRowPlacer
     {
-        const string Kit = "Assets/MalolosRush/RoundedStyle03/Road_Kit/";
+        const string Kit = "Assets/MalolosRush/Art/RoadKit/";
         static readonly string[] RightPool = { "Shop_MalolosFamilyClinic", "Shop_GulongNgPalad", "Shop_BotikaNiAlingNena",
             "Shop_AlabCollegeStrip", "Shop_SanglaGanda", "Shop_PandesalPanalo", "Shop_StarLightMall", "Shop_ManokMoTo",
             "Shop_IlawMoAutoElectrical", "Shop_Motorlandiya", "Shop_BufecaBuilding", "Shop_BibingkaNiLola" };
         // right side: SKI College at the start, Robinzons, the crossings, the Catmon creek, then up to the Paseo junction
         static (float a, float b)[] BaseSkipZ => new[] { (-20f, 22f), (RobinzonsCenterZ - 83f, RobinzonsCenterZ + 82f),
             (CrossingZ[1] - 10f, CrossingZ[1] + 10f), (CrossingZ[2] - 10f, CrossingZ[2] + 10f), (CatmonZ - 10f, CatmonZ + 10f),
-            (RightEnd, 9999f) };
+            (KantoZ - 10f, KantoZ + 10f), (RightEnd, 9999f) };   // the side street (kanto) at the direction sign
         const float RightEnd = PaseoZ - 14f;
         static List<(float a, float b)> SkipZ;
         const float FrontOff = 15.6f, Gap = 4.5f;
@@ -42,7 +42,9 @@ namespace MalolosRush.EditorTools
         // moves out to -23.1 and the talisay trees stand behind it, under the NSCR viaduct
         const float CrossFenceX = 23.1f, CrossTreeX = 31f, SideStreetZ0 = FlyoverZ - 25.9f, SideStreetZ1 = FlyoverZ - 12.9f;
         const float PaseoZ0 = PaseoZ - 15f, PaseoZ1 = PaseoZ + 15f;   // Paseo del Congreso crosses under the viaduct here
-        const float PaseoRightStartX = -31.5f;                // Puregaling starts past the viaduct, as on R-9
+        // Puregaling starts past the viaduct and the side road beside it (Street View: Puregold, a road, then the NSCR
+        // viaduct with stalls under it - moved 12 m west for that road, user 19 Oct)
+        const float PaseoRightStartX = -43.5f;
 
         [MenuItem("Tools/Malolos Rush/Place Shop Rows")]
         public static void Menu() => Place(false);
@@ -120,20 +122,13 @@ namespace MalolosRush.EditorTools
                 fence.transform.position = new Vector3(vz > SideStreetZ1 ? -CrossFenceX : -21f, 0, vz);
                 if (Accept(fence, overCreek || overSideStreet, false)) n++;
             }
-            // footbridge across the road a quarter span past a right-side post, at the south corner of Robinzons (z ~93, per the user's map):
-            // there the post wires sag least over the deck, so the canopy and the low cable bundle both clear them
-            var posts = roads.GetComponentsInChildren<Transform>(false).Where(t => t.name.StartsWith("Side_ElectricPost") &&
-                Mathf.Abs(t.position.x - 7.3f) < .2f && Mathf.Abs(t.position.z - FootbridgeZ) < 50f).Select(t => t.position.z).OrderBy(v => v).ToList();
-            float fz = posts.Count > 0 ? posts.Select(v => v + 3.75f).OrderBy(v => Mathf.Abs(v - FootbridgeZ)).First() : FootbridgeZ;
-            var fb = Spawn("Footbridge_Malolos", Quaternion.identity, out _);
-            fb.transform.position = new Vector3(0, 0, fz);
-            Accept(fb, false, false);
-            blockers.Add(Bounds(fb));
-            n++; log.AppendLine($"F  footbridge at z {fz:F2} (posts {string.Join(", ", posts.Select(v => v.ToString("F1")))})");
+            // the footbridge now lives in the Robinzons zone prefab (ZoneRoad), so it moves with the block (user, 19 Oct);
+            // keep shop rows clear of it
+            var rzSite = GameObject.Find("12_Robinzons_Malolos_Site");
+            var zoneFb = rzSite != null ? rzSite.transform.Find("ZoneRoad/Footbridge_Malolos") : null;
+            if (zoneFb != null) blockers.Add(Bounds(zoneFb.gameObject));
             // waiting shed opposite Robinzons, just BEFORE the footbridge (as on R-9), front at the sidewalk edge
-            var shed = Spawn("Stop_LungsodNgMalolos", Quaternion.Euler(0, 90, 0), out _);
-            shed.transform.position = new Vector3(-ShedFront, 0, ShedZ);
-            if (Accept(shed, false)) { n++; log.AppendLine($"L  waiting shed z {ShedZ:F0}"); }
+            // the LUNGSOD NG MALOLOS waiting shed now lives in the Robinzons zone prefab (ZoneRoad), so it moves with the block (user, 19 Oct)
             // tidy stall rows (one opposite Robinzons by Fausta Rd)
             foreach (var sz in StallZ)
             {
@@ -170,6 +165,14 @@ namespace MalolosRush.EditorTools
                 if (k == 0) corner = Bounds(go);
                 log.AppendLine($"P  {go.name} x {x:F0}..{x - len:F0}");
                 x -= len + Gap; k++; n++; fails = 0;
+            }
+            // ---- Paseo left side (-Z): the food stall row right before the Catmon creek bridge (Street View 19 Oct:
+            // Alison's / HeiHei / Chooks to Go). Stand-in kit piece until a proper stall row is modelled.
+            {
+                var fs = Spawn("Shop_RoadsideStalls", Quaternion.identity, out float flen, alongX: true);
+                float fx = PaseoBridgeX + PaseoBridgeLen / 2 + 2f + flen / 2;
+                fs.transform.position = new Vector3(fx, 0, PaseoZ - FrontOff);
+                if (Accept(fs, false)) { n++; log.AppendLine($"P  food stalls x {fx + flen / 2:F0}..{fx - flen / 2:F0}"); }
             }
             // clean corner: hide the electric posts in front of Puregaling Jr.
             if (corner.HasValue)

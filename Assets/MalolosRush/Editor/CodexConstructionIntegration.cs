@@ -15,7 +15,7 @@ namespace MalolosRush.EditorTools
     [InitializeOnLoad]
     public static class CodexConstructionIntegration
     {
-        const string Base = "Assets/MalolosRush/TownConstructionStyle03_v04";
+        const string Base = "Assets/MalolosRush/Art/Construction/TownConstruction_v04";
         const string Request = "Temp/CodexVisibleIntegration.request";
         static double nextPoll;
         static bool running;

@@ -16,7 +16,7 @@ namespace MalolosRush.EditorTools
     /// </summary>
     public static class WorkerObstacleSetup
     {
-        const string Kit = "Assets/MalolosRush/RoundedStyle03/Road_Kit/";
+        const string Kit = "Assets/MalolosRush/Art/RoadKit/";
         const string OutDir = Kit + "GamePrefabs/";
         const float Weight = .2f, Unlock = 200f;
 

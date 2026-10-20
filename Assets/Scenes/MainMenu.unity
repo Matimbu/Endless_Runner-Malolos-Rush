@@ -19621,8 +19621,8 @@ MonoBehaviour:
   manager: {fileID: 71398746}
   titleFont: {fileID: 11400000, guid: e48f4dea825cc504c802acaa68dd8fa0, type: 2}
   bodyFont: {fileID: 11400000, guid: da123d126e6a50348976acbdbf965160, type: 2}
-  background: {fileID: 21300000, guid: 76e20e169f6203c429f79b5e054751de, type: 3}
-  runners: {fileID: 21300000, guid: 90875af6f26007740a9041611783ba10, type: 3}
+  background: {fileID: 21300000, guid: 019fec8a0dad0fe49a34483fad2e5ca5, type: 3}
+  runners: {fileID: 21300000, guid: 9788c165b6f869647bbcc5b679d2134f, type: 3}
   sun: {fileID: 21300000, guid: f38da37bdb06f66419c65b719de57693, type: 3}
   glow: {fileID: 21300000, guid: 841fd4d1112387a47b0c686ee145a539, type: 3}
   gradient: {fileID: 21300000, guid: 25bf4b7f4d3a2274e81faf747f2b7316, type: 3}
@@ -19634,6 +19634,8 @@ MonoBehaviour:
   powerIcon: {fileID: 21300000, guid: 97d7a2eb65de6be4ca01a2880e22c37f, type: 3}
   starIcon: {fileID: 21300000, guid: 2f2d35bce735cdd42a2a258b4216ce82, type: 3}
   relicIcon: {fileID: 21300000, guid: d409947ac6f938147ba5126f7e931395, type: 3}
+  schoolStepsLayout: 1
+  centerStudentIdleMaterial: {fileID: 2100000, guid: b586ea07b35eab741bb870cc845bc001, type: 2}
 --- !u!1 &2069050618
 GameObject:
   m_ObjectHideFlags: 0

@@ -19,7 +19,7 @@ namespace MalolosRush.EditorTools
     /// </summary>
     public static class RoadTileSwap
     {
-        const string Kit = "Assets/MalolosRush/RoundedStyle03/Road_Kit/";
+        const string Kit = "Assets/MalolosRush/Art/RoadKit/";
         const float OldLen = 30f, OldPivotToCenter = 6.8f, TileLen = 15f;
         const float CatmonZ = 344f;              // MacArthur tile that becomes the Catmon Bridge (Street View: before the flyover)
         // Malolos Crossing: beside the flyover the runner is on the northbound ONE-WAY service road (3 paths kept)
@@ -146,7 +146,7 @@ namespace MalolosRush.EditorTools
                         Place("Side_ElectricPost", holder, c + right * 7.3f, r.rot, false, tl);
                         // the flyover side of the one-way road has the ramp, barriers and median instead of a walk
                         if (k % 2 == 0 && !oneWay)
-                            Place("Side_SolarStreetLight", holder, c - right * 7.3f, r.rot * Quaternion.Euler(0, 180, 0), false, tl);
+                            Place("Side_SolarStreetLight", holder, c - right * 7.3f, r.rot, false, tl);   // lamp arm over the road (user fix, 19 Oct)
                         if (key != "RoadTile_CatmonBridge") Verge(holder, grass, c, r.rot, tl, !oneWay);   // keep the creek open
                         tiles++;
                         k++;
