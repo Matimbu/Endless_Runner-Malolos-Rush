@@ -23,10 +23,10 @@ namespace MalolosRush.EditorTools
     /// </summary>
     public static class FlyoverStretchBuilder
     {
-        const string Kit = "Assets/MalolosRush/RoundedStyle03/Road_Kit/";
-        const string Fleet = "Assets/MalolosRush/RoundedStyle03/Rebranded/GamePrefabs/";
-        const string CoinPrefab = "Assets/Prefabs/Obstacles/Static/Coin_New.prefab";
-        const string Tricycle = "Assets/MalolosFleetMobile/Vehicles/Tricycle_Green_SideDoor/Prefabs/Tricycle_Green_SideDoor_Mobile.prefab";
+        const string Kit = "Assets/MalolosRush/Art/RoadKit/";
+        const string Fleet = "Assets/MalolosRush/Art/Vehicles/GamePrefabs/";
+        const string CoinPrefab = "Assets/MalolosRush/Prefabs/Obstacles/Static/Coin_New.prefab";
+        const string Tricycle = "Assets/MalolosRush/Art/Vehicles/FleetMobile/Vehicles/Tricycle_Green_SideDoor/Prefabs/Tricycle_Green_SideDoor_Mobile.prefab";
         const float L = -2.7f + MalolosRoute.NorthX, C = MalolosRoute.NorthX, R = 2.7f + MalolosRoute.NorthX;
 
         // (z, lane x, item). Read top to bottom while running north; the open path is noted on the right.

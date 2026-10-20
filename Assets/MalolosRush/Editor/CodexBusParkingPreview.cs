@@ -56,7 +56,7 @@ namespace MalolosRush.EditorTools
             report.buses=new Bus[2];
             for(int i=0;i<2;i++)
             {
-                string path="Assets/MalolosRush/RoundedStyle03/Rebranded/Vehicles/"+names[i]+"/Prefabs/"+names[i]+".prefab";
+                string path="Assets/MalolosRush/Art/Vehicles/Rebranded/"+names[i]+"/Prefabs/"+names[i]+".prefab";
                 var pf=AssetDatabase.LoadAssetAtPath<GameObject>(path);if(pf==null)throw new InvalidOperationException("Missing latest rebranded vehicle: "+path);
                 var anchor=new GameObject("Bay_"+(i+1)+"_Northbound").transform;anchor.SetParent(root.transform,false);anchor.position=new Vector3(-4,0,centres[i]);
                 var bus=(GameObject)PrefabUtility.InstantiatePrefab(pf,anchor);bus.name="ParkedBus_"+(i+1)+"_VISUAL_ONLY";bus.transform.localPosition=Vector3.zero;bus.transform.localRotation=Quaternion.identity;bus.transform.localScale=Vector3.one;

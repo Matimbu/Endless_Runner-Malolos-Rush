@@ -12,7 +12,7 @@
 
 | Screen | What it is now | Code |
 |---|---|---|
-| **Home** | The menu *is* the game world: a render of our student running toward the camera with the guard chasing, on the road to Malolos Cathedral. **Tap anywhere to run.** Coin and best-score pills (green **+** opens the Shop), settings gear, the logo over a turning Philippine sun, the tagline ribbon "TAKBO NA, MALOLENYO!", HOW TO PLAY and EXIT on the left, and a RELICS / SHOP / RANKS bottom bar | `Assets/Scripts/UI/MainMenuHome.cs` |
+| **Home** | The menu *is* the game world: a render of our student running toward the camera with the guard chasing, on the road to Malolos Cathedral. **Tap anywhere to run.** Coin and best-score pills (green **+** opens the Shop), settings gear, the logo over a turning Philippine sun, the tagline ribbon "TAKBO NA, MALOLENYO!", HOW TO PLAY and EXIT on the left, and a RELICS / SHOP / RANKS bottom bar | `Assets/MalolosRush/Scripts/UI/MainMenuHome.cs` |
 | **Shop** | Tabs: **RUNNERS** (big preview card plus a grid of runner cards: green ring and tick = equipped, grey with a lock and price = not owned) and **POWER-UPS** (rows with level pips, duration and an UPGRADE button) | `ShopScreen.cs` |
 | **Heritage Relics** | Progress bar "x / 8 FOUND", a grid of relic stickers (found = colour and tick, missing = dark silhouette and "?"), and a story card for the selected relic | `RelicsScreen.cs` |
 | **Settings** | Music and sound-effect sliders, a mute switch, 30/60 FPS. Saved on close | `SettingsScreen.cs` |
@@ -22,7 +22,7 @@
 | **In-game HUD** | Score and coin pills, chunky pause button, outlined zone name, guard bar with a guard portrait, landmark "A MOMENT IN HISTORY" card | `GameplaySkin.cs` |
 | **Pause / Game Over** | PAUSED card (sliders, RESUME, MAIN MENU); "HULI KA!" card (score, coins, best, RUN AGAIN, MENU) | `GameplaySkin.cs` (`PauseCard`, `GameOverCard`) |
 
-The shared style kit is `Assets/Scripts/UI/MalolosUI.cs`. All sprites and fonts are in one asset, `Assets/MalolosRush/UI/Resources/MalolosUIArt.asset`. Art files live in `Assets/MalolosRush/UI/Menu` and `Assets/MalolosRush/UI/Screens`.
+The shared style kit is `Assets/MalolosRush/Scripts/UI/MalolosUI.cs`. All sprites and fonts are in one asset, `Assets/MalolosRush/UI/Resources/MalolosUIArt.asset`. Art files live in `Assets/MalolosRush/UI/Menu` and `Assets/MalolosRush/UI/Screens`.
 
 | | | | |
 |---|---|---|---|

@@ -229,6 +229,15 @@ Malolos Rush uses a **stylized low-poly 3D aesthetic**, combining:
 
 The game uses landmarks, roads, vehicles, and environmental elements inspired by Malolos while keeping the world stylized rather than attempting an exact geographic recreation.
 
+### A Town That Feels Alive
+
+Our approach is to make Malolos **come to life** around the runner. The streets should feel busy and lived-in, never like a still diorama:
+
+- Machines at work at the flyover worksite: a blinking arrow board, a dump truck backing and filling, the boom-truck crane swinging its rebar load, and an excavator digging.
+- Real roadside life: tricycles, jeepneys, greeting tarps, sari-sari stores and road workers.
+- **Performance comes first.** Every motion is a plain transform or glow change (no Animator, no physics), and it only runs while it is on screen. The target is smooth play on a mid-range Android phone (test device: Redmi Note 14 4G, Android 15).
+- Every motion can be switched off at once: **Tools > Malolos Rush > Worksite Life > Off** (script: `WorksiteLife.cs`).
+
 ### Typography
 
 | Use | Font |
@@ -253,7 +262,7 @@ UI Artwork
     ↓
 PNG with transparent background
     ↓
-Assets/UI/Buttons/
+Assets/MalolosRush/UI/
     ↓
 Import as Sprite (2D and UI)
     ↓

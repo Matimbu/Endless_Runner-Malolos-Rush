@@ -1,0 +1,165 @@
+> **Paseo turn closure — 19 Oct 2026:** DON requested a roadblock in the supplied screenshot. New blue-wall/orange-barrier scenery explains the existing automatic left turn at z650; no route rebuild or turn-script change. Read [Codex closure handoff](CODEX_PASEO_LEFT_TURN_CLOSURE_2026-10-19.md). This is separate from the Robinsons/Fausta junction.
+
+> **Robinsons junction request — 19 Oct 2026:** Read [Codex intersection handoff](CODEX_ROBINZONS_INTERSECTION_HANDOFF_2026-10-19.md) before blending the Fausta-side design into the installed v08 ZoneRoad. Preserve current placements; this is a documentation/audit handoff, not a new map rebuild.
+
+# Malolos Rush: map session (roads and layout only)
+
+Paste this into a new Claude Code session:
+
+> **Map session. Read `docs/MAP_SESSION.md` only.**
+
+**Scope of this session: the map only.**
+- **In scope:** main roads, road lengths, corners, street layout, and placing or adjusting buildings and props.
+- **Out of scope:**
+  - Gameplay scripts, UI, menus, leaderboard and adviser items.
+  - APK builds.
+  - Git commits and pushes, unless DON asks.
+- **Don't read** other docs (DEVELOPMENT_LOG, UI_STYLE_GUIDE, NEXT_SESSION…) unless DON points to them. This keeps tokens low.
+
+---
+
+## 1. How the map is made
+
+| Piece | Where | What it does |
+|---|---|---|
+| **Route layout (single source of truth)** | `Assets/MalolosRush/Editor/MalolosRoute.cs` | Every road position, length, corner and turn angle. All map tools read it. **Change roads here, nowhere else.** |
+| Road builder | `Assets/MalolosRush/Editor/RouteBuilder.cs` | Lays road tiles, corners, turn triggers and landmarks from `MalolosRoute` |
+| Shop rows | `ShopRowPlacer.cs` | Shopfronts along the streets (e.g. `PaseoRightStartX` for Puregaling Jr.) |
+| Flyover stretch | `FlyoverStretchBuilder.cs` | MacArthur beside the flyover |
+| Ground | `GroundFiller.cs` | Fills empty land |
+| Area dressers | `MarketDresser.cs`, `WorksiteDresser.cs`, `ViaductStreetDresser.cs` | Lucero market, flyover worksite, viaduct street. They **keep an existing holder** on Build Route. Only their own menu item re-lays one. |
+| Scene | `Assets/Scenes/GamePlay.unity` | DON's hand edits live here |
+
+Game frame: **+Z is north**. MacArthur runs north at x = 0. **−X is west**. Turn angles are clockwise seen from above.
+
+### The loop (current, 19 Oct)
+
+1. Start on MacArthur at SKI College (z 0).
+2. North past Robinzons (z 140–294), Catmon Bridge (z 490), the 20° jog (z 515) and the flyover.
+3. Left into **Paseo del Congreso** (z 650), under the NSCR viaduct.
+4. Bank of Commerce Rd (110 m, river bridge), then Jacinto St (180 m), then Bahay Paaralan (60 m), then South St (117 m).
+5. Round **three sides of the Cathedral** (63 / 79 / 63 m).
+6. Lucero St past the Public Market (200 m).
+7. The straight outer road (Saint Elizabeth lots).
+8. Left onto School Rd (z −120), then left back onto MacArthur.
+
+Key constants in `MalolosRoute.cs`:
+
+| Constant | Value | Notes |
+|---|---|---|
+| `SchoolZ` | −120 | |
+| `PaseoZ` | 650 | |
+| `FlyoverZ` | `PaseoZ` − 74.1 | |
+| `CatmonZ` | 490 | |
+| `JogZ` / `JogAngle` | 515 / 20° | |
+| `NorthX` | 10.6 | |
+| `Wide` | 0 | The extra lane was cut |
+| `KantoZ` | | Decorative side street |
+| `BankOfCommerceLen` | 110 | |
+| `JacintoLen` | 180 | |
+| `BahayLen` | 60 | |
+| `SouthStreetLen` | 117 | |
+| `MarketLen` | 200 | |
+| `CathedralSouthOff` / `CathedralEastOff` | 63.4 / 78.8 | |
+| `BridgeAlong0` / `BridgeLen` | 70 / 20 | |
+| `Corners[]` / `LegNames[]` | | Every corner of the loop |
+| `PaseoExtra` | 270 | Paseo stretched west; the whole old town moves with it (Cathedral now x −761) |
+| `BarasoainAlong` | 470 | Barasoain, metres along Paseo (zone, showcase, no-spawn, relic follow it) |
+| `PaseoBridgeAlong0` / `PaseoBridgeLen` | 120 / 15 | **Pugon Bridge** (`RoadTile_PugonBridge`, Casa Real hump + Street View rail). `ClearBridgePosts` keeps poles and solar lights off it |
+
+Lanes are **2.7 m** wide (road kit).
+
+---
+
+## 2. Changing a main road: the safe workflow
+
+1. **Read DON's marks.** He sends a Unity screenshot with red lines or circles, plus Street Views or satellite images.
+   - Reply with your reading in 2–3 lines, or a quick top-down sketch.
+   - Say which constants you'll change and what moves as a result.
+   - **Wait for his yes.** A misread once cost a full redo of the old town.
+2. **Save the scene** (GamePlay). Back up `GamePlay.unity` and `MalolosRoute.cs` to `_Backups/<date>_<what>/`.
+3. **Edit only the constants in `MalolosRoute.cs`.** Don't hand-move road tiles: the next Build Route overwrites them.
+4. **Rebuild in this order**, from the Tools > Malolos Rush menu. Save the scene after each step.
+   1. Build Route.
+   2. Place Shop Rows.
+   3. Build Flyover Stretch.
+   4. Fill Ground.
+   5. Setup Pickups. This only re-places coins and relics; it's a menu click, not script work.
+5. **Check:**
+   - One top-down capture of the changed area, plus one runner-camera render.
+   - Show them next to his photo or marks.
+   - Don't re-render the whole map.
+6. **If DON then hand-adjusts things in the editor:**
+   - Keep his edits.
+   - If he moved a single LOD child, run **Tools > Malolos Rush > Match LODs And Save**.
+
+### DON's hand-arranged houses live in `Backdrop`
+
+- Build Route no longer deletes `Backdrop` (changed 19 Oct). **Fill Ground still wipes and regenerates it**, so don't run Fill Ground unless DON says so.
+- When stretching a road instead: shift the `Backdrop` children past the stretch point by hand, shift `Route_Market`, run Build Route + Setup Pickups, then rebuild only the `Ground_*` cells around the water rects (same logic as GroundFiller).
+
+### When a road length changes, everything after it shifts
+
+- Check that the corner turn triggers still sit on the new corners. They're generated by Build Route; verify after the rebuild.
+- Shop rows, dressers and NoSpawn zones follow the route constants. Hand-placed items in the scene do **not**. List any that end up in the road or floating, and ask DON before moving them.
+
+---
+
+## 3. Hard rules
+
+- **Never move or rotate the Cathedral (`14_Malolos_Cathedral`).** Roads wrap round it; it stays put.
+- **Never touch `09_Cement_Mixer` or the original `12_Robinzons_Malolos` logo.**
+- **Never undo DON's hand edits. Never re-create things he deleted.**
+  - The old flyover gantry stays gone; Build Route uses the `Flyover_WithoutOldGantry_*` meshes.
+  - The old Paseo-end post stays gone.
+- **Red marks are the spec.** Change only what's marked. Extending one road must not drag other landmarks with it unless DON says so.
+- **Real Malolos, recognizable.** Match his photos: layout, signs, barriers, colours.
+  - Real businesses get fictional names (Puregold becomes Puregaling, etc.).
+  - Busy and colourful, never slum-like.
+- **Taste choices:** build both options with a switch and let DON pick.
+- **No commits** unless DON says "commit" / "push".
+
+---
+
+## 4. Tool gotchas
+
+**Unity MCP** (`Unity_RunCommand`):
+- **Unity disallows:**
+  - No `System.Reflection`, `Regex`, `SortedDictionary` or `HashSet`.
+  - Write `UnityEngine.Mesh`, not `Mesh`.
+  - `result.Log` takes 3 arguments at most.
+  - It can't delete assets; delete with bash `rm` (plus the `.meta`).
+- **Scene handling:**
+  - Editor tools reopen the scene, which **throws away unsaved edits**. Always save first.
+  - After moving colliders in edit mode, call `Physics.SyncTransforms()`.
+- **C# pitfalls:**
+  - Don't use `??` or `?.` with Unity objects.
+  - Some editor scripts may not be visible to the MCP; call menu items with `EditorApplication.ExecuteMenuItem("Tools/Malolos Rush/…")`.
+- **Captures:** for a top-down view, create a temporary camera, `Render()` it to a RenderTexture, then save a PNG to `Logs/`. Don't save the camera into the scene.
+
+**Blender** (for new kit pieces only):
+- Run headless with `"C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b`.
+- Output goes in `C:/Users/DON/Blender Projects/Malolos Rush Assets/Town_Assets/<Name>_vNN_claude_version`, with a README and a backup before editing.
+- In kit builders, `lsp(a, b, n)` returns n+1 points.
+- Put long Python in a file, not an inline heredoc.
+- Style: **Rounded Style 03**. See `C:/Users/DON/Blender Projects/ChatGPT/ART_DIRECTION.md` (read only the parts you need).
+
+**Saving tokens:**
+- Read only the files you need.
+- Use `grep` for constants instead of reading whole scripts.
+- Make one check image per change.
+- Keep replies short and casual; DON writes Taglish.
+
+---
+
+## 5. Open map items (from 19 Oct)
+
+- **Road lengths:** DON wants to revisit them. Ask which straights first.
+- **Puregaling Jr. facade rebuild** (Paseo, x −65), from DON's Street Views:
+  - Yellow facade with green lettering and a "jr." badge.
+  - Green/yellow side bands.
+  - A curved white canopy, steps, an ATM, and parked tricycles.
+  - Install it as `Shop_PuregalingJr` (same prefab path).
+- **Saint Elizabeth church** on the outer road: needs DON's photos.
+- **Hall of Justice:** needs photos.
+- Nothing has been playtested since the 19 Oct route change. After road edits, DON may want a quick Play-mode drive of the changed stretch. Just press Play and look; no script changes.

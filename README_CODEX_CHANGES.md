@@ -166,3 +166,24 @@ Editor helper: `Assets/MalolosRush/Editor/CodexRoadworksExtensionPreview.cs`. It
 Verification: helper compiled, Unity executed placement, 315 sampled runner-lane points with lateral margin remained clear, saved root found and mixer source/copy hashes matched. Actual Unity evidence is in `Logs/Codex/RoadworksExtensionPreview/placement.json`, `roadworks_extension_aerial.png`, `mixer_and_work_patches.png`. The first import-axis check caught an upright mixer before a successful save; the scene instance was corrected and the resolved error is archived as `initial_axis_error_resolved.txt`. No Play Mode or device test was performed.
 
 Scene disk/unsaved-state backups and the initial helper are in `_Backups/CodexRoadworksExtensionPreview_20261018/`. Full explanation, reference images, staged source and copied evidence: `C:\Users\DON\Blender Projects\ChatGPT\Roadworks_Extension_EditorPreview_v01_codex_version/README.md`. Later ground replacement, runtime obstacle/spawn/coin integration, LOD/culling decisions and phone performance checks remain pending. Explain every subsequent edit for Claude and preserve approved originals. No Git.
+
+
+## School-steps main menu - 19 October 2026
+
+DON explicitly authorized Codex to edit Unity and selected the supplied seven-student school-steps concept. MainMenu.unity now references two new layered PNGs in Assets/MalolosRush/UI/SchoolStepsHome_v01. MainMenuHome.cs adds schoolStepsLayout: full-canvas character overlay, centered cover fit, stationary seated layer, no running bob or glow, side controls above the group, prompt/icon spacing adjustments. Existing Takbo art/text and manager callbacks are retained. Original scene/script/meta and shared art-reference asset are backed up in _Backups/CodexSchoolStepsHome_20261019_v01. Original cathedral Menu PNGs and MalolosUIArt.asset are preserved.
+
+These are generated 2D illustrations based on DON's reference, not new 3D models, selectable-skin portraits or animation-ready rigs. Source size 887x1774. Actual Unity renders at 1080x1920, 1080x2160 and 1080x2340 passed label bounds/overflow checks and visual review. A brief Play Mode check verified correct artwork, stationary registration, seven active controls and actual Shop-button open/close. No purchase, equip, gameplay start, APK or new story cinematic. Returned to Edit Mode. A dirty flag from temporary review objects was checked using a scene copy: it matched the saved scene exactly, then was saved to clear the flag. Device/safe-area tests remain pending.
+
+Full source, prompts, previews, README and change log: C:/Users/DON/Blender Projects/ChatGPT/UI_SchoolSteps_Home_v01_codex_version. Prior UI_Home_Polish_v01 drafts were not installed. Continue explaining each change and preserving approved assets.
+
+
+## Center idle, Missions/Profile and junction handoff - 19 October 2026
+
+DON authorized the center-student idle and MISSIONS / PROFILE / SHOP navigation. Installed a localized 2D mesh/shader blink/breathing pass, starter mission progress and a Profile backed by existing local scores/coins/skins/relics. Existing shop, relic catalogue and leaderboard handlers are retained. Detailed changed files, backups, limitations and Play/layout results: docs/CODEX_MENU_HANDOFF_2026-10-19.md. No new story cinematic, 3D group, reward/save system, purchase/equip test, APK or Git change.
+
+DON also requested Claude blend the earlier Robinsons intersection with the latest map. A read-only audit confirms the v08 site/ZoneRoad is installed now, superseding the older Blender-only status. The specific Fausta branch geometry remains unverified. Read docs/CODEX_ROBINZONS_INTERSECTION_HANDOFF_2026-10-19.md for source dimensions, current prefab/road ownership and a precise continuation plan. No map geometry, route constant or user placement was changed during this pass.
+
+
+## Paseo left-turn road closure - 19 October 2026
+
+Added _Environment/Paseo_LeftTurnClosure_v01 to GamePlay: blue hoarding, orange barriers, original rounded TURN LEFT sign and chevrons, an advance sign, shoulder cones and static lamps beyond the existing Paseo corner. Existing -90-degree trigger, route constants, roads and user placements are retained. New assets are in Assets/MalolosRush/Art/Construction/PaseoLeftTurnClosure_v01; current construction prefab assets were reused unchanged. Backups: _Backups/CodexPaseoLeftClosure_20261019_v01. Full source, counts, actual previews, 1,377 clearance samples, three-lane isolated Play check and limitations: docs/CODEX_PASEO_LEFT_TURN_CLOSURE_2026-10-19.md. No map rebuild, new runtime turn logic, APK or Git action.

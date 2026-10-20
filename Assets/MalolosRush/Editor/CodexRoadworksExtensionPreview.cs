@@ -13,8 +13,8 @@ namespace MalolosRush.EditorTools
     public static class CodexRoadworksExtensionPreview
     {
         const string Name="RoadworksExtension_EDITOR_PREVIEW";
-        const string Base="Assets/MalolosRush/RoadworksExtensionPreview_v01";
-        const string Kit="Assets/MalolosRush/TownConstructionStyle03_v04/Prefabs/";
+        const string Base="Assets/MalolosRush/Art/Construction/RoadworksExtension_v01";
+        const string Kit="Assets/MalolosRush/Art/Construction/TownConstruction_v04/Prefabs/";
         const string Request="Temp/CodexRoadworksExtensionPreview_v2.request";
         const string Logs="Logs/Codex/RoadworksExtensionPreview";
         static double next;

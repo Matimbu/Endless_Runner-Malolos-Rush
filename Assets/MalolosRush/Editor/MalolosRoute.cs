@@ -8,15 +8,15 @@ namespace MalolosRush.EditorTools
     /// Stretch, Fill Ground), so nothing can drift out of line. From the user's map drawings (Oct 2026):
     ///   MacArthur north from School Rd (start beside SKI College at z 0) past Robinzons, Catmon Bridge and the
     ///   flyover (the road widens on the right before it) -> left into Paseo del Congreso (Barasoain on the right,
-    ///   Casa Real on the left at the jog) -> jog onto Liang-Ilang St -> the loop around Pamayanan Park -> south along
-    ///   the Cathedral's west side -> east along its south side -> right turn down to Lucero (Bahay Paaralan, then the
-    ///   Saint Elizabeth church lots) -> left onto School Rd -> left back onto MacArthur (lap start).
+    ///   Casa Real on the left) -> Bank of Commerce Rd -> Jacinto St -> Bahay Paaralan -> South St -> round three sides
+    ///   of the Cathedral -> east along Lucero St past the Public Market -> south down the outer road (Saint Elizabeth
+    ///   church lots) -> left onto School Rd -> left back onto MacArthur (lap start).
     /// Game frame: +Z north (MacArthur runs +Z at x = 0), -X west; turn angles are clockwise seen from above.
     /// </summary>
     public static class MalolosRoute
     {
         public const float SchoolZ = -120f;              // School Rd / lap-start corner
-        public const float PlayerSpawnZ = 30f;
+        public const float PlayerSpawnZ = 4f;             // start on the SKI (STI) crosswalk, DON's value (19 Oct)
         public const float PaseoZ = 650f;                // MacArthur -> Paseo del Congreso junction
         public const float FlyoverZ = PaseoZ - 74.1f;    // flyover prefab pivot (ramp start); Paseo passes under it
         public const float NorthEndZ = PaseoZ + 90f;     // MacArthur stub north of the junction
@@ -27,11 +27,16 @@ namespace MalolosRush.EditorTools
         public const float NorthX = 10.6f;               // centre line of the runner's road north of the jog
         public const float WidenZ0 = JogZ;               // shops step out from here
         public const float OneWayZ0 = FlyoverZ - 14f;    // fully widened, one-way beside the flyover (at the ramp gore)
-        public const float Wide = 4f;                    // extra width on the right
+        public const float Wide = 0f;                    // the extra right lane was cut (user, 19 Oct: road too wide)
+        /// <summary>A side-street corner (kanto) on the right at the direction sign: looks only, not a turn (user, 19 Oct).</summary>
+        public const float KantoZ = FlyoverZ - 1.7f;
         public const float FootbridgeZ = 140f;           // at Robinzons' south corner
         public const float ShedZ = 111f;                 // LUNGSOD NG MALOLOS waiting shed, just before the footbridge
         public const float RobinzonsCenterZ = 217f;      // 153 m long site: ~140..294
-        public static readonly float[] CrossingZ = { 7.5f, 305f, 410f };
+        /// <summary>Robinzons zone road (user, 19 Oct): this stretch of MacArthur lives inside the Robinzons prefab
+        /// (tiles, lamps, cones, planters), so the whole block moves as one. Build Route leaves it out. Tile edges.</summary>
+        public const float RobinzonsRoadZ0 = 140.835f, RobinzonsRoadZ1 = 289.385f;
+        public static readonly float[] CrossingZ = { 5.3f, 305f, 410f };   // [0] at the SKI entrance (user, 19 Oct)
         public static readonly float[] StallZ = { 60f, 330f, 380f };
         /// <summary>Everything authored on the first layout (Paseo at z 455) moves north by this much.</summary>
         public const float Dz = PaseoZ - 455f;
@@ -39,35 +44,54 @@ namespace MalolosRush.EditorTools
         public static readonly (string name, Vector3 p, float turn)[] Corners = BuildCorners();
         /// <summary>Name of the leg LEAVING corner i.</summary>
         public static readonly string[] LegNames =
-            { "Paseo", "BankOfCommerce", "Jacinto", "BahayPaaralan", "SouthStreet", "CathedralWestRd", "Lucero", "SchoolRd",
-              "MacArthur", "MacArthurJog", "MacArthurNorth" };
+            { "Paseo", "BankOfCommerce", "Jacinto", "BahayPaaralan", "SouthStreet", "CathedralWestRd", "CathedralSouthRd",
+              "CathedralEastRd", "LuceroMarket", "OuterRoad", "SchoolRd", "MacArthur", "MacArthurJog", "MacArthurNorth" };
         public const int Paseo = 0, BankOfCommerce = 1, Jacinto = 2, BahayLeg = 3, SouthStreet = 4, CathedralWestRd = 5,
-                         Lucero = 6, MacArthurLeg = 8, MacJog = 9, MacNorth = 10;
+                         CathedralSouthRd = 6, CathedralEastRd = 7, Market = 8, Lucero = 9, MacArthurLeg = 11, MacJog = 12,
+                         MacNorth = 13;
+        /// <summary>Old-town street lengths. The Cathedral and the streets leading to it stay where they were (user, 19 Oct);
+        /// only the new roads the user drew are long: Lucero St past the Public Market, then the straight outer road.</summary>
+        public const float BankOfCommerceLen = 110f, JacintoLen = 180f, BahayLen = 60f, SouthStreetLen = 117f, MarketLen = 200f;
+        /// <summary>From the Cathedral-west corner: the road centre lines that hug the church (its south end and east side,
+        /// each 8.3 m - the road's outer edge - off the building, which spans 8.4..70.5 m east and -55.1..+50.6 m north of it).</summary>
+        /// <summary>Paseo stretched west past Puregaling Jr. for the Chooks-to-Go stalls and the small Catmon creek bridge
+        /// (user, 19 Oct); the whole old town moves west with it as one block. +150 m more before Barasoain (user, 19 Oct:
+        /// "too fast to reach Barasoain").</summary>
+        public const float PaseoExtra = 370f;
+        /// <summary>Barasoain Church, metres along Paseo from the MacArthur turn (was 320; +150, then +100 on 19 Oct: DON caps the map at 50% of real distances).</summary>
+        public const float BarasoainAlong = 570f;
+        public const float CathedralSouthOff = 63.4f, CathedralEastOff = 78.8f;
         public static float JogEndZ => Corners[MacNorth].p.z;
         /// <summary>The Bank of Commerce Rd bridge over the Malolos River (a 20 m tile with a small hump).</summary>
         public const float BridgeAlong0 = 70f, BridgeLen = 20f;
         public static Vector3 BridgeCentre => Corners[BankOfCommerce].p + LegDir(BankOfCommerce) * (BridgeAlong0 + BridgeLen / 2);
         public static Rect RiverRect => new Rect(BridgeCentre.x - 40f, BridgeCentre.z - BridgeLen / 2, 80f, BridgeLen);
+        /// <summary>The small Catmon creek bridge on Paseo just past Puregaling Jr. (Street View 19 Oct: striped end posts,
+        /// Chooks-to-Go style stalls on the left before it). Distance from the Paseo turn; uses the 15 m Catmon tile.</summary>
+        public const float PaseoBridgeAlong0 = 120f, PaseoBridgeLen = 15f;
+        public static float PaseoBridgeX => NorthX - PaseoBridgeAlong0 - PaseoBridgeLen / 2;
+        public static Rect PaseoCreekRect => new Rect(PaseoBridgeX - PaseoBridgeLen / 2, PaseoZ - 45f, PaseoBridgeLen, 90f);
         public static Rect CatmonRect => new Rect(-45f, CatmonZ - 7.5f, 90f, 15f);
         /// <summary>The town-proper fountain sits straight ahead of the Bank of Commerce Rd run, past the right turn.</summary>
         public static Vector3 FountainPos => Corners[Jacinto].p + LegDir(BankOfCommerce) * 16f;
 
         static (string, Vector3, float)[] BuildCorners()
         {
-            // the real old town (user's Google Maps marks, 15 Oct; south was at the top of that view): Paseo west ->
-            // LEFT at Casa Real onto Bank of Commerce Rd (Casa Real on the left, bridge over the Malolos River) ->
-            // RIGHT at the fountain onto Jacinto St (Cathedral on the left) -> LEFT at Bahay Paaralan (on the right) ->
-            // LEFT -> RIGHT down the Cathedral block's west side -> on south to Lucero and School Rd
-            var c2 = new Vector3(-460f, 0, PaseoZ);
-            var c3 = c2 + new Vector3(0, 0, -110f);
-            var c4 = c3 + new Vector3(-180f, 0, 0);
-            var c5 = c4 + new Vector3(0, 0, -60f);
-            // the road down the Cathedral block's west side runs right along the church (user, 15 Oct): its outer
-            // edge (8.3 m off the centre line) touches the cathedral's west side at x ~ -514.6
-            var c6 = c5 + new Vector3(117f, 0, 0);
-            var c7 = c6 + new Vector3(0, 0, -60f);
-            Vector3 d = Quaternion.AngleAxis(-20f, Vector3.up) * Vector3.back;    // 20 deg east of south
-            var c8 = c7 + d * ((c7.z - SchoolZ) / -d.z);
+            // the real old town (user's Google Maps marks, 15 + 19 Oct): Paseo west -> LEFT at Casa Real onto Bank of
+            // Commerce Rd (Casa Real on the left, bridge over the Malolos River) -> RIGHT at the fountain onto Jacinto St ->
+            // LEFT at Bahay Paaralan (on the right) -> LEFT along South St to the Cathedral -> round three sides of the
+            // Cathedral block, tight against the church (Canlapan, T. Alonzo, Estrella on the real map): RIGHT down its
+            // west side, LEFT along its south end, LEFT up its east side -> RIGHT onto Lucero St past the Public Market ->
+            // RIGHT down the long outer road to School Rd -> LEFT onto School Rd -> LEFT back onto MacArthur (lap start).
+            var c2 = new Vector3(-460f - PaseoExtra, 0, PaseoZ);
+            var c3 = c2 + new Vector3(0, 0, -BankOfCommerceLen);
+            var c4 = c3 + new Vector3(-JacintoLen, 0, 0);
+            var c5 = c4 + new Vector3(0, 0, -BahayLen);
+            var c6 = c5 + new Vector3(SouthStreetLen, 0, 0);
+            var c7 = c6 + new Vector3(0, 0, -CathedralSouthOff);
+            var c8 = c7 + new Vector3(CathedralEastOff, 0, 0);
+            var c9 = c8 + new Vector3(0, 0, CathedralSouthOff);
+            var c10 = c9 + new Vector3(MarketLen, 0, 0);
             return new (string, Vector3, float)[]
             {
                 ("C1_PaseoTurn", new Vector3(NorthX, 0, PaseoZ), -90f),
@@ -76,9 +100,12 @@ namespace MalolosRush.EditorTools
                 ("C4_BahayPaaralan", c4, -90f),
                 ("C5_SouthStreet", c5, -90f),
                 ("C6_CathedralWest", c6, 90f),
-                ("C7_Lucero", c7, -20f),
-                ("C8_SchoolRd", new Vector3(c8.x, 0, SchoolZ), -70f),
-                ("C9_BackToMacArthur", new Vector3(0, 0, SchoolZ), -90f),
+                ("C7_CathedralSouth", c7, -90f),
+                ("C8_CathedralEast", c8, -90f),
+                ("C9_LuceroMarket", c9, 90f),
+                ("C10_OuterRoad", c10, 90f),
+                ("C11_SchoolRd", new Vector3(c10.x, 0, SchoolZ), -90f),
+                ("C12_BackToMacArthur", new Vector3(0, 0, SchoolZ), -90f),
                 ("J1_FlyoverJogRight", new Vector3(0, 0, JogZ), JogAngle),
                 ("J2_FlyoverJogLeft", new Vector3(NorthX, 0, JogZ + NorthX / Mathf.Tan(JogAngle * Mathf.Deg2Rad)), -JogAngle),
             };

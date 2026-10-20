@@ -15,7 +15,7 @@ namespace MalolosRush.EditorTools
     public static class CodexFlyoverSignAdjustment
     {
         const string RootName="Flyover_RightRoad_DirectionSign_v01";
-        const string Base="Assets/MalolosRush/FlyoverRightRoadSign_v01";
+        const string Base="Assets/MalolosRush/Art/Construction/FlyoverRightRoadSign_v01";
         const string Logs="Logs/Codex/FlyoverRightRoadSign";
         const string Request="Temp/CodexFlyoverSignAdjustment_v2.request";
         static double next;
@@ -83,7 +83,7 @@ namespace MalolosRush.EditorTools
                 changed.Add(new Row{name=mf.name,source=AssetDatabase.GetAssetPath(source),copy=path,removedTriangles=removed});
             }
             if(changed.Count!=3)throw new InvalidOperationException("Expected all three flyover LODs to contain the old gantry; found "+changed.Count);
-            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/MalolosRush/RoundedStyle03/Road_Kit/Side_SignGantry/Prefabs/Side_SignGantry.prefab");if(prefab==null)throw new InvalidOperationException("Compact sign prefab missing");
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/MalolosRush/Art/RoadKit/Side_SignGantry/Prefabs/Side_SignGantry.prefab");if(prefab==null)throw new InvalidOperationException("Compact sign prefab missing");
             var root=(GameObject)PrefabUtility.InstantiatePrefab(prefab);Undo.RegisterCreatedObjectUndo(root,"Place right-road direction sign");root.name=RootName;root.transform.SetPositionAndRotation(new Vector3(15.2f,0,signZ),Quaternion.Euler(0,180,0));root.transform.localScale=Vector3.one;
             var rr=root.GetComponentsInChildren<Renderer>(true);Bounds sign=rr[0].bounds;foreach(var renderer in rr)sign.Encapsulate(renderer.bounds);
             // Roadside sign must hang over the right road, not remain stretched across the ramp and worksite.

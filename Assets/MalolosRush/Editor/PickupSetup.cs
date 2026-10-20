@@ -20,21 +20,21 @@ namespace MalolosRush.EditorTools
     /// </summary>
     public static class PickupSetup
     {
-        const string Kit = "Assets/MalolosRush/RoundedStyle03/Road_Kit/";
-        const string RelicKit = "Assets/MalolosRush/RelicsRoundedStyle03/Prefabs/";
+        const string Kit = "Assets/MalolosRush/Art/RoadKit/";
+        const string RelicKit = "Assets/MalolosRush/Art/Relics/Prefabs/";
         static readonly (string game, string visual)[] PowerUps =
         {
-            ("Assets/Prefabs/PowerUps/PowerUp_Cobra.prefab", "Assets/MalolosRush/LocalizedPowerUpsStyle03/Prefabs/PowerUp_Cobra_Pickup.prefab"),
-            ("Assets/Prefabs/PowerUps/PowerUp_Motorcycle.prefab", "Assets/MalolosRush/LocalizedPowerUpsStyle03/Prefabs/PowerUp_Motorcycle_Pickup.prefab"),
-            ("Assets/Prefabs/PowerUps/PowerUp_CoinMagnet.prefab", "Assets/MalolosRush/PowerUpsStyle03/Prefabs/Coin_Magnet_Style03_Pickup.prefab"),
-            ("Assets/Prefabs/PowerUps/PowerUp_CrowdEvasion.prefab", "Assets/MalolosRush/PowerUpsStyle03/Prefabs/Crowd_Evasion_Style03_Pickup.prefab"),
-            ("Assets/Prefabs/PowerUps/PowerUp_Ambulance.prefab", "Assets/MalolosRush/PowerUpsStyle03/Prefabs/Ambulance_Style03_Pickup.prefab"),
+            ("Assets/MalolosRush/Prefabs/PowerUps/PowerUp_Cobra.prefab", "Assets/MalolosRush/Art/PowerUps/LocalizedPickups/Prefabs/PowerUp_Cobra_Pickup.prefab"),
+            ("Assets/MalolosRush/Prefabs/PowerUps/PowerUp_Motorcycle.prefab", "Assets/MalolosRush/Art/PowerUps/LocalizedPickups/Prefabs/PowerUp_Motorcycle_Pickup.prefab"),
+            ("Assets/MalolosRush/Prefabs/PowerUps/PowerUp_CoinMagnet.prefab", "Assets/MalolosRush/Art/PowerUps/Pickups/Prefabs/Coin_Magnet_Style03_Pickup.prefab"),
+            ("Assets/MalolosRush/Prefabs/PowerUps/PowerUp_CrowdEvasion.prefab", "Assets/MalolosRush/Art/PowerUps/Pickups/Prefabs/Crowd_Evasion_Style03_Pickup.prefab"),
+            ("Assets/MalolosRush/Prefabs/PowerUps/PowerUp_Ambulance.prefab", "Assets/MalolosRush/Art/PowerUps/Pickups/Prefabs/Ambulance_Style03_Pickup.prefab"),
         };
         // zone index -> Style 03 relic model (the paper's list)
         static readonly string[] RelicModels =
             { "Relic_Student_ID", "Relic_Flyover_Sign", "Relic_Congress_Medal", "Relic_Barasoain_Scroll", "Relic_Printing_Block",
               "Relic_Cathedral_Bell", "Relic_Kababaihan_Petition", "Relic_Elizabeth_Key" };
-        const string OldPothole = "Assets/Prefabs/Obstacles/Static/Pothole.prefab";
+        const string OldPothole = "Assets/MalolosRush/Prefabs/Obstacles/Static/Pothole.prefab";
         const string NewPothole = Kit + "GamePrefabs/Obs_Pothole_Game.prefab";
 
         static StringBuilder log;
@@ -84,7 +84,7 @@ namespace MalolosRush.EditorTools
         }
 
         // ---- "not a coin" aura: coins are gold, so power-ups glow cyan and relics violet (with a light beam)
-        const string Fx = "Assets/MalolosRush/FX/";
+        const string Fx = "Assets/MalolosRush/Art/FX/";
         static readonly Color PowerUpAura = new Color(.3f, .9f, 1f), RelicAura = new Color(.75f, .45f, 1f);
         static Material glowMat, ringMat;
 
@@ -157,9 +157,9 @@ namespace MalolosRush.EditorTools
             if (v != null)
             {
                 v.transform.localPosition = Vector3.zero;     // the model keeps its own upright rotation
-                // ...except the three PowerUpsStyle03 models, which were exported lying down (Blender Z-up never converted)
+                // ...except the three Art/PowerUps/Pickups (PowerUpsStyle03) models, which were exported lying down (Blender Z-up never converted)
                 var model = v.transform.Find("Visual");
-                if (visualPath.Contains("/PowerUpsStyle03/") && model != null) model.localRotation = Quaternion.Euler(90, 0, 0);
+                if (visualPath.Contains("/Art/PowerUps/Pickups/") && model != null) model.localRotation = Quaternion.Euler(90, 0, 0);
                 // keep the pickup about a metre across, whatever the model's own scale (measured from the meshes:
                 // renderer bounds are not valid inside a prefab being edited)
                 v.transform.localScale = Vector3.one;
@@ -283,7 +283,7 @@ namespace MalolosRush.EditorTools
             var dbg = all.FirstOrDefault(t => t != null && t.name == "TEST_RelicPickup_Placeholder");
             if (dbg != null) dbg.gameObject.SetActive(false);
 
-            var defs = AssetDatabase.FindAssets("t:RelicDefinition", new[] { "Assets/Relics" })
+            var defs = AssetDatabase.FindAssets("t:RelicDefinition", new[] { "Assets/MalolosRush/Data/Relics" })
                 .Select(g => AssetDatabase.LoadAssetAtPath<RelicDefinition>(AssetDatabase.GUIDToAssetPath(g))).Where(d => d != null).ToList();
             Vector3 On(int leg, float along) => Corners[leg].p + LegDir(leg) * along;
             var spots = new (int zone, Vector3 p, Vector3 dir)[]
@@ -291,7 +291,7 @@ namespace MalolosRush.EditorTools
                 (0, new Vector3(0, 0, 60f), Vector3.forward),                                   // SKI College start
                 (1, new Vector3(NorthX, 0, PaseoZ - 13f), Vector3.forward),                     // flyover, past the obstacle run
                 (2, On(Paseo, 120f), LegDir(Paseo)),
-                (3, On(Paseo, 300f), LegDir(Paseo)),                                            // by Barasoain
+                (3, On(Paseo, BarasoainAlong - 20f), LegDir(Paseo)),                                          // by Barasoain
                 (4, On(BankOfCommerce, 50f), LegDir(BankOfCommerce)),                          // by Casa Real
                 (5, On(Jacinto, 30f), LegDir(Jacinto)),                                         // by the Cathedral
                 (6, On(BahayLeg, 35f), LegDir(BahayLeg)),                                       // by Bahay Paaralan

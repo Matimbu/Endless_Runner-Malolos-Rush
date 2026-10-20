@@ -23,9 +23,9 @@ namespace MalolosRush.EditorTools
     /// </summary>
     public static class RouteBuilder
     {
-        const string Kit = "Assets/MalolosRush/RoundedStyle03/Road_Kit/";
-        const string Bld = "Assets/MalolosRush/RoundedStyle03/Buildings/";
-        const string SKI = "Assets/MalolosRush/RoundedStyle03/Rebranded/Buildings/07_SKI_College_Campus/Prefabs/07_SKI_College_Campus.prefab";
+        const string Kit = "Assets/MalolosRush/Art/RoadKit/";
+        const string Bld = "Assets/MalolosRush/Art/Buildings/Landmarks/";
+        const string SKI = "Assets/MalolosRush/Art/Buildings/Rebranded/07_SKI_College_Campus/Prefabs/07_SKI_College_Campus.prefab";
         const string Lot = Kit + "Lot_Reserved/Prefabs/Lot_Reserved.prefab";
         const float W = 8.3f;                         // road + sidewalk half width (tile outer edge)
         const float SideJunctionX = -6.6f;            // MacArthur's one-way left asphalt edge at the Paseo mouth
@@ -85,9 +85,7 @@ namespace MalolosRush.EditorTools
             // MacArthur is generated here now: drop Swap Road Tiles' version (it held the old flyover too)
             var macOld = Find("Zone0_SKICollege_Road")?.Find("RoadKit_Tiles");
             if (macOld != null) Object.DestroyImmediate(macOld.gameObject);
-            // the backdrop was fitted to the old map; Fill Ground rebuilds it (and it must not block the shop rows)
-            var backdrop = Find("Backdrop");
-            if (backdrop != null) Object.DestroyImmediate(backdrop.gameObject);
+            // the Backdrop holds DON's hand-arranged houses (19 Oct): Build Route keeps it; only Fill Ground rebuilds it
 
             // ---- geometry checks: every corner's turn must match its two legs
             int nC = Corners.Length;
@@ -110,12 +108,13 @@ namespace MalolosRush.EditorTools
             // ---- landmarks and lots first (posts in front of them are left out)
             float Mac(float z) => z - SchoolZ;               // MacArthur: distance along from the School Rd corner
             PlaceOn("07_SKI_College_Campus", SKI, MacArthurLeg, Mac(0f), +1);
-            PlaceOn("12_Robinzons_Malolos_Site", Bld + "12_Robinzons_Malolos_Site/Prefabs/12_Robinzons_Malolos_Site.prefab",
-                    MacArthurLeg, Mac(RobinzonsCenterZ), +1, 8.4f);
-            PlaceOn("13_Barasoain_Church", Bld + "13_Barasoain_Church/Prefabs/13_Barasoain_Church.prefab", Paseo, 320f, +1);
+            PlaceZoneBlock("12_Robinzons_Malolos_Site", Bld + "12_Robinzons_Malolos_Site_v08/Prefabs/12_Robinzons_Malolos_Site_v08.prefab",
+                    new Vector3(0, 0, RobinzonsCenterZ), Quaternion.identity);
+            PlaceOn("13_Barasoain_Church", Bld + "13_Barasoain_Church/Prefabs/13_Barasoain_Church.prefab", Paseo, BarasoainAlong, +1);
             // Casa Real on the corner of Paseo, on the left of Bank of Commerce Rd (Street View: the museum, then the bridge)
             PlaceOn("15_Casa_Real_Shrine", Bld + "15_Casa_Real_Shrine/Prefabs/15_Casa_Real_Shrine.prefab", BankOfCommerce, 32f, -1);
-            // the Cathedral (with its plaza) on the left of Jacinto St right after the fountain, facing Jacinto
+            // the Cathedral (with its plaza) on the left of Jacinto St right after the fountain, facing Jacinto; the route
+            // then wraps round its west side, south end and east side
             PlaceOn("14_Malolos_Cathedral", Bld + "14_Malolos_Cathedral/Prefabs/14_Malolos_Cathedral.prefab", Jacinto, 45f, -1);
             PlaceOn("16_Bahay_Paaralan_Kababaihan", Bld + "16_Bahay_Paaralan_Kababaihan/Prefabs/16_Bahay_Paaralan_Kababaihan.prefab",
                     BahayLeg, 25f, +1);
@@ -134,6 +133,13 @@ namespace MalolosRush.EditorTools
                 float t0 = i == Paseo ? (-SideJunctionX + SideJunctionDepth) : Trim(a.turn);   // Paseo starts past the junction pad
                 System.Func<int, int, Vector3, string> pick = (k, n, c) => (k == 0 || k == n - 1) ? "RoadTile_Clean"
                     : Cycle[(k + holder.name.Length) % Cycle.Length];
+                if (i == Market)
+                {
+                    // Lucero St / the public market: no sidewalks, vendors on the street edge, wire spans instead of posts
+                    Lay(holder, a.p + d * t0, b.p - d * Trim(b.turn), d, (k, n, c) => "RoadTile_Market", leftSide: false,
+                        verge: false, posts: false);
+                    continue;
+                }
                 if (i == BankOfCommerce)
                 {
                     // the small humped bridge over the Malolos River, between Casa Real and the fountain
@@ -143,11 +149,32 @@ namespace MalolosRush.EditorTools
                     Lay(holder, a.p + d * (BridgeAlong0 + BridgeLen), b.p - d * Trim(b.turn), d, (k, n, c) => "RoadTile_Clean");
                     continue;
                 }
+                if (i == Paseo)
+                {
+                    // the small Catmon creek bridge just past Puregaling Jr. (Street View, 19 Oct)
+                    Lay(holder, a.p + d * t0, a.p + d * PaseoBridgeAlong0, d, pick);
+                    Lay(holder, a.p + d * PaseoBridgeAlong0, a.p + d * (PaseoBridgeAlong0 + PaseoBridgeLen), d,
+                        (k, n, c) => "RoadTile_PugonBridge", verge: false, oneTile: true);   // Pugon Bridge: Casa Real hump, Street View rail (user, 19 Oct)
+                    Lay(holder, a.p + d * (PaseoBridgeAlong0 + PaseoBridgeLen), b.p - d * Trim(b.turn), d, pick);
+                    ClearBridgePosts(holder, a.p + d * PaseoBridgeAlong0, d, PaseoBridgeLen);
+                    continue;
+                }
                 Lay(holder, a.p + d * t0, b.p - d * Trim(b.turn), d, pick);
             }
             // the flyover (Paseo passes under it) - pivot = ramp start on the road centre line
             var fly = Spawn("Flyover_MalolosCrossing", routeT, new Vector3(NorthX, 0, FlyoverZ), Quaternion.identity);
             log.AppendLine($"flyover at z {FlyoverZ:F1}");
+            // the old direction gantry baked into the flyover was cut out by Codex (FlyoverRightRoadSign_v01) and removed
+            // by the user: use the cut meshes so a rebuild never brings it back (user, 19 Oct)
+            var lods = fly.GetComponentsInChildren<MeshFilter>(true);
+            for (int i = 0; i < lods.Length; i++)
+            {
+                var cut = AssetDatabase.LoadAssetAtPath<Mesh>($"Assets/MalolosRush/Art/Construction/FlyoverRightRoadSign_v01/Generated/Flyover_WithoutOldGantry_{i}.asset");
+                if (cut == null) continue;
+                var old = lods[i].sharedMesh;
+                lods[i].sharedMesh = cut;
+                foreach (var mc in fly.GetComponentsInChildren<MeshCollider>(true)) if (mc.sharedMesh == old) mc.sharedMesh = cut;
+            }
             Spawn("Plaza_Fountain", routeT, FountainPos, Quaternion.identity);
             log.AppendLine($"fountain at {FountainPos:F1}, bridge at {BridgeCentre:F1}");
 
@@ -181,7 +208,7 @@ namespace MalolosRush.EditorTools
                     if (i == MacArthurLeg) Set(z, "startsNewLap", true);
                 }
             }
-            ZoneMid("Zone_Barasoain", Paseo, 270f, 3, dirs);
+            ZoneMid("Zone_Barasoain", Paseo, BarasoainAlong - 50f, 3, dirs);
             ZoneMid("Zone_CasaReal", BankOfCommerce, 2f, 4, dirs);
             ZoneMid("Zone_Cathedral", Jacinto, 2f, 5, dirs);
             ZoneMid("Zone_BahayPaaralan", BahayLeg, 2f, 6, dirs);
@@ -191,21 +218,25 @@ namespace MalolosRush.EditorTools
             if (zFly != null) zFly.gameObject.SetActive(false);
 
             // ---- showcases (existing triggers keep their text), >= 60 m apart
-            MoveShowcase(Find("Showcase_Barasoain"), Paseo, 285f, "13_Barasoain_Church", dirs);
+            MoveShowcase(Find("Showcase_Barasoain"), Paseo, BarasoainAlong - 35f, "13_Barasoain_Church", dirs);
             MoveShowcase(Find("Showcase_CasaReal"), BankOfCommerce, 4f, "15_Casa_Real_Shrine", dirs);
             MoveShowcase(Find("Showcase_MalolosCathedral"), Jacinto, 4f, "14_Malolos_Cathedral", dirs);
             MoveShowcase(Find("Showcase_BahayPaaralan"), BahayLeg, 3f, "16_Bahay_Paaralan_Kababaihan", dirs);
             AddEarlyShowcases(dirs);
 
             // ---- no-spawn: the flyover stretch, the Barasoain / Casa Real stretch of Paseo, and the whole twisty old
-            // town (hand-dressed only - the corners there come every 30-110 m)
+            // town (hand-dressed only - the corners there come every 60-180 m)
             MoveVolume(Find("NoSpawn_FlyoverRampSplit"), MacNorth, 0f, PaseoZ - 12.5f - JogEndZ, dirs);
-            MoveVolume(Find("NoSpawn_BarasoainShowcase"), Paseo, 250f, 360f, dirs);
+            MoveVolume(Find("NoSpawn_BarasoainShowcase"), Paseo, BarasoainAlong - 70f, BarasoainAlong + 40f, dirs);
             // Bank of Commerce Rd (Casa Real, the humped bridge) and the three short streets round the Cathedral block
             MoveVolume(Find("NoSpawn_CasaReal"), BankOfCommerce, 0f, LegLength(BankOfCommerce), dirs);
             NoSpawn("NoSpawn_BahayPaaralan", BahayLeg, 0f, LegLength(BahayLeg), dirs);
             NoSpawn("NoSpawn_SouthStreet", SouthStreet, 0f, LegLength(SouthStreet), dirs);
             NoSpawn("NoSpawn_CathedralWestRd", CathedralWestRd, 0f, LegLength(CathedralWestRd), dirs);
+            NoSpawn("NoSpawn_CathedralSouthRd", CathedralSouthRd, 0f, LegLength(CathedralSouthRd), dirs);
+            NoSpawn("NoSpawn_CathedralEastRd", CathedralEastRd, 0f, LegLength(CathedralEastRd), dirs);
+            // Lucero St is the hand-dressed Public Market (stalls along both sides)
+            NoSpawn("NoSpawn_LuceroMarket", Market, 0f, LegLength(Market), dirs);
             // past every corner: rows that would spawn straight on (off the road, into the houses) are blocked
             for (int i = 0; i < nC; i++)
             {
@@ -247,8 +278,14 @@ namespace MalolosRush.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
             log.AppendLine($"lap length {lapDist:F0} m, first-lap offset {PlayerSpawnZ - SchoolZ:F0} m");
 
+            log.Append(MarketDresser.Dress(lmT.parent));
+            log.Append(ViaductStreetDresser.Dress(lmT.parent));     // under the NSCR viaduct at Paseo (user, 19 Oct)
+            log.Append(MabiniCornerDresser.Dress(lmT.parent));      // NSCR closure, A. Mabini St, E&R Building (user, 19 Oct)
+            log.Append(FlyoverLines.Build(lmT.parent));             // double yellow centre line on the flyover deck (user, 19 Oct)
+            log.Append(PaseoStretchDresser.Dress(lmT.parent));       // Pugon Bridge -> Barasoain (DON, 19 Oct)
             // Preserve the approved construction zone when this route is regenerated.
             CodexConstructionIntegration.ApplyToCurrentScene(false);
+            log.Append(WorksiteDresser.Dress());          // the v05 worksite look over Codex's footprint (user, 19 Oct)
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Directory.CreateDirectory("Logs");
@@ -268,20 +305,24 @@ namespace MalolosRush.EditorTools
                 bool nearFeature = CrossingZ.Any(z => Mathf.Abs(c.z - z) < 30f) || Mathf.Abs(c.z - CatmonZ) < 30f || c.z > WidenZ0 - 30f;
                 return key == "RoadTile_UTurn" && nearFeature ? "RoadTile_Clean" : key;
             }
-            Lay(holder, new Vector3(0, 0, z0), new Vector3(0, 0, CatmonZ - 7.5f), d, Normal);
+            // the Robinzons stretch is part of the Robinzons prefab; keep the tile pattern either side of it unchanged
+            int nA = Mathf.Max(1, Mathf.RoundToInt((RobinzonsRoadZ0 - z0) / 15f));
+            int nRz = Mathf.Max(1, Mathf.RoundToInt((RobinzonsRoadZ1 - RobinzonsRoadZ0) / 15f));
+            Lay(holder, new Vector3(0, 0, z0), new Vector3(0, 0, RobinzonsRoadZ0), d, Normal);
+            Lay(holder, new Vector3(0, 0, RobinzonsRoadZ1), new Vector3(0, 0, CatmonZ - 7.5f), d, Normal, kOffset: nA + nRz);
             Lay(holder, new Vector3(0, 0, CatmonZ - 7.5f), new Vector3(0, 0, CatmonZ + 7.5f), d, (k, n, c) => "RoadTile_CatmonBridge",
                 verge: false);
             Lay(holder, new Vector3(0, 0, CatmonZ + 7.5f), new Vector3(0, 0, z1), d, Normal);
         }
 
-        /// <summary>MacArthur north of the jog (x = NorthX): widening on the right, then one-way beside the flyover.</summary>
+        /// <summary>MacArthur north of the jog (x = NorthX): one-way beside the flyover, with a decorative side street.</summary>
         static void LayMacNorth(Transform holder, float z0)
         {
             var d = Vector3.forward;
-            Lay(holder, new Vector3(NorthX, 0, z0), new Vector3(NorthX, 0, OneWayZ0), d, (k, n, c) => "RoadTile_WideTaper",
-                postX: 7.3f + Wide / 2, rightVerge: 10.95f + Wide / 2, oneTile: true);
-            Lay(holder, new Vector3(NorthX, 0, OneWayZ0), new Vector3(NorthX, 0, NorthEndZ), d, (k, n, c) => "RoadTile_OneWayWide",
-                postX: 7.3f + Wide - .2f, rightVerge: 10.95f + Wide, leftSide: false);
+            // one-way beside the flyover, normal width (the widened right lane was cut, user 19 Oct)
+            Lay(holder, new Vector3(NorthX, 0, z0), new Vector3(NorthX, 0, NorthEndZ), d, (k, n, c) => "RoadTile_OneWay", leftSide: false);
+            // a side street opening on the right at the direction sign - for looks only, there is no turn trigger
+            Lay(holder, new Vector3(NorthX + 8.3f, 0, KantoZ), new Vector3(NorthX + 34f, 0, KantoZ), Vector3.right, (k, n, c) => "RoadTile_Clean");
         }
 
         // ------------------------------------------------------------------ helpers
@@ -301,9 +342,31 @@ namespace MalolosRush.EditorTools
             return (Corners[MacArthurLeg].p, dirs[MacArthurLeg]);
         }
 
+        /// <summary>No electric pole on a bridge (user, 19 Oct): remove any pole standing on the span and stretch the next
+        /// pole's wire (each post's wire runs back to the previous post) over the bridge to the pole before it.
+        /// Keyed to the bridge position, so it follows the bridge whenever the route moves.</summary>
+        static void ClearBridgePosts(Transform holder, Vector3 start, Vector3 d, float len)
+        {
+            var posts = holder.Cast<Transform>().Where(t => t.name.StartsWith("Side_ElectricPost"))
+                              .OrderBy(t => Vector3.Dot(t.position - start, d)).ToList();
+            float Along(Transform t) => Vector3.Dot(t.position - start, d);
+            // no solar light on the bridge either (DON removed it by hand, 19 Oct)
+            foreach (var l in holder.Cast<Transform>().Where(t => t.name.StartsWith("Side_SolarStreetLight")
+                                                                   && Along(t) > -1f && Along(t) < len + 1f).ToList())
+            { log.AppendLine($"bridge solar light removed at {l.position:F1}"); Object.DestroyImmediate(l.gameObject); }
+            var on =posts.Where(t => Along(t) > -1f && Along(t) < len + 1f).ToList();
+            if (on.Count == 0) return;
+            var before = posts.LastOrDefault(t => Along(t) <= -1f);
+            var after = posts.FirstOrDefault(t => Along(t) >= len + 1f);
+            foreach (var t in on) { log.AppendLine($"bridge pole removed at {t.position:F1}"); Object.DestroyImmediate(t.gameObject); }
+            if (before != null && after != null)
+                after.localScale = new Vector3(1, 1, (Along(after) - Along(before)) / 20f);
+        }
+
         static GameObject Spawn(string key, Transform parent, Vector3 pos, Quaternion rot)
         {
-            var pf = AssetDatabase.LoadAssetAtPath<GameObject>($"{Kit}{key}/Prefabs/{key}.prefab");
+            string dir = key == "RoadTile_Market" || key.StartsWith("Market_") ? MarketKitInstaller.Root : Kit;
+            var pf = AssetDatabase.LoadAssetAtPath<GameObject>($"{dir}{key}/Prefabs/{key}.prefab");
             if (pf == null) { Debug.LogError("Missing prefab " + key); log.AppendLine("MISSING " + key); return new GameObject("MISSING_" + key); }
             var go = (GameObject)PrefabUtility.InstantiatePrefab(pf, parent);
             go.transform.SetPositionAndRotation(pos, rot);
@@ -348,6 +411,27 @@ namespace MalolosRush.EditorTools
 
         /// <summary>Places a prefab beside leg `leg` at distance `along` from its start corner, on side +1 (right) or
         /// -1 (left), its front (prefab +Z, the fence/gate side) facing the road with the front `gap` from the centre.</summary>
+        /// <summary>A zone block that carries its own stretch of road (Robinzons): its origin sits on the road centre line.</summary>
+        static void PlaceZoneBlock(string name, string path, Vector3 pos, Quaternion rot)
+        {
+            var pf = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (pf == null) { log.AppendLine("MISSING " + path); Debug.LogError("Missing " + path); return; }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(pf, lmT);
+            go.name = name;
+            var mark = go.AddComponent<RoutePlacement>();
+            mark.placedPosition = pos;
+            mark.placedRotation = rot;
+            if (userOffsets.TryGetValue(name, out var off)) go.transform.SetPositionAndRotation(pos + rot * off.pos, rot * off.rot);
+            else go.transform.SetPositionAndRotation(pos, rot);
+            foreach (var t in go.GetComponentsInChildren<Transform>()) t.gameObject.isStatic = true;
+            var site = go.transform.Find("Site");
+            var focus = new GameObject("FocusPoint").transform;
+            focus.SetParent(go.transform, false);
+            focus.position = WorldBounds(site != null ? site.gameObject : go).center + Vector3.up * 2f;
+            landmarkBounds.Add(WorldBounds(go));
+            log.AppendLine($"{name} zone block at {go.transform.position:F1}");
+        }
+
         static void PlaceOn(string name, string path, int leg, float along, int side, float gap = FrontGap)
         {
             var pf = AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -381,7 +465,8 @@ namespace MalolosRush.EditorTools
 
         /// <summary>Road tiles (~15 m, squashed to fit) from p0 to p1 along d, with posts, lights and grass verges.</summary>
         static void Lay(Transform holder, Vector3 p0, Vector3 p1, Vector3 d, System.Func<int, int, Vector3, string> pick,
-                        float postX = 7.3f, float rightVerge = 10.95f, bool leftSide = true, bool verge = true, bool oneTile = false)
+                        float postX = 7.3f, float rightVerge = 10.95f, bool leftSide = true, bool verge = true, bool oneTile = false,
+                        bool posts = true, int kOffset = 0)
         {
             float len = Vector3.Dot(p1 - p0, d);
             if (len < 1f) return;
@@ -392,14 +477,14 @@ namespace MalolosRush.EditorTools
             for (int k = 0; k < n; k++)
             {
                 Vector3 c = p0 + d * ((k + .5f) * tl);
-                string key = pick(k, n, c);
+                string key = pick(k + kOffset, n, c);
                 var tile = Spawn(key, holder, c, rot);
                 // the kit's length axis is its longest horizontal side; squash it to the tile length
                 var b = LocalBounds(tile);
                 bool lengthOnX = !key.Contains("Catmon") && !key.Contains("Wide") && !key.Contains("Bridge") && b.size.x > b.size.z * 1.05f;   // bridges are wide (their water), never turned
                 tile.transform.rotation = rot * (lengthOnX ? Quaternion.Euler(0, 90, 0) : Quaternion.identity);
                 tile.transform.localScale = lengthOnX ? new Vector3(tl / 20f, 1, 1) : new Vector3(1, 1, tl / 20f);
-                if (key.Contains("RiverBridge"))
+                if (key.Contains("RiverBridge") || key.Contains("PugonBridge"))   // humped deck: mesh collider
                 {
                     var mf = tile.GetComponentsInChildren<MeshFilter>().OrderByDescending(m => m.sharedMesh ? m.sharedMesh.vertexCount : 0).First();
                     mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
@@ -412,13 +497,16 @@ namespace MalolosRush.EditorTools
                 }
                 Vector3 postPos = c + right * postX;
                 bool behindLandmark = landmarkBounds.Any(lb => { var e = lb; e.Expand(new Vector3(4, 0, 4)); return e.Contains(new Vector3(postPos.x, e.center.y, postPos.z)); });
-                if (!behindLandmark)
+                // DON removed the Paseo pole at the viaduct-street corner (19 Oct); it blocked the view - ViaductStreetDresser
+                // puts a cleaner concrete pole there instead
+                bool viaductCorner = postPos.x > -8f && postPos.x < 2f && postPos.z > PaseoZ && postPos.z < PaseoZ + 12f;
+                if (posts && !behindLandmark && !viaductCorner)
                 {
                     var post = Spawn("Side_ElectricPost", holder, postPos, rot);
                     post.transform.localScale = new Vector3(1, 1, tl / 20f);
                 }
-                if (k % 2 == 0 && leftSide)
-                    Spawn("Side_SolarStreetLight", holder, c - right * 7.3f, rot * Quaternion.Euler(0, 180, 0));
+                if ((k + kOffset) % 2 == 0 && leftSide)
+                    Spawn("Side_SolarStreetLight", holder, c - right * 7.3f, rot);   // lamp arm over the road (user fix, 19 Oct)
                 if (!verge) continue;
                 foreach (int s in new[] { 1, -1 })
                 {

@@ -21,7 +21,7 @@ namespace MalolosRush.EditorTools
     /// </summary>
     public static class GroundFiller
     {
-        const string Kit = "Assets/MalolosRush/RoundedStyle03/Road_Kit/";
+        const string Kit = "Assets/MalolosRush/Art/RoadKit/";
         static readonly string[] Blocks = { "Backdrop_Block_A", "Backdrop_Block_B", "Backdrop_Block_C", "Backdrop_Block_D" };
 
         // road centre lines the backdrop keeps clear of: the loop (same corners as RouteBuilder) + side roads
@@ -33,8 +33,11 @@ namespace MalolosRush.EditorTools
             (new Vector3(-7.5f, 0, MalolosRoute.FlyoverZ - 15f), new Vector3(-7.5f, 0, MalolosRoute.FlyoverZ + 165f), 5f),    // southbound service road
             (new Vector3(-51.4f, 0, MalolosRoute.FlyoverZ - 18.5f), new Vector3(-9.4f, 0, MalolosRoute.FlyoverZ - 18.5f), 5f), // its side street
             (new Vector3(MalolosRoute.NorthX + 9f, 0, MalolosRoute.WidenZ0), new Vector3(MalolosRoute.NorthX + 9f, 0, MalolosRoute.NorthEndZ), 5f), // the widened right side
+            (new Vector3(-36.2f, 0, MalolosRoute.PaseoZ), new Vector3(-36.2f, 0, 760f), 7f),    // side road east of Puregaling (ViaductStreetDresser)
+            (new Vector3(18.9f, 0, MalolosRoute.PaseoZ), new Vector3(72f, 0, MalolosRoute.PaseoZ), 8f),   // A. Mabini St (MabiniCornerDresser)
+            (new Vector3(-16.2f, 0, MalolosRoute.PaseoZ), new Vector3(-16.2f, 0, 760f), 5f),    // dusty work road east of the viaduct
         };
-        static Rect[] Water => new[] { MalolosRoute.CatmonRect, MalolosRoute.RiverRect };   // x, z, w, d
+        static Rect[] Water => new[] { MalolosRoute.CatmonRect, MalolosRoute.RiverRect, MalolosRoute.PaseoCreekRect };   // x, z, w, d
 
         static List<(Vector3 a, Vector3 b, float half)> roads;
         static List<Bounds> blocked;

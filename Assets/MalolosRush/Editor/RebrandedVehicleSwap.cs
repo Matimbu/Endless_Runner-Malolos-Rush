@@ -18,9 +18,9 @@ namespace MalolosRush.EditorTools
     /// </summary>
     public static class RebrandedVehicleSwap
     {
-        const string Old = "Assets/MalolosFleetMobile/Vehicles/";
-        const string New = "Assets/MalolosRush/RoundedStyle03/Rebranded/Vehicles/";
-        const string Out = "Assets/MalolosRush/RoundedStyle03/Rebranded/GamePrefabs/";
+        const string Old = "Assets/MalolosRush/Art/Vehicles/FleetMobile/Vehicles/";
+        const string New = "Assets/MalolosRush/Art/Vehicles/Rebranded/";
+        const string Out = "Assets/MalolosRush/Art/Vehicles/GamePrefabs/";
 
         // old mobile prefab -> rebranded stem
         static readonly (string old, string stem)[] Swaps =
