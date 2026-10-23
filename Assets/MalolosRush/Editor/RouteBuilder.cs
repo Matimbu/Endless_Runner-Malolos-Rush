@@ -136,8 +136,11 @@ namespace MalolosRush.EditorTools
                 if (i == Market)
                 {
                     // Lucero St / the public market: no sidewalks, vendors on the street edge, wire spans instead of posts
-                    Lay(holder, a.p + d * t0, b.p - d * Trim(b.turn), d, (k, n, c) => "RoadTile_Market", leftSide: false,
+                    Lay(holder, a.p + d * t0, a.p + d * MarketStart, d, pick);
+                    Lay(holder, a.p + d * MarketStart, a.p + d * (MarketStart + MarketLen), d, (k, n, c) => "RoadTile_Market", leftSide: false,
                         verge: false, posts: false);
+                    // past the market the street runs on as a normal road to C10 (DON, 21 Oct)
+                    Lay(holder, a.p + d * (MarketStart + MarketLen), b.p - d * Trim(b.turn), d, pick);
                     continue;
                 }
                 if (i == BankOfCommerce)
@@ -236,7 +239,7 @@ namespace MalolosRush.EditorTools
             NoSpawn("NoSpawn_CathedralSouthRd", CathedralSouthRd, 0f, LegLength(CathedralSouthRd), dirs);
             NoSpawn("NoSpawn_CathedralEastRd", CathedralEastRd, 0f, LegLength(CathedralEastRd), dirs);
             // Lucero St is the hand-dressed Public Market (stalls along both sides)
-            NoSpawn("NoSpawn_LuceroMarket", Market, 0f, LegLength(Market), dirs);
+            NoSpawn("NoSpawn_LuceroMarket", Market, MarketStart, MarketStart + MarketLen, dirs);
             // past every corner: rows that would spawn straight on (off the road, into the houses) are blocked
             for (int i = 0; i < nC; i++)
             {
@@ -495,18 +498,20 @@ namespace MalolosRush.EditorTools
                     bc.center = new Vector3(b.center.x, -.1f, b.center.z);
                     bc.size = new Vector3(b.size.x, .2f, b.size.z);
                 }
-                Vector3 postPos = c + right * postX;
+                // School Rd: poles on the left, solar lights on the school side (DON, 21 Oct)
+                bool swapSides = holder.name == "Leg_" + LegNames[SchoolRdLeg];
+                Vector3 postPos = c + right * (swapSides ? -postX : postX);
                 bool behindLandmark = landmarkBounds.Any(lb => { var e = lb; e.Expand(new Vector3(4, 0, 4)); return e.Contains(new Vector3(postPos.x, e.center.y, postPos.z)); });
                 // DON removed the Paseo pole at the viaduct-street corner (19 Oct); it blocked the view - ViaductStreetDresser
                 // puts a cleaner concrete pole there instead
                 bool viaductCorner = postPos.x > -8f && postPos.x < 2f && postPos.z > PaseoZ && postPos.z < PaseoZ + 12f;
                 if (posts && !behindLandmark && !viaductCorner)
                 {
-                    var post = Spawn("Side_ElectricPost", holder, postPos, rot);
+                    var post = Spawn("Side_ElectricPost", holder, postPos, swapSides ? rot * Quaternion.Euler(0, 180, 0) : rot);
                     post.transform.localScale = new Vector3(1, 1, tl / 20f);
                 }
                 if ((k + kOffset) % 2 == 0 && leftSide)
-                    Spawn("Side_SolarStreetLight", holder, c - right * 7.3f, rot);   // lamp arm over the road (user fix, 19 Oct)
+                    Spawn("Side_SolarStreetLight", holder, c + right * (swapSides ? 7.3f : -7.3f), swapSides ? rot * Quaternion.Euler(0, 180, 0) : rot);   // lamp arm over the road (user fix, 19 Oct)
                 if (!verge) continue;
                 foreach (int s in new[] { 1, -1 })
                 {

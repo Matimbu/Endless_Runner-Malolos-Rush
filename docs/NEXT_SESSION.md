@@ -1,3 +1,9 @@
+> **Codex gameplay and traffic — 23 Oct 2026:** Read [replay cleanup and MacArthur traffic handoff](CODEX_GAMEPLAY_TRAFFIC_HANDOFF_2026-10-23.md). SceneLoader now fully replaces outgoing scenes; MacArthur uses e-jeeps/buses/trucks/regular jeepneys, while other random-spawn roads use Karatigs/tricycles. Preserve all eight zone-profile bindings. Backups and Editor test limits are recorded in the handoff.
+
+> **Live Canvas — 21 Oct 2026:** DON requested the real UI in Scene view, not the grey legacy panels. Editor-only UIPreview now auto-restores native UI, temporarily hides/restores the source Canvas, and provides UI Preview > Frame Live Canvas. Read [live Canvas handoff](CODEX_LIVE_CANVAS_HANDOFF_2026-10-21.md). Layout edits belong in builders; preview children are temporary.
+
+> **Album route — 21 Oct 2026:** DON approved the v03 route map. MY ALBUM on Home opens the native trail with eight selectable landmarks; Editor preview: Malolos Rush > UI Preview > Album Route. Resynced to Claude's latest 16-corner return via Kuatro Kantos and Kaluag. Read [Codex album handoff](CODEX_ALBUM_ROUTE_HANDOFF_2026-10-21.md). Puzzle earning/history reveal and Hat/Outfit rewards are still pending; other v02 screens remain browser proposals. No world route edits by Codex.
+
 > **Paseo turn closure — 19 Oct 2026:** DON requested a roadblock in the supplied screenshot. New blue-wall/orange-barrier scenery explains the existing automatic left turn at z650; no route rebuild or turn-script change. Read [Codex closure handoff](CODEX_PASEO_LEFT_TURN_CLOSURE_2026-10-19.md). This is separate from the Robinsons/Fausta junction.
 
 > **Codex update — 19 Oct 2026:** DON authorized the school-steps center idle and MISSIONS / PROFILE / SHOP navigation. Read [menu handoff](CODEX_MENU_HANDOFF_2026-10-19.md). For his Robinsons intersection blending request, read [junction handoff](CODEX_ROBINZONS_INTERSECTION_HANDOFF_2026-10-19.md): current v08 is installed; the specific Fausta branch needs comparison. No map rebuild was performed in this pass.
@@ -88,3 +94,42 @@ Save the scene between steps.
   3. Show one runner-camera render next to his photo.
   4. Iterate.
 - **No commits until he says.** Keep replies short and casual; he writes Taglish.
+
+
+> Female Student playable preview — 21 Oct: free unlock in Shop > Runners. New female prefab and skin catalog entries installed; runtime equip passed. Clothing clipping remains. Read [female installation handoff](CODEX_FEMALE_STUDENT_INSTALL_2026-10-21.md). No commits/builds.
+
+
+> Skin future-proofing — 21 Oct: shared SkinCatalog, approved male-folder moves, WIP archive with cube preserved, female importer scale normalized to root 1, and trigger/physical bike/guard checks completed. Coins/unlocks untouched. Read [skin handoff](CODEX_SKINS_FUTURE_PROOFING_HANDOFF_2026-10-21.md). Clothing polish/full-route art approval still open; preserve SceneLoader and camera/fog fixes.
+
+
+> Singkaban female outfit v01 — 21 Oct: separate orange/cream festival outfit and removable floral comb modeled and imported under Outfits/Female/Singkaban_v01. Humanoid avatar and sampled existing animation clips checked. Preview only: slide shoe clipping, cuff/neck seams, real motorcycle fit and optimization remain open. No catalog/unlock changes, commits or builds. Read CODEX_SINGKABAN_FEMALE_V01_2026-10-21.md.
+
+
+> Singkaban v02 — gold replaces white fabric; neckline raised without changing face/neck proportions. New separate preview under Female/Singkaban_v02. v01 preserved. See CODEX_SINGKABAN_FEMALE_V02_2026-10-21.md. Gameplay fitting remains open. No commits/builds.
+
+
+> Singkaban v03 corrects rejected all-orange palette: pale linen/light peach blouse and skirt, caramel brown accents, muted gold ribbons. Higher neckline retained. Separate Female/Singkaban_v03 preview; older versions preserved. See CODEX_SINGKABAN_FEMALE_V03_2026-10-21.md. Gameplay fitting still open. No commits/builds.
+
+
+> Singkaban v04 — neck shortened 3.6 cm at Unity scale, collar lowered; linen/brown palette retained. Separate Female/Singkaban_v04 preview. Avatar bind setup explicitly reconstructed from actual FBX transforms to fix a cached head-flip during animation; final Run sample checked. Older previews remain unchanged. See CODEX_SINGKABAN_FEMALE_V04_2026-10-21.md before further work. Gameplay fitting/optimization still open. No commits/builds.
+
+
+> Singkaban v04 is now selectable/equipped as Singkaban (Test), free owned test entry Skin_Singkaban_F_Test. Separate baked visual and riding profile; all targeted runtime animation/physical bike/catch checks passed. Coins preserved. Clothing fitting remains open. Read CODEX_SINGKABAN_GAMEPLAY_TEST_2026-10-21.md. No scenes saved, commits or builds.
+
+
+> ME full-body wardrobe — 22 Oct: Home PROFILE -> ME. Latest user clarification requires whole 3D character with 360 drag, not a model-free page. Installed Character / Outfit / Hair tabs, draft-driven full-body preview, placeholder item tiles, Reset and explicit Equip. Original selections/coins restored after runtime checks. Read [ME wardrobe handoff](CODEX_ME_FULLBODY_WARDROBE_2026-10-22.md). Supersedes the earlier ME v01 handoff. No scenes saved, commits or builds.
+
+
+> ME profile + separate Customize — 22 Oct (latest user direction): ME now shows profile, Personal Best, coins and relic progress, with CUSTOMIZE YOUR RUNNER opening a separate 360 dressing page. Back to ME discards drafts; EQUIP confirms. Spacing, open platform and subtle preview idle/eased rotation retained. Read [latest ME handoff](CODEX_ME_PROFILE_CUSTOMIZE_2026-10-22.md); supersedes the earlier single-page wardrobe. Current user save preserved (7071 coins during this pass); no scene saves, commits or builds.
+
+
+> ME Edit Name — 22 Oct: added name entry with Save/Cancel to the v05 profile hub; existing 12-character name key reused. Updates profile and future score name, preserves historical scores. Read [name editing handoff](CODEX_ME_NAME_EDIT_2026-10-22.md). Existing separate Customize/360/Equip flow retained. Original name and 7071 coins restored after checks; no scene saves, commits or builds.
+
+
+> Menu remake — 22 Oct: Home buttons spaced and reshaped; latest user correction requires text-only ME with no portrait/icon. ME now uses a desk/photo/stats layout and separate classroom Customize page with full-body 360 preview, placeholder choices and explicit Equip. Name editing retained. Read [menu remake handoff](CODEX_MENU_REMAKE_2026-10-22.md). Editor renders/callback checks passed; phone/Play testing remains. Existing saves preserved; no scenes saved, commits or builds.
+
+
+> Classroom customizer v02 - 22 Oct: updated blue/gold inset controls and eleven placeholder symbols; grey classroom/whiteboard/blinds and corrected blue tablet-arm chairs based on DON's photos. Generic uniformed classmates only. Latest art is Classroom_SHS_TabletArms_v03.png. Collection/category placeholders are explicitly coming soon. Draft/360/Equip retained; Random drafts only; Save Look aliases Equip. Three portrait-ratio renders and Editor callbacks checked, saves preserved. Read [classroom customizer handoff](CODEX_CLASSROOM_CUSTOMIZER_2026-10-22.md). Home ME remains text only. No scenes saved, commits or builds.
+
+
+> Consistent menu navigation - 22 Oct: all eight menu pages now share MenuNavigation.Back, one blue arrow at top left (x64, safeTop+54, 80x72). Bottom X/splat removed, cream Album arrow and Customize exception replaced. Tutorial card BACK renamed PREVIOUS. Home EXIT remains a red confirmed quit action. Native 1920/2340 renders and return callbacks passed; existing saves preserved. Read [navigation handoff](CODEX_MENU_NAVIGATION_2026-10-22.md). No scenes saved, commits or builds.

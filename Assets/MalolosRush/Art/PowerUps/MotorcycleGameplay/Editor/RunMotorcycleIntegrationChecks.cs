@@ -7,7 +7,7 @@ public static class RunMotorcycleIntegrationChecks
     public static void Run()
     {
         const string root = MotorcycleGameSetup.Root;
-        foreach (string path in new[]{root+"/Models/School_Boy_Rounded_Humanoid.fbx",root+"/Models/Guard_Recovered.fbx",MotorcycleGameSetup.RigRoot+"/Models/Motorcycle_Body.fbx",MotorcycleGameSetup.RigRoot+"/Models/Motorcycle_FrontWheel.fbx",MotorcycleGameSetup.RigRoot+"/Models/Motorcycle_RearWheel.fbx"})
+        foreach (string path in new[]{"Assets/MalolosRush/Art/Characters/Skins/Outfits/Default/Male/Models/School_Boy_Rounded_Humanoid.fbx",root+"/Models/Guard_Recovered.fbx",MotorcycleGameSetup.RigRoot+"/Models/Motorcycle_Body.fbx",MotorcycleGameSetup.RigRoot+"/Models/Motorcycle_FrontWheel.fbx",MotorcycleGameSetup.RigRoot+"/Models/Motorcycle_RearWheel.fbx"})
         { var importer=(ModelImporter)AssetImporter.GetAtPath(path); importer.isReadable=true; importer.SaveAndReimport(); }
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var ground = GameObject.CreatePrimitive(PrimitiveType.Cube);

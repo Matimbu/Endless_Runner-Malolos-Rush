@@ -64,8 +64,9 @@ public class GameManager : MonoBehaviour
 
     private void Awake()
     {
-        // Basic singleton setup - only one GameManager should exist per scene
-        if (Instance != null && Instance != this)
+        // Basic singleton setup - only one GameManager should exist per scene. One left over in a scene that's being
+        // replaced (SceneLoader keeps the old scene loaded, switched off, until the new one is up) is taken over.
+        if (Instance != null && Instance != this && Instance.gameObject.scene == gameObject.scene)
         {
             Destroy(gameObject);
             return;
@@ -388,7 +389,7 @@ public class GameManager : MonoBehaviour
     {
         isPaused = false;
         Time.timeScale = 1f;
-        SceneManager.LoadScene(mainMenuSceneName);
+        SceneLoader.Go(mainMenuSceneName);   // behind the loading screen, not a frozen frame
     }
 
     // ---------------- BUTTON HANDLERS ----------------
@@ -397,13 +398,13 @@ public class GameManager : MonoBehaviour
     public void OnRetryButtonPressed()
     {
         Time.timeScale = 1f;
-        SceneManager.LoadScene(gameplaySceneName);
+        SceneLoader.Go(gameplaySceneName);   // behind the loading screen; the old plain reload froze ~3 s
     }
 
     // Wire this to the Game Over panel's "Menu" button OnClick()
     public void OnMenuButtonPressed()
     {
         Time.timeScale = 1f;
-        SceneManager.LoadScene(mainMenuSceneName);
+        SceneLoader.Go(mainMenuSceneName);   // behind the loading screen, not a frozen frame
     }
 }

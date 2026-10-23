@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4fc0b0587aec8740b9f278374c3e704, type: 3}
+  m_Name: SkinCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::SkinCatalog
+  skins:
+  - {fileID: 11400000, guid: 64ef6b03c217737419857563d5d141cd, type: 2}
+  - {fileID: 11400000, guid: 1be45bda32a8e6f4eb1ea4965b966bd3, type: 2}
+  - {fileID: 11400000, guid: 2bbf2a8189f6b1a4e8c1f5d202c5d3a7, type: 2}
+  - {fileID: 11400000, guid: 8bdb3e6b607af0842b71977d1e311e0f, type: 2}
+  - {fileID: 11400000, guid: 5b33b4e708f56ad4cbe7e39ccbd883d2, type: 2}
+  - {fileID: 11400000, guid: 47238e61afea4774598d17aa6023e444, type: 2}
+  singkabanFloralHeadwear: {fileID: 1325390892560094758, guid: d61210f3e89ca1d4d986af99c89c3809, type: 3}
+  defaultAnimatorController: {fileID: 9100000, guid: d437839768748a846ae0dfb5a9ac180b, type: 2}

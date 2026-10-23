@@ -1,0 +1,18 @@
+# Codex handoff — independent Singkaban headwear (21 Oct 2026)
+
+The Singkaban floral hair piece is now an independent, free head cosmetic. In Profile, equip the default Female Student uniform or the Singkaban outfit, then choose NONE or SINGKABAN FLOWERS under Hair accessory. The selection persists in PlayerPrefs as `MalolosRush.Headwear` and is applied to the active female character's Head bone by PlayerSkinController. Male skins suppress the accessory; switching back to a female skin restores the chosen setting. Existing Singkaban-equipped save was initialized to Flowers so its appearance remains familiar. SkinShop coin/unlock logic was not changed.
+
+Files changed: `Assets/MalolosRush/Scripts/HeadwearSelection.cs` (new), `SkinCatalog.cs`, `Scripts/UI/PlayerProfileScreen.cs`, `Art/PowerUps/MotorcycleGameplay/Scripts/PlayerSkinController.cs`, `Data/Skins/SkinCatalog.asset`, and `Art/Characters/Skins/Outfits/Female/Singkaban_v04/Player_Singkaban_F_Test.prefab`. New accessory prefab and head-local static mesh are at `Art/Characters/Skins/Cosmetics/Headwear/`. The Singkaban test outfit's embedded Headwear_Singkaban child is disabled, retained for rollback. Its preview/source prefab is unchanged.
+
+The accessory mesh was converted from the existing head-only weighted FBX to rigid head-local coordinates. It uses the existing Singkaban linen material. On the Singkaban prefab its renderer bounds matched the embedded piece (center difference 0.0000 m, size about 0.331 × 0.144 × 0.087 m). It attaches to the default female prefab with the same dimensions and follows that prefab's Head position. Unity compiled the scripts and Console returned zero errors. No build, commit, scene save, or live gameplay test was run in this pass; please inspect Profile in Play mode and look at the headpiece during running, guard catch, and bike riding. Do not treat this as a final animation signoff.
+
+Backup of the pre-edit scripts/catalog/outfit prefab and metadata: `C:/Users/DON/Blender Projects/ChatGPT/backups/headwear_independent_2026-10-21/`. Other manual edits and all other pages were left in place.
+
+## Follow-up after user reported it was missing
+The first Profile pass had the HeadwearButton helper but had omitted the actual card in BuildContent. This was the reason the player saw no selector. The card is now present below the skin buttons with NONE and SINGKABAN FLOWERS. I tested both buttons in live MainMenu Play mode: None saved and displayed “Selected: None”; Flowers saved and displayed “Selected: Singkaban flowers”, then remained selected. The Profile portrait is now a live head-and-shoulders model view that rotates gently and can be dragged, so the equipped flowers are visible up close. MainMenuManager passes the SkinCatalog to it. New file: `Assets/MalolosRush/Scripts/UI/ProfileCharacterPreview.cs`; modified `MainMenuManager.cs` and `PlayerProfileScreen.cs`. The source game camera shows the headpiece at only about 15 pixels high at 398×707, which explains why the existing gameplay view makes it hard to notice. The gameplay model was kept at its original size.
+
+Tested: actual MainMenu Profile instantiated one preview and both selectable buttons; live preview renderer had the 806-vertex flower mesh; Unity compilation succeeded. MainMenu and GamePlay scenes were not saved. Editor left MainMenu open so the player can press Play and inspect Profile. Existing unrelated `PickupAura.Tint` errors appeared in the Console during the run; this task did not edit PickupAura.
+
+Additional pre-edit backup for this follow-up: `C:/Users/DON/Blender Projects/ChatGPT/backups/headwear_profile_preview_2026-10-21/`.
+
+Final UI polish: the selected headwear button changes to green immediately when toggled. Unity recompiled successfully.

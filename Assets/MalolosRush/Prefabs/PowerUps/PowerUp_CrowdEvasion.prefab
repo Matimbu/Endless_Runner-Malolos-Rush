@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &2821840888022341091
+--- !u!1 &169960866724545891
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,58 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 701687555645270408}
-  - component: {fileID: 436945650366439225}
-  - component: {fileID: 4293580818958985094}
+  - component: {fileID: 4764462962880856883}
+  - component: {fileID: 7042256237757762427}
+  m_Layer: 0
+  m_Name: Style03Visual
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4764462962880856883
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 169960866724545891}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0, y: -0, z: -0}
+  m_LocalScale: {x: 128.65334, y: 128.65334, z: 128.65334}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3670525846998963745}
+  m_Father: {fileID: 6493930841379751706}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7042256237757762427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 169960866724545891}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5656e7b26a58e034b8fc1c95c0a5dcfd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Malolos.PowerUps.Style03.Style03PickupHover
+  visual: {fileID: 3670525846998963745}
+  hoverHeight: 0.04
+  hoverSpeed: 1.8
+  turnAngle: 18
+--- !u!1 &2046190608995953226
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3670525846998963745}
+  - component: {fileID: 4421656409061548176}
+  - component: {fileID: 61198624208721967}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -18,36 +67,36 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &701687555645270408
+--- !u!4 &3670525846998963745
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2821840888022341091}
+  m_GameObject: {fileID: 2046190608995953226}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8742176274422430874}
+  m_Father: {fileID: 4764462962880856883}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &436945650366439225
+--- !u!33 &4421656409061548176
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2821840888022341091}
+  m_GameObject: {fileID: 2046190608995953226}
   m_Mesh: {fileID: 2566529170504236726, guid: 71d79d1d902784c45bcce2cc06ec0fe7, type: 3}
---- !u!23 &4293580818958985094
+--- !u!23 &61198624208721967
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2821840888022341091}
+  m_GameObject: {fileID: 2046190608995953226}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -90,55 +139,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &4113867093447457482
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8742176274422430874}
-  - component: {fileID: 6554892973666710738}
-  m_Layer: 0
-  m_Name: Style03Visual
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &8742176274422430874
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4113867093447457482}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0, y: -0, z: -0}
-  m_LocalScale: {x: 128.65334, y: 128.65334, z: 128.65334}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 701687555645270408}
-  m_Father: {fileID: 6493930841379751706}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6554892973666710738
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4113867093447457482}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5656e7b26a58e034b8fc1c95c0a5dcfd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Malolos.PowerUps.Style03.Style03PickupHover
-  visual: {fileID: 701687555645270408}
-  hoverHeight: 0.04
-  hoverSpeed: 1.8
-  turnAngle: 18
 --- !u!1 &7499531681904894787
 GameObject:
   m_ObjectHideFlags: 0
@@ -173,7 +173,7 @@ Transform:
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
-  - {fileID: 8742176274422430874}
+  - {fileID: 4764462962880856883}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5872784978628858650
@@ -285,6 +285,6 @@ MonoBehaviour:
   haloSize: 2.2
   lightBeam: 0
   beamHeight: 14
-  bounceTarget: {fileID: 8742176274422430874}
+  bounceTarget: {fileID: 4764462962880856883}
   bounceHeight: 0.3
   bounceSpeed: 2.6

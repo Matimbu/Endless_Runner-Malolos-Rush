@@ -12,27 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c95bdfe6fd9b1648a9ea6932a1e9107, type: 3}
   m_Name: ZoneProfile_PaseoDelCongreso
   m_EditorClassIdentifier: Assembly-CSharp::ZoneProfile
-  zoneLabel: Paseo del Congreso
+  zoneLabel: Paseo del Congreso - Karatigs and tricycles only
   centerLaneObstacles: []
   incomingLaneVehicles:
-  - prefab: {fileID: 8165804085248327616, guid: acad6b67a856eba48b6a870ce9c0e0bd, type: 3}
+  - prefab: {fileID: 4436377270412523079, guid: 71922df542b42fa4ebc9f2e88a60208d, type: 3}
     category: 1
     allowedLane: 0
     weight: 1
     minDistanceToUnlock: 0
     baseSpeed: 8
     heightOffset: 0
-  - prefab: {fileID: 5783606012613997781, guid: 7eab75495c091d145b6fa93580014e8a, type: 3}
+  - prefab: {fileID: 2483187400000192461, guid: 89f0fb781cfd1d2439f25dc1a1aeeab1, type: 3}
     category: 1
     allowedLane: 0
-    weight: 1
-    minDistanceToUnlock: 0
-    baseSpeed: 8
-    heightOffset: 0
-  - prefab: {fileID: 6022288184272334564, guid: 7b9606a9164509b4c8bb53680956cd48, type: 3}
-    category: 1
-    allowedLane: 0
-    weight: 0.6
+    weight: 0.7
     minDistanceToUnlock: 0
     baseSpeed: 8
     heightOffset: 0
@@ -48,13 +41,6 @@ MonoBehaviour:
     category: 1
     allowedLane: 2
     weight: 0.7
-    minDistanceToUnlock: 0
-    baseSpeed: 4
-    heightOffset: 0
-  - prefab: {fileID: 5727394455775757822, guid: 3dee44fffe465f5499179ac5f71a673b, type: 3}
-    category: 1
-    allowedLane: 2
-    weight: 0.35
     minDistanceToUnlock: 0
     baseSpeed: 4
     heightOffset: 0

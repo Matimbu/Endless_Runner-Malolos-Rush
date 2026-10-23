@@ -1,0 +1,45 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>Character and outfit choices for Profile. SkinShop remains the ownership and gameplay save layer.</summary>
+public static class WardrobeSelection
+{
+    const string FemaleOutfitKey = "MalolosRush.FemaleOutfit";
+    public const string MaleStudent = "Skin_Student";
+    public const string FemaleUniform = "Skin_Student_Female";
+    public const string FemaleSingkaban = "Skin_Singkaban_F_Test";
+
+    public static bool IsFemale(string skinId) => skinId == FemaleUniform || skinId == FemaleSingkaban;
+
+    static SkinDefinition Find(IReadOnlyList<SkinDefinition> skins, string id)
+    {
+        if (skins == null) return null;
+        foreach (var skin in skins)
+            if (skin != null && skin.skinId == id) return skin;
+        return null;
+    }
+
+    public static bool TryChooseCharacter(IReadOnlyList<SkinDefinition> skins, bool female)
+    {
+        string current = SkinShop.GetEquippedId();
+        if (IsFemale(current))
+        {
+            PlayerPrefs.SetString(FemaleOutfitKey, current);
+            PlayerPrefs.Save();
+        }
+        string id = female ? PlayerPrefs.GetString(FemaleOutfitKey, FemaleUniform) : MaleStudent;
+        var target = Find(skins, id);
+        if (target == null && female) target = Find(skins, FemaleUniform);
+        return target != null && SkinShop.TryEquip(target);
+    }
+
+    public static bool TryChooseFemaleOutfit(IReadOnlyList<SkinDefinition> skins, string id)
+    {
+        if (!IsFemale(SkinShop.GetEquippedId()) || !IsFemale(id)) return false;
+        var target = Find(skins, id);
+        if (target == null || !SkinShop.TryEquip(target)) return false;
+        PlayerPrefs.SetString(FemaleOutfitKey, id);
+        PlayerPrefs.Save();
+        return true;
+    }
+}

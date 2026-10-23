@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &646066107075455021
+--- !u!1 &1959202388033574433
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7534466674280756597}
-  - component: {fileID: 7728254094094011691}
-  - component: {fileID: 2294119357799237757}
+  - component: {fileID: 8883622977643842425}
+  - component: {fileID: 8685037561264927527}
+  - component: {fileID: 869595930398619249}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -18,36 +18,36 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &7534466674280756597
+--- !u!4 &8883622977643842425
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 646066107075455021}
+  m_GameObject: {fileID: 1959202388033574433}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2941501243787419409}
+  m_Father: {fileID: 4257443478413369629}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &7728254094094011691
+--- !u!33 &8685037561264927527
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 646066107075455021}
+  m_GameObject: {fileID: 1959202388033574433}
   m_Mesh: {fileID: 4374050379181343532, guid: 8c1941ed21fcabb4582f65aeeec41b46, type: 3}
---- !u!23 &2294119357799237757
+--- !u!23 &869595930398619249
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 646066107075455021}
+  m_GameObject: {fileID: 1959202388033574433}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -124,7 +124,7 @@ Transform:
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 4474286309196867738}
-  - {fileID: 2941501243787419409}
+  - {fileID: 4257443478413369629}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!135 &1181646239774121800
@@ -195,10 +195,10 @@ MonoBehaviour:
   haloSize: 2.2
   lightBeam: 0
   beamHeight: 14
-  bounceTarget: {fileID: 2941501243787419409}
+  bounceTarget: {fileID: 4257443478413369629}
   bounceHeight: 0.3
   bounceSpeed: 2.6
---- !u!1 &6228957088747957290
+--- !u!1 &5023350845958869542
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -206,8 +206,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2941501243787419409}
-  - component: {fileID: 5807372477623958434}
+  - component: {fileID: 4257443478413369629}
+  - component: {fileID: 4850618680085022126}
   m_Layer: 0
   m_Name: Style03Visual
   m_TagString: Untagged
@@ -215,35 +215,35 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2941501243787419409
+--- !u!4 &4257443478413369629
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6228957088747957290}
+  m_GameObject: {fileID: 5023350845958869542}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -0, y: -0, z: -0}
   m_LocalScale: {x: 1.2222223, y: 1.2222223, z: 1.2222223}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 7534466674280756597}
+  - {fileID: 8883622977643842425}
   m_Father: {fileID: 5666378751550370689}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5807372477623958434
+--- !u!114 &4850618680085022126
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6228957088747957290}
+  m_GameObject: {fileID: 5023350845958869542}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 70755cb454a8d024c8383e24bbfcaf6e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MalolosRush.PowerUps.LocalizedStyle03.PowerUpHover
-  visual: {fileID: 7534466674280756597}
+  visual: {fileID: 8883622977643842425}
   height: 0.045
   speed: 1.8
   yaw: 18

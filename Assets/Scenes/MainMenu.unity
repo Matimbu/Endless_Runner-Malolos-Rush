@@ -1154,11 +1154,8 @@ MonoBehaviour:
   - {fileID: 479851617}
   tutorialPanel: {fileID: 1375983753}
   shopPanel: {fileID: 434579473}
-  allSkins:
-  - {fileID: 11400000, guid: 64ef6b03c217737419857563d5d141cd, type: 2}
-  - {fileID: 11400000, guid: 1be45bda32a8e6f4eb1ea4965b966bd3, type: 2}
-  - {fileID: 11400000, guid: 2bbf2a8189f6b1a4e8c1f5d202c5d3a7, type: 2}
-  - {fileID: 11400000, guid: 8bdb3e6b607af0842b71977d1e311e0f, type: 2}
+  skinCatalog: {fileID: 11400000, guid: aa3a109dc0e659741b79395cbfaab5ad, type: 2}
+  allSkins: []
   skinEntries:
   - {fileID: 29459301}
   - {fileID: 465655391}
@@ -3284,8 +3281,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 673205278}
   m_HandleRect: {fileID: 673205277}
   m_Direction: 2
-  m_Value: 1
-  m_Size: 0.43522725
+  m_Value: 1.0000001
+  m_Size: 0.4352273
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -10121,8 +10118,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1388646393}
   m_HandleRect: {fileID: 1388646392}
   m_Direction: 0
-  m_Value: 1
-  m_Size: 0.9999999
+  m_Value: 0
+  m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:

@@ -51,7 +51,9 @@ public class MainMenuManager : MonoBehaviour
     [Header("Shop")]
     [SerializeField] private GameObject shopPanel;
     [Tooltip("Every skin in the game, in the order they should appear in the shop.")]
-    [SerializeField] private List<SkinDefinition> allSkins = new();
+    [SerializeField] private SkinCatalog skinCatalog;
+    [SerializeField, HideInInspector] private List<SkinDefinition> allSkins = new();
+    public List<SkinDefinition> CatalogSkins => skinCatalog != null ? skinCatalog.skins : allSkins;
     [Tooltip("One pre-placed SkinEntryUI row per skin above, same order - duplicate the row object " +
              "in the scene (Ctrl+D) rather than making a prefab, same as the achievement rows. " +
              "Spare rows are hidden automatically.")]
@@ -93,6 +95,10 @@ public class MainMenuManager : MonoBehaviour
         ShowMainMenu();
 
         if (AudioManager.Instance != null) AudioManager.Instance.PlayMenuMusic();
+
+        // Load the city ahead of Play: behind a loading screen when the app first opens, in the background on
+        // later visits to the menu, so Start doesn't freeze
+        SceneLoader.PreloadOnFirstLaunch(gameplaySceneName);
     }
 
     // ---------------- TUTORIAL ----------------
@@ -118,7 +124,7 @@ public class MainMenuManager : MonoBehaviour
         {
             MenuScreen.Open<ShopScreen>(canvas, s =>
             {
-                s.Skins = allSkins; s.PowerUps = upgradeablePowerUps; s.BaseDurations = powerUpBaseDurations;
+                s.Skins = CatalogSkins; s.PowerUps = upgradeablePowerUps; s.BaseDurations = powerUpBaseDurations;
             }, RefreshHome);
             return;
         }
@@ -144,9 +150,9 @@ public class MainMenuManager : MonoBehaviour
             if (entry == null) continue;
 
             // More rows than skins - hide the spares rather than leaving empty ones on screen.
-            if (i >= allSkins.Count) { entry.gameObject.SetActive(false); continue; }
+            if (i >= CatalogSkins.Count) { entry.gameObject.SetActive(false); continue; }
 
-            SkinDefinition skin = allSkins[i];
+            SkinDefinition skin = CatalogSkins[i];
             entry.Setup(skin, () => OnSkinPressed(skin));
         }
 
@@ -206,8 +212,8 @@ public class MainMenuManager : MonoBehaviour
     // ---------------- PLAY ----------------
     public void OnPlayButtonPressed()
     {
-        // "Start Gameplay -> Go to Gameplay System"
-        SceneManager.LoadScene(gameplaySceneName);
+        // "Start Gameplay -> Go to Gameplay System" - switches to the preloaded scene, or shows the loading bar
+        SceneLoader.Go(gameplaySceneName);
     }
 
     // ---------------- SETTINGS ----------------
@@ -361,11 +367,20 @@ public class MainMenuManager : MonoBehaviour
     {
         if (NewUI(out var canvas)) MenuScreen.Open<PlayerProfileScreen>(canvas, screen =>
         {
-            screen.Skins = allSkins;
-            screen.RelicsFound = RelicsFound; screen.RelicsTotal = RelicsTotal;
+            screen.Skins = CatalogSkins;
+                        screen.Catalog = skinCatalog;
+screen.RelicsFound = RelicsFound; screen.RelicsTotal = RelicsTotal;
             screen.OnScores = OnHighScoreButtonPressed;
             screen.OnShop = OnShopButtonPressed;
+              screen.OnReopen = OnProfileButtonPressed;
         }, RefreshHome);
+    }
+
+    // Approved album route UI. Existing relic catalogue and save keys are retained.
+    public void OnAlbumButtonPressed()
+    {
+        if (NewUI(out var canvas))
+            AlbumRouteScreen.Open(canvas, allRelics, OnAchievementsButtonPressed, RefreshHome);
     }
 
     // ---------------- NEW SCREENS ----------------

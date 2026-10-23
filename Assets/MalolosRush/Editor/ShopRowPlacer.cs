@@ -30,7 +30,8 @@ namespace MalolosRush.EditorTools
             "Shop_AlabCollegeStrip", "Shop_SanglaGanda", "Shop_PandesalPanalo", "Shop_StarLightMall", "Shop_ManokMoTo",
             "Shop_IlawMoAutoElectrical", "Shop_Motorlandiya", "Shop_BufecaBuilding", "Shop_BibingkaNiLola" };
         // right side: SKI College at the start, Robinzons, the crossings, the Catmon creek, then up to the Paseo junction
-        static (float a, float b)[] BaseSkipZ => new[] { (-20f, 22f), (RobinzonsCenterZ - 83f, RobinzonsCenterZ + 82f),
+        static (float a, float b)[] BaseSkipZ => new[] { (SchoolZ + 15f + CornerClusterLen, 22f),   // bukid from the corner cluster to past STI (DON, 21 Oct)
+            (RobinzonsCenterZ - 83f, RobinzonsCenterZ + 82f),
             (CrossingZ[1] - 10f, CrossingZ[1] + 10f), (CrossingZ[2] - 10f, CrossingZ[2] + 10f), (CatmonZ - 10f, CatmonZ + 10f),
             (KantoZ - 10f, KantoZ + 10f), (RightEnd, 9999f) };   // the side street (kanto) at the direction sign
         const float RightEnd = PaseoZ - 14f;
