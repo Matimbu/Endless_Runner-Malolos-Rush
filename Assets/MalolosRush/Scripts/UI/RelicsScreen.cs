@@ -112,7 +112,7 @@ public class RelicsScreen : MenuScreen
         string story = got
             ? (string.IsNullOrEmpty(selected.description) ? $"A keepsake from {Landmark(selected)}, one of the places that made Malolos the birthplace of the First Philippine Republic." : selected.description)
             : $"Keep running! This relic is hidden near {Landmark(selected)}. Grab it on the road to read its story.";
-        var body = Body(sf, story, 23, new Color(.88f, .92f, 1f));
+        var body = Body(sf, story, 27, new Color(.88f, .92f, 1f));
         MalolosUI.PlaceC(body.rectTransform, 470f, 222f, 420f, 120f);
     }
 }

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ebfef40b6f8ed04baaf41221b61b6b0, type: 3}
+  m_Name: MenuPresentationArt
+  m_EditorClassIdentifier: Assembly-CSharp::MenuPresentationArt
+  schoolPhoto: {fileID: 21300000, guid: 019fec8a0dad0fe49a34483fad2e5ca5, type: 3}
+  meBackdrop: {fileID: 21300000, guid: d9e6646ae0bd57241b392360e78d6977, type: 3}
+  classroomBackdrop: {fileID: 21300000, guid: d9e5e98350ecf604eb6e901222e5816e, type: 3}
+  relics:
+  - {fileID: 11400000, guid: 04e3fcf4726302c42a44d3137bf496a7, type: 2}
+  - {fileID: 11400000, guid: 78751b5342fbf3f44bd30e76efcbe4d9, type: 2}
+  - {fileID: 11400000, guid: b617d9928cc3a2042ab7849427ee5953, type: 2}
+  - {fileID: 11400000, guid: 1bfa07bd5e9bcbc45878be204d705d97, type: 2}
+  - {fileID: 11400000, guid: c8858d67675700d4f96b7b2d56896ca0, type: 2}
+  - {fileID: 11400000, guid: 8bc6c8775b0fd9543a399c695cd9ddbd, type: 2}
+  - {fileID: 11400000, guid: d63ad5afb7b8be74dac53925559463d2, type: 2}
+  - {fileID: 11400000, guid: 9adc8ad642eb2b64a8ed5a05407eeb9e, type: 2}

@@ -87,7 +87,7 @@ public class HowToPlayScreen : MenuScreen
 
         // nav buttons
         float by = cardH + 46f;
-        if (page > 0) NavButton("BACK", 90f, by, 170f, MalolosUI.Sky, MalolosUI.SkyDark, () => { page--; Rebuild(); });
+        if (page > 0) NavButton("PREVIOUS", 115f, by, 220f, MalolosUI.Sky, MalolosUI.SkyDark, () => { page--; Rebuild(); });
         bool last = page == pages.Length - 1;
         NavButton(last ? "LET'S RUN!" : "NEXT", last ? 560f : 610f, by, last ? 270f : 170f, MalolosUI.Green, MalolosUI.GreenDark, () =>
         {

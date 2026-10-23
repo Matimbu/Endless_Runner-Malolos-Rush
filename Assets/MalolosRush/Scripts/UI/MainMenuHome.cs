@@ -100,7 +100,7 @@ public class MainMenuHome : MonoBehaviour
         // "TAP TO RUN" just above the bar
         var t = MalolosUI.Text(design, "TAP TO RUN!", schoolStepsLayout ? 54 : 64, titleFont, Color.white);
         MalolosUI.Outlined(MalolosUI.Gradient(t, Color.white, MalolosUI.YellowLight), .28f, 1.2f);
-        tapLabel = MalolosUI.PlaceC(t.rectTransform, 380f, H - bottom - (schoolStepsLayout ? 235f : 250f), 500f, schoolStepsLayout ? 96f : 80f);
+        tapLabel = MalolosUI.PlaceC(t.rectTransform, 380f, H - bottom - (schoolStepsLayout ? 300f : 250f), 560f, 80f);
     }
 
     float SafeTop() => Screen.height > 0 ? (Screen.height - Screen.safeArea.yMax) / Screen.height * H : 0f;
@@ -179,61 +179,65 @@ public class MainMenuHome : MonoBehaviour
     void BuildTopBar(float top)
     {
         float y = top + 70f;
-        coinsText = Pill("Coins", 40f, y, 250f, coinIcon, MalolosUI.Yellow, () => manager.OnShopButtonPressed(), true);
-        bestText = Pill("Best", 346f, y, 220f, trophyIcon, Color.white, () => manager.OnHighScoreButtonPressed(), false);
+        coinsText = Pill("Coins", 44f, y, 250f, coinIcon, MalolosUI.Yellow, () => manager.OnShopButtonPressed(), true);
+        bestText = Pill("Best", 350f, y, 236f, trophyIcon, Color.white, () => manager.OnHighScoreButtonPressed(), false);
 
-        var gear = MalolosUI.Chunky(design, "Settings", MalolosUI.Sky, MalolosUI.SkyDark, out var face, 8f, 5f, () => manager.OnSettingsButtonPressed());
-        MalolosUI.PlaceC(gear, 690f, y, 84f, 84f);
+        var gear = MalolosUI.Chunky(design, "Settings", MalolosUI.Sky, MalolosUI.SkyDark, out var face, 8f, 5f, () => manager.OnSettingsButtonPressed(), false);
+        MalolosUI.PlaceC(gear, 690f, y, 92f, 92f);
         MalolosUI.Stretch(MalolosUI.Img(face, "Icon", gearIcon, Color.white).rectTransform, 6f);
         AddSlide(gear, new Vector2(0f, 200f), .05f);
     }
 
     TMP_Text Pill(string name, float x, float y, float w, Sprite icon, Color numberColor, System.Action onClick, bool plus)
     {
-        var pill = MalolosUI.Img(design, name, MalolosUI.Rounded, MalolosUI.Glass).rectTransform;
-        MalolosUI.PlaceC(pill, x + w / 2f, y, w, 64f);
-        var border = MalolosUI.Img(pill, "Border", MalolosUI.Rounded, new Color(1f, 1f, 1f, .18f));
-        MalolosUI.Stretch(border.rectTransform, -3f); border.transform.SetAsFirstSibling();
+        var pill = MalolosUI.Chunky(design, name, new Color(.12f, .35f, .64f), new Color(.07f, .19f, .39f),
+            out var pillFace, 4, 4, onClick, false);
+        MalolosUI.PlaceC(pill, x + w / 2f, y, w, 68f);
         var ic = MalolosUI.Img(pill, "Icon", icon, Color.white).rectTransform;
         MalolosUI.PlaceC(ic, 14f, 32f, 92f, 92f);
         var t = MalolosUI.Text(pill, "0", 44, titleFont, numberColor, TextAlignmentOptions.Left);
+        t.enableAutoSizing = true; t.fontSizeMin = 28; t.fontSizeMax = 44;
         MalolosUI.Outlined(t, .22f, .8f);
         var tr = t.rectTransform; tr.anchorMin = Vector2.zero; tr.anchorMax = Vector2.one;
         tr.offsetMin = new Vector2(66f, 0f); tr.offsetMax = new Vector2(plus ? -60f : -12f, 0f);
         if (plus)
         {
-            var p = MalolosUI.Chunky(pill, "Plus", MalolosUI.Green, MalolosUI.GreenDark, out var pf, 5f, 4f, onClick);
-            MalolosUI.PlaceC(p, w - 30f, 29f, 50f, 48f);
+            var p = MalolosUI.Chunky(pill, "Plus", MalolosUI.Green, MalolosUI.GreenDark, out var pf, 4f, 3f, onClick, false);
+            MalolosUI.PlaceC(p, w - 31f, 32f, 62f, 62f);
             var pt = MalolosUI.Text(pf, "+", 52, titleFont, Color.white);
             MalolosUI.Outlined(pt, .2f, 0f);
             MalolosUI.Stretch(pt.rectTransform).anchoredPosition = new Vector2(0f, 3f);
         }
-        MalolosUI.Clickable(pill.GetComponent<Image>(), onClick);
         AddSlide(pill, new Vector2(0f, 200f), plus ? 0f : .08f);
         return t;
     }
 
     void BuildSideButtons(float top)
     {
-        float y = top + (schoolStepsLayout ? 440f : 520f);
-        SideButton("HowToPlay", "HOW TO PLAY", helpIcon, MalolosUI.Yellow, MalolosUI.YellowDark, 104f, y, () => manager.OnTutorialButtonPressed(), -1, .15f);
-        SideButton("Exit", "EXIT", powerIcon, MalolosUI.Cream, new Color32(0xC9, 0xB8, 0x98, 0xFF), schoolStepsLayout ? 656f : 104f, y + (schoolStepsLayout ? 0f : 190f), () => manager.OnExitButtonPressed(), -1, .22f);
+        float y = top + (schoolStepsLayout ? 452f : 520f);
+        SideButton("HowToPlay", "HOW TO PLAY", helpIcon, MalolosUI.Yellow, MalolosUI.YellowDark, 90f, y, () => manager.OnTutorialButtonPressed(), -1, .15f);
+        SideButton("Exit", "EXIT", powerIcon, MalolosUI.Red, MalolosUI.RedDark, schoolStepsLayout ? 670f : 90f, y + (schoolStepsLayout ? 0f : 190f), () => manager.OnExitButtonPressed(), schoolStepsLayout ? 1 : -1, .22f);
+        var albumIcon = Resources.Load<Sprite>(AlbumRouteScreen.ResourceFolder + "Album_Book");
+        SideButton("Album", "MY ALBUM", albumIcon != null ? albumIcon : relicIcon,
+            new Color32(76,196,130,255), MalolosUI.GreenDark, 670f, y + 164f,
+            () => manager.OnAlbumButtonPressed(), 1, .26f);
     }
 
     void SideButton(string name, string label, Sprite icon, Color faceC, Color edgeC, float cx, float cy, System.Action onClick, int side, float delay)
     {
-        var b = MalolosUI.Chunky(design, name, faceC, edgeC, out var face, 9f, 5f, onClick);
-        MalolosUI.PlaceC(b, cx, cy, 108f, 108f).localEulerAngles = new Vector3(0, 0, side * -3f);
+        var b = MalolosUI.Chunky(design, name, faceC, edgeC, out var face, 8f, 5f, onClick, false);
+        MalolosUI.PlaceC(b, cx, cy, 104f, 104f);
         MalolosUI.Stretch(MalolosUI.Img(face, "Icon", icon, Color.white).rectTransform, 8f);
-        var t = MalolosUI.Text(b, label, 30, titleFont, Color.white);
+        var t = MalolosUI.Text(b, label, 28, titleFont, Color.white);
+        t.enableAutoSizing = true; t.fontSizeMin = 24; t.fontSizeMax = 28;
         MalolosUI.Outlined(t, .26f, .8f);
-        MalolosUI.PlaceC(t.rectTransform, 54f, 140f, 170f, 40f);
+        MalolosUI.PlaceC(t.rectTransform, 52f, 138f, 158f, 40f);
         AddSlide(b, new Vector2(side * 260f, 0f), delay);
     }
 
     void BuildBottomBar(float bottom)
     {
-        float barH = 150f + bottom;
+        float barH = (schoolStepsLayout ? 188f : 150f) + bottom;
         var bar = MalolosUI.Img(design, "Bar", MalolosUI.Rounded, MalolosUI.Ink).rectTransform;
         bar.anchorMin = new Vector2(0f, 0f); bar.anchorMax = new Vector2(1f, 0f); bar.pivot = new Vector2(.5f, 0f);
         bar.offsetMin = new Vector2(-30f, -30f); bar.offsetMax = new Vector2(30f, barH);
@@ -242,32 +246,47 @@ public class MainMenuHome : MonoBehaviour
         stripe.sizeDelta = new Vector2(0f, 10f); stripe.anchoredPosition = new Vector2(0f, 4f);
         AddSlide(bar, new Vector2(0f, -260f), 0f);
 
-        float y = H - barH + 52f;
-        NavButton("Missions", "MISSIONS", MalolosUI.Art.check, MalolosUI.Sky, MalolosUI.SkyDark, 130f, y, () => manager.OnMissionsButtonPressed(), .05f, true);
-        NavButton("Profile", "PROFILE", MalolosUI.Art.runnerStudent, MalolosUI.Yellow, MalolosUI.YellowDark, 380f, y - 10f, () => manager.OnProfileButtonPressed(), .1f, false);
-        NavButton("Shop", "SHOP", shopIcon, MalolosUI.Red, MalolosUI.RedDark, 630f, y, () => manager.OnShopButtonPressed(), .15f, false);
+        float y = schoolStepsLayout ? H - bottom - 110f : H - barH + 52f;
+        NavButton("Missions", "MISSIONS", MalolosUI.Art.check, MalolosUI.Sky, MalolosUI.SkyDark, 132f, y, () => manager.OnMissionsButtonPressed(), .05f, true);
+        NavButton("Profile", "ME", null, MalolosUI.Yellow, MalolosUI.YellowDark, 380f, y, () => manager.OnProfileButtonPressed(), .1f, false);
+        NavButton("Shop", "SHOP", shopIcon, MalolosUI.Red, MalolosUI.RedDark, 628f, y, () => manager.OnShopButtonPressed(), .15f, false);
     }
 
     void NavButton(string name, string label, Sprite icon, Color faceC, Color edgeC, float cx, float cy, System.Action onClick, float delay, bool badge)
     {
         bool big = name == "Profile";
-        float w = big ? 220f : 200f, h = big ? 112f : 100f;
-        var b = MalolosUI.Chunky(design, name, faceC, edgeC, out var face, 10f, 5f, onClick);
+        float w = big ? 228f : 216f, h = 144f;
+        var b = MalolosUI.Chunky(design, name, faceC, edgeC, out var face, 10f, 5f, onClick, false);
         MalolosUI.PlaceC(b, cx, cy, w, h);
-        var ic = MalolosUI.Img(b, "Icon", icon, Color.white).rectTransform;
-        MalolosUI.PlaceC(ic, w / 2f, -8f, schoolStepsLayout ? 96f : (big ? 132f : 116f), schoolStepsLayout ? 96f : (big ? 132f : 116f));
-        var t = MalolosUI.Text(face, label, big ? 50 : 44, titleFont, Color.white);
+        if (badge) BuildMissionIcon(b, w);
+        else if (!big) MalolosUI.PlaceC(MalolosUI.Img(b, "Icon", icon, Color.white).rectTransform, w / 2f, 4f, 112f, 112f);
+        var t = MalolosUI.Text(face, label, big ? 64 : 43, titleFont, Color.white);
         MalolosUI.Outlined(t, .26f, 1f);
-        var tr = t.rectTransform; tr.anchorMin = Vector2.zero; tr.anchorMax = new Vector2(1f, .62f); tr.offsetMin = tr.offsetMax = Vector2.zero;
+        MalolosUI.PlaceC(t.rectTransform, w / 2f, big ? h * .5f : 100f, w - 12f, 72f);
         if (badge)
         {
-            var bd = MalolosUI.Chunky(b, "Badge", MalolosUI.Red, MalolosUI.RedDark, out var bf, 4f, 4f);
-            MalolosUI.PlaceC(bd, w - 14f, 4f, 76f, 44f);
+            var bd = MalolosUI.Chunky(b, "Badge", MalolosUI.Red, MalolosUI.RedDark, out var bf, 4f, 4f, null, false);
+            MalolosUI.PlaceC(bd, w - 28f, 4f, 76f, 50f);
             missionBadge = MalolosUI.Text(bf, "0/8", 30, titleFont, Color.white);
             MalolosUI.Outlined(missionBadge, .2f, 0f);
             MalolosUI.Stretch(missionBadge.rectTransform);
         }
         AddSlide(b, new Vector2(0f, -320f), delay);
+    }
+
+    void BuildMissionIcon(Transform parent, float width)
+    {
+        var root = MalolosUI.Rect(parent, "ClipboardIcon");
+        MalolosUI.PlaceC(root, width * .5f, 4, 112, 120);
+        root.localEulerAngles = new Vector3(0, 0, -7);
+        var board = MalolosUI.Card(root, "Board", MalolosUI.Sky, out var f);
+        MalolosUI.PlaceC(board, 56, 60, 96, 112);
+        var paper = MalolosUI.Img(f, "Paper", MalolosUI.Rounded, Color.white);
+        MalolosUI.Stretch(paper.rectTransform, 8);
+        var check = MalolosUI.Img(f, "Check", MalolosUI.Art.check, Color.white);
+        MalolosUI.PlaceC(check.rectTransform, 48, 65, 68, 68);
+        var clip = MalolosUI.Card(f, "Clip", MalolosUI.Sky, out var clipFace);
+        MalolosUI.PlaceC(clip, 48, 5, 48, 21);
     }
 
     void AddSlide(RectTransform rt, Vector2 offset, float delay)

@@ -1,0 +1,180 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using MalolosRush.Riding.SkinSwap;
+
+/// <summary>Isolated, full-body wardrobe visual. Never reads or writes the equipped save.</summary>
+[RequireComponent(typeof(RawImage))]
+[ExecuteAlways]
+public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+{
+    const int Layer = 31;
+    GameObject stage, turntable;
+    Camera cam;
+    RenderTexture texture;
+    Transform chest, head;
+    Vector3 chestScale;
+    Quaternion headRotation;
+    float displayedYaw, turnVelocity, coastVelocity;
+    bool dragging;
+    public float Yaw { get; private set; }
+    public float DisplayedYaw => displayedYaw;
+    public string PreviewSkinId { get; private set; }
+    public bool PreviewFlowers { get; private set; }
+
+    public void Initialize(SkinDefinition skin, SkinCatalog catalog, bool showFlowers = false, float initialYaw = 0)
+    {
+        if (skin == null || skin.visualPrefab == null) return;
+        PreviewSkinId = skin.skinId;
+        PreviewFlowers = showFlowers && HeadwearSelection.Supports(skin.skinId);
+        Yaw = displayedYaw = initialYaw;
+        stage = new GameObject("ME_PreviewStage");
+        stage.hideFlags = HideFlags.HideAndDontSave;
+        stage.transform.position = new Vector3(10000f + Mathf.Abs(GetInstanceID() % 1000) * 4f, 0, 0);
+        turntable = new GameObject("Turntable");
+        turntable.transform.SetParent(stage.transform, false);
+        var visual = Instantiate(skin.visualPrefab, turntable.transform, false);
+        visual.SetActive(true);
+        foreach (var script in visual.GetComponentsInChildren<MonoBehaviour>(true)) script.enabled = false;
+        foreach (var animator in visual.GetComponentsInChildren<Animator>(true)) animator.enabled = false;
+        foreach (var collider in visual.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
+        foreach (var body in visual.GetComponentsInChildren<Rigidbody>(true)) body.isKinematic = true;
+        var binding = visual.GetComponentInChildren<RiderSkinBinding>(true);
+        if (binding != null)
+        {
+            RelaxArm(binding.leftUpperArm, binding.leftForearm, binding.leftHand, true);
+            RelaxArm(binding.rightUpperArm, binding.rightForearm, binding.rightHand, false);
+            chest = binding.chest != null ? binding.chest : binding.spine;
+            head = binding.head;
+            if (chest != null) chestScale = chest.localScale;
+            if (head != null) headRotation = head.localRotation;
+            if (PreviewFlowers && binding.head != null && catalog != null && catalog.singkabanFloralHeadwear != null)
+                Instantiate(catalog.singkabanFloralHeadwear, binding.head, false);
+        }
+        bool found = false;
+        Bounds bounds = new Bounds();
+        foreach (var renderer in visual.GetComponentsInChildren<Renderer>())
+        {
+            if (!renderer.enabled) continue;
+            Bounds b = renderer.bounds;
+            if (renderer is SkinnedMeshRenderer skinned)
+            {
+                skinned.updateWhenOffscreen = true;
+                var baked = new Mesh();
+                skinned.BakeMesh(baked);
+                baked.RecalculateBounds();
+                var local = baked.bounds;
+                // BakeMesh includes this imported rig's effective scale. Apply rotation/translation only.
+                b = new Bounds(skinned.transform.position + skinned.transform.rotation * local.center, Vector3.zero);
+                for (int i = 0; i < 8; i++)
+                    b.Encapsulate(skinned.transform.position + skinned.transform.rotation * (local.center + Vector3.Scale(local.extents,
+                        new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1))));
+                DestroyOwned(baked);
+            }
+            if (!found) { bounds = b; found = true; } else bounds.Encapsulate(b);
+        }
+        if (!found) bounds = new Bounds(stage.transform.position + Vector3.up * .85f, new Vector3(1, 1.7f, 1));
+        var offset = bounds.center - stage.transform.position;
+        visual.transform.localPosition -= new Vector3(offset.x, bounds.min.y - stage.transform.position.y, offset.z);
+        var rect = GetComponent<RectTransform>().rect;
+        float aspect = Mathf.Clamp(rect.width / Mathf.Max(1, rect.height), .4f, 2f);
+        texture = new RenderTexture(640, Mathf.RoundToInt(640 / aspect), 24, RenderTextureFormat.ARGB32);
+        texture.Create();
+        var image = GetComponent<RawImage>(); image.texture = texture; image.raycastTarget = true;
+        var cameraGO = new GameObject("ME_PreviewCamera", typeof(Camera));
+        cameraGO.transform.SetParent(stage.transform, false);
+        float centerY = bounds.size.y * .5f;
+        cameraGO.transform.localPosition = new Vector3(0, centerY, 4);
+        cameraGO.transform.LookAt(stage.transform.position + Vector3.up * centerY);
+        cam = cameraGO.GetComponent<Camera>();
+        cam.orthographic = true;
+        // Fit the full model at every yaw, including its widest sleeves and head accessory.
+        float radius = new Vector2(bounds.extents.x, bounds.extents.z).magnitude;
+        cam.orthographicSize = Mathf.Max(bounds.size.y * .56f, radius / aspect * 1.12f);
+        // Ground the feet at a stable screen position even when a wide outfit limits the zoom.
+        float groundCenter = cam.orthographicSize * .88f;
+        cam.transform.localPosition = new Vector3(0, groundCenter, 4);
+        cam.nearClipPlane = .01f; cam.farClipPlane = 20;
+        cam.aspect = aspect; cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = new Color(0, 0, 0, 0); cam.cullingMask = 1 << Layer;
+        cam.targetTexture = texture; cam.enabled = false;
+        var lightGO = new GameObject("ME_PreviewLight", typeof(Light));
+        lightGO.transform.SetParent(stage.transform, false); lightGO.transform.localRotation = Quaternion.Euler(30, 145, 0);
+        var light = lightGO.GetComponent<Light>(); light.type = LightType.Directional;
+        light.intensity = 1.6f; light.cullingMask = 1 << Layer; light.shadows = LightShadows.None;
+        foreach (var t in stage.GetComponentsInChildren<Transform>(true)) { t.gameObject.layer = Layer; t.gameObject.hideFlags = HideFlags.DontSave; }
+        RenderPreview();
+    }
+
+    static void RelaxArm(Transform upper, Transform forearm, Transform hand, bool left)
+    {
+        if (upper == null || forearm == null || hand == null) return;
+        float side = left ? -1 : 1;
+        upper.rotation = Quaternion.FromToRotation((forearm.position - upper.position).normalized,
+            new Vector3(side * .28f, -1, .08f).normalized) * upper.rotation;
+        forearm.rotation = Quaternion.FromToRotation((hand.position - forearm.position).normalized,
+            new Vector3(-side * .06f, -1, .12f).normalized) * forearm.rotation;
+    }
+
+    public void Turn(float degrees, bool smooth = true)
+    {
+        Yaw = Mathf.Repeat(Yaw + degrees, 360); coastVelocity = 0;
+        if (!smooth) { displayedYaw = Yaw; turnVelocity = 0; }
+        RenderPreview();
+    }
+    public void OnBeginDrag(PointerEventData data) { dragging = true; coastVelocity = turnVelocity = 0; }
+    public void OnDrag(PointerEventData data)
+    {
+        var canvas = GetComponentInParent<Canvas>();
+        // Design-root scaling may differ from Canvas.scaleFactor: use screen-space corners.
+        var corners = new Vector3[4]; GetComponent<RectTransform>().GetWorldCorners(corners);
+        Camera uiCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+        float width = Mathf.Abs(RectTransformUtility.WorldToScreenPoint(uiCamera, corners[2]).x - RectTransformUtility.WorldToScreenPoint(uiCamera, corners[0]).x);
+        float delta = -data.delta.x / Mathf.Max(1, width) * 360;
+        Turn(delta, false);
+        coastVelocity = Mathf.Clamp(delta / Mathf.Max(.016f, Time.unscaledDeltaTime), -150, 150);
+    }
+    public void OnEndDrag(PointerEventData data) { dragging = false; }
+    public void SampleIdle(float seconds)
+    {
+        float breath = Mathf.Sin(seconds * 1.7f);
+        if (chest != null) chest.localScale = Vector3.Scale(chestScale, new Vector3(1, 1 + .006f * breath, 1 + .004f * breath));
+        if (head != null) head.localRotation = headRotation * Quaternion.Euler(.45f * Mathf.Sin(seconds * .9f),
+            .9f * Mathf.Sin(seconds * .63f), .4f * Mathf.Sin(seconds * .8f));
+    }
+    public void RenderPreview()
+    {
+        if (turntable == null || cam == null) return;
+        turntable.transform.localRotation = Quaternion.Euler(0, displayedYaw, 0);
+        cam.Render();
+    }
+    void LateUpdate()
+    {
+        if (Application.isPlaying) AdvancePreview(Mathf.Min(Time.unscaledDeltaTime, .05f), Time.unscaledTime);
+        RenderPreview();
+    }
+    public void AdvancePreview(float dt, float seconds)
+    {
+        if (!dragging)
+        {
+            Yaw = Mathf.Repeat(Yaw + coastVelocity * dt, 360);
+            coastVelocity *= Mathf.Exp(-6f * dt);
+            displayedYaw = Mathf.SmoothDampAngle(displayedYaw, Yaw, ref turnVelocity, .12f, Mathf.Infinity, dt);
+        }
+        SampleIdle(seconds);
+    }
+    void OnDisable() { if (stage != null) stage.SetActive(false); }
+    void OnEnable() { if (stage != null) stage.SetActive(true); }
+    static void DestroyOwned(Object item) { if (Application.isPlaying) Destroy(item); else DestroyImmediate(item); }
+    void OnDestroy()
+    {
+        DisposePreview();
+    }
+    public void DisposePreview()
+    {
+        if (cam != null) cam.targetTexture = null;
+        if (texture != null) { texture.Release(); DestroyOwned(texture); }
+        if (stage != null) DestroyOwned(stage);
+        cam = null; texture = null; stage = null; turntable = null;
+    }
+}

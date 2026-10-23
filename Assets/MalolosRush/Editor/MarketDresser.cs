@@ -47,8 +47,8 @@ namespace MalolosRush.EditorTools
             if (old != null) Object.DestroyImmediate(old.gameObject);
             var holder = new GameObject("Route_Market").transform;
             holder.SetParent(landmarks, false);
-            Vector3 c = Corners[Market].p, d = LegDir(Market);
-            float len = LegLength(Market), end = len - Corner - .5f;
+            Vector3 d = LegDir(Market), c = Corners[Market].p + d * MarketStart;
+            float len = MarketLen, end = len - Corner - .5f;
             var right = new Vector3(d.z, 0, -d.x);
             var log = new System.Text.StringBuilder();
             int count = 0;

@@ -79,6 +79,39 @@ public class CameraFollow : MonoBehaviour
     /// <summary>Back to following. The normal follow lerp glides the camera from the view point to the runner.</summary>
     public void ClearViewPoint() => viewPoint = null;
 
+    // ---------------- JOLT (potholes) ----------------
+    private float joltTimeLeft;
+    private float joltDuration;
+    private float joltDepth;
+
+    /// <summary>A lubak jolt: the view drops a little, bounces back up and settles - vertical only, unlike the
+    /// side-to-side knock of a bump.</summary>
+    public void AddJolt(float depth, float duration)
+    {
+        joltDepth = depth;
+        joltDuration = Mathf.Max(0.05f, duration);
+        joltTimeLeft = joltDuration;
+    }
+
+    private float appliedJolt;   // last frame's jolt offset, taken back off before the follow lerp so it can't stack up
+
+    private void RemoveJolt()
+    {
+        transform.position -= Vector3.up * appliedJolt;
+        appliedJolt = 0f;
+    }
+
+    private void ApplyJolt()
+    {
+        if (joltTimeLeft <= 0f) return;
+        joltTimeLeft -= Time.deltaTime;
+        appliedJolt = LubakCurve(1f - Mathf.Clamp01(joltTimeLeft / joltDuration), joltDepth);
+        transform.position += Vector3.up * appliedJolt;
+    }
+
+    /// <summary>Drop into the hole, bounce out, settle: a damped down-up-down wobble over t = 0..1.</summary>
+    public static float LubakCurve(float t, float depth) => -depth * Mathf.Exp(-3.5f * t) * Mathf.Sin(t * Mathf.PI * 3f);
+
     // ---------------- SHAKE ----------------
     private float shakeTimeLeft;
     private float shakeDuration;
@@ -107,6 +140,7 @@ public class CameraFollow : MonoBehaviour
     private void LateUpdate()
     {
         if (player == null) return; // safety check in case Player isn't assigned yet
+        RemoveJolt();
 
         if (viewPoint != null)
         {
@@ -159,6 +193,7 @@ public class CameraFollow : MonoBehaviour
             lookSmoothness * Time.deltaTime
         );
 
+        ApplyJolt();
         ApplyShake();
     }
 

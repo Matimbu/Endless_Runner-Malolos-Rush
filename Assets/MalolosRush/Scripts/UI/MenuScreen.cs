@@ -6,7 +6,7 @@ using UnityEngine.UI;
 /// <summary>
 /// Base for the full-screen menu pages (Shop, Relics, Settings, How to Play): a sky backdrop with the Philippine
 /// sun's rays, a slate top bar with paint drips and the coin pill, a big outlined title, a content area and a dark
-/// halftone bottom bar with the red close button on a paint splat. Subclasses fill <see cref="Content"/>.
+/// halftone bottom bar and a shared top-left blue Back button. Subclasses fill <see cref="Content"/>.
 /// Built on top of whatever canvas it is given; closing destroys it and calls <see cref="OnClosed"/>.
 /// The device Back button closes it too.
 /// </summary>
@@ -44,6 +44,9 @@ public abstract class MenuScreen : MonoBehaviour
 
     protected abstract string Title { get; }
     protected virtual string Subtitle => null;
+    // Opt-in compact chrome for the ME dressing room; other screens keep their existing frame.
+    protected virtual bool CompactFrame => false;
+    protected virtual bool BackToProfile => false;
     protected abstract void BuildContent();
 
     void BuildFrame()
@@ -59,7 +62,7 @@ public abstract class MenuScreen : MonoBehaviour
         bgr.offsetMin = new Vector2(-40f, -40f); bgr.offsetMax = new Vector2(40f, 40f);
 
         // top bar
-        float barH = Top + 108f;
+        float barH = Top + (CompactFrame ? 94f : 108f);
         var bar = MalolosUI.Img(Design, "TopBar", null, MalolosUI.Slate).rectTransform;
         bar.anchorMin = new Vector2(0f, 1f); bar.anchorMax = Vector2.one; bar.pivot = new Vector2(.5f, 1f);
         bar.offsetMin = new Vector2(-30f, -barH); bar.offsetMax = new Vector2(30f, 0f);
@@ -67,13 +70,18 @@ public abstract class MenuScreen : MonoBehaviour
         lip.anchorMin = Vector2.zero; lip.anchorMax = new Vector2(1f, 0f); lip.pivot = new Vector2(.5f, 1f); lip.sizeDelta = new Vector2(0f, 8f);
         MalolosUI.Drips(bar, MalolosUI.Slate, -6f, 11, 1.3f);
         MalolosUI.Drips(bar, MalolosUI.Slate, -6f, 37, 1.1f);
-        CoinsText = CoinPill(Design, 40f, Top + 54f);
+        CoinsText = CoinPill(Design, 465f, Top + 54f);
 
         // title
-        var title = MalolosUI.Text(Design, Title, 96, TitleFont, Color.white);
+        var title = MalolosUI.Text(Design, Title, CompactFrame ? 58 : 96, TitleFont, Color.white);
         MalolosUI.Outlined(MalolosUI.Gradient(title, Color.white, new Color(.85f, .93f, 1f)), .3f, 1.4f);
-        MalolosUI.PlaceC(title.rectTransform, 380f, Top + 190f, 720f, 110f);
-        float contentTop = Top + 250f;
+        if (CompactFrame)
+        {
+            MalolosUI.PlaceC(title.rectTransform, 283f, Top + 54f, 324f, 78f);
+            title.enableAutoSizing = true; title.fontSizeMin = 36; title.fontSizeMax = 58;
+        }
+        else MalolosUI.PlaceC(title.rectTransform, 380f, Top + 190f, 720f, 110f);
+        float contentTop = Top + (CompactFrame ? 124f : 250f);
         if (!string.IsNullOrEmpty(Subtitle))
         {
             var sub = MalolosUI.Text(Design, Subtitle, 28, BodyFont, Color.white);
@@ -82,8 +90,8 @@ public abstract class MenuScreen : MonoBehaviour
             contentTop += 36f;
         }
 
-        // bottom bar with the close button
-        float bottomH = Bottom + 120f;
+        // Decorative bottom bar. Page navigation is always at the top left.
+        float bottomH = Bottom + (CompactFrame ? 70f : 120f);
         var bb = MalolosUI.Img(Design, "BottomBar", null, MalolosUI.Ink).rectTransform;
         bb.anchorMin = Vector2.zero; bb.anchorMax = new Vector2(1f, 0f); bb.pivot = new Vector2(.5f, 0f);
         bb.offsetMin = new Vector2(-30f, -30f); bb.offsetMax = new Vector2(30f, bottomH);
@@ -92,17 +100,14 @@ public abstract class MenuScreen : MonoBehaviour
         var stripe = MalolosUI.Img(bb, "Stripe", null, MalolosUI.Sky).rectTransform;
         stripe.anchorMin = new Vector2(0f, 1f); stripe.anchorMax = Vector2.one; stripe.pivot = new Vector2(.5f, 1f); stripe.sizeDelta = new Vector2(0f, 8f);
 
-        var splat = MalolosUI.Img(Design, "Splat", Art.splat, MalolosUI.Sky).rectTransform;
-        MalolosUI.PlaceC(splat, 380f, H - bottomH - 4f, 210f, 210f);
-        var close = MalolosUI.Img(Design, "Close", Art.close, Color.white).rectTransform;
-        MalolosUI.PlaceC(close, 380f, H - bottomH - 4f, 120f, 120f);
-        MalolosUI.Clickable(close.GetComponent<Image>(), Close);
+        var back = MenuNavigation.Back(Design, Top, Close);
 
         Content = MalolosUI.Rect(Design, "Content");
         Content.anchorMin = Vector2.zero; Content.anchorMax = Vector2.one;
-        Content.offsetMin = new Vector2(30f, bottomH + 120f); Content.offsetMax = new Vector2(-30f, -contentTop);
-        ContentH = H - contentTop - bottomH - 120f;
-        Content.SetSiblingIndex(splat.GetSiblingIndex());          // under the close button
+        float closeGap = CompactFrame ? 80f : 120f;
+        Content.offsetMin = new Vector2(30f, bottomH + closeGap); Content.offsetMax = new Vector2(-30f, -contentTop);
+        ContentH = H - contentTop - bottomH - closeGap;
+        Content.SetSiblingIndex(back.GetSiblingIndex());          // under the navigation button
         animated = Content;
         animatedBase = Content.anchoredPosition;
         animatedGroup = Content.gameObject.AddComponent<CanvasGroup>();
@@ -133,7 +138,7 @@ public abstract class MenuScreen : MonoBehaviour
     public void Close()
     {
         OnClosed?.Invoke();
-        Destroy(gameObject);
+        if (Application.isPlaying) Destroy(gameObject); else DestroyImmediate(gameObject);
     }
 
     protected virtual void Update()
@@ -186,18 +191,30 @@ public abstract class MenuScreen : MonoBehaviour
         content.offsetMin = new Vector2(30f, 0f); content.offsetMax = new Vector2(-30f, 0f);
         var sr = view.gameObject.AddComponent<ScrollRect>();
         sr.horizontal = false; sr.viewport = view; sr.content = content;
-        sr.movementType = ScrollRect.MovementType.Elastic; sr.scrollSensitivity = 30f;
+        sr.movementType = ScrollRect.MovementType.Clamped; sr.scrollSensitivity = 30f;
         return content;
     }
 
     protected static void SetScrollHeight(RectTransform items, float h)
     {
         items.sizeDelta = new Vector2(items.sizeDelta.x, h);
+        var scroll = items.parent.GetComponent<ScrollRect>();
+        if (scroll != null)
+        {
+            bool overflow = h > scroll.viewport.rect.height + 1;
+            scroll.vertical = overflow;
+            scroll.inertia = overflow;
+            if (!overflow) { scroll.StopMovement(); scroll.verticalNormalizedPosition = 1; }
+        }
     }
 
     protected static void ClearChildren(Transform t)
     {
-        for (int i = t.childCount - 1; i >= 0; i--) Destroy(t.GetChild(i).gameObject);
+        for (int i = t.childCount - 1; i >= 0; i--)
+        {
+            var child = t.GetChild(i).gameObject;
+            if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
+        }
     }
 
     /// <summary>Wrapped body text inside a rect.</summary>

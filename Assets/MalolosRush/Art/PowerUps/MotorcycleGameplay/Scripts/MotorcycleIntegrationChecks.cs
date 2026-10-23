@@ -228,7 +228,7 @@ public class MotorcycleIntegrationChecks : MonoBehaviour
         File.WriteAllLines(Path.Combine(outputDirectory, "Gameplay_Validation.txt"), report);
         if (success) Debug.Log("MOTORCYCLE_GAMEPLAY_VERIFIED"); else Debug.LogError(message);
         // Final runtime imports do not retain CPU-readable mesh copies.
-        foreach (string path in new[]{"Assets/MalolosRush/Art/PowerUps/MotorcycleGameplay/Models/School_Boy_Rounded_Humanoid.fbx", "Assets/MalolosRush/Art/PowerUps/MotorcycleGameplay/Models/Guard_Recovered.fbx", "Assets/MalolosRush/Art/PowerUps/MotorcycleSkins/Models/Motorcycle_Body.fbx", "Assets/MalolosRush/Art/PowerUps/MotorcycleSkins/Models/Motorcycle_FrontWheel.fbx", "Assets/MalolosRush/Art/PowerUps/MotorcycleSkins/Models/Motorcycle_RearWheel.fbx"})
+        foreach (string path in new[]{"Assets/MalolosRush/Art/Characters/Skins/Outfits/Default/Male/Models/School_Boy_Rounded_Humanoid.fbx", "Assets/MalolosRush/Art/PowerUps/MotorcycleGameplay/Models/Guard_Recovered.fbx", "Assets/MalolosRush/Art/PowerUps/MotorcycleSkins/Models/Motorcycle_Body.fbx", "Assets/MalolosRush/Art/PowerUps/MotorcycleSkins/Models/Motorcycle_FrontWheel.fbx", "Assets/MalolosRush/Art/PowerUps/MotorcycleSkins/Models/Motorcycle_RearWheel.fbx"})
         { var importer = (ModelImporter)AssetImporter.GetAtPath(path); importer.isReadable = false; importer.SaveAndReimport(); }
         EditorApplication.Exit(success ? 0 : 1);
     }

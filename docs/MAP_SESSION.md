@@ -1,3 +1,5 @@
+> **Lucero right-side buildings — 22 Oct 2026:** DON's red outline identifies the SOUTH side of the empty LuceroMarket extension (x -590..-300, road z480), not OuterRoad. New chapel, shops, houses and a decorative bridge are saved under _Environment/SanVicente_RightSide_v01. See [Codex handoff](CODEX_SAN_VICENTE_RIGHT_SIDE_2026-10-22.md). Preserve this holder and hand edits.
+
 > **Paseo turn closure — 19 Oct 2026:** DON requested a roadblock in the supplied screenshot. New blue-wall/orange-barrier scenery explains the existing automatic left turn at z650; no route rebuild or turn-script change. Read [Codex closure handoff](CODEX_PASEO_LEFT_TURN_CLOSURE_2026-10-19.md). This is separate from the Robinsons/Fausta junction.
 
 > **Robinsons junction request — 19 Oct 2026:** Read [Codex intersection handoff](CODEX_ROBINZONS_INTERSECTION_HANDOFF_2026-10-19.md) before blending the Fausta-side design into the installed v08 ZoneRoad. Preserve current placements; this is a documentation/audit handoff, not a new map rebuild.

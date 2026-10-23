@@ -881,17 +881,52 @@ public class PlayerController : MonoBehaviour
             return true;
         }
 
-        Stumble();
+        Stumble(pothole: true);
         return true;
     }
 
-    /// <summary>The shared "bump, not a crash" reaction (potholes, side hits): a short slow-down, the hit
-    /// flicker/knock, and the guard rushes in. A second stumble while the guard is still close gets you caught.</summary>
-    private void Stumble()
+    /// <summary>The shared "stumble, not a crash" reaction (potholes, side hits): a short slow-down and the guard
+    /// rushes in; a second stumble while he is still close gets you caught. A side hit looks like a bump (knock +
+    /// flicker); a pothole looks like a lubak - the runner drops into it and bounces out, the view jolts up and down.</summary>
+    private void Stumble(bool pothole = false)
     {
         stumbleTimer = stumbleDuration;
-        PlayHitFeedback();
+        if (pothole) PlayPotholeJolt();
+        else PlayHitFeedback();
         if (GuardController.Instance != null) GuardController.Instance.OnPlayerStumbled();
+    }
+
+    [Header("Pothole Jolt")]
+    [Tooltip("How far the runner's body drops into a pothole (m)")]
+    [SerializeField] private float potholeBodyDip = 0.18f;
+    [Tooltip("How far the camera dips with it (m)")]
+    [SerializeField] private float potholeCameraDip = 0.12f;
+    [Tooltip("Seconds for the drop, bounce and settle")]
+    [SerializeField] private float potholeJoltDuration = 0.45f;
+    private Coroutine potholeRoutine;
+
+    private void PlayPotholeJolt()
+    {
+        var cam = Camera.main != null ? Camera.main.GetComponent<CameraFollow>() : null;
+        if (cam != null) cam.AddJolt(potholeCameraDip, potholeJoltDuration);
+        if (animator == null || IsMotorcycleRiding) return;   // the bike has its own model rig
+        Transform model = animator.transform;
+        if (potholeRoutine != null) { StopCoroutine(potholeRoutine); model.localPosition = potholeModelRest; }
+        else potholeModelRest = model.localPosition;   // only read the rest spot when not mid-jolt
+        potholeRoutine = StartCoroutine(PotholeBodyRoutine(model));
+    }
+
+    private Vector3 potholeModelRest;
+
+    private System.Collections.IEnumerator PotholeBodyRoutine(Transform model)
+    {
+        for (float t = 0f; t < potholeJoltDuration; t += Time.deltaTime)
+        {
+            model.localPosition = potholeModelRest + Vector3.up * CameraFollow.LubakCurve(t / potholeJoltDuration, potholeBodyDip);
+            yield return null;
+        }
+        model.localPosition = potholeModelRest;
+        potholeRoutine = null;
     }
 
     /// <summary>Obstacle tag on the collider or anywhere above it (some vehicle colliders sit on untagged children,

@@ -7,7 +7,10 @@ public class PlayerSkinController : MonoBehaviour
     public Transform visualMount;
     public RiderSkinBinding initialSkin;
     public SkinDefinition defaultSkin;
-    public SkinDefinition[] availableSkins;
+    public SkinCatalog skinCatalog;
+    [HideInInspector] public SkinDefinition[] availableSkins;
+    public System.Collections.Generic.IReadOnlyList<SkinDefinition> CatalogSkins =>
+        skinCatalog != null ? skinCatalog.skins : availableSkins;
     public RuntimeAnimatorController runningController;
     public RiderSkinBinding CurrentBinding { get; private set; }
     public SkinDefinition CurrentDefinition { get; private set; }
@@ -15,6 +18,7 @@ public class PlayerSkinController : MonoBehaviour
 
     PlayerController player;
     MotorcycleRideController ride;
+    GameObject activeHeadwear;
 
     void Awake()
     {
@@ -25,14 +29,22 @@ public class PlayerSkinController : MonoBehaviour
         if (CurrentBinding != null) player.SetCharacterAnimator(CurrentBinding.animator);
     }
 
-    void OnEnable() => SkinShop.EquippedChanged += Equipped;
-    void OnDisable() => SkinShop.EquippedChanged -= Equipped;
+    void OnEnable()
+    {
+        SkinShop.EquippedChanged += Equipped;
+        HeadwearSelection.Changed += ApplyHeadwear;
+    }
+    void OnDisable()
+    {
+        SkinShop.EquippedChanged -= Equipped;
+        HeadwearSelection.Changed -= ApplyHeadwear;
+    }
 
     void Start()
     {
         string selectedId = SkinShop.GetEquippedId();
-        if (availableSkins == null) return;
-        foreach (var skin in availableSkins)
+        if (CatalogSkins == null) { ApplyHeadwear(); return; }
+        foreach (var skin in CatalogSkins)
             if (skin != null && skin.skinId == selectedId)
             { Equipped(skin); return; }
     }
@@ -40,7 +52,7 @@ public class PlayerSkinController : MonoBehaviour
     void Equipped(SkinDefinition selected)
     {
         if (selected == null) selected = defaultSkin;
-        if (selected == CurrentDefinition) return;
+        if (selected == CurrentDefinition) { ApplyHeadwear(); return; }
         if (!TryApplySkin(selected)) Debug.LogWarning(LastError, this);
     }
 
@@ -77,6 +89,22 @@ public class PlayerSkinController : MonoBehaviour
         player.SetCharacterAnimator(binding.animator);
         if (previous != null && previous != binding)
         { previous.gameObject.SetActive(false); Destroy(previous.gameObject); }
+        ApplyHeadwear();
         return true;
     }
+
+    void ApplyHeadwear()
+    {
+        if (activeHeadwear != null) Destroy(activeHeadwear);
+        activeHeadwear = null;
+        if (CurrentBinding == null || CurrentBinding.head == null || CurrentDefinition == null || skinCatalog == null) return;
+        if (!HeadwearSelection.Supports(CurrentDefinition.skinId) || !HeadwearSelection.IsFlowersEquipped) return;
+        if (skinCatalog.singkabanFloralHeadwear == null) return;
+        activeHeadwear = Instantiate(skinCatalog.singkabanFloralHeadwear, CurrentBinding.head, false);
+        activeHeadwear.name = "Equipped_Singkaban_Flowers";
+        activeHeadwear.transform.localPosition = Vector3.zero;
+        activeHeadwear.transform.localRotation = Quaternion.identity;
+        activeHeadwear.transform.localScale = Vector3.one;
+    }
 }
+

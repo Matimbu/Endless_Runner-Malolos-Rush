@@ -51,7 +51,7 @@ public class SettingsScreen : MenuScreen
             if (on) MalolosUI.Outlined(t, .24f, .8f);
             MalolosUI.Fill(t);
         }
-        var hint = Body(fr, "60 is smoother, 30 saves battery", 20, new Color(.35f, .4f, .52f));
+        var hint = Body(fr, "60 is smoother, 30 saves battery", 25, new Color(.35f, .4f, .52f));
         MalolosUI.PlaceC(hint.rectTransform, 190f, rowH / 2f + 34f, 330f, 30f);
     }
 

@@ -12,7 +12,8 @@ public static class MotorcycleGameSetup
     public const string Root = "Assets/MalolosRush/Art/PowerUps/MotorcycleGameplay";
     public const string RigRoot = "Assets/MalolosRush/Art/PowerUps/MotorcycleSkins";
     public const string Delivery = "C:/Users/DON/Blender Projects/ChatGPT/Motorcycle_GameIntegration_codex_version/Delivery";
-    const string ControllerPath = "Assets/MalolosRush/Art/Characters/School_Boy/School_Boy.controller";
+    const string MaleRoot = "Assets/MalolosRush/Art/Characters/Skins/Outfits/Default/Male";
+    const string ControllerPath = MaleRoot + "/School_Boy.controller";
 
     static void Require(bool ok, string message) { if (!ok) throw new Exception(message); }
     static void Reference(UnityEngine.Object component, string field, UnityEngine.Object value)
@@ -24,7 +25,7 @@ public static class MotorcycleGameSetup
 
     static RideFitProfile Profile(string name)
     {
-        string path = Root + "/Profiles/" + name + ".asset";
+        string path = name == "Student_Riding" ? MaleRoot + "/Student_Riding.asset" : Root + "/Profiles/" + name + ".asset";
         var profile = AssetDatabase.LoadAssetAtPath<RideFitProfile>(path);
         if (profile == null)
         {
@@ -38,7 +39,8 @@ public static class MotorcycleGameSetup
 
     static GameObject PrepareCharacter(string modelName, string prefabName, Material material)
     {
-        string path = Root + "/Models/" + modelName + ".fbx";
+        bool student = modelName == "School_Boy_Rounded_Humanoid";
+        string path = (student ? MaleRoot : Root) + "/Models/" + modelName + ".fbx";
         var importer = (ModelImporter)AssetImporter.GetAtPath(path);
         importer.animationType = ModelImporterAnimationType.Human;
         importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
@@ -51,6 +53,7 @@ public static class MotorcycleGameSetup
         Require(avatar != null && avatar.isValid && avatar.isHuman, modelName + " needs a valid Humanoid avatar");
         var visual = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path));
         visual.name = prefabName;
+        if (student) visual.transform.localScale = Vector3.one * 1.5f;
         foreach (var mesh in visual.GetComponentsInChildren<SkinnedMeshRenderer>()) mesh.sharedMaterial = material;
         var animator = visual.GetComponent<Animator>();
         if (animator == null) animator = visual.AddComponent<Animator>();
@@ -60,7 +63,7 @@ public static class MotorcycleGameSetup
         var binding = visual.AddComponent<RiderSkinBinding>();
         binding.Bake();
         visual.transform.localRotation = Quaternion.FromToRotation(binding.modelForward, Vector3.forward);
-        var prefab = PrefabUtility.SaveAsPrefabAsset(visual, Root + "/Prefabs/" + prefabName + ".prefab");
+        var prefab = PrefabUtility.SaveAsPrefabAsset(visual, (student ? MaleRoot + "/" : Root + "/Prefabs/") + prefabName + ".prefab");
         UnityEngine.Object.DestroyImmediate(visual);
         return prefab;
     }
@@ -90,12 +93,12 @@ public static class MotorcycleGameSetup
                 previous.transform.SetParent(archived, false);
                 archived.gameObject.SetActive(false);
             }
-            var visual = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Prefabs/Player_SchoolBoy_RideReady.prefab"), mount);
+            var visual = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(MaleRoot + "/Player_SchoolBoy_RideReady.prefab"), mount);
             skins.initialSkin = visual.GetComponent<RiderSkinBinding>();
         }
         skins.defaultSkin = AssetDatabase.LoadAssetAtPath<SkinDefinition>("Assets/MalolosRush/Data/Skins/Skin_Student.asset");
-        skins.availableSkins = AssetDatabase.FindAssets("t:SkinDefinition", new[]{"Assets/MalolosRush/Data/Skins"})
-            .Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<SkinDefinition>).ToArray();
+        skins.skinCatalog = AssetDatabase.LoadAssetAtPath<SkinCatalog>("Assets/MalolosRush/Data/Skins/SkinCatalog.asset");
+        skins.availableSkins = Array.Empty<SkinDefinition>();
         skins.runningController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(ControllerPath);
         Reference(player, "animator", skins.initialSkin.animator);
         var ride = player.GetComponent<MotorcycleRideController>();
@@ -156,7 +159,7 @@ public static class MotorcycleGameSetup
             Directory.CreateDirectory(Delivery);
             var studentProfile = Profile("Student_Riding");
             var guardProfile = Profile("Guard_Test_Riding");
-            var material = AssetDatabase.LoadAssetAtPath<Material>(RigRoot + "/Materials/M_SchoolBoy.mat");
+            var material = AssetDatabase.LoadAssetAtPath<Material>(MaleRoot + "/M_Default_M.mat");
             string guardMaterialPath = Root + "/Materials/M_Guard_Recovered.mat";
             var guardMaterial = AssetDatabase.LoadAssetAtPath<Material>(guardMaterialPath);
             if (guardMaterial == null)

@@ -15,7 +15,14 @@ namespace MalolosRush.EditorTools
     /// </summary>
     public static class MalolosRoute
     {
-        public const float SchoolZ = -120f;              // School Rd / lap-start corner
+        public const float SchoolZ = -310f;              // School Rd / lap-start corner (was -120; DON 21 Oct: MacArthur to STI ~770 m real, 40%)
+        /// <summary>MacArthur from School Rd is bukid (rice fields) up to STI: only a small shop cluster at the corner.</summary>
+        public const float CornerClusterLen = 60f;
+        /// <summary>End of the loop (DON, 21 Oct): Lucero St straight east past the market, right at C10, one straight road
+        /// south (the parish block on it) to the Gat Damaso corner, then School Rd (280 m) east to MacArthur.</summary>
+        public const float SchoolRdLen = 280f;
+        /// <summary>The market starts this far along Lucero St: the first stretch holds Mang Ihaw / Jolly Bubuyog (DON, 21 Oct).</summary>
+        public const float MarketStart = 25f;
         public const float PlayerSpawnZ = 4f;             // start on the SKI (STI) crosswalk, DON's value (19 Oct)
         public const float PaseoZ = 650f;                // MacArthur -> Paseo del Congreso junction
         public const float FlyoverZ = PaseoZ - 74.1f;    // flyover prefab pivot (ramp start); Paseo passes under it
@@ -47,8 +54,8 @@ namespace MalolosRush.EditorTools
             { "Paseo", "BankOfCommerce", "Jacinto", "BahayPaaralan", "SouthStreet", "CathedralWestRd", "CathedralSouthRd",
               "CathedralEastRd", "LuceroMarket", "OuterRoad", "SchoolRd", "MacArthur", "MacArthurJog", "MacArthurNorth" };
         public const int Paseo = 0, BankOfCommerce = 1, Jacinto = 2, BahayLeg = 3, SouthStreet = 4, CathedralWestRd = 5,
-                         CathedralSouthRd = 6, CathedralEastRd = 7, Market = 8, Lucero = 9, MacArthurLeg = 11, MacJog = 12,
-                         MacNorth = 13;
+                         CathedralSouthRd = 6, CathedralEastRd = 7, Market = 8, Lucero = 9, SchoolRdLeg = 10,
+                         MacArthurLeg = 11, MacJog = 12, MacNorth = 13;
         /// <summary>Old-town street lengths. The Cathedral and the streets leading to it stay where they were (user, 19 Oct);
         /// only the new roads the user drew are long: Lucero St past the Public Market, then the straight outer road.</summary>
         public const float BankOfCommerceLen = 110f, JacintoLen = 180f, BahayLen = 60f, SouthStreetLen = 117f, MarketLen = 200f;
@@ -91,7 +98,9 @@ namespace MalolosRush.EditorTools
             var c7 = c6 + new Vector3(0, 0, -CathedralSouthOff);
             var c8 = c7 + new Vector3(CathedralEastOff, 0, 0);
             var c9 = c8 + new Vector3(0, 0, CathedralSouthOff);
-            var c10 = c9 + new Vector3(MarketLen, 0, 0);
+            // Lucero St runs on past the market, straight east to x = -SchoolRdLen, then one straight road south to the
+            // Gat Damaso corner (DON, 21 Oct: the old outer road + Kuatro Kantos jog removed)
+            var c10 = new Vector3(-SchoolRdLen, 0, c9.z);
             return new (string, Vector3, float)[]
             {
                 ("C1_PaseoTurn", new Vector3(NorthX, 0, PaseoZ), -90f),
@@ -104,7 +113,7 @@ namespace MalolosRush.EditorTools
                 ("C8_CathedralEast", c8, -90f),
                 ("C9_LuceroMarket", c9, 90f),
                 ("C10_OuterRoad", c10, 90f),
-                ("C11_SchoolRd", new Vector3(c10.x, 0, SchoolZ), -90f),
+                ("C11c_GatDamaso", new Vector3(-SchoolRdLen, 0, SchoolZ), -90f),
                 ("C12_BackToMacArthur", new Vector3(0, 0, SchoolZ), -90f),
                 ("J1_FlyoverJogRight", new Vector3(0, 0, JogZ), JogAngle),
                 ("J2_FlyoverJogLeft", new Vector3(NorthX, 0, JogZ + NorthX / Mathf.Tan(JogAngle * Mathf.Deg2Rad)), -JogAngle),
