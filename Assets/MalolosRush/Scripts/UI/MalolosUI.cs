@@ -77,12 +77,27 @@ public static class MalolosUI
         float w = parent.rect.width, h = parent.rect.height;
         if (w < 1f) { w = 376f; h = 559f; }
         float scale = w / DesignWidth;
+        // Short or wide screens (tablets, 16:10): fit the height instead and centre the 760 column,
+        // so cards never crowd together. Phones 16:9 and taller keep width-fit.
+        if (h / scale < MinDesignHeight) scale = h / MinDesignHeight;
         designHeight = h / scale;
         var design = Rect(holder, "Design");
         design.anchorMin = design.anchorMax = design.pivot = new Vector2(.5f, .5f);
         design.sizeDelta = new Vector2(DesignWidth, designHeight);
         design.localScale = Vector3.one * scale;
         return design;
+    }
+
+    /// <summary>Shortest design height before the layout switches from width-fit to height-fit.</summary>
+    public const float MinDesignHeight = 1280f;
+
+    /// <summary>Extra design units visible left and right of the 760 column (0 on phones).
+    /// Full-bleed backgrounds and bars add this so they still reach the screen edges.</summary>
+    public static float Bleed(RectTransform design)
+    {
+        var holder = design.parent as RectTransform;
+        if (holder == null || design.localScale.x <= 0f) return 0f;
+        return Mathf.Max(0f, (holder.rect.width / design.localScale.x - DesignWidth) * .5f);
     }
 
     public static RectTransform Rect(Transform parent, string name)

@@ -135,6 +135,7 @@ public class GuardController : MonoBehaviour
     // guaranteed, and a zero currentTargetGap would place the guard right on top of the player.
     private void Awake()
     {
+        if (!GameManager.IsGuardModeEnabled) { gameObject.SetActive(false); return; }
         Instance = this;
         nextZoneTransitionDistance = zoneTransitionInterval;
         currentTargetGap = targetGap;
@@ -146,6 +147,9 @@ public class GuardController : MonoBehaviour
         if (TryGetComponent(out Rigidbody body)) body.interpolation = RigidbodyInterpolation.None;
     }
 
+    private void OnEnable() { if (GameManager.IsGuardModeEnabled) Instance = this; }
+    private void OnDisable() { if (Instance == this) Instance = null; }
+
     private void Start()
     {
         if (player == null)
@@ -156,6 +160,7 @@ public class GuardController : MonoBehaviour
 
     private void Update()
     {
+        if (!GameManager.IsGuardModeEnabled) { gameObject.SetActive(false); return; }
         if (player == null || playerController == null) return;
 
         // Game over (guard catch OR obstacle crash): stop chasing and walk up to the fallen player.
@@ -318,6 +323,7 @@ public class GuardController : MonoBehaviour
 
     private void CatchPlayer()
     {
+        if (!GameManager.IsGuardModeEnabled) return;
         if (!isActive || caughtSequence) return;
         if (playerController != null && playerController.IsGameOver) return; // already crashed into an obstacle
 

@@ -90,6 +90,7 @@ public class MainMenuManager : MonoBehaviour
 
     private void Start()
     {
+        SkinShop.ClaimEligibleCollections(CatalogSkins);
         LoadSavedSettings();
         RefreshCoinBalance();
         ShowMainMenu();
@@ -124,7 +125,7 @@ public class MainMenuManager : MonoBehaviour
         {
             MenuScreen.Open<ShopScreen>(canvas, s =>
             {
-                s.Skins = CatalogSkins; s.PowerUps = upgradeablePowerUps; s.BaseDurations = powerUpBaseDurations;
+                s.Skins = CatalogSkins; s.PowerUps = upgradeablePowerUps; s.BaseDurations = ShopBaseDurations();
             }, RefreshHome);
             return;
         }
@@ -175,9 +176,24 @@ public class MainMenuManager : MonoBehaviour
             entry.gameObject.SetActive(true);
 
             PowerUpType type = upgradeablePowerUps[i];
-            float baseDuration = i < powerUpBaseDurations.Count ? powerUpBaseDurations[i] : 5f;
+            float baseDuration = ShopBaseDuration(i);
             entry.Setup(type, baseDuration, () => OnPowerUpUpgradePressed(type));
         }
+    }
+
+    // The serialized list predates the 10s Kalesa ride; only the ride entry is overridden.
+    float ShopBaseDuration(int i)
+    {
+        if (i < upgradeablePowerUps.Count && upgradeablePowerUps[i] == PowerUpType.Motorcycle)
+            return PowerUpManager.KalesaBaseDuration;
+        return i < powerUpBaseDurations.Count ? powerUpBaseDurations[i] : 5f;
+    }
+
+    public List<float> ShopBaseDurations()
+    {
+        var list = new List<float>();
+        for (int i = 0; i < upgradeablePowerUps.Count; i++) list.Add(ShopBaseDuration(i));
+        return list;
     }
 
     private void OnPowerUpUpgradePressed(PowerUpType type)
@@ -395,6 +411,7 @@ screen.RelicsFound = RelicsFound; screen.RelicsTotal = RelicsTotal;
     /// <summary>Coins, best score and relic count on the home screen may have changed.</summary>
     private void RefreshHome()
     {
+        if (Application.isPlaying) SkinShop.ClaimEligibleCollections(CatalogSkins);
         var home = mainMenuPanel != null ? mainMenuPanel.GetComponent<MainMenuHome>() : null;
         if (home != null) home.Refresh();
     }

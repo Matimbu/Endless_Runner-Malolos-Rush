@@ -27,6 +27,7 @@ public class RoadSpawner : MonoBehaviour
         // its own Start() and calls back into NotifyDirectionChanged(), which needs this already set.
         if (player != null) playerController = player.GetComponent<PlayerController>();
         RebuildBlockingItems();
+        InitializeLandmarkCollections();
     }
 
     private void OnDestroy()
@@ -42,6 +43,24 @@ public class RoadSpawner : MonoBehaviour
             : null;
 
         RebuildBlockingItems();
+        // Rows still waiting to build belong to the previous zone. Never leak a Karatig onto a highway.
+        plannedSpawns.Clear(); plannedCoins.Clear(); coinBlocks.Clear();
+        if (playerController != null)
+        {
+            nextSpawnDistance = playerController.SegmentDistance + clearRunwayAfterTurn;
+            coinCursor = nextSpawnDistance;
+            nextCollectionDistance = playerController.SegmentDistance + 12f;
+        }
+        for (int i = activeObjects.Count - 1; i >= 0; i--)
+        {
+            var obj = activeObjects[i];
+            if (obj == null || obj.GetComponent<VehicleMover>() == null) continue;
+            var pooled = obj.GetComponent<PooledObject>();
+            bool allowed = false;
+            foreach (var item in IncomingLaneVehicles) if (pooled != null && item.prefab == pooled.sourcePrefab) allowed = true;
+            foreach (var item in SameDirectionVehicles) if (pooled != null && item.prefab == pooled.sourcePrefab) allowed = true;
+            if (!allowed) { activeObjects.RemoveAt(i); ReturnToPool(obj); }
+        }
 
         // Any coin shape mid-flight belongs to the zone we just left, and its pattern weights may
         // not even exist in the new zone - drop it so the new zone starts on its own terms.
@@ -103,7 +122,7 @@ public class RoadSpawner : MonoBehaviour
 
     /// <summary>
     /// Call this when something spawned by RoadSpawner is collected/consumed early
-    /// (e.g. a power-up picked up by the player) — before it would naturally fall
+    /// (e.g. a power-up picked up by the player) â€” before it would naturally fall
     /// behind the despawn distance. Safely removes it from tracking and returns it
     /// to the correct pool.
     /// </summary>
@@ -135,9 +154,9 @@ public class RoadSpawner : MonoBehaviour
         public LaneType allowedLane = LaneType.Any;
         [Range(0f, 1f)] public float weight = 1f;
         public float minDistanceToUnlock = 0f; // difficulty gating
-        [Tooltip("Only used for vehicles — base speed before difficulty scaling.")]
+        [Tooltip("Only used for vehicles â€” base speed before difficulty scaling.")]
         public float baseSpeed = 4f;
-        [Tooltip("Vertical offset above ground — e.g. 1 for a floating coin, 0 for a grounded obstacle/vehicle.")]
+        [Tooltip("Vertical offset above ground â€” e.g. 1 for a floating coin, 0 for a grounded obstacle/vehicle.")]
         public float heightOffset = 0f;
     }
 
@@ -214,6 +233,48 @@ public class RoadSpawner : MonoBehaviour
         new ObstaclePattern { name = "Center + Incoming", blockedLanes = new[] { LaneType.Center, LaneType.Incoming }, weight = 2f, minDistanceToUnlock = 150f, isHard = true },
         new ObstaclePattern { name = "Center + SameDirection", blockedLanes = new[] { LaneType.Center, LaneType.SameDirection }, weight = 2f, minDistanceToUnlock = 150f, isHard = true },
         new ObstaclePattern { name = "Incoming + SameDirection", blockedLanes = new[] { LaneType.Incoming, LaneType.SameDirection }, weight = 1f, minDistanceToUnlock = 250f, isHard = true },
+    };
+
+    [System.Serializable]
+    public class ObstacleSequence
+    {
+        public string name;
+        [Tooltip("One entry per row, in order. Each row still has to pass the reachability check, else the run stops early.")]
+        public ObstaclePattern[] rows;
+        [Tooltip("Gap between this sequence's rows, in seconds of running at the current speed.")]
+        public float rowGapSeconds = 0.9f;
+        [Range(0f, 5f)] public float weight = 1f;
+        public float minDistanceToUnlock = 0f;
+    }
+
+    private static ObstaclePattern Row(params LaneType[] lanes) => new ObstaclePattern { name = "Seq", blockedLanes = lanes, weight = 1f };
+
+    [Header("Obstacle Sequences (authored multi-row set pieces, like other endless runners)")]
+    [Tooltip("Chance an obstacle row opens a whole sequence instead of a single row, at distance 0")]
+    [Range(0f, 1f)][SerializeField] private float sequenceChance = 0.2f;
+    [SerializeField] private float sequenceChanceRampPer100Units = 0.02f;
+    [Range(0f, 1f)][SerializeField] private float maxSequenceChance = 0.45f;
+    [Tooltip("Rows forced clear after a sequence ends")]
+    [SerializeField] private int breathingRoomRowsAfterSequence = 2;
+    [SerializeField]
+    private List<ObstacleSequence> obstacleSequences = new List<ObstacleSequence>
+    {
+        // one blocker per row stepping across the road: read it, then drift
+        new ObstacleSequence { name = "Slalom", weight = 3f, minDistanceToUnlock = 100f, rowGapSeconds = 1.0f,
+            rows = new[] { Row(LaneType.Incoming), Row(LaneType.Center), Row(LaneType.SameDirection) } },
+        new ObstacleSequence { name = "Slalom Back", weight = 3f, minDistanceToUnlock = 100f, rowGapSeconds = 1.0f,
+            rows = new[] { Row(LaneType.SameDirection), Row(LaneType.Center), Row(LaneType.Incoming) } },
+        // centre lane keeps getting blocked: jump/slide it or hold an outer lane
+        new ObstacleSequence { name = "Centre Gauntlet", weight = 2f, minDistanceToUnlock = 200f, rowGapSeconds = 0.85f,
+            rows = new[] { Row(LaneType.Center), Row(LaneType.Center), Row(LaneType.Center) } },
+        // two-lane walls that flip sides: forces a full side-to-side swing
+        new ObstacleSequence { name = "Zigzag Walls", weight = 2f, minDistanceToUnlock = 350f, rowGapSeconds = 1.2f,
+            rows = new[] { Row(LaneType.Center, LaneType.SameDirection), Row(LaneType.Incoming, LaneType.Center) } },
+        new ObstacleSequence { name = "Funnel", weight = 1.5f, minDistanceToUnlock = 450f, rowGapSeconds = 1.1f,
+            rows = new[] { Row(LaneType.Incoming), Row(LaneType.Incoming, LaneType.SameDirection), Row(LaneType.Center) } },
+        new ObstacleSequence { name = "Long Weave", weight = 1f, minDistanceToUnlock = 700f, rowGapSeconds = 1.1f,
+            rows = new[] { Row(LaneType.Center, LaneType.Incoming), Row(LaneType.Center, LaneType.SameDirection),
+                           Row(LaneType.Center, LaneType.Incoming), Row(LaneType.Center) } },
     };
 
     [Header("Vehicle Frequency")]
@@ -338,7 +399,7 @@ public class RoadSpawner : MonoBehaviour
     private readonly List<GameObject> activeObjects = new();
     private List<SpawnableItem> allBlockingItems;
     // ---- planning: rows are decided planLeadDistance before they are built (cleared at every corner)
-    private struct PlannedSpawn { public SpawnableItem item; public LaneType lane; public float dist; }
+    private struct PlannedSpawn { public SpawnableItem item; public LaneType lane; public float dist; public int zone, lap; }
     private struct PlannedCoin { public SpawnableItem item; public float dist, x, y; }
     // what the coin trail must steer round, in segment distance: [from, to] in one lane
     private struct CoinBlock { public int lane; public float from, to, at; public bool jumpable, skipOnly; }
@@ -359,6 +420,8 @@ public class RoadSpawner : MonoBehaviour
 
     private float lastPowerUpSegmentDistance;
     private int breathingRoomRowsRemaining;
+    private ObstacleSequence activeSequence;
+    private int sequenceRow;
 
     private CoinPatternType? activeCoinPattern;
     private int coinPatternRowIndex;
@@ -371,6 +434,7 @@ public class RoadSpawner : MonoBehaviour
     private int debugObstacleRows;
     private int debugCoinRows;
     private int debugPowerUpRows;
+    private int debugSequences;
 
     private void Start()
     {
@@ -405,6 +469,7 @@ public class RoadSpawner : MonoBehaviour
         // camera had even finished swinging round.
         nextSpawnDistance = playerController.SegmentDistance + clearRunwayAfterTurn;
         lastObstacleRowDist = -9999f;      // a new straight: nothing behind constrains the next row
+        activeSequence = null;             // a set piece never wraps round a corner
         // plans were made in the old leg's frame - start the new leg fresh
         plannedSpawns.Clear();
         plannedCoins.Clear();
@@ -434,7 +499,7 @@ public class RoadSpawner : MonoBehaviour
         while (nextSpawnDistance < playerS + spawnAheadDistance + planLeadDistance)
         {
             SpawnRow(nextSpawnDistance);
-            nextSpawnDistance += Random.Range(MinRowSpacing, MaxRowSpacing);
+            nextSpawnDistance += activeSequence != null ? SequenceRowGap(activeSequence) : Random.Range(MinRowSpacing, MaxRowSpacing);
         }
 
         // 2. lay coin trails up to where no future row can still change them
@@ -444,7 +509,8 @@ public class RoadSpawner : MonoBehaviour
         while (plannedSpawns.Count > 0 && plannedSpawns.Peek().dist < playerS + spawnAheadDistance)
         {
             var p = plannedSpawns.Dequeue();
-            SpawnItem(p.item, p.lane, p.dist);
+            if (LandmarkZoneManager.Instance == null || (p.zone == LandmarkZoneManager.Instance.CurrentZoneIndex
+                && p.lap == LandmarkZoneManager.Instance.CurrentLap)) SpawnItem(p.item, p.lane, p.dist);
         }
         while (plannedCoins.Count > 0 && plannedCoins.Peek().dist < playerS + coinSpawnAhead)
         {
@@ -453,6 +519,7 @@ public class RoadSpawner : MonoBehaviour
         }
 
         DespawnBehindPlayer();
+        UpdateLandmarkCollections();
     }
 
     /// <summary>
@@ -473,7 +540,7 @@ public class RoadSpawner : MonoBehaviour
             float a = Vector3.Dot(offset, forward);
             if (a < -8f || a > ahead) continue;
             if (Mathf.Abs(Vector3.Dot(offset, playerController.RightDirection)) > 8f) continue;
-            if (obj.GetComponent<CoinCollectible>() != null) continue;        // keep the coins
+            if (obj.GetComponent<CoinCollectible>() != null || obj.GetComponentInChildren<RelicSetPiecePickup>() != null) continue;
             activeObjects.RemoveAt(i);
             ReturnToPool(obj);
         }
@@ -501,7 +568,7 @@ public class RoadSpawner : MonoBehaviour
         for (int i = activeObjects.Count - 1; i >= 0; i--)
         {
             var obj = activeObjects[i];
-            if (obj.GetComponentInChildren<CoinCollectible>() != null || obj.GetComponentInChildren<PowerUpPickup>() != null) continue;
+            if (obj.GetComponentInChildren<CoinCollectible>() != null || obj.GetComponentInChildren<PowerUpPickup>() != null || obj.GetComponentInChildren<RelicSetPiecePickup>() != null) continue;
             Vector3 offset = obj.transform.position - playerPos;
             float ahead = Vector3.Dot(offset, forward);
             if (ahead < -2f || ahead > clearRunwayAfterShowcase) continue;
@@ -553,10 +620,10 @@ public class RoadSpawner : MonoBehaviour
         float distance = playerController.CurrentDistance;
 
         // 1. Forced clear row - breathing-room cooldown after a hard pattern, or a random roll.
-        bool forceClear = breathingRoomRowsRemaining > 0;
+        bool forceClear = breathingRoomRowsRemaining > 0 && activeSequence == null;
         if (forceClear) breathingRoomRowsRemaining--;
 
-        if (forceClear || Random.value < ClearRowChance)
+        if (forceClear || (activeSequence == null && Random.value < ClearRowChance))
         {
             debugClearRows++;
             return;
@@ -570,15 +637,41 @@ public class RoadSpawner : MonoBehaviour
             MaxObstacleRowChance
         );
 
-        if (Random.value < obstacleChance)
+        // 2a. Sequence: an obstacle row may open an authored multi-row set piece instead of a lone row.
+        // Only from a fresh straight stretch (nothing recent behind it), so its first row is always fair.
+        if (activeSequence == null && Random.value < obstacleChance
+            && segmentDist - lastObstacleRowDist > MinRowSpacing
+            && Random.value < Mathf.Min(sequenceChance + (distance / 100f) * sequenceChanceRampPer100Units, maxSequenceChance))
+        {
+            activeSequence = PickSequence(distance);
+            sequenceRow = 0;
+            if (activeSequence != null) debugSequences++;
+        }
+
+        ObstaclePattern pattern = null;
+        if (activeSequence != null)
+        {
+            var step = activeSequence.rows[sequenceRow++];
+            bool last = sequenceRow >= activeSequence.rows.Length;
+            if (IsRowReachable(step, segmentDist)) pattern = step;
+            else last = true;                                  // unfair from here: cut the set piece short
+            if (last)
+            {
+                activeSequence = null;
+                breathingRoomRowsRemaining = breathingRoomRowsAfterSequence;
+            }
+        }
+        else if (Random.value < obstacleChance)
         {
             // only patterns the player can actually get through from wherever the last row left them
-            ObstaclePattern pattern = null;
             for (int attempt = 0; attempt < 8 && pattern == null; attempt++)
             {
                 var candidate = PickObstaclePattern(distance);
                 if (candidate != null && IsRowReachable(candidate, segmentDist)) pattern = candidate;
             }
+        }
+
+        {
             if (pattern != null)
             {
                 bool spawnedAny = false;
@@ -723,6 +816,30 @@ public class RoadSpawner : MonoBehaviour
         return eligible[eligible.Count - 1];
     }
 
+    private ObstacleSequence PickSequence(float distance)
+    {
+        float total = 0f;
+        foreach (var s in obstacleSequences)
+            if (s.rows != null && s.rows.Length > 0 && s.minDistanceToUnlock <= distance) total += s.weight;
+        if (total <= 0f) return null;
+        float roll = Random.Range(0f, total);
+        foreach (var s in obstacleSequences)
+        {
+            if (s.rows == null || s.rows.Length == 0 || s.minDistanceToUnlock > distance) continue;
+            roll -= s.weight;
+            if (roll <= 0f) return s;
+        }
+        return null;
+    }
+
+    // seconds to distance at today's speed; never tighter than the jump/slide needs, never looser than normal rows
+    private float SequenceRowGap(ObstacleSequence s)
+    {
+        float v = Mathf.Max(8f, playerController.CurrentForwardSpeed * playerController.ActiveSpeedMultiplier);
+        float floor = v * Mathf.Max(playerController.JumpAirTime, playerController.SlideDuration) + 4f;
+        return Mathf.Clamp(v * s.rowGapSeconds, Mathf.Max(floor, MinRowSpacing * .6f), MaxRowSpacing);
+    }
+
     private float PatternWeightOf(ObstaclePattern p)
     {
         foreach (var lane in p.blockedLanes)
@@ -738,6 +855,7 @@ public class RoadSpawner : MonoBehaviour
         foreach (var item in pool)
         {
             if (item.allowedLane != LaneType.Any && item.allowedLane != lane) continue; // lane restriction
+            if (IsUnavailableKalesa(item)) continue;
             if (item == exclude) continue; // anti-redundancy: don't repeat last item in this lane
             if (item.minDistanceToUnlock > distance) continue; // difficulty gating
             if (IsStumbleHazard(item) && distance - lastStumbleDistance < minStumbleSpacing) continue;   // potholes spaced out
@@ -746,11 +864,12 @@ public class RoadSpawner : MonoBehaviour
         if (eligible.Count == 0)
         {
             // Fallback: retry ignoring only the "exclude" rule, but keep the lane
-            // restriction — an item that isn't allowed in this lane should never
+            // restriction â€” an item that isn't allowed in this lane should never
             // spawn here even as a last resort.
             foreach (var item in pool)
             {
                 if (item.allowedLane != LaneType.Any && item.allowedLane != lane) continue;
+                if (IsUnavailableKalesa(item)) continue;
                 if (item.minDistanceToUnlock > distance) continue;
                 if (IsStumbleHazard(item) && distance - lastStumbleDistance < minStumbleSpacing) continue;
                 eligible.Add(item);
@@ -811,6 +930,9 @@ public class RoadSpawner : MonoBehaviour
         Vector3 worldPos = GetSlotPosition(lane, segmentDist, item.heightOffset);
 
         GameObject obj = GetFromPool(item.prefab);
+        var power = item.prefab.GetComponent<PowerUpPickup>();
+        if (power != null && power.Type == PowerUpType.Motorcycle)
+            kalesaSpawnedLap = LandmarkZoneManager.Instance != null ? LandmarkZoneManager.Instance.CurrentLap : 1;
 
         // Compose the path rotation ON TOP of the prefab's own authored rotation - never replace it.
         // Several prefabs bake in a corrective rotation (Z-up models need X+90 to stand upright, the
@@ -852,7 +974,7 @@ public class RoadSpawner : MonoBehaviour
     {
         if (IsStumbleHazard(item))
             lastStumbleDistance = playerController.CurrentDistance;   // same measure PickWeightedItem compares against
-        plannedSpawns.Enqueue(new PlannedSpawn { item = item, lane = lane, dist = dist });
+        plannedSpawns.Enqueue(new PlannedSpawn { item = item, lane = lane, dist = dist, zone = LandmarkZoneManager.Instance != null ? LandmarkZoneManager.Instance.CurrentZoneIndex : 0, lap = LandmarkZoneManager.Instance != null ? LandmarkZoneManager.Instance.CurrentLap : 1 });
         var block = new CoinBlock { lane = LaneIndex(lane), at = dist };
         if (item.category == SpawnCategory.Vehicle && lane == LaneType.Incoming)
         {
@@ -1167,8 +1289,11 @@ public class RoadSpawner : MonoBehaviour
         else
         {
             obj = Instantiate(prefab);
+            // Additive menu/game transitions may leave another scene active during Awake.
+            // Every pooled object belongs to its gameplay spawner and must unload with that run.
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(obj, gameObject.scene);
             // Tag this instance once, at creation, so we always know which
-            // pool it belongs to — no matter how many rows/lanes later it
+            // pool it belongs to â€” no matter how many rows/lanes later it
             // gets despawned from.
             var tag = obj.GetComponent<PooledObject>();
             if (tag == null) tag = obj.AddComponent<PooledObject>();
@@ -1185,7 +1310,7 @@ public class RoadSpawner : MonoBehaviour
         {
             // Safety net: an object without a tag can't be pooled correctly.
             // Destroy it rather than silently corrupting another pool's queue.
-            Debug.LogWarning($"{obj.name} has no PooledObject tag — destroying instead of pooling.");
+            Debug.LogWarning($"{obj.name} has no PooledObject tag â€” destroying instead of pooling.");
             Destroy(obj);
             return;
         }
@@ -1219,6 +1344,134 @@ public class RoadSpawner : MonoBehaviour
         }
     }
 
+    [Header("Educational collections")]
+    [SerializeField] private bool randomLandmarkCollections = true;
+    private readonly List<RelicRunProgress> learningRuns = new();
+    private readonly List<GameObject> learningTemplates = new();
+    private float nextCollectionDistance;
+    public string CollectionDebugStatus { get; private set; } = "Not initialized";
+    private bool IsCollectionSlotProtected(LaneType lane, float at, RelicSetDefinition set)
+    {
+        if (noSpawnLayer.value == 0) return false;
+        string landmarkStrip = set.roadZoneIndex == 0 ? "NoSpawn_SKICollege"
+            : set.roadZoneIndex == 3 ? "NoSpawn_BarasoainShowcase"
+            : set.roadZoneIndex == 4 ? "NoSpawn_CasaReal"
+            : set.roadZoneIndex == 5 ? "NoSpawn_Cathedral"
+            : set.roadZoneIndex == 6 ? "NoSpawn_BahayPaaralan" : "";
+        foreach (var volume in Physics.OverlapSphere(GetSlotPosition(lane, at, .5f), noSpawnCheckRadius, noSpawnLayer, QueryTriggerInteraction.Collide))
+        {
+            // Existing landmark learning strips exclude hazards. They are precisely where relics belong.
+            // Only that landmark's strip and the old relic strip are allowed; construction/corners stay protected.
+            if (set.hasCollectionWindow && (volume.name == "NoSpawn_Relic" || volume.name == landmarkStrip
+                || (set.roadZoneIndex == 6 && volume.name == "NoSpawn_SouthStreet"))) continue;
+            return true;
+        }
+        return false;
+    }
+    private int kalesaSpawnedLap = -1;
+    private bool IsUnavailableKalesa(SpawnableItem item)
+    {
+        if (item == null || item.prefab == null) return true;
+        var pickup = item.prefab.GetComponent<PowerUpPickup>();
+        int lap = LandmarkZoneManager.Instance != null ? LandmarkZoneManager.Instance.CurrentLap : 1;
+        if (pickup == null || pickup.Type != PowerUpType.Motorcycle) return false;
+        if (kalesaSpawnedLap == lap) return true;
+        foreach (var p in plannedSpawns) if (p.item.prefab == item.prefab && p.lap == lap) return true;
+        return false;
+    }
+    private void InitializeLandmarkCollections()
+    {
+        if (!Application.isPlaying || !randomLandmarkCollections) return;
+        var catalog = RelicAlbumCatalog.Load(); if (catalog == null) return;
+        var existing = FindObjectsByType<RelicRunProgress>(FindObjectsSortMode.None);
+        foreach (var set in catalog.sets)
+        {
+            if (set == null || !set.IsConfigured || set.roadZoneIndex < 0) continue;
+            RelicRunProgress run = null;
+            foreach (var candidate in existing) if (candidate.gameObject.scene == gameObject.scene && candidate.Definition == set) { run = candidate; break; }
+            if (run == null)
+            {
+                var holder = new GameObject("RunSet_" + set.setId); holder.transform.SetParent(transform, false);
+                run = holder.AddComponent<RelicRunProgress>(); run.Configure(set);
+            }
+            learningRuns.Add(run);
+        }
+        // Preserve authored pieces in the scene file. Their same visual roots become runtime pool templates.
+        foreach (var piece in FindObjectsByType<RelicSetPiecePickup>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (piece.gameObject.scene == gameObject.scene && piece.Progress != null)
+            { learningTemplates.Add(piece.gameObject); piece.gameObject.SetActive(false); }
+        nextCollectionDistance = 40;
+    }
+    private void UpdateLandmarkCollections()
+    {
+        if (!randomLandmarkCollections || learningTemplates.Count == 0 || playerController == null || LandmarkZoneManager.Instance == null) { CollectionDebugStatus = "Missing active collection references"; return; }
+        if (GameManager.Instance != null && (GameManager.Instance.IsPaused || GameManager.Instance.IsGameOver)) { CollectionDebugStatus = "Run paused or over"; return; }
+        float current = playerController.SegmentDistance;
+        if (current < nextCollectionDistance) return;
+        // The Casa Real leg is short. Twelve-metre collection rows leave three opportunities
+        // while keeping forty metres of visual warning and all existing hazard reachability rules.
+        nextCollectionDistance = current + 12f;
+        RelicRunProgress target = null;
+        foreach (var run in learningRuns) if (run.Definition.roadZoneIndex == LandmarkZoneManager.Instance.CurrentZoneIndex) { target = run; break; }
+        if (target == null || target.IsComplete) { CollectionDebugStatus = "No incomplete set in zone"; return; }
+        if (LandmarkZoneManager.Instance.DistanceToNextZone < 50) { CollectionDebugStatus = "Next zone too close"; return; }
+        var candidates = new List<int>();
+        for (int index = 0; index < 3; index++)
+        {
+            if (target.HasPiece(index)) continue;
+            bool present = false;
+            foreach (var obj in activeObjects)
+            {
+                if (obj == null) continue;
+                var piece = obj.GetComponent<RelicSetPiecePickup>();
+                if (piece != null && piece.Progress == target && piece.PieceIndex == index) { present = true; break; }
+            }
+            if (!present) candidates.Add(index);
+        }
+        if (candidates.Count == 0) { CollectionDebugStatus = "All remaining pieces already on road"; return; }
+        int selected = candidates[Random.Range(0, candidates.Count)];
+        float at = current + 40;
+        int start = Random.Range(0, 3);
+        for (int attempt = 0; attempt < 3; attempt++)
+        {
+            LaneType lane = (start + attempt) % 3 == 0 ? LaneType.Incoming : (start + attempt) % 3 == 1 ? LaneType.Center : LaneType.SameDirection;
+            if (IsCollectionSlotProtected(lane, at, target.Definition)) { CollectionDebugStatus = "Protected NoSpawn strip"; continue; }
+            Vector3 position = GetSlotPosition(lane, at, 1.2f);
+            if (!LandmarkZoneManager.Instance.IsInsideStraightZoneSpan(position)) { CollectionDebugStatus = "Outside straight zone span"; continue; }
+            if (target.Definition.hasCollectionWindow)
+            {
+                Vector3 delta = position - target.Definition.collectionCenter; delta.y = 0;
+                if (delta.sqrMagnitude > target.Definition.collectionRadius * target.Definition.collectionRadius) { CollectionDebugStatus = "Outside landmark radius: " + delta.magnitude.ToString("F0"); continue; }
+            }
+            bool blocked = false;
+            foreach (var planned in plannedSpawns) if (planned.lane == lane && Mathf.Abs(planned.dist - at) < 16) { blocked = true; break; }
+            foreach (var obj in activeObjects) if (obj != null && obj.GetComponent<CoinCollectible>() == null
+                && Vector3.Distance(obj.transform.position, position) < (obj.GetComponent<RelicSetPiecePickup>() != null ? 8 : 14)) { blocked = true; break; }
+            foreach (var collider in Physics.OverlapSphere(position, 1.1f, ~noSpawnLayer.value, QueryTriggerInteraction.Ignore))
+                if (collider.CompareTag("Obstacle") || collider.GetComponentInParent<VehicleMover>() != null) { blocked = true; break; }
+            if (blocked) { CollectionDebugStatus = "Hazard or existing pickup clearance"; continue; }
+            for (int n = activeObjects.Count - 1; n >= 0; n--)
+            {
+                var coin = activeObjects[n];
+                if (coin != null && coin.GetComponent<CoinCollectible>() != null && Vector3.Distance(coin.transform.position, position) < 5)
+                { activeObjects.RemoveAt(n); ReturnToPool(coin); }
+            }
+            for (int n = plannedCoins.Count; n > 0; n--)
+            {
+                var coin = plannedCoins.Dequeue();
+                if (Mathf.Abs(coin.dist - at) >= 5 || Mathf.Abs(coin.x - GetLaneX(lane)) >= 1.3f) plannedCoins.Enqueue(coin);
+            }
+            var template = learningTemplates[selected % learningTemplates.Count];
+            var item = GetFromPool(template);
+            item.transform.SetPositionAndRotation(position, Quaternion.LookRotation(playerController.ForwardDirection));
+            item.GetComponent<RelicSetPiecePickup>().Configure(target, selected);
+            item.SetActive(true); activeObjects.Add(item);
+            CollectionDebugStatus = "Spawned " + target.Definition.landmarkName + " piece " + selected + " at " + position;
+            coinBlocks.Add(new CoinBlock { lane = LaneIndex(lane), at = at, from = at - 5, to = at + 5, skipOnly = true });
+            break;
+        }
+    }
+
     private void OnGUI()
     {
         if (!showDebugInfo) return;
@@ -1237,6 +1490,7 @@ public class RoadSpawner : MonoBehaviour
             GUI.Label(new Rect(10, 95, 350, 20), $"Obstacle/Vehicle: {pct(debugObstacleRows):F0}% (target 15-25%)");
             GUI.Label(new Rect(10, 115, 350, 20), $"Coins laid in trails: {debugCoinRows}");
             GUI.Label(new Rect(10, 135, 350, 20), $"Power-up: {pct(debugPowerUpRows):F0}% (target 3-8%)");
+            GUI.Label(new Rect(10, 155, 350, 20), $"Sequences started: {debugSequences}{(activeSequence != null ? $" (now: {activeSequence.name})" : "")}");
         }
     }
 }

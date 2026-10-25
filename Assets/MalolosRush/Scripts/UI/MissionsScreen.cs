@@ -12,14 +12,21 @@ public sealed class MissionsScreen : MenuScreen
     protected override void BuildContent()
     {
         var items = ScrollArea(Content, 0, ContentH);
-        Mission(items, 18, "FIRST SPRINT", "Reach 1,000 points in one run.", BestScore, 1000, Art.trophy);
-        Mission(items, 218, "FIRST DISCOVERY", "Collect your first landmark relic.", RelicsFound, 1, Art.relic);
-        Mission(items, 418, "HERITAGE EXPLORER", "Find a relic at every landmark zone.", RelicsFound, RelicsTotal, Art.star);
+        var ledger = RunLedger.Load();
+        var catalog = RelicAlbumCatalog.Load();
+        Mission(items, 18, "A LEARNING RUN", "Run 500 m and collect a relic in the same run.", ledger.ran500WithRelic ? 1 : 0, 1, Art.swipe);
+        Mission(items, 218, "COMPLETE A SET", "Collect all 3 pieces in a single run.", ledger.completedSet ? 1 : 0, 1, Art.relic);
+        Mission(items, 418, "SHOW WHAT YOU LEARNED", "Pass a landmark quiz.", ledger.quizCorrect, 1, Art.star);
+        Mission(items, 618, "HERITAGE EXPLORER", "Unlock 3 Album entries.", catalog != null ? catalog.DiscoveredCount : 0, 3, Art.trophy);
+        var ledgerButton = MalolosUI.Chunky(items, "Ledger", MalolosUI.Sky, MalolosUI.SkyDark, out var ledgerFace, 9, 5,
+            () => Open<LedgerScreen>(GetComponentInParent<Canvas>()));
+        MalolosUI.PlaceC(ledgerButton, 350, 870, 620, 88);
+        MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(ledgerFace, "MY LEDGER", 44, TitleFont, Color.white), .26f, .8f));
         var button = MalolosUI.Chunky(items, "ViewRelics", MalolosUI.Yellow, MalolosUI.YellowDark,
             out var face, 9, 5, () => { Close(); OnRelics?.Invoke(); });
-        MalolosUI.PlaceC(button, 350, 680, 620, 88);
+        MalolosUI.PlaceC(button, 350, 980, 620, 88);
         MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(face, "VIEW HERITAGE RELICS", 44, TitleFont, Color.white), .26f, .8f));
-        SetScrollHeight(items, 760);
+        SetScrollHeight(items, 1060);
     }
 
     void Mission(Transform parent, float y, string title, string description, int current, int target, Sprite icon)

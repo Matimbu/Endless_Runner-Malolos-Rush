@@ -23,11 +23,20 @@ public static class SkinCatalogValidation
         if (catalog == null) { issues.Add("SkinCatalog is missing."); return issues; }
         var ids = new Dictionary<string, SkinDefinition>(StringComparer.Ordinal);
         var entries = new HashSet<SkinDefinition>();
+        var setIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var skin in catalog.skins)
         {
             if (skin == null) { issues.Add("Catalog contains a null entry."); continue; }
             if (!entries.Add(skin)) issues.Add("Repeated catalog entry: " + skin.name);
             if (string.IsNullOrWhiteSpace(skin.skinId)) issues.Add("Empty skinId: " + skin.name);
+            if (!string.IsNullOrWhiteSpace(skin.setId) && !setIds.Add(skin.setId)) issues.Add("Duplicate setId: " + skin.setId);
+            if (skin.UsesSetRewards && string.IsNullOrWhiteSpace(skin.setId)) issues.Add(skin.name + ": reward skin needs a setId.");
+            if (skin.unlockMethod == SkinDefinition.UnlockMethod.CollectionCompletion
+                && (skin.unlockRequirements == null || !skin.unlockRequirements.IsConfigured))
+                issues.Add(skin.name + ": complete educational checklist pending; achievement locked.");
+            if (skin.unlockMethod == SkinDefinition.UnlockMethod.RelicTokens && skin.relicTokenCost <= 0)
+                issues.Add(skin.name + ": token price pending; purchases disabled.");
+            if (skin.UsesSetRewards && skin.needsRiderRefit) issues.Add(skin.name + ": rider refit pending.");
             if (skin.visualPrefab == null) { issues.Add(skin.name + ": no visual prefab (placeholder)."); continue; }
             var animator = skin.visualPrefab.GetComponentInChildren<Animator>(true);
             if (animator == null || animator.avatar == null || !animator.avatar.isValid || !animator.avatar.isHuman)

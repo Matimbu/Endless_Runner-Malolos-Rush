@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d91ecce15a316c4dbe610f6246efc26, type: 3}
+  m_Name: RelicSet_marcelo_del_pilar_Core_v01
+  m_EditorClassIdentifier: Assembly-CSharp::RelicSetDefinition
+  setId: marcelo_del_pilar_three_piece_v1
+  landmarkName: Marcelo H. del Pilar
+  roadZoneIndex: -1
+  icon: {fileID: 21300000, guid: d409947ac6f938147ba5126f7e931395, type: 3}
+  relicNames:
+  - Plaridel Pen
+  - La Solidaridad Page
+  - Diariong Tagalog Sheet
+  facts:
+  - text: Marcelo H. del Pilar used the pen name Plaridel.
+    sourceUrl: https://pia.gov.ph/news/luzon/cl/gob-ng-bulacan-ipagtanggol-ang-mga-ipinaglaban-ni-plaridel/
+    reviewStatus: 0
+  - text: He edited La Solidaridad, a reform newspaper published in Spain.
+    sourceUrl: https://philhistoricsites.nhcp.gov.ph/registry_database/birthplace-of-marcelo-h-del-pilar/
+    reviewStatus: 0
+  - text: He was born in Bulakan, Bulacan, not in Malolos.
+    sourceUrl: https://philhistoricsites.nhcp.gov.ph/registry_database/birthplace-of-marcelo-h-del-pilar/
+    reviewStatus: 0
+  quizQuestions:
+  - questionId: marcelo_del_pilar_q0
+    factIndex: 0
+    requiredFactIndices: 00000000
+    prompt: Which pen name did Marcelo H. del Pilar use?
+    choices:
+    - Dimasalang
+    - Plaridel
+    - Laong Laan
+    correctChoice: 1
+    reviewStatus: 0
+  - questionId: marcelo_del_pilar_q1
+    factIndex: 1
+    requiredFactIndices: 01000000
+    prompt: Which newspaper did he edit in Spain?
+    choices:
+    - La Solidaridad
+    - La Independencia
+    - Kalayaan
+    correctChoice: 0
+    reviewStatus: 0
+  albumRelicId: marcelo_del_pilar
+  albumGameRender: {fileID: 0}
+  albumRealPhoto: {fileID: 0}
+  albumHistory: Marcelo H. del Pilar was a writer and reformist associated with La
+    Solidaridad. He came from Bulakan, a separate town in Bulacan. This Album entry
+    celebrates a Bulakenyo figure without claiming that his birthplace was in Malolos.
+  albumFunFact: Bulakan and Malolos are different places. The in-game collectible
+    location is pending an approved route placement.
+  albumHistorySourceUrl: https://pia.gov.ph/news/luzon/cl/gob-ng-bulacan-ipagtanggol-ang-mga-ipinaglaban-ni-plaridel/
+  albumPhotoSourceUrl: 
+  albumPhotoCredit: Real photo pending a credited source from the team.
+  albumReviewStatus: 0

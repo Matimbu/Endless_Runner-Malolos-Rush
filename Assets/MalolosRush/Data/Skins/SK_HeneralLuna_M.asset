@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa8db0db9896504d88ff60372d4091b, type: 3}
+  m_Name: SK_HeneralLuna_M
+  m_EditorClassIdentifier: Assembly-CSharp::SkinDefinition
+  skinId: SK_HeneralLuna_M
+  displayName: Heneral Luna
+  description: Revolutionary general's uniform. Model pending.
+  price: 0
+  icon: {fileID: 0}
+  previewColor: {r: 0.16, g: 0.22, b: 0.42, a: 1}
+  ownedByDefault: 0
+  gender: 1
+  setId: heneral_luna
+  unlockLandmarkId: 
+  unlockLandmarkName: To be decided
+  needsRiderRefit: 1
+  unlockMethod: 1
+  relicTokenCost: 0
+  unlockRequirements: {fileID: 0}
+  visualPrefab: {fileID: 0}
+  motorcycleFit: {fileID: 0}
+  animatorController: {fileID: 0}

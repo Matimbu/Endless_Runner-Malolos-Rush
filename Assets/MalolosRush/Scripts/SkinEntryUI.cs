@@ -36,7 +36,7 @@ public class SkinEntryUI : MonoBehaviour
         bool affordable = SkinShop.CanAfford(skin);
 
         if (nameText != null) nameText.text = skin.displayName;
-        if (descriptionText != null) descriptionText.text = skin.description;
+        if (descriptionText != null) descriptionText.text = skin.description + (skin.UsesSetRewards ? "\n" + SkinShop.RequirementLabel(skin) : "");
 
         if (iconImage != null)
         {
@@ -49,15 +49,14 @@ public class SkinEntryUI : MonoBehaviour
         if (actionLabel != null)
         {
             if (equipped) actionLabel.text = "EQUIPPED";
-            else if (owned) actionLabel.text = "EQUIP";
-            else actionLabel.text = skin.price + " COINS";
+            else actionLabel.text = SkinShop.ActionLabel(skin);
         }
 
         if (actionButton != null)
         {
             // Nothing to do on the skin you're already wearing, and nothing to do on one you
             // can't afford - in both cases the button goes dead rather than failing on click.
-            actionButton.interactable = !equipped && (owned || affordable);
+            actionButton.interactable = !equipped && (owned ? SkinShop.CanEquip(skin) : affordable);
             actionButton.onClick.RemoveAllListeners();
             if (onPressed != null) actionButton.onClick.AddListener(() => onPressed());
         }

@@ -1,3 +1,5 @@
+> **24 Oct 2026: continue from [Codex core checkpoint](docs/CODEX_CORE_CHECKPOINT_2026-10-24.md). Installed changes, protected work, test evidence and exact unfinished steps are documented there. Final regression and testing APK are pending; do not treat older planning-only status as current.
+
 # Malolos Rush: read before any change
 
 Before editing anything for Malolos Rush, read `C:/Users/DON/Endless_Runner/docs/NEXT_SESSION.md` in full. It holds the current state, the next steps, the project rules and how DON works. Follow it.

@@ -4,34 +4,46 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>ME wardrobe: local draft choices are committed only by EQUIP.</summary>
+/// <summary>Runner Outfits: local draft choices are committed only by EQUIP.
+/// Layout follows DON's 25 Oct mockup: stage with name plate, glass selection panel, About card.</summary>
 public sealed class WardrobeScreen : MenuScreen
 {
     public List<SkinDefinition> Skins = new();
     public SkinCatalog Catalog;
-    protected override string Title => "CUSTOMIZE";
+#if UNITY_EDITOR
+    public bool PreviewMaleSets;
+#endif
+    protected override string Title => "RUNNER OUTFITS";
     protected override string Subtitle => null;
     protected override bool CompactFrame => true;
     protected override bool BackToProfile => true;
     string draftSkin, femaleOutfit, draftHair;
-    int tab = 1;
-    int outfitGroup;
     bool showDetails;
     RectTransform page;
     string notice;
     ProfileCharacterPreview preview;
-    float viewingYaw, tileTop, tileHeight;
+    float viewingYaw;
     RectTransform popTile, equipButton;
     float selectionAge = 1, confirmationAge = 1;
     bool popSelection;
     Texture2D floorTexture;
     Sprite floorSprite;
     const string OutfitKey = "MalolosRush.FemaleOutfit";
+    static readonly Color GlassPanel = new Color(.07f, .13f, .29f, .97f);
+    static readonly Color GlassPlate = new Color(.09f, .17f, .35f, .93f);
 
     protected override void BuildContent()
     {
-        if (MenuPresentation.Art != null) MenuPresentation.Backdrop(Design, MenuPresentation.Art.classroomBackdrop);
+        // DON 25 Oct mockup: the classroom behind the runner (cream studio if the art is missing).
+        if (MenuPresentation.Art != null && MenuPresentation.Art.classroomBackdrop != null)
+            MenuPresentation.Backdrop(Design, MenuPresentation.Art.classroomBackdrop);
+        else
+        {
+            var backdrop = Design.Find("Backdrop").GetComponent<Image>();
+            backdrop.sprite = null; backdrop.color = new Color32(247, 246, 238, 255);
+        }
         ConfigureChrome();
+        if (Application.isPlaying) SkinShop.ClaimEligibleCollections(Skins);
         ReadEquipped();
         Draw();
     }
@@ -40,6 +52,9 @@ public sealed class WardrobeScreen : MenuScreen
     {
         var skin = MenuProgress.Equipped(Skins);
         draftSkin = skin != null ? skin.skinId : WardrobeSelection.MaleStudent;
+#if UNITY_EDITOR
+        if (!Application.isPlaying && PreviewMaleSets) draftSkin = WardrobeSelection.MaleStudent;
+#endif
         femaleOutfit = WardrobeSelection.IsFemale(draftSkin) ? draftSkin
             : PlayerPrefs.GetString(OutfitKey, WardrobeSelection.FemaleUniform);
         if (!WardrobeSelection.IsFemale(femaleOutfit)) femaleOutfit = WardrobeSelection.FemaleUniform;
@@ -48,7 +63,7 @@ public sealed class WardrobeScreen : MenuScreen
     }
 
     SkinDefinition Find(string id) => Skins.Find(s => s != null && s.skinId == id);
-    bool Female => WardrobeSelection.IsFemale(draftSkin);
+    bool Female => WardrobeSelection.IsFemale(Find(draftSkin));
     bool Pending
     {
         get
@@ -70,154 +85,133 @@ public sealed class WardrobeScreen : MenuScreen
         page = MalolosUI.Rect(Content, "WardrobePage");
         MalolosUI.Stretch(page);
         float totalHeight = ContentH + 108;
-        float viewportHeight = Mathf.Max(500, totalHeight - 152);
+        float panelH = 360, dockH = 104;
+        float panelTop = totalHeight - dockH - panelH - 18;
         var items = MalolosUI.Rect(page, "WardrobeContent");
-        MalolosUI.PlaceC(items, 350, viewportHeight * .5f, 700, viewportHeight);
-        Label(items, Summary(), 19, 350, 18, 690, 34, false, Color.white);
-        CategoryTabs(items);
-        tileTop = viewportHeight - 180;
-        float stageHeight = viewportHeight - 330;
-        tileHeight = 158;
-        var dressingFace = MalolosUI.Rect(items, "DressingRoom");
-        MalolosUI.PlaceC(dressingFace, 350, 86 + stageHeight * .5f, 470, stageHeight);
-        float floorY = (stageHeight - 54) * .946f + 8;
-        Oval(dressingFace, "PlatformEdge", 235, floorY + 16, 404, 45, new Color32(18,40,72,255));
-        Oval(dressingFace, "PlatformGoldRim", 235, floorY + 8, 400, 36, MalolosUI.YellowDark);
-        Oval(dressingFace, "PlatformTop", 235, floorY + 5, 370, 30, new Color32(62,77,100,255));
+        MalolosUI.PlaceC(items, 350, totalHeight * .5f, 700, totalHeight);
+        var draft = Find(draftSkin);
+        bool ready = SkinShop.IsVisualReady(draft);
+
+        var plate = MalolosUI.Img(items, "SubtitlePlate", MalolosUI.Rounded, GlassPlate).rectTransform;
+        MalolosUI.PlaceC(plate, 350, 22, 420, 40);
+        Label(plate, "Change Your Runner's Style", 21, 210, 20, 400, 34, false, Color.white);
+
+        // Stage: character on a round stand, outfit name plate below it.
+        float stageTop = 50, stageHeight = panelTop - stageTop - 8;
+        var stage = MalolosUI.Rect(items, "DressingRoom");
+        MalolosUI.PlaceC(stage, 350, stageTop + stageHeight * .5f, 520, stageHeight);
+        float floorY = stageHeight - 42;
+        Oval(stage, "PlatformEdge", 260, floorY + 12, 380, 48, new Color32(18, 40, 72, 255));
+        Oval(stage, "PlatformGoldRim", 260, floorY + 4, 376, 38, MalolosUI.YellowDark);
+        Oval(stage, "PlatformTop", 260, floorY, 346, 32, new Color32(240, 243, 247, 255));
         var raw = new GameObject("CharacterPreview", typeof(RectTransform), typeof(RawImage));
-        raw.transform.SetParent(dressingFace, false);
-        MalolosUI.PlaceC(raw.GetComponent<RectTransform>(), 235, (stageHeight - 54) * .5f, 470, stageHeight - 54);
+        raw.transform.SetParent(stage, false);
+        MalolosUI.PlaceC(raw.GetComponent<RectTransform>(), 260, (stageHeight - 30) * .5f, 520, stageHeight - 30);
         preview = raw.AddComponent<ProfileCharacterPreview>();
-        preview.Initialize(Find(draftSkin), Catalog, draftHair == HeadwearSelection.SingkabanFlowers, viewingYaw);
-        Label(dressingFace, "DRAG TO ROTATE", 18, 235, stageHeight - 55, 210, 42, true, Color.white);
-        TurnButton(dressingFace, "TurnLeft", "<", 64, stageHeight - 55, -45);
-        TurnButton(dressingFace, "TurnRight", ">", 406, stageHeight - 55, 45);
-        SideAction(items, "RandomLook", "RANDOM", "shuffle", 652, stageHeight - 120, RandomLook);
-        var tray = MalolosUI.Img(items, "ItemTray", MalolosUI.Rounded,
-            new Color32(8,36,78,247)).rectTransform;
-        MalolosUI.PlaceC(tray, 350, viewportHeight - 112, 716, 224);
-        OutfitTabs(items, viewportHeight - 223);
-        if (tab == 0)
+        preview.Initialize(draft, Catalog, draftHair == HeadwearSelection.SingkabanFlowers, viewingYaw);
+        if (draft != null && draft.UsesSetRewards && !ready)
         {
-            Tile(items, "MaleRunner", "MALE STUDENT", "M", 173, !Female, SkinShop.GetEquippedId() == WardrobeSelection.MaleStudent,
-                WardrobeSelection.MaleStudent, () => { draftSkin = WardrobeSelection.MaleStudent; Draw(); });
-            Tile(items, "FemaleRunner", "FEMALE STUDENT", "F", 527, Female, WardrobeSelection.IsFemale(SkinShop.GetEquippedId()),
-                femaleOutfit, () => { draftSkin = femaleOutfit; Draw(); });
+            var silhouette = MalolosUI.Img(stage, "PendingSetSilhouette", Art.runnerStudent, new Color(.04f, .12f, .24f, .8f));
+            MalolosUI.PlaceC(silhouette.rectTransform, 260, stageHeight * .42f, 260, Mathf.Max(100, stageHeight - 160));
+            Label(stage, "MODEL PENDING", 26, 260, stageHeight * .2f, 400, 40, true, MalolosUI.Yellow);
         }
-        else if (tab >= 3)
+        var name = MalolosUI.Img(stage, "OutfitNamePlate", MalolosUI.Rounded, GlassPlate).rectTransform;
+        MalolosUI.PlaceC(name, 260, stageHeight - 118, 330, 76);
+        Label(name, "OUTFIT: " + DisplayName(draftSkin).ToUpperInvariant(), 28, 165, 24, 312, 36, true, Color.white);
+        Label(name, ShortDescription(draft), 18, 165, 56, 312, 26, false, new Color(.85f, .92f, 1f));
+        Label(stage, "DRAG TO ROTATE", 18, 260, floorY + 4, 200, 30, true, MalolosUI.Ink);
+        TurnButton(stage, "TurnLeft", "<", 54, floorY, -45);
+        TurnButton(stage, "TurnRight", ">", 466, floorY, 45);
+        var reset = CustomizeUI.Button(items, "ResetDraft", false, out var rf, () => { ReadEquipped(); notice = "Draft reset"; Draw(); });
+        MalolosUI.PlaceC(reset, 646, 82, 98, 50);
+        Label(rf, "RESET", 22, 44, 19, 90, 33, true, Color.white);
+        reset.GetComponent<Button>().interactable = Pending;
+        if (Female)
         {
-            Availability(items, tab == 3 ? "ACCESSORIES" : tab == 4 ? "SHOES" : "BAG", "Placeholder collection - more items coming soon.");
+            // The female Flowers exception stays as a toggle on the stage.
+            bool on = draftHair == HeadwearSelection.SingkabanFlowers;
+            var flowers = CustomizeUI.Button(items, "Flowers", on, out var ff, () =>
+            { draftHair = on ? HeadwearSelection.None : HeadwearSelection.SingkabanFlowers; notice = null; Draw(); });
+            MalolosUI.PlaceC(flowers, 66, 96, 112, 100);
+            CustomizeUI.Symbol(ff, "hair", 50, 34, 50, on ? MalolosUI.Ink : Color.white);
+            Label(ff, on ? "FLOWERS ON" : "FLOWERS", 15, 50, 76, 100, 28, true, on ? MalolosUI.Ink : Color.white);
         }
-        else if (tab == 1 && (outfitGroup == 1 || outfitGroup == 3))
-        {
-            Availability(items, outfitGroup == 1 ? "CASUAL" : "EVENT", "Placeholder collection - more outfits coming soon.");
-        }
-        else if (!Female)
-        {
-            var info = MalolosUI.Card(items, "Availability", Color.white, out var infoFace);
-            MalolosUI.PlaceC(info, 350, tileTop + 82, 540, 164);
-            Label(infoFace, tab == 1 ? "SCHOOL UNIFORM" : "NO ACCESSORY", 29, 270, 34, 504, 44);
-            Label(infoFace, tab == 1 ? "The male student currently has one outfit.\nChoose Female Student for more outfits."
-                : "Hair accessories currently fit the female student.\nYour female choice is remembered.", 21, 270, 104, 500, 86, false);
-        }
-        else if (tab == 1)
-        {
-            if (outfitGroup == 0) Tile(items, "Uniform", "SCHOOL UNIFORM", "U", 173, draftSkin == WardrobeSelection.FemaleUniform,
-                SkinShop.GetEquippedId() == WardrobeSelection.FemaleUniform, WardrobeSelection.FemaleUniform,
-                () => { draftSkin = femaleOutfit = WardrobeSelection.FemaleUniform; Draw(); });
-            if (outfitGroup == 2) Tile(items, "Singkaban", "SINGKABAN", "S", 527, draftSkin == WardrobeSelection.FemaleSingkaban,
-                SkinShop.GetEquippedId() == WardrobeSelection.FemaleSingkaban, WardrobeSelection.FemaleSingkaban,
-                () => { draftSkin = femaleOutfit = WardrobeSelection.FemaleSingkaban; Draw(); });
-        }
-        else
-        {
-            Tile(items, "NoHeadwear", "NONE", "--", 173, draftHair == HeadwearSelection.None,
-                !HeadwearSelection.IsFlowersEquipped, null, () => { draftHair = HeadwearSelection.None; Draw(); });
-            Tile(items, "Flowers", "SINGKABAN FLOWERS", "FL", 527, draftHair == HeadwearSelection.SingkabanFlowers,
-                HeadwearSelection.IsFlowersEquipped, null, () => { draftHair = HeadwearSelection.SingkabanFlowers; Draw(); });
-        }
+
+        // Glass selection panel: 3-wide grid on the left, About card on the right.
+        var panel = MalolosUI.Img(items, "SelectionPanel", MalolosUI.Rounded, GlassPanel).rectTransform;
+        MalolosUI.PlaceC(panel, 350, panelTop + panelH * .5f, 716, panelH);
+        Label(items, "OUTFIT SELECTION", 26, 170, panelTop + 30, 300, 36, true, Color.white);
+        Label(items, $"RELIC TOKENS: {RelicWallet.Balance}", 22, 560, panelTop + 30, 260, 34, true, MalolosUI.Yellow);
+        Grid(items, panelTop + 56, panelH - 70);
+        var about = MalolosUI.Img(items, "AboutOutfit", MalolosUI.Rounded, new Color(.12f, .2f, .38f, .95f)).rectTransform;
+        MalolosUI.PlaceC(about, 590, panelTop + 56 + (panelH - 70) * .5f, 212, panelH - 74);
+        Label(about, "ABOUT THIS OUTFIT:", 19, 106, 24, 196, 30, true, MalolosUI.Yellow);
+        string aboutText = (draft != null && !string.IsNullOrEmpty(draft.description) ? draft.description : "Your STI Malolos runner.")
+            + "\n\n" + Status(draft);
+        var body = MalolosUI.Text(about, aboutText, 18, BodyFont, Color.white, TextAlignmentOptions.TopLeft);
+        body.enableAutoSizing = true; body.fontSizeMin = 13; body.fontSizeMax = 18; body.textWrappingMode = TextWrappingModes.Normal;
+        MalolosUI.PlaceC(body.rectTransform, 106, 44 + (panelH - 120) * .5f, 190, panelH - 120);
         popSelection = false;
 
-        bool owned = SkinShop.IsOwned(Find(draftSkin));
-        string status = notice ?? (!owned ? "Unlock this runner in the Shop to equip." : Pending ? "Trying choices - tap EQUIP to save." : "Your equipped look");
-        var dock = MalolosUI.Img(page, "ActionDock", MalolosUI.Rounded, new Color32(8,36,78,250)).rectTransform;
-        MalolosUI.PlaceC(dock, 350, totalHeight - 61, 716, 146);
-        Label(page, status, 19, 350, totalHeight - 123, 680, 32, false, notice != null ? MalolosUI.Yellow : Color.white);
+        // Dock: EQUIP OUTFIT and DETAILS / CODEX.
         var equip = CustomizeUI.Button(page, "Equip", true, out var ef, Equip);
         equipButton = equip;
-        MalolosUI.PlaceC(equip, 232, totalHeight - 58, 454, 91);
-        CustomizeUI.Symbol(ef, "hanger", 71, 40, 70, MalolosUI.Ink);
-        Label(ef, Pending ? "EQUIP" : "EQUIPPED", 42, 272, 40, 290, 70);
-        equip.GetComponent<Button>().interactable = Pending && owned;
+        MalolosUI.PlaceC(equip, 236, totalHeight - 52, 452, 88);
+        CustomizeUI.Symbol(ef, "hanger", 60, 38, 60, MalolosUI.Ink);
+        Label(ef, !ready ? "MODEL PENDING" : Pending ? "EQUIP OUTFIT" : "EQUIPPED", 38, 250, 38, 320, 64);
+        equip.GetComponent<Button>().interactable = Pending && SkinShop.CanEquip(draft);
         var details = CustomizeUI.Button(page, "Details", false, out var df, () => { showDetails = !showDetails; Draw(); });
-        MalolosUI.PlaceC(details, 590, totalHeight - 58, 216, 91);
-        CustomizeUI.Symbol(df, "list", 35, 40, 43, Color.white);
-        Label(df, "DETAILS", 28, 131, 40, 142, 60, true, Color.white);
-        var reset = CustomizeUI.Button(items, "ResetDraft", false, out var rf, () => { ReadEquipped(); notice = "Draft reset"; Draw(); });
-        MalolosUI.PlaceC(reset, 651, 72, 98, 54);
-        Label(rf, "RESET", 23, 44, 21, 90, 35, true, Color.white);
-        reset.GetComponent<Button>().interactable = Pending;
+        MalolosUI.PlaceC(details, 590, totalHeight - 52, 232, 88);
+        CustomizeUI.Symbol(df, "list", 32, 38, 40, Color.white);
+        Label(df, "DETAILS / CODEX", 22, 126, 38, 150, 60, true, Color.white);
+        if (notice != null) Label(page, notice, 19, 350, totalHeight - 110, 680, 28, false, MalolosUI.SkyDark);
         if (showDetails)
         {
-            var info = MalolosUI.Card(items, "LookDetails", new Color32(9,39,79,255), out var inf);
-            MalolosUI.PlaceC(info, 350, 170, 436, 166);
-            Label(inf, "LOOK DETAILS", 29, 218, 28, 410, 42, true, MalolosUI.Yellow);
-            Label(inf, Summary() + "\n" + (owned ? "Owned / Equip confirms your choices" : "Unlock in Runner Shop"), 21, 218, 103, 406, 95, false, Color.white);
+            var info = MalolosUI.Card(items, "LookDetails", new Color32(9, 39, 79, 255), out var inf);
+            MalolosUI.PlaceC(info, 350, 190, 440, 170);
+            Label(inf, "LOOK DETAILS", 28, 220, 28, 410, 40, true, MalolosUI.Yellow);
+            Label(inf, Summary() + "\n" + Status(draft), 20, 220, 104, 406, 100, false, Color.white);
         }
     }
 
     void ConfigureChrome()
     {
-        Design.Find("TopBar").gameObject.SetActive(false);
+        Design.Find("TopBar").GetComponent<Image>().color = MalolosUI.SkyDark;
         Design.Find("BottomBar").gameObject.SetActive(false);
+        // "RUNNER OUTFITS" is longer than the old title; let it shrink before the coin pill.
+        foreach (var t in Design.GetComponentsInChildren<TMP_Text>(true))
+            if (t.text == Title) { t.fontSizeMin = 26; t.rectTransform.sizeDelta = new Vector2(290, t.rectTransform.sizeDelta.y); }
     }
 
-    void Availability(Transform parent, string title, string copy)
+    string DisplayName(string id)
     {
-        var card = CustomizeUI.Button(parent, "Availability", false, out var face, null);
-        MalolosUI.PlaceC(card, 350, tileTop + 79, 666, 158);
-        Label(face, title, 29, 328, 32, 630, 42, true, Color.white);
-        Label(face, copy, 21, 328, 101, 620, 70, false, Color.white);
+        if (id == WardrobeSelection.MaleStudent) return "Student (M)";
+        if (id == WardrobeSelection.FemaleUniform) return "Student (F)";
+        if (id == WardrobeSelection.FemaleSingkaban) return "Singkaban (F)";
+        var skin = Find(id);
+        return skin != null ? skin.displayName : "Student";
     }
 
-    void SideAction(Transform parent, string id, string label, string icon, float x, float y, Action action)
+    static string ShortDescription(SkinDefinition skin)
     {
-        var button = CustomizeUI.Button(parent, id, false, out var face, action);
-        MalolosUI.PlaceC(button, x, y, 98, 98);
-        var well = MalolosUI.Img(face, "IconWell", MalolosUI.Rounded, new Color32(8,43,95,255)).rectTransform;
-        MalolosUI.PlaceC(well, 44, 31, 70, 55);
-        CustomizeUI.Symbol(well, icon, 35, 28, 53, Color.white);
-        Label(face, label, 19, 44, 76, 90, 31, true, Color.white);
+        if (skin == null || string.IsNullOrEmpty(skin.description)) return "";
+        string d = skin.description; int cut = d.IndexOfAny(new[] { '.', ',' });
+        return cut > 0 ? d.Substring(0, cut) : d;
     }
 
-    void RandomLook()
+    string Status(SkinDefinition skin)
     {
-        var owned = Skins.FindAll(s => s != null && s.visualPrefab != null && SkinShop.IsOwned(s)
-            && (s.skinId == WardrobeSelection.MaleStudent || WardrobeSelection.IsFemale(s.skinId)));
-        if(owned.Count == 0) return;
-        draftSkin = owned[UnityEngine.Random.Range(0,owned.Count)].skinId;
-        if(Female) femaleOutfit = draftSkin;
-        draftHair = Female && UnityEngine.Random.value > .5f ? HeadwearSelection.SingkabanFlowers : HeadwearSelection.None;
-        notice = "Random draft - tap EQUIP to confirm"; Draw();
-    }
-
-    void OutfitTabs(Transform parent, float y)
-    {
-        string[] labels = { "SCHOOL", "CASUAL", "SPECIAL", "EVENT" };
-        for(int i=0;i<4;i++){
-            int group = i; bool on = tab==1 && outfitGroup==i;
-            var t = CustomizeUI.Button(parent, "Collection"+i, on, out var face, () => { outfitGroup=group;tab=1;notice=null;Draw(); });
-            MalolosUI.PlaceC(t, 87.5f+i*175, y, 166, 53);
-            CustomizeUI.Symbol(face, i==3 ? "hanger" : "shirt", 25, 22, 35, on?MalolosUI.Ink:Color.white);
-            Label(face, labels[i], 23, 102, 22, 112, 39, true, on?MalolosUI.Ink:Color.white);
-        }
+        if (skin == null) return "";
+        if (skin.UsesSetRewards)
+            return SkinShop.RequirementLabel(skin) + (!SkinShop.IsVisualReady(skin) ? "\nModel pending" : "");
+        if (!SkinShop.IsOwned(skin)) return "Unlock this runner in the Shop.";
+        return Pending ? "Trying on - tap EQUIP to save." : "Equipped";
     }
 
     string Summary()
     {
-        string runner = Female ? "Female Student" : (Find(draftSkin) != null ? Find(draftSkin).displayName : "Male Student");
-        string outfit = draftSkin == WardrobeSelection.FemaleSingkaban ? "Singkaban" : "Uniform";
-        return runner + " / " + outfit + (Female ? " / " + (draftHair == HeadwearSelection.None ? "No accessory" : "Flowers") : "");
+        string hair = Female ? " / " + (draftHair == HeadwearSelection.None ? "No accessory" : "Flowers") : "";
+        return DisplayName(draftSkin) + hair;
     }
 
     void Equip()
@@ -233,31 +227,60 @@ public sealed class WardrobeScreen : MenuScreen
         Draw();
     }
 
-    void Tile(Transform parent, string id, string title, string icon, float x, bool selected, bool equipped, string skinId, Action pick)
+    void Grid(Transform parent, float top, float height)
     {
-        bool owned = skinId == null || SkinShop.IsOwned(Find(skinId));
-        var tile = CustomizeUI.Button(parent, id, selected, out var f,
-            () => { selectionAge = 0; popSelection = true; notice = null; pick(); });
-        float center = tab == 1 ? 350 : x > 350 ? 525 : 175;
-        MalolosUI.PlaceC(tile, center, tileTop + tileHeight * .5f, tab == 1 ? 360 : 316, tileHeight);
+        var view = MalolosUI.Rect(parent, "MaleSetGrid");
+        MalolosUI.PlaceC(view, 240, top + height * .5f, 470, height);
+        view.gameObject.AddComponent<RectMask2D>();
+        var hit = view.gameObject.AddComponent<Image>(); hit.color = Color.clear;
+        var entries = MalolosUI.Rect(view, "Sets");
+        entries.anchorMin = entries.anchorMax = new Vector2(.5f, 1); entries.pivot = new Vector2(.5f, 1);
+        // Student M and F first, then the female Singkaban and every full male set.
+        var ids = new List<string> { WardrobeSelection.MaleStudent, WardrobeSelection.FemaleUniform, WardrobeSelection.FemaleSingkaban };
+        var sets = Skins.FindAll(s => WardrobeSelection.IsMaleSet(s) && s.skinId != WardrobeSelection.MaleStudent);
+        string[] order = { "street", "presidential", "heneral_luna", "officer_1899", "del_pilar", "festival", "farmer", "katipunero", "barong" };
+        sets.Sort((a, b) => Rank(order, a.setId).CompareTo(Rank(order, b.setId)));
+        foreach (var s in sets) ids.Add(s.skinId);
+        ids.RemoveAll(id => Find(id) == null);
+        entries.sizeDelta = new Vector2(456, ((ids.Count + 2) / 3) * 162 + 8);
+        var scroll = view.gameObject.AddComponent<ScrollRect>();
+        scroll.viewport = view; scroll.content = entries; scroll.horizontal = false;
+        scroll.movementType = ScrollRect.MovementType.Clamped; scroll.scrollSensitivity = 30;
+        for (int i = 0; i < ids.Count; i++) Tile(entries, ids[i], 76 + (i % 3) * 152, 78 + (i / 3) * 162);
+    }
+
+    static int Rank(string[] order, string id) { int i = Array.IndexOf(order, id); return i < 0 ? order.Length : i; }
+
+    void Tile(Transform parent, string id, float x, float y)
+    {
+        var skin = Find(id);
+        bool selected = id == draftSkin, owned = SkinShop.IsOwned(skin), equipped = SkinShop.GetEquippedId() == id;
+        var tile = CustomizeUI.Button(parent, "Set_" + (skin != null && !string.IsNullOrEmpty(skin.setId) ? skin.setId : id), selected, out var face,
+            () =>
+            {
+                selectionAge = 0; popSelection = true; notice = null; draftSkin = id;
+                if (WardrobeSelection.IsFemale(skin)) femaleOutfit = id; else draftHair = HeadwearSelection.None;
+                Draw();
+            });
+        MalolosUI.PlaceC(tile, x, y, 142, 150);
         if (selected && popSelection) popTile = tile;
-        float half = tab == 1 ? 175 : 153;
-        CustomizeUI.Symbol(f, tab == 0 ? "person" : tab == 1 ? "shirt" : "hair", half, 43, 68, selected ? MalolosUI.Ink : Color.white);
-        Label(f, title, 24, half, 103, half*2-18, 35, true, selected?MalolosUI.Ink:Color.white);
-        Label(f, !owned ? "LOCKED" : selected ? "TRYING" : equipped ? "EQUIPPED" : "OWNED", 19, half, tileHeight - 23, half*2-18, 30,
-            true, selected ? MalolosUI.Ink : new Color(.72f,.85f,1));
-        if (selected && equipped && !Pending)
-        {
-            var labels = f.GetComponentsInChildren<TMP_Text>();
-            labels[labels.Length - 1].text = "EQUIPPED";
-        }
+        Label(face, DisplayName(id).ToUpperInvariant(), 17, 66, 18, 124, 28, true, selected ? MalolosUI.Ink : Color.white);
+        bool visible = owned && SkinShop.IsVisualReady(skin);
+        var thumb = skin != null && skin.icon != null ? skin.icon : Art.runnerStudent;
+        var img = MalolosUI.Img(face, "Thumb", thumb, visible || skin == null || skin.icon != null ? Color.white : new Color(.03f, .09f, .2f, 1));
+        img.preserveAspect = true;
+        MalolosUI.PlaceC(img.rectTransform, 66, 72, 96, 80);
+        if (!owned) MalolosUI.PlaceC(MalolosUI.Img(face, "Lock", Art.lockIcon, Color.white).rectTransform, 116, 120, 28, 28);
+        string state = skin != null && skin.ownedByDefault && !WardrobeSelection.IsFemale(skin) ? "STARTING SET" : !owned ? "" : equipped ? "" : "OWNED";
+        if (equipped) state = (state.Length > 0 ? state + "\n" : "") + "[EQUIPPED]";
+        if (state.Length > 0) Label(face, state, 13, 66, 124, 124, 34, true, selected ? MalolosUI.Ink : MalolosUI.YellowLight);
     }
 
     void TurnButton(Transform parent, string name, string label, float x, float y, float angle)
     {
         var button = CustomizeUI.Button(parent, name, false, out var face, () => preview.Turn(angle));
-        MalolosUI.PlaceC(button, x, y, 64, 64);
-        MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(face, label, 42, TitleFont, Color.white), .2f, 0));
+        MalolosUI.PlaceC(button, x, y, 60, 60);
+        MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(face, label, 40, TitleFont, Color.white), .2f, 0));
     }
 
     void OnDestroy()
@@ -265,28 +288,6 @@ public sealed class WardrobeScreen : MenuScreen
         if (preview != null) preview.DisposePreview();
         if (floorSprite != null) { if (Application.isPlaying) Destroy(floorSprite); else DestroyImmediate(floorSprite); }
         if (floorTexture != null) { if (Application.isPlaying) Destroy(floorTexture); else DestroyImmediate(floorTexture); }
-    }
-
-    void CategoryTabs(Transform parent)
-    {
-        string[] labels = { "OUTFIT", "HAIR", "ACCESSORIES", "SHOES", "BAG" };
-        string[] symbols = { "shirt", "hair", "cap", "shoe", "bag" };
-        for (int i = 0; i < 5; i++)
-        {
-            int index = i + 1; bool on = tab == index;
-            var t = CustomizeUI.Button(parent, "Tab"+index, on, out var face,
-                () => { tab=index;notice=null;Draw(); });
-            MalolosUI.PlaceC(t, 44, 110+i*110, 98, 98);
-            var well = MalolosUI.Img(face, "IconWell", MalolosUI.Rounded,
-                on?new Color32(120,76,3,255):new Color32(8,43,95,255)).rectTransform;
-            MalolosUI.PlaceC(well, 44, 31, 70, 55);
-            CustomizeUI.Symbol(well, symbols[i], 35, 28, 54, Color.white);
-            Label(face, labels[i], i==2?15:21, 44, 76, 90, 31, true, on?MalolosUI.Ink:Color.white);
-        }
-        var runner = CustomizeUI.Button(parent,"Tab0",tab==0,out var runnerFace,()=>{tab=0;notice=null;Draw();});
-        MalolosUI.PlaceC(runner, 350, 62, 220, 48);
-        CustomizeUI.Symbol(runnerFace,"person",25,19,34,Color.white);
-        Label(runnerFace,"CHANGE RUNNER",21,126,19,165,34,true,tab==0?MalolosUI.Ink:Color.white);
     }
 
     void Oval(Transform parent, string name, float x, float y, float w, float h, Color color)
@@ -328,5 +329,4 @@ public sealed class WardrobeScreen : MenuScreen
         t.textWrappingMode = TextWrappingModes.Normal;
         MalolosUI.PlaceC(t.rectTransform, x, y, w, h);
     }
-
 }

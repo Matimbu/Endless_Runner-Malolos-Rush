@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa8db0db9896504d88ff60372d4091b, type: 3}
+  m_Name: SK_Barong_M
+  m_EditorClassIdentifier: Assembly-CSharp::SkinDefinition
+  skinId: SK_Barong_M
+  displayName: Barong
+  description: Full barong set with black slacks and shoes.
+  price: 0
+  icon: {fileID: 21300000, guid: 3eb9a9182fb1ad548a89e9016a17fcd0, type: 3}
+  previewColor: {r: 0.86, g: 0.79, b: 0.6, a: 1}
+  ownedByDefault: 0
+  gender: 1
+  setId: barong
+  unlockLandmarkId: barasoain_church
+  unlockLandmarkName: Barasoain
+  needsRiderRefit: 0
+  unlockMethod: 1
+  relicTokenCost: 0
+  unlockRequirements: {fileID: 0}
+  visualPrefab: {fileID: 2960861350134270937, guid: e87d6e3aa6df7964ab3441027049a14d, type: 3}
+  motorcycleFit: {fileID: 11400000, guid: 452b02f12742b6f4ab9f5a16000350ee, type: 2}
+  animatorController: {fileID: 0}

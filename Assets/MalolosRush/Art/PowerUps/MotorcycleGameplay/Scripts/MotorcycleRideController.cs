@@ -11,6 +11,31 @@ public class MotorcycleRideController : MonoBehaviour
     public bool IsRiding => bikeRig != null && bikeRig.IsRiding;
     public string LastError => bikeRig != null ? bikeRig.LastError : "Bike rig is missing.";
     Vector3 previousPosition;
+    bool kalesaReady;
+    RideFitProfile kalesaFit;
+    RideFitProfile originalFit;
+    void Awake()
+    {
+        var prefab = Resources.Load<GameObject>("KalesaCore/Kalesa_Ride_v01");
+        if (prefab == null) return;
+        if (bikeRig != null) bikeRig.gameObject.SetActive(false);
+        var instance = Instantiate(prefab, transform, false); instance.name = "Kalesa_Ride_Runtime";
+        bikeRig = instance.GetComponent<BikeRiderRig>();
+        kalesaReady = bikeRig != null; instance.SetActive(false);
+    }
+    RideFitProfile ResolveFit(RideFitProfile source)
+    {
+        if (!kalesaReady || source == null) return source;
+        if (kalesaFit == null || originalFit != source)
+        {
+            if (kalesaFit != null) Destroy(kalesaFit);
+            kalesaFit = Instantiate(source); originalFit = source;
+            kalesaFit.name = "Kalesa_Runtime_" + source.name;
+            kalesaFit.torsoLean = 4; kalesaFit.autoLean = false;
+        }
+        return kalesaFit;
+    }
+    void OnDestroy() { if (kalesaFit != null) Destroy(kalesaFit); }
 
     public bool BeginRide()
     {
@@ -19,7 +44,7 @@ public class MotorcycleRideController : MonoBehaviour
         bikeRig.gameObject.SetActive(true);
         bikeRig.returnMount = skins.visualMount;
         var profile = skins.CurrentDefinition != null ? skins.CurrentDefinition.motorcycleFit : bikeRig.profile;
-        if (!bikeRig.AttachSkin(skins.CurrentBinding, profile))
+        if (!bikeRig.AttachSkin(skins.CurrentBinding, ResolveFit(profile)))
         { Debug.LogWarning(LastError, this); bikeRig.gameObject.SetActive(false); return false; }
         player.SetMotorcycleRiding(true);
         player.SetCharacterAnimator(skins.CurrentBinding.animator);
@@ -29,7 +54,7 @@ public class MotorcycleRideController : MonoBehaviour
 
     public bool TryAttachSkin(RiderSkinBinding skin, RideFitProfile profile)
     {
-        if (bikeRig == null || !bikeRig.AttachSkin(skin, profile)) return false;
+        if (bikeRig == null || !bikeRig.AttachSkin(skin, ResolveFit(profile))) return false;
         bikeRig.returnMount = skins.visualMount;
         return true;
     }

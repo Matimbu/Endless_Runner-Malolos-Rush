@@ -32,6 +32,21 @@ public class SkinDefinition : ScriptableObject
     [Tooltip("Tick for the starting skin so the player always owns at least one.")]
     public bool ownedByDefault;
 
+    public enum Gender { Unspecified, Male, Female }
+    // Zero retains every existing coin-priced definition's behavior.
+    public enum UnlockMethod { LegacyCoins, RelicTokens, CollectionCompletion }
+    [Header("Complete character sets")]
+    public Gender gender;
+    public string setId;
+    public string unlockLandmarkId;
+    public string unlockLandmarkName;
+    public bool needsRiderRefit;
+    public UnlockMethod unlockMethod;
+    [Min(0), Tooltip("0 means not priced yet, never a free token purchase.")]
+    public int relicTokenCost;
+    public SkinUnlockRequirements unlockRequirements;
+    public bool UsesSetRewards => unlockMethod != UnlockMethod.LegacyCoins;
+
     [Header("Character visual and motorcycle fit")]
     [Tooltip("Visual-only prefab with a baked RiderSkinBinding; no player collider or controller.")]
     public GameObject visualPrefab;

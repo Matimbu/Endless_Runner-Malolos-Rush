@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa8db0db9896504d88ff60372d4091b, type: 3}
+  m_Name: SK_Festival_M
+  m_EditorClassIdentifier: Assembly-CSharp::SkinDefinition
+  skinId: SK_Festival_M
+  displayName: Festival
+  description: Blue, green and gold full festival set with leaf shoulders.
+  price: 0
+  icon: {fileID: 21300000, guid: b319e92ec139dd64995c91320a21c10d, type: 3}
+  previewColor: {r: 0.1, g: 0.46, b: 0.4, a: 1}
+  ownedByDefault: 0
+  gender: 1
+  setId: festival
+  unlockLandmarkId: casa_real_shrine
+  unlockLandmarkName: Casa Real
+  needsRiderRefit: 0
+  unlockMethod: 1
+  relicTokenCost: 0
+  unlockRequirements: {fileID: 0}
+  visualPrefab: {fileID: 1409467232963721750, guid: 80a0be874c2f20547bdbe29b489ed8c4, type: 3}
+  motorcycleFit: {fileID: 11400000, guid: 23c80eb403d927d4da194fad489aa872, type: 2}
+  animatorController: {fileID: 0}

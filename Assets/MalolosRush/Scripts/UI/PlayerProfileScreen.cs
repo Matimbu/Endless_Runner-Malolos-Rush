@@ -24,60 +24,73 @@ public sealed class PlayerProfileScreen : MenuScreen
         if (MenuPresentation.Art != null) MenuPresentation.Backdrop(Design, MenuPresentation.Art.meBackdrop);
         var items = MalolosUI.Rect(Content, "ProfileContent");
         float fit = Mathf.Min(1, ContentH / 1040f);
-        MalolosUI.PlaceC(items, 350, 520 * fit, 700, 1040);
+        // Centre the block on tall phones instead of leaving an empty band at the bottom.
+        MalolosUI.PlaceC(items, 350, Mathf.Max(520 * fit, ContentH * .5f), 700, 1040);
         items.localScale = Vector3.one * fit;
+        // DON 25 Oct mockup: big school photo frame, blue coins card, relic grid, icon buttons.
         var identity = MenuPresentation.Paper(items, "Identity", out var face);
-        MalolosUI.PlaceC(identity, 166, 248, 332, 464);
+        MalolosUI.PlaceC(identity, 186, 252, 372, 492);
         identity.localEulerAngles = new Vector3(0, 0, 1.2f);
-        MenuPresentation.Tape(identity, 166, 2);
+        MenuPresentation.Tape(identity, 186, 2);
         string name = ScoreDatabase.CleanName(ScoreDatabase.LastName);
         initialLabel = null;
         var photo = MalolosUI.Img(face, "SchoolPhotoWindow", MalolosUI.Rounded, Color.white);
-        MalolosUI.PlaceC(photo.rectTransform, 166, 158, 300, 280);
+        MalolosUI.PlaceC(photo.rectTransform, 186, 186, 336, 340);
         photo.gameObject.AddComponent<Mask>().showMaskGraphic = false;
         if (MenuPresentation.Art != null && MenuPresentation.Art.schoolPhoto != null)
         {
             var school = MalolosUI.Img(photo.transform, "School", MenuPresentation.Art.schoolPhoto, Color.white);
-            float scale = Mathf.Max(300f / school.sprite.rect.width, 280f / school.sprite.rect.height);
-            MalolosUI.PlaceC(school.rectTransform, 150, 140, school.sprite.rect.width * scale, school.sprite.rect.height * scale);
+            float scale = Mathf.Max(336f / school.sprite.rect.width, 340f / school.sprite.rect.height);
+            MalolosUI.PlaceC(school.rectTransform, 168, 170, school.sprite.rect.width * scale, school.sprite.rect.height * scale);
             school.preserveAspect = false;
         }
         var portrait = MalolosUI.Img(photo.transform, "RunnerPhoto", MenuPresentation.CurrentPhoto, Color.white);
         MalolosUI.Stretch(portrait.rectTransform); portrait.preserveAspect = true;
-        playerNameLabel = Text(face, name.ToUpperInvariant(), 38, 166, 333, 300, 56, true, MalolosUI.Ink);
-        var edit = MalolosUI.Chunky(face, "EditName", MalolosUI.Sky, MalolosUI.SkyDark, out var editFace,
-            5, 3, OpenNameEditor, false);
-        MalolosUI.PlaceC(edit, 166, 412, 270, 84);
-        MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(editFace, "EDIT NAME", 29, TitleFont, Color.white), .2f, .4f));
-        editNameButton = edit.GetComponent<Button>();
+        var tag = MenuPresentation.Paper(face, "SchoolTag", out var tagFace);
+        MalolosUI.PlaceC(tag, 62, 428, 104, 58).localEulerAngles = new Vector3(0, 0, 6);
+        Text(tagFace, "STI\nMalolos", 17, 52, 29, 92, 50, false, MalolosUI.GreyDark);
+        playerNameLabel = Text(face, name.ToUpperInvariant(), 38, 186, 428, 150, 54, true, MalolosUI.Ink);
+        var pencil = MalolosUI.Img(face, "NamePencil", Icon("Icon_Pencil"), Color.white, true);
+        MalolosUI.PlaceC(pencil.rectTransform, 276, 428, 32, 32);
+        MalolosUI.Clickable(pencil, OpenNameEditor);
+        var swap = MalolosUI.Chunky(face, "SwapRunner", MalolosUI.Yellow, MalolosUI.YellowDark, out var swapFace, 6, 4, OpenCustomize, false);
+        MalolosUI.PlaceC(swap, 320, 318, 92, 92);
+        MalolosUI.PlaceC(MalolosUI.Img(swapFace, "Icon", Icon("Icon_Swap"), Color.white).rectTransform, 48, 48, 66, 66);
+        Text(face, "SWAP\nRUNNER", 18, 320, 396, 100, 42, true, MalolosUI.Ink);
 
         var best = MenuPresentation.Paper(items, "BestScore", out var bf);
-        MalolosUI.PlaceC(best, 528, 127, 344, 222);
-        Text(bf, "PERSONAL BEST", 30, 172, 33, 310, 42, true, MalolosUI.Ink);
-        MalolosUI.PlaceC(MalolosUI.Img(bf, "Trophy", Art.trophy, Color.white).rectTransform, 172, 96, 88, 88);
-        Text(bf, MenuProgress.BestScore().ToString("N0"), 58, 172, 178, 310, 72, true, MalolosUI.Ink);
-        var coins = MenuPresentation.Paper(items, "CoinBalance", out var coinFace);
-        MalolosUI.PlaceC(coins, 528, 371, 344, 218);
-        Text(coinFace, "RUNNER COINS", 30, 172, 36, 310, 44, true, MalolosUI.Ink);
-        MalolosUI.PlaceC(MalolosUI.Img(coinFace, "Coin", Art.coin, Color.white).rectTransform, 69, 119, 82, 82);
-        Text(coinFace, SkinShop.GetCoins().ToString("N0"), 54, 226, 119, 200, 80, true, MalolosUI.Ink);
-        Text(coinFace, "AVAILABLE TO SPEND", 21, 172, 183, 310, 32, true, MalolosUI.GreyDark);
+        MalolosUI.PlaceC(best, 548, 112, 304, 210);
+        Text(bf, "PERSONAL BEST", 28, 152, 30, 280, 40, true, MalolosUI.Ink);
+        MalolosUI.PlaceC(MalolosUI.Img(bf, "Trophy", Art.trophy, Color.white).rectTransform, 152, 92, 84, 84);
+        Text(bf, MenuProgress.BestScore().ToString("N0"), 54, 152, 168, 290, 66, true, MalolosUI.Ink);
+        var coins = MalolosUI.Chunky(items, "CoinBalance", MalolosUI.SkyDark, MalolosUI.Ink, out var coinFace, 6, 4, null, false);
+        MalolosUI.PlaceC(coins, 548, 330, 304, 190);
+        coinFace.Find("Gloss").gameObject.SetActive(false);
+        Text(coinFace, "RUNNER COINS", 27, 152, 30, 280, 40, true, Color.white);
+        MalolosUI.PlaceC(MalolosUI.Img(coinFace, "Coin", Art.coin, Color.white).rectTransform, 70, 100, 84, 84);
+        var well = MalolosUI.Img(coinFace, "CoinWell", MalolosUI.Rounded, new Color(.05f, .16f, .36f, 1)).rectTransform;
+        MalolosUI.PlaceC(well, 200, 100, 150, 70);
+        Text(well, SkinShop.GetCoins().ToString("N0"), 48, 75, 35, 140, 64, true, Color.white);
+        Text(coinFace, "AVAILABLE TO SPEND", 18, 152, 160, 280, 28, true, new Color(.8f, .9f, 1f));
+        var edit = MalolosUI.Chunky(items, "EditName", MalolosUI.Yellow, MalolosUI.YellowDark, out var editFace, 6, 4, OpenNameEditor, false);
+        MalolosUI.PlaceC(edit, 548, 474, 304, 76);
+        MalolosUI.PlaceC(MalolosUI.Img(editFace, "Icon", Icon("Icon_Pencil"), Color.white).rectTransform, 42, 38, 50, 50);
+        Text(editFace, "EDIT NAME", 32, 158, 38, 170, 50, true, MalolosUI.Ink);
+        Text(editFace, ">", 34, 270, 38, 30, 50, true, MalolosUI.Ink);
+        editNameButton = edit.GetComponent<Button>();
 
         BuildRelicSheet(items);
-
-        var customize = MalolosUI.Chunky(items, "Customize", MalolosUI.Yellow, MalolosUI.YellowDark, out var cf,
-            9, 5, OpenCustomize, false);
-        MalolosUI.PlaceC(customize, 350, 804, 700, 112);
-        MalolosUI.Fill(MalolosUI.Text(cf, "CUSTOMIZE YOUR RUNNER  >", 43, TitleFont, MalolosUI.Ink));
-        Text(items, EquippedSummary(), 23, 350, 895, 680, 48, false, Color.white);
-        ActionButton(items, "Scores", "HIGH SCORES", 170, OnScores);
-        ActionButton(items, "ChangeSkin", "RUNNER SHOP", 530, OnShop);
+        ActionButton(items, "Scores", "HIGH SCORES", Art.trophy, false, 176, OnScores);
+        ActionButton(items, "ChangeSkin", "RUNNER SHOP", Art.shop, true, 524, OnShop);
     }
+
+    static Sprite Icon(string name) => Resources.Load<Sprite>("HUD_v02/" + name);
 
     void BuildRelicSheet(Transform items)
     {
-        var sheet = MenuPresentation.Paper(items, "RelicProgress", out var face);
-        MalolosUI.PlaceC(sheet, 350, 615, 700, 214);
+        var sheet = MalolosUI.Chunky(items, "RelicProgress", new Color32(20, 52, 112, 255), MalolosUI.Ink, out var face, 6, 4, null, false);
+        MalolosUI.PlaceC(sheet, 350, 722, 700, 334);
+        face.Find("Gloss").gameObject.SetActive(false);
         var list = MenuPresentation.Art != null ? MenuPresentation.Art.relics : null;
         int total = list != null && list.Count > 0 ? list.Count : RelicsTotal;
         int found = 0;
@@ -86,8 +99,12 @@ public sealed class PlayerProfileScreen : MenuScreen
             foreach (var relic in list) if (relic != null && PlayerPrefs.GetInt(RelicManager.RELIC_SAVE_PREFIX + relic.relicId, 0) == 1) found++;
         }
         else found = RelicsFound;
-        Text(face, "HERITAGE RELICS", 30, 240, 33, 420, 42, true, MalolosUI.Ink, TextAlignmentOptions.Left);
-        Text(face, found + " / " + total, 31, 617, 33, 130, 42, true, MalolosUI.Ink);
+        var title = Text(face, "HERITAGE RELICS", 34, 230, 36, 400, 48, true, Color.white, TextAlignmentOptions.Left);
+        MalolosUI.Outlined(title, .18f, .4f);
+        Text(face, found + "/" + total, 32, 580, 36, 100, 40, true, MalolosUI.Yellow);
+        var info = MalolosUI.Img(face, "Info", MalolosUI.Rounded, new Color(1, 1, 1, .15f)).rectTransform;
+        MalolosUI.PlaceC(info, 648, 26, 34, 34);
+        Text(info, "i", 24, 17, 17, 30, 30, true, Color.white);
         if (list != null)
         {
             int count = Mathf.Min(list.Count, 8);
@@ -95,15 +112,19 @@ public sealed class PlayerProfileScreen : MenuScreen
             {
                 var relic = list[i];
                 bool got = relic != null && PlayerPrefs.GetInt(RelicManager.RELIC_SAVE_PREFIX + relic.relicId, 0) == 1;
-                var tile = MalolosUI.Chunky(face, "Relic_" + (relic != null ? relic.relicId : i.ToString()),
-                    got ? MalolosUI.SkyDark : new Color(.78f, .73f, .65f), got ? MalolosUI.Ink : new Color(.62f, .56f, .48f), out var tf, 3, 2, null, false);
-                MalolosUI.PlaceC(tile, 56 + i * 84, 112, 72, 88);
-                var icon = MalolosUI.Img(tf, "Icon", got && relic != null && relic.icon != null ? relic.icon : Art.lockIcon, Color.white);
-                MalolosUI.PlaceC(icon.rectTransform, 36, 44, 60, 68);
+                var tile = MalolosUI.Img(face, "Relic_" + (relic != null ? relic.relicId : i.ToString()), MalolosUI.Rounded,
+                    got ? new Color32(12, 34, 78, 255) : new Color32(30, 44, 70, 255)).rectTransform;
+                MalolosUI.PlaceC(tile, 92 + (i % 4) * 172, 132 + (i / 4) * 108, 160, 98);
+                var icon = MalolosUI.Img(tile, "Icon", got && relic != null && relic.icon != null ? relic.icon : Art.lockIcon,
+                    got ? Color.white : new Color(1, 1, 1, .45f));
+                icon.preserveAspect = true;
+                MalolosUI.PlaceC(icon.rectTransform, 80, 36, 56, 56);
+                Text(tile, got && relic != null ? relic.relicName.ToUpperInvariant() : "???", 15, 80, 80, 148, 30, true,
+                    got ? Color.white : new Color(.7f, .76f, .86f));
             }
         }
-        var progress = MalolosUI.Progress(face, "Found", total > 0 ? (float)found / total : 0, "", MalolosUI.Orange);
-        MalolosUI.PlaceC((RectTransform)progress.transform.parent, 350, 184, 648, 20);
+        var progress = MalolosUI.Progress(face, "Found", total > 0 ? (float)found / total : 0, "", MalolosUI.Yellow);
+        MalolosUI.PlaceC((RectTransform)progress.transform.parent, 350, 310, 648, 18);
     }
 
     string EquippedSummary()
@@ -241,12 +262,15 @@ public sealed class PlayerProfileScreen : MenuScreen
         Text(face, value, 64, 170, 113, 306, 84, true, MalolosUI.Ink);
     }
 
-    void ActionButton(Transform parent, string name, string label, float x, Action action)
+    void ActionButton(Transform parent, string name, string label, Sprite icon, bool gold, float x, Action action)
     {
-        var button = MalolosUI.Chunky(parent, name, MalolosUI.Sky, MalolosUI.SkyDark, out var face, 7, 4,
-            () => { Close(); action?.Invoke(); }, false);
-        MalolosUI.PlaceC(button, x, 979, 340, 86);
-        MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(face, label, 37, TitleFont, Color.white), .22f, .6f));
+        var button = MalolosUI.Chunky(parent, name, gold ? MalolosUI.Yellow : MalolosUI.Sky, gold ? MalolosUI.YellowDark : MalolosUI.SkyDark,
+            out var face, 7, 4, () => { Close(); action?.Invoke(); }, false);
+        MalolosUI.PlaceC(button, x, 968, 334, 92);
+        if (icon != null) MalolosUI.PlaceC(MalolosUI.Img(face, "Icon", icon, Color.white).rectTransform, 46, 46, 60, 60);
+        var t = Text(face, label, 34, 186, 46, 210, 60, true, gold ? MalolosUI.Ink : Color.white);
+        if (!gold) MalolosUI.Outlined(t, .22f, .6f);
+        Text(face, ">", 36, 306, 46, 30, 60, true, gold ? MalolosUI.Ink : Color.white);
     }
 
     static TMP_Text Text(Transform parent, string value, float size, float x, float y, float w, float h,

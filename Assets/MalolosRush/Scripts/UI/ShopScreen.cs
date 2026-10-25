@@ -21,15 +21,15 @@ public class ShopScreen : MenuScreen
     RectTransform page;
 
     protected override string Title => "SHOP";
-    protected override string Subtitle => "Spend the coins you grab on the road";
+    protected override string Subtitle => "Quiz tokens for outfits. Coins for upgrades.";
 
     static readonly Dictionary<PowerUpType, string> Blurb = new()
     {
-        { PowerUpType.CoinMagnet, "Pulls nearby coins to you." },
-        { PowerUpType.CobraEnergyDrink, "Faster run, coins worth more." },
-        { PowerUpType.Motorcycle, "Ride through obstacles." },
-        { PowerUpType.CrowdEvasion, "The guard can't close in." },
-        { PowerUpType.Ambulance, "Clears the road ahead once." },
+        { PowerUpType.CoinMagnet, "Cheesy pull: attracts nearby coins." },
+        { PowerUpType.CobraEnergyDrink, "Run faster and earn bonus score per coin." },
+        { PowerUpType.Motorcycle, "Ride through obstacles with a speed boost." },
+        { PowerUpType.CrowdEvasion, "Blocks one obstacle hit. Lasts until used." },
+        { PowerUpType.Ambulance, "A fiesta procession clears traffic ahead." },
     };
 
     /// <summary>Equipped, or the default runner when nothing has been equipped yet.</summary>
@@ -38,6 +38,7 @@ public class ShopScreen : MenuScreen
 
     protected override void BuildContent()
     {
+        if (Application.isPlaying) SkinShop.ClaimEligibleCollections(Skins);
         tab = StartTab;
         preview = null;
         foreach (var s in Skins) if (s != null && Equipped(s)) preview = s;
@@ -75,16 +76,25 @@ public class ShopScreen : MenuScreen
         name.textWrappingMode = TextWrappingModes.Normal; name.enableAutoSizing = true; name.fontSizeMin = 36; name.fontSizeMax = 58;
         var desc = Body(hf, preview != null ? preview.description : "", 25, new Color(.25f, .3f, .42f));
         MalolosUI.PlaceC(desc.rectTransform, 520f, 165f, 320f, 120f);
+        desc.enableAutoSizing = true; desc.fontSizeMin = 20; desc.fontSizeMax = 25; desc.textWrappingMode = TextWrappingModes.Normal;
         if (preview != null && preview.visualPrefab == null && !preview.ownedByDefault)
         {
             var soon = MalolosUI.Chunky(hf, "Soon", MalolosUI.Orange, MalolosUI.OrangeDark, out var sf, 4f, 4f);
             MalolosUI.PlaceC(soon, 470f, 250f, 220f, 40f);
             MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(sf, "3D MODEL COMING SOON", 24, TitleFont, Color.white), .2f, 0f));
         }
-        ActionButton(hf, 520f, heroH - 60f);
+        if (preview != null && preview.UsesSetRewards)
+        {
+            var requirement = Body(hf, SkinShop.RequirementLabel(preview), 20, MalolosUI.SkyDark);
+            MalolosUI.PlaceC(requirement.rectTransform, 520, 285, 320, 48);
+            requirement.enableAutoSizing = true; requirement.fontSizeMin = 17; requirement.fontSizeMax = 20;
+        }
+        ActionButton(hf, 520f, heroH - 44f);
+        var wallet = MalolosUI.Text(items, $"RELIC TOKENS: {RelicWallet.Balance}", 26, TitleFont, MalolosUI.Yellow);
+        MalolosUI.PlaceC(wallet.rectTransform, 350, heroH + 44, 680, 42);
 
         // grid
-        float cw = 160f, ch = 214f, gap = 20f, y0 = heroH + 60f;
+        float cw = 160f, ch = 250f, gap = 20f, y0 = heroH + 80f;
         for (int i = 0; i < Skins.Count; i++)
         {
             var skin = Skins[i];
@@ -120,15 +130,25 @@ public class ShopScreen : MenuScreen
         if (preview == null) return;
         bool owned = SkinShop.IsOwned(preview), equipped = Equipped(preview);
         string label; Color face, edge; System.Action act = null;
-        if (equipped) { label = "SELECTED"; face = MalolosUI.Green; edge = MalolosUI.GreenDark; }
+        if (preview.UsesSetRewards && !SkinShop.IsVisualReady(preview))
+        { label = "MODEL PENDING"; face = MalolosUI.Grey; edge = MalolosUI.GreyDark; }
+        else if (!owned && preview.UsesSetRewards)
+        {
+            label = SkinShop.ActionLabel(preview); face = MalolosUI.Grey; edge = MalolosUI.GreyDark;
+            if (SkinShop.CanAfford(preview))
+            { face = MalolosUI.Yellow; edge = MalolosUI.YellowDark; act = () => { if (SkinShop.TryPurchase(preview)) SkinShop.TryEquip(preview); Rebuild(); }; }
+        }
+        else if (equipped) { label = "SELECTED"; face = MalolosUI.Green; edge = MalolosUI.GreenDark; }
         else if (owned) { label = "SELECT"; face = MalolosUI.Sky; edge = MalolosUI.SkyDark; act = () => { SkinShop.TryEquip(preview); Rebuild(); }; }
         else if (SkinShop.CanAfford(preview)) { label = $"BUY  {preview.price:N0}"; face = MalolosUI.Yellow; edge = MalolosUI.YellowDark; act = () => { if (SkinShop.TryPurchase(preview)) SkinShop.TryEquip(preview); Rebuild(); }; }
         else { label = $"NEED {preview.price:N0}"; face = MalolosUI.Grey; edge = MalolosUI.GreyDark; act = () => Nudge(parent); }
 
         var b = MalolosUI.Chunky(parent, "Action", face, edge, out var f, 9f, 5f, act ?? (() => { }));
         MalolosUI.PlaceC(b, cx, cy, 300f, 86f);
-        bool coin = !owned;
+        b.GetComponent<Button>().interactable = act != null;
+        bool coin = !owned && !preview.UsesSetRewards;
         var t = MalolosUI.Text(f, label, 46, TitleFont, Color.white);
+        t.enableAutoSizing = true; t.fontSizeMin = 25; t.fontSizeMax = 46;
         MalolosUI.Outlined(t, .26f, .8f);
         MalolosUI.Fill(t, coin ? 56f : 0f, 0f);
         if (coin) MalolosUI.PlaceC(MalolosUI.Img(f, "Coin", Art.coin, Color.white).rectTransform, 44f, 43f, 64f, 64f);
@@ -155,11 +175,21 @@ public class ShopScreen : MenuScreen
         }
         var label = MalolosUI.Chunky(cf, "Label", owned ? MalolosUI.Sky : MalolosUI.Yellow, owned ? MalolosUI.SkyDark : MalolosUI.YellowDark, out var lf, 4f, 3f);
         MalolosUI.PlaceC(label, w / 2f, h - 30f, w - 18f, 42f);
-        string text = owned ? skin.displayName.Split(' ')[0].ToUpper() : skin.price.ToString("N0");
+        bool tokenSet = skin.UsesSetRewards;
+        string text = tokenSet ? skin.displayName.ToUpperInvariant() : owned ? skin.displayName.Split(' ')[0].ToUpper() : skin.price.ToString("N0");
         var t = MalolosUI.Text(lf, text, 28, TitleFont, Color.white);
         MalolosUI.Outlined(t, .22f, 0f);
-        MalolosUI.Fill(t, owned ? 0f : 30f, 0f);
-        if (!owned) MalolosUI.PlaceC(MalolosUI.Img(lf, "Coin", Art.coin, Color.white).rectTransform, 22f, 21f, 40f, 40f);
+        t.enableAutoSizing = true; t.fontSizeMin = 17; t.fontSizeMax = 28;
+        MalolosUI.Fill(t, owned || tokenSet ? 0f : 30f, 0f);
+        if (tokenSet)
+        {
+            string hint = skin.unlockMethod == SkinDefinition.UnlockMethod.CollectionCompletion ? "ALL COLLECTIONS"
+                : skin.unlockLandmarkName + "\nTOKENS";
+            var requirement = MalolosUI.Text(cf, hint, 18, BodyFont, MalolosUI.Ink);
+            MalolosUI.PlaceC(requirement.rectTransform, w / 2, h - 83, w - 12, 44);
+            requirement.enableAutoSizing = true; requirement.fontSizeMin = 14; requirement.fontSizeMax = 18; requirement.textWrappingMode = TextWrappingModes.Normal;
+        }
+        if (!owned && !tokenSet) MalolosUI.PlaceC(MalolosUI.Img(lf, "Coin", Art.coin, Color.white).rectTransform, 22f, 21f, 40f, 40f);
         if (equipped) MalolosUI.PlaceC(MalolosUI.Img(card, "Tick", Art.check, Color.white).rectTransform, w - 18f, 16f, 56f, 56f);
     }
 
@@ -211,7 +241,7 @@ public class ShopScreen : MenuScreen
         }
         else
         {
-            var d = MalolosUI.Text(rf, "INSTANT - NO UPGRADE NEEDED", 26, TitleFont, MalolosUI.GreyDark, TextAlignmentOptions.Left);
+            var d = MalolosUI.Text(rf, type == PowerUpType.CrowdEvasion ? "1 HIT - LASTS UNTIL USED" : "INSTANT - NO UPGRADE NEEDED", 26, TitleFont, MalolosUI.GreyDark, TextAlignmentOptions.Left);
             MalolosUI.PlaceC(d.rectTransform, 300f, 112f, 330f, 34f);
         }
 
@@ -261,3 +291,4 @@ public class ShopScreen : MenuScreen
         if (rt != null) rt.anchoredPosition = start;
     }
 }
+

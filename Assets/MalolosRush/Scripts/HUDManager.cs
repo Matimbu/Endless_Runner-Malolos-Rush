@@ -53,9 +53,9 @@ public class HUDManager : MonoBehaviour
         if (player.IsGameOver) return; // freeze the HUD once game over hits
 
         int distanceScore = Mathf.RoundToInt(player.CurrentDistance);
-        int coinScore = (GameManager.Instance != null ? GameManager.Instance.CoinsThisRun : 0) * pointsPerCoin;
+        int coinScore = GameManager.Instance != null ? GameManager.Instance.CurrentCoinScore : 0;
         int guardBonus = (GameManager.Instance != null ? GameManager.Instance.CurrentGuardBonus : 0);
-        int liveScore = distanceScore + coinScore + guardBonus;
+        int liveScore = distanceScore + coinScore + guardBonus + (GameManager.Instance != null ? GameManager.Instance.CurrentPowerUpBonus : 0);
 
         scoreText.text = liveScore.ToString("N0");
 
@@ -67,6 +67,12 @@ public class HUDManager : MonoBehaviour
 
     private void UpdateGuardProximity()
     {
+        if (!GameManager.IsGuardModeEnabled)
+        {
+            if (guardProximityText != null) guardProximityText.gameObject.SetActive(false);
+            if (guardProximityFillBar != null) guardProximityFillBar.gameObject.SetActive(false);
+            return;
+        }
         if (GuardController.Instance == null) return;
 
         float targetRatio = GuardController.Instance.GetProximityRatio();

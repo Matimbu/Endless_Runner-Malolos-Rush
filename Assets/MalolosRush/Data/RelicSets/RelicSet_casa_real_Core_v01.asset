@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d91ecce15a316c4dbe610f6246efc26, type: 3}
+  m_Name: RelicSet_casa_real_Core_v01
+  m_EditorClassIdentifier: Assembly-CSharp::RelicSetDefinition
+  setId: casa_real_three_piece_v1
+  landmarkName: Casa Real Shrine
+  roadZoneIndex: 4
+  hasCollectionWindow: 1
+  collectionCenter: {x: -830, y: 1.2, z: 600}
+  collectionRadius: 120
+  icon: {fileID: 21300000, guid: d409947ac6f938147ba5126f7e931395, type: 3}
+  relicNames:
+  - Printing Press Letter Block
+  - Republic Newspaper Page
+  - Old Ink Roller
+  facts:
+  - text: Casa Real served as the gobernadorcillo's office during Spanish rule.
+    sourceUrl: https://philhistoricsites.nhcp.gov.ph/registry_database/casa-real-shrine/
+    reviewStatus: 0
+  - text: Republic-era newspapers, including La Independencia, were printed at Casa
+      Real.
+    sourceUrl: https://philhistoricsites.nhcp.gov.ph/registry_database/casa-real-shrine/
+    reviewStatus: 0
+  - text: Casa Real is listed by the NHCP as a National Shrine and museum.
+    sourceUrl: https://philhistoricsites.nhcp.gov.ph/registry_database/casa-real-shrine/
+    reviewStatus: 0
+  quizQuestions:
+  - questionId: casa_real_q0
+    factIndex: 0
+    requiredFactIndices: 00000000
+    prompt: What was Casa Real used for during Spanish rule?
+    choices:
+    - A railway station
+    - The gobernadorcillo's office
+    - A cinema
+    correctChoice: 1
+    reviewStatus: 0
+  - questionId: casa_real_q1
+    factIndex: 1
+    requiredFactIndices: 01000000
+    prompt: Which activity took place at Casa Real?
+    choices:
+    - Printing newspapers
+    - Building aircraft
+    - Making glass bottles
+    correctChoice: 0
+    reviewStatus: 0
+  albumRelicId: casa_real_shrine
+  albumGameRender: {fileID: 0}
+  albumRealPhoto: {fileID: 0}
+  albumHistory: Casa Real was used for local administration during Spanish rule.
+    Its historical marker also records the printing of newspapers associated with
+    the struggle for independence. It is now listed as a National Shrine and NHCP
+    museum.
+  albumFunFact: The building had several civic roles over time; its Spanish-era office
+    use and its printing role belong to different parts of its story.
+  albumHistorySourceUrl: https://philhistoricsites.nhcp.gov.ph/registry_database/casa-real-shrine/
+  albumPhotoSourceUrl: 
+  albumPhotoCredit: Real photo pending a credited source from the team.
+  albumReviewStatus: 0

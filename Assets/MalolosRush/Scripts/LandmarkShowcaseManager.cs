@@ -73,6 +73,7 @@ public class LandmarkShowcaseManager : MonoBehaviour
         IsShowcasing = true;
         aborted = false;
         ShowcaseTimeScale = 1f;
+        if (LearningSettings.PauseShowcase) slowMoTimeScale = 0f;
 
         AudioManager.Play(AudioManager.Sfx.LandmarkShowcase);
 

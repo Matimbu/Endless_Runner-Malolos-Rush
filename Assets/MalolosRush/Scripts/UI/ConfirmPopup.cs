@@ -30,7 +30,7 @@ public class ConfirmPopup : MonoBehaviour
     {
         var design = MalolosUI.DesignRoot((RectTransform)transform, "Popup", out float H);
         var dim = MalolosUI.Img(design, "Dim", null, new Color(.03f, .06f, .15f, .7f), true).rectTransform;
-        dim.anchorMin = Vector2.zero; dim.anchorMax = Vector2.one; dim.offsetMin = new Vector2(-40, -40); dim.offsetMax = new Vector2(40, 40);
+        dim.anchorMin = Vector2.zero; dim.anchorMax = Vector2.one; float bleed = MalolosUI.Bleed(design); dim.offsetMin = new Vector2(-40 - bleed, -40); dim.offsetMax = new Vector2(40 + bleed, 40);
         var tf = MalolosUI.TitleFont;
 
         card = MalolosUI.Card(design, "Card", Color.white, out var cf);

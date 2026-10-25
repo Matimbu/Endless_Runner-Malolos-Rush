@@ -71,6 +71,12 @@ public class LandmarkZoneManager : MonoBehaviour
 
     // Total distance at which the current lap began (negative on the first lap: the player spawns past the lap start).
     private float lapStartDistance;
+    private float lastLapCrossingDistance;
+    private bool debugPartialLap;
+    public int CompletedLaps { get; private set; }
+    public int CurrentLap => CompletedLaps + 1;
+    public event System.Action<int> OnLapCompleted;
+    private void OnDestroy() { if (Instance == this) Instance = null; }
 
     [Header("Debug")]
     [SerializeField] private bool logZoneChanges = false;
@@ -82,6 +88,21 @@ public class LandmarkZoneManager : MonoBehaviour
     public string CurrentZoneName { get; private set; } = "";
     public int CurrentZoneIndex { get; private set; } = 0;
     public int ZoneCount => zones.Count;
+    public float DistanceToNextZone => CurrentZoneIndex + 1 < zones.Count && playerController != null
+        ? zones[CurrentZoneIndex + 1].startDistance - (playerController.CurrentDistance - lapStartDistance) : float.PositiveInfinity;
+    public bool IsInsideStraightZoneSpan(Vector3 position)
+    {
+        if (CurrentZoneIndex + 1 >= zones.Count) return true;
+        var start = zones[CurrentZoneIndex].testStartAnchor;
+        var end = zones[CurrentZoneIndex + 1].testStartAnchor;
+        if (start == null || end == null) return true;
+        Vector3 span = end.position - start.position; span.y = 0;
+        Vector3 forward = start.forward; forward.y = 0; forward.Normalize();
+        // Bent zones keep their existing turn/NoSpawn logic; a short straight may not spill past its end.
+        if (span.sqrMagnitude < 1 || Vector3.Dot(span.normalized, forward) < .98f) return true;
+        float along = Vector3.Dot(position - start.position, forward);
+        return along >= 0 && along <= Vector3.Dot(span, forward) - 8;
+    }
 
     /// <summary>This zone's per-zone settings, or null when it runs on RoadSpawner's defaults.</summary>
     public ZoneProfile GetProfile(int zoneIndex)
@@ -156,6 +177,7 @@ public class LandmarkZoneManager : MonoBehaviour
 
         CurrentZoneIndex = zoneIndex;
         CurrentZoneName = zone.zoneName;
+        debugPartialLap = true;
         lapStartDistance = 0f;   // the credited distance is already measured from the lap start
 
         Debug.Log($"[LandmarkZoneManager] DEBUG START in zone {zoneIndex}: {CurrentZoneName} " +
@@ -211,7 +233,16 @@ public class LandmarkZoneManager : MonoBehaviour
     public void StartNewLap()
     {
         if (zones.Count == 0) return;
-        if (playerController != null) lapStartDistance = playerController.CurrentDistance;
+        float distance = playerController != null ? playerController.CurrentDistance : 0f;
+        // Entering the start trigger at spawn, or lingering in it, is not a completed circuit.
+        bool crossedLoop = CurrentZoneIndex == zones.Count - 1 && distance - lastLapCrossingDistance > 50f;
+        if (crossedLoop)
+        {
+            if (!debugPartialLap) { CompletedLaps++; OnLapCompleted?.Invoke(CompletedLaps); }
+            debugPartialLap = false;
+            lastLapCrossingDistance = distance;
+        }
+        if (playerController != null) lapStartDistance = distance;
         bool changed = CurrentZoneIndex != 0;
         CurrentZoneIndex = 0;
         CurrentZoneName = zones[0].zoneName;

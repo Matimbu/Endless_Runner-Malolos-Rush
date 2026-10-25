@@ -57,9 +57,15 @@ public class GameplaySkin : MonoBehaviour
         Pill(coinText, Art.coin, 40f, top + 136f, 220f, MalolosUI.Yellow);
         PauseButton();
         Zone();
-        PowerUps();
+        bool goalHud = GetComponent<RelicSetHUD>() != null;
+        if (!goalHud) { PowerUps(); Toast(); }
+        else
+        {
+            if (zoneText != null) zoneText.enabled = false;
+            if (powerUpsText != null) powerUpsText.enabled = false;
+            if (relicToastText != null) relicToastText.enabled = false;
+        }
         GuardBar();
-        Toast();
         Showcase();
         if (pausePanel != null) pausePanel.AddComponent<PauseCard>().Init(gameManager);
         if (gameOverPanel != null) gameOverPanel.AddComponent<GameOverCard>().Init(this);
@@ -145,6 +151,12 @@ public class GameplaySkin : MonoBehaviour
 
     void GuardBar()
     {
+        if (!GameManager.IsGuardModeEnabled)
+        {
+            if (guardGroup != null) guardGroup.gameObject.SetActive(false);
+            if (guardAvatar != null) guardAvatar.gameObject.SetActive(false);
+            return;
+        }
         if (guardGroup == null) return;
         guardGroup.SetParent(design, false);
         float cy = H - bottom - 70f;
@@ -201,30 +213,31 @@ public class GameplaySkin : MonoBehaviour
     {
         if (showcasePanel == null) return;
         showcasePanel.SetParent(design, false);
-        float h = 270f;
-        MalolosUI.PlaceC(showcasePanel, 380f, H - bottom - 330f, 700f, h);
+        // DON 25 Oct: smaller and see-through, high on screen so the road stays clear.
+        float h = 190f;
+        MalolosUI.PlaceC(showcasePanel, 380f, top + 330f, 680f, h);
         showcasePanel.localScale = Vector3.one;
-        var card = MalolosUI.Card(showcasePanel, "Card", Color.white, out var cf);
+        var card = MalolosUI.Card(showcasePanel, "Card", new Color(1f, 1f, 1f, .88f), out var cf);
         MalolosUI.Stretch(card); card.SetAsFirstSibling();
         var tag = MalolosUI.Chunky(showcasePanel, "Tag", MalolosUI.Orange, MalolosUI.OrangeDark, out var tf, 4f, 4f);
-        MalolosUI.PlaceC(tag, 150f, 0f, 260f, 46f).localEulerAngles = new Vector3(0f, 0f, 3f);
+        MalolosUI.PlaceC(tag, 130f, 0f, 220f, 38f).localEulerAngles = new Vector3(0f, 0f, 3f);
         tag.SetSiblingIndex(1);
-        MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(tf, "A MOMENT IN HISTORY", 26, TitleFont, Color.white), .2f, 0f));
+        MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(tf, "A MOMENT IN HISTORY", 21, TitleFont, Color.white), .2f, 0f));
         if (showcaseName != null)
         {
             var rt = showcaseName.rectTransform;
-            MalolosUI.PlaceC(rt, 350f, 70f, 640f, 64f);
+            MalolosUI.PlaceC(rt, 340f, 52f, 630f, 48f);
             if (TitleFont != null) showcaseName.font = TitleFont;
-            showcaseName.fontSize = 56; showcaseName.color = MalolosUI.Ink; showcaseName.enableAutoSizing = true;
-            showcaseName.fontSizeMin = 34; showcaseName.fontSizeMax = 56; showcaseName.alignment = TextAlignmentOptions.Left;
+            showcaseName.fontSize = 40; showcaseName.color = MalolosUI.Ink; showcaseName.enableAutoSizing = true;
+            showcaseName.fontSizeMin = 28; showcaseName.fontSizeMax = 40; showcaseName.alignment = TextAlignmentOptions.Left;
         }
         if (showcaseHistory != null)
         {
             var rt = showcaseHistory.rectTransform;
-            MalolosUI.PlaceC(rt, 350f, 175f, 640f, 140f);
+            MalolosUI.PlaceC(rt, 340f, 128f, 630f, 100f);
             if (MalolosUI.BodyFont != null) showcaseHistory.font = MalolosUI.BodyFont;
-            showcaseHistory.fontSize = 26; showcaseHistory.color = new Color(.2f, .25f, .38f);
-            showcaseHistory.enableAutoSizing = true; showcaseHistory.fontSizeMin = 18; showcaseHistory.fontSizeMax = 26;
+            showcaseHistory.fontSize = 22; showcaseHistory.color = new Color(.2f, .25f, .38f);
+            showcaseHistory.enableAutoSizing = true; showcaseHistory.fontSizeMin = 16; showcaseHistory.fontSizeMax = 22;
             showcaseHistory.alignment = TextAlignmentOptions.TopLeft;
         }
     }
@@ -256,6 +269,7 @@ public class GameplaySkin : MonoBehaviour
         return b.GetComponent<Button>();
     }
 
+    internal GameManager Manager => gameManager;
     internal TMP_Text FinalScore => finalScoreText;
     internal TMP_Text Best => bestText;
     internal TMP_Text FinalCoins => finalCoinsText;
@@ -325,17 +339,32 @@ public class PauseCard : MonoBehaviour
 /// Reuses the GameManager's own texts and buttons so their values and actions stay as they are.</summary>
 public class GameOverCard : MonoBehaviour
 {
-    GameplaySkin skin;
-    bool built;
+    GameManager manager;
+    TMP_Text scoreText, coinsText, bestText, distanceText, summaryName, summaryStatus;
+    Button retryButton, menuButton;
+    bool initialized, built;
     RectTransform card;
-    float shown;
+    float shown, fitScale = 1;
+    RelicSetDefinition previewSet;
+    int previewPieces;
+    bool previewPassed;
 
-    public void Init(GameplaySkin s) { skin = s; }
+    public string RelicSummaryText => summaryName != null ? summaryName.text + "\n" + summaryStatus.text : "";
+
+    public void Init(GameplaySkin skin)
+    {
+        manager = skin.Manager;
+        scoreText = skin.FinalScore; coinsText = skin.FinalCoins; bestText = skin.Best;
+        retryButton = skin.Retry; menuButton = skin.Menu;
+        initialized = true;
+        if (isActiveAndEnabled) OnEnable();
+    }
 
     void OnEnable()
     {
-        if (MalolosUI.Art == null || skin == null) return;
+        if (MalolosUI.Art == null || !initialized) return;
         if (!built) Build();
+        RefreshSummary();
         shown = 0f;
     }
 
@@ -343,22 +372,99 @@ public class GameOverCard : MonoBehaviour
     {
         built = true;
         var root = GameplaySkin.PanelDesign(gameObject, out float H);
-        float w = 640f, h = 760f;
+        const float w = 650, h = 1120;
         card = MalolosUI.Card(root, "GameOver", Color.white, out var cf);
-        MalolosUI.PlaceC(card, 380f, H / 2f, w, h);
-        GameplaySkin.Header(card, "HULI KA!", MalolosUI.Red, MalolosUI.RedDark, w);
-        var sub = MalolosUI.Text(cf, "The guard caught you!", 28, MalolosUI.BodyFont, new Color(.3f, .35f, .48f));
-        MalolosUI.PlaceC(sub.rectTransform, w / 2f, 104f, 560f, 40f);
-        var label = MalolosUI.Text(cf, "SCORE", 34, MalolosUI.TitleFont, MalolosUI.SkyDark);
-        MalolosUI.PlaceC(label.rectTransform, w / 2f, 150f, 300f, 40f);
+        MalolosUI.PlaceC(card, 380, H / 2, w, h);
+        float safeHeight = Screen.height > 0 ? Screen.safeArea.height / Screen.height * H : H;
+        fitScale = Mathf.Clamp((safeHeight - 120) / (h + 60), .25f, 1);
+        GameplaySkin.Header(card, GameManager.IsGuardModeEnabled ? "HULI KA!" : "RUN OVER!", MalolosUI.Red, MalolosUI.RedDark, w);
+        Text(cf, GameManager.IsGuardModeEnabled ? "The guard caught you!" : "Another run, another discovery.", 325, 104, 570, 40, 28, MalolosUI.BodyFont, MalolosUI.Slate);
+        Text(cf, "SCORE", 325, 150, 300, 40, 34, MalolosUI.TitleFont, MalolosUI.SkyDark);
+        Reuse(scoreText, cf, 325, 214, 560, 110, 100, MalolosUI.YellowLight, MalolosUI.Orange, true);
+        distanceText = Text(cf, "", 325, 285, 560, 38, 28, MalolosUI.BodyFont, MalolosUI.Slate);
+        Row(cf, coinsText, MalolosUI.Art.coin, 355, w);
+        Row(cf, bestText, MalolosUI.Art.trophy, 450, w);
 
-        Reuse(skin.FinalScore, cf, w / 2f, 214f, 560f, 110f, 100, MalolosUI.YellowLight, MalolosUI.Orange, true);
-        Row(cf, skin.FinalCoins, MalolosUI.Art.coin, 325f, w);
-        Row(cf, skin.Best, MalolosUI.Art.trophy, 420f, w);
-
-        Restyle(skin.Retry, "RUN AGAIN", cf, w / 2f, 555f, 520f, MalolosUI.Green, MalolosUI.GreenDark);
-        Restyle(skin.Menu, "MENU", cf, w / 2f, 668f, 520f, MalolosUI.Sky, MalolosUI.SkyDark);
+        var summary = MalolosUI.Card(cf, "RunRelicSummary", MalolosUI.Cream, out var sf);
+        MalolosUI.PlaceC(summary, 325, 620, 566, 188);
+        Text(sf, "THIS RUN'S RELICS", 283, 31, 530, 40, 32, MalolosUI.TitleFont, MalolosUI.SkyDark);
+        summaryName = Text(sf, "", 283, 87, 530, 48, 34, MalolosUI.TitleFont, MalolosUI.Ink);
+        summaryStatus = Text(sf, "", 283, 145, 530, 38, 28, MalolosUI.TitleFont, MalolosUI.GreyDark);
+        Restyle(retryButton, "RUN AGAIN", cf, 325, 795, 520, MalolosUI.Green, MalolosUI.GreenDark);
+        var album = GameplaySkin.BigButton(cf, "ALBUM", 325, 909, 520, MalolosUI.Yellow, MalolosUI.YellowDark, OpenAlbum);
+        album.name = "Album";
+        Restyle(menuButton, "MENU", cf, 325, 1021, 520, MalolosUI.Sky, MalolosUI.SkyDark);
     }
+
+    void RefreshSummary()
+    {
+        var run = manager != null ? manager.RunRelics : null;
+        var set = run != null ? run.Definition : previewSet;
+        int pieces = run != null ? run.CollectedCount : previewPieces;
+        bool passed = run != null ? run.QuizPassed : previewPassed;
+        distanceText.text = manager != null ? "Distance: " + manager.LastDistanceScore.ToString("N0") + " m  |  Laps: " + manager.LastLaps : "Distance: 500 m  |  Laps: 0";
+        summaryName.text = set != null && pieces > 0 ? set.landmarkName + "  " + pieces + "/3" : "No relics this run";
+        summaryStatus.text = passed ? "QUIZ PASSED" : pieces == 3 ? "QUIZ NOT PASSED - RESETS"
+            : pieces > 0 ? "INCOMPLETE - RESETS" : "FIND A SET NEXT RUN";
+        summaryStatus.color = passed ? MalolosUI.GreenDark : pieces == 3 ? MalolosUI.RedDark : MalolosUI.GreyDark;
+        if (manager != null && manager.RunSets.Count > 1)
+        {
+            int found = 0, complete = 0, quizzes = 0;
+            foreach (var entry in manager.RunSets)
+            {
+                found += entry.CollectedCount; if (entry.IsComplete) complete++; if (entry.QuizPassed) quizzes++;
+            }
+            summaryName.text = found + " PIECES | " + complete + " COMPLETE SETS";
+            summaryStatus.text = quizzes + " QUIZZES PASSED | +" + manager.LastQuizBonus + " POINTS";
+        }
+    }
+
+    void OpenAlbum()
+    {
+        if (manager != null) { manager.OnAlbumButtonPressed(); return; }
+#if UNITY_EDITOR
+        // Temporary preview Canvas only; opening the Album is read-only.
+        AlbumRouteScreen.Open(GetComponentInParent<Canvas>(), null);
+#endif
+    }
+
+    static TMP_Text Text(Transform parent, string value, float x, float y, float w, float h,
+        float size, TMP_FontAsset font, Color color)
+    {
+        var t = MalolosUI.Text(parent, value, size, font, color);
+        MalolosUI.PlaceC(t.rectTransform, x, y, w, h);
+        t.enableAutoSizing = true; t.fontSizeMin = size - 3; t.fontSizeMax = size;
+        return t;
+    }
+
+#if UNITY_EDITOR
+    public static GameOverCard Preview(Canvas canvas, RelicSetDefinition set, int pieces, bool passed)
+    {
+        var panel = new GameObject("GameOverPreview", typeof(RectTransform), typeof(Image));
+        panel.transform.SetParent(canvas.rootCanvas.transform, false);
+        MalolosUI.Stretch((RectTransform)panel.transform);
+        var ui = panel.AddComponent<GameOverCard>();
+        ui.previewSet = set; ui.previewPieces = pieces; ui.previewPassed = passed;
+        ui.scoreText = MalolosUI.Text(panel.transform, passed ? "1,000" : "500", 100, MalolosUI.TitleFont, Color.white);
+        ui.coinsText = MalolosUI.Text(panel.transform, "Coins: 12", 40, MalolosUI.TitleFont, Color.white);
+        ui.bestText = MalolosUI.Text(panel.transform, "Best: 27825", 40, MalolosUI.TitleFont, Color.white);
+        ui.retryButton = PreviewButton(panel.transform, "Retry");
+        ui.menuButton = PreviewButton(panel.transform, "Menu");
+        ui.initialized = true;
+        ui.OnEnable();
+        ui.shown = .3f; ui.card.localScale = Vector3.one * ui.fitScale;
+        return ui;
+    }
+
+    static Button PreviewButton(Transform parent, string name)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+        go.transform.SetParent(parent, false);
+        return go.GetComponent<Button>();
+    }
+#endif
+
+    // Existing Reuse, Row and Restyle helpers are retained below.
 
     static void Reuse(TMP_Text t, RectTransform parent, float cx, float cy, float w, float h, float size, Color top, Color bottom, bool big)
     {
@@ -369,7 +475,7 @@ public class GameOverCard : MonoBehaviour
         MalolosUI.PlaceC(rt, cx, cy, w, h);
         rt.localScale = Vector3.one;
         if (MalolosUI.TitleFont != null) t.font = MalolosUI.TitleFont;
-        t.fontSize = size; t.enableAutoSizing = false; t.alignment = TextAlignmentOptions.Center;
+        t.fontSize = size; t.enableAutoSizing = true; t.fontSizeMin = size * .75f; t.fontSizeMax = size; t.alignment = TextAlignmentOptions.Center;
         t.textWrappingMode = TextWrappingModes.NoWrap;
         MalolosUI.Outlined(MalolosUI.Gradient(t, top, bottom), .3f, big ? 1.2f : .8f);
     }
@@ -413,6 +519,7 @@ public class GameOverCard : MonoBehaviour
         float k = Mathf.Clamp01(shown / .3f);
         const float c1 = 1.70158f, c3 = c1 + 1f;
         float x = k - 1f;
-        card.localScale = Vector3.one * (k >= 1f ? 1f : 1f + c3 * x * x * x + c1 * x * x);
+        card.localScale = Vector3.one * fitScale * (k >= 1f ? 1f : 1f + c3 * x * x * x + c1 * x * x);
     }
 }
+

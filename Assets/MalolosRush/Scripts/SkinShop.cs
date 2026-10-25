@@ -30,7 +30,61 @@ public static class SkinShop
         return PlayerPrefs.GetInt(OWNED_PREFIX + skin.skinId, 0) == 1;
     }
 
-    public static bool CanAfford(SkinDefinition skin) => skin != null && GetCoins() >= skin.price;
+    public static bool IsVisualReady(SkinDefinition skin)
+    {
+        if (skin == null) return false;
+        if (!skin.UsesSetRewards) return true; // Existing female/default/legacy behavior stays intact.
+        if (skin.visualPrefab == null || skin.needsRiderRefit || skin.motorcycleFit == null) return false;
+        var binding = skin.visualPrefab.GetComponent<MalolosRush.Riding.SkinSwap.RiderSkinBinding>();
+        var animator = skin.visualPrefab.GetComponentInChildren<Animator>(true);
+        return binding != null && binding.IsBaked && binding.Validate(out _)
+            && animator != null && animator.avatar != null && animator.avatar.isValid && animator.avatar.isHuman;
+    }
+
+    public static bool CanEquip(SkinDefinition skin) => IsOwned(skin) && IsVisualReady(skin);
+    public static bool CanAfford(SkinDefinition skin)
+    {
+        if (skin == null) return false;
+        if (skin.unlockMethod == SkinDefinition.UnlockMethod.CollectionCompletion) return false;
+        if (skin.unlockMethod == SkinDefinition.UnlockMethod.RelicTokens)
+            return skin.relicTokenCost > 0 && IsVisualReady(skin) && RelicWallet.Balance >= skin.relicTokenCost;
+        return GetCoins() >= skin.price;
+    }
+
+    public static bool TryClaimCollection(SkinDefinition skin)
+    {
+        if (skin == null || string.IsNullOrWhiteSpace(skin.skinId) || IsOwned(skin)
+            || skin.unlockMethod != SkinDefinition.UnlockMethod.CollectionCompletion
+            || skin.unlockRequirements == null || !skin.unlockRequirements.IsComplete) return false;
+        PlayerPrefs.SetInt(OWNED_PREFIX + skin.skinId, 1);
+        PlayerPrefs.Save();
+        return true;
+    }
+
+    public static void ClaimEligibleCollections(System.Collections.Generic.IEnumerable<SkinDefinition> skins)
+    {
+        if (skins != null) foreach (var skin in skins) TryClaimCollection(skin);
+    }
+
+    public static string RequirementLabel(SkinDefinition skin)
+    {
+        if (skin == null) return "UNAVAILABLE";
+        if (skin.unlockMethod == SkinDefinition.UnlockMethod.CollectionCompletion)
+            return "Complete all 7 landmark entries";
+        if (skin.unlockMethod == SkinDefinition.UnlockMethod.RelicTokens)
+            return skin.relicTokenCost > 0 ? $"{skin.relicTokenCost} RELIC TOKENS" : "RELIC TOKENS - COMING SOON";
+        return $"{skin.price:N0} COINS";
+    }
+
+    public static string ActionLabel(SkinDefinition skin)
+    {
+        if (IsEquipped(skin)) return "EQUIPPED";
+        if (skin != null && skin.UsesSetRewards && !IsVisualReady(skin)) return "MODEL PENDING";
+        if (IsOwned(skin)) return "EQUIP";
+        if (skin != null && skin.unlockMethod == SkinDefinition.UnlockMethod.CollectionCompletion) return "COMPLETE COLLECTIONS";
+        if (skin != null && skin.unlockMethod == SkinDefinition.UnlockMethod.RelicTokens && skin.relicTokenCost <= 0) return "COMING SOON";
+        return RequirementLabel(skin);
+    }
 
     /// <summary>
     /// Buys the skin if it isn't already owned and the player can afford it, deducting the price.
@@ -38,7 +92,14 @@ public static class SkinShop
     /// </summary>
     public static bool TryPurchase(SkinDefinition skin)
     {
-        if (skin == null || IsOwned(skin)) return false;
+        if (skin == null || string.IsNullOrWhiteSpace(skin.skinId) || IsOwned(skin) || !CanAfford(skin)) return false;
+        if (skin.unlockMethod == SkinDefinition.UnlockMethod.RelicTokens)
+        {
+            if (!RelicWallet.TrySpend(skin.relicTokenCost)) return false;
+            PlayerPrefs.SetInt(OWNED_PREFIX + skin.skinId, 1);
+            PlayerPrefs.Save();
+            return true;
+        }
 
         int coins = GetCoins();
         if (coins < skin.price) return false;
@@ -59,7 +120,7 @@ public static class SkinShop
     /// <summary>Equips an owned skin. Ignores skins the player hasn't bought.</summary>
     public static bool TryEquip(SkinDefinition skin)
     {
-        if (skin == null || !IsOwned(skin)) return false;
+        if (skin == null || string.IsNullOrWhiteSpace(skin.skinId) || !CanEquip(skin)) return false;
 
         PlayerPrefs.SetString(EQUIPPED_KEY, skin.skinId);
         PlayerPrefs.Save();

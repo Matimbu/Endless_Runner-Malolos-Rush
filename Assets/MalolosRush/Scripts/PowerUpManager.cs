@@ -1,261 +1,183 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 
-/// <summary>
-/// Central handler for all 5 power-ups. Supports multiple power-ups active
-/// simultaneously with independent timers (per capstone design).
-///
-/// Setup: Attach to an empty "PowerUpManager" GameObject in your GamePlay scene.
-/// Assign Player, PlayerController, and GuardController references.
-/// </summary>
+/// <summary>Existing five stable power-up slots. Timed effects and an independent one-hit shield share one authority.</summary>
 public class PowerUpManager : MonoBehaviour
 {
     public static PowerUpManager Instance { get; private set; }
-
     [Header("References")]
     [SerializeField] private PlayerController playerController;
     [SerializeField] private GuardController guardController;
-
-    [Header("Cobra Energy Drink")]
+    [Header("Inipit Rush")]
     [SerializeField] private float cobraSpeedMultiplier = 1.4f;
     [SerializeField] private float cobraDuration = 6f;
-    [Tooltip("Extra points per coin while active (added on top of normal coin value)")]
     [SerializeField] private int cobraBonusScorePerCoin = 5;
-
-    [Header("Motorcycle")]
+    [Header("Kalesa / existing ride slot")]
     [SerializeField] private float motorcycleSpeedMultiplier = 1.6f;
-    [SerializeField] private float motorcycleDuration = 5f;
+    [HideInInspector, SerializeField] private float motorcycleDuration = 5f;
+    public const float KalesaBaseDuration = 10f; // Shop reads this so its ride time matches gameplay.
+    [SerializeField] private float kalesaDuration = KalesaBaseDuration;
     [SerializeField] private MotorcycleRideController motorcycleRideController;
-
-    [Header("Crowd Evasion")]
-    [SerializeField] private float crowdEvasionDuration = 4f;
-
-    [Header("Ambulance")]
+    [Header("Salakot Shield")]
+    [HideInInspector, SerializeField] private float crowdEvasionDuration = 4f;
+    [Header("Fiesta Marching Band")]
     [SerializeField] private float ambulanceClearRadiusAhead = 25f;
     [SerializeField] private LayerMask obstacleLayer;
-    [Tooltip("How far the Guard gets pushed back (blocked view -> delayed) when the Ambulance passes")]
     [SerializeField] private float ambulanceGuardSetback = 20f;
-    [Tooltip("Ambulance's effect is instant - this just controls how long it stays listed on the HUD")]
-    [SerializeField] private float ambulanceHudDisplayDuration = 0.1f;
-
-    [Header("Coin Magnet")]
+    [SerializeField] private float ambulanceHudDisplayDuration = .1f;
+    [Header("Ensaymada Magnet")]
     [SerializeField] private float coinMagnetDuration = 6f;
-    [Tooltip("Latch-on radius for a coin still ahead of (or level with) the player - the normal case.")]
     [SerializeField] private float coinMagnetRadius = 8f;
-    [Tooltip("Latch-on radius specifically for a coin already BEHIND the player (e.g. off to one side and " +
-             "slightly passed). Wider than the front radius so coins the player just ran by still get caught, " +
-             "without making the magnet reach unnaturally far out in front.")]
     [SerializeField] private float coinMagnetBehindRadius = 18f;
     [SerializeField] private float coinMagnetPullSpeed = 12f;
-
-    [Header("Optional HUD Display")]
     [SerializeField] private TMP_Text activePowerUpsText;
 
-    // Tracks remaining duration per active power-up type
-    private Dictionary<PowerUpType, float> activeTimers = new Dictionary<PowerUpType, float>();
-
+    readonly Dictionary<PowerUpType,float> activeTimers = new();
+    readonly Dictionary<PowerUpType,float> fullDurations = new();
+    readonly List<PowerUpType> expired = new(5);
+    readonly List<PowerUpType> ticking = new(5);
+    bool shieldCharged;
+    float shieldContactGraceUntil = -1;
+    int shieldContactId;
+    public event Action<PowerUpType> PowerUpCollected;
+    public bool HasShield => shieldCharged;
     public bool IsMotorcycleActive => activeTimers.ContainsKey(PowerUpType.Motorcycle);
-    public float GetRemainingDuration(PowerUpType type) => activeTimers.TryGetValue(type, out float seconds) ? seconds : 0f;
-
-    public bool IsCoinMagnetActive => activeTimers.ContainsKey(PowerUpType.CoinMagnet);
+    public bool IsCoinMagnetActive => activeTimers.ContainsKey(PowerUpType.CoinMagnet) || IsMotorcycleActive;
+    public bool IsCobraActive => activeTimers.ContainsKey(PowerUpType.CobraEnergyDrink);
     public float CoinMagnetRadius => coinMagnetRadius;
     public float CoinMagnetBehindRadius => coinMagnetBehindRadius;
     public float CoinMagnetPullSpeed => coinMagnetPullSpeed;
-    public bool IsCobraActive => activeTimers.ContainsKey(PowerUpType.CobraEnergyDrink);
     public int CobraBonusScorePerCoin => cobraBonusScorePerCoin;
+    public static bool IsTimed(PowerUpType type) => type != PowerUpType.CrowdEvasion && type != PowerUpType.Ambulance;
+    public bool IsActive(PowerUpType type) => type == PowerUpType.CrowdEvasion ? shieldCharged : activeTimers.ContainsKey(type);
+    public float GetRemainingDuration(PowerUpType type) => activeTimers.TryGetValue(type,out float time) ? time : 0;
+    public float GetFullDuration(PowerUpType type) => fullDurations.TryGetValue(type,out float time) ? time : 0;
+    public float GetDurationFor(PowerUpType type) => GetBaseDurationFor(type) * PowerUpUpgrades.GetDurationMultiplier(type);
 
-    private void Awake()
+    void Awake()
     {
         Instance = this;
         if (motorcycleRideController == null && playerController != null)
             motorcycleRideController = playerController.GetComponent<MotorcycleRideController>();
     }
-
-    private void OnDisable() => ClearActivePowerUps();
-    private void OnDestroy() { if (Instance == this) Instance = null; }
-
+    void OnDisable() => ClearActivePowerUps();
+    void OnDestroy() { if (Instance == this) Instance = null; }
     public void ClearActivePowerUps()
     {
-        var types = new List<PowerUpType>(activeTimers.Keys);
-        activeTimers.Clear();
-        foreach (var type in types) DeactivateEffect(type);
+        bool hadRide = IsMotorcycleActive;
+        activeTimers.Clear(); fullDurations.Clear(); shieldCharged = false; shieldContactGraceUntil = -1;
+        if (hadRide && motorcycleRideController != null) motorcycleRideController.EndRide();
+        if (playerController != null) { playerController.SetInvincible(false); playerController.SetSpeedMultiplier(1); }
         UpdateHudDisplay();
     }
-
-    private void Update()
+    void Update()
     {
-        if (playerController != null && playerController.IsGameOver)
-        {
-            if (activeTimers.Count > 0) ClearActivePowerUps();
-            return;
-        }
-        if (activeTimers.Count == 0) return;
-
-        List<PowerUpType> toRemove = null;
-
-        // Copy keys since we might modify the dictionary while iterating
-        List<PowerUpType> keys = new List<PowerUpType>(activeTimers.Keys);
-        foreach (PowerUpType type in keys)
+        if (playerController != null && playerController.IsGameOver) { ClearActivePowerUps(); return; }
+        expired.Clear(); ticking.Clear();
+        foreach (var pair in activeTimers) ticking.Add(pair.Key);
+        foreach (var type in ticking)
         {
             activeTimers[type] -= Time.deltaTime;
-
-            if (activeTimers[type] <= 0f)
-            {
-                if (toRemove == null) toRemove = new List<PowerUpType>();
-                toRemove.Add(type);
-            }
+            if (activeTimers[type] <= 0) expired.Add(type);
         }
-
-        if (toRemove != null)
+        foreach (var type in expired)
         {
-            foreach (PowerUpType type in toRemove)
+            activeTimers.Remove(type); fullDurations.Remove(type);
+            if (type == PowerUpType.Motorcycle)
             {
-                activeTimers.Remove(type);
-                DeactivateEffect(type);
+                if (playerController != null) playerController.SetInvincible(false);
+                if (motorcycleRideController != null) motorcycleRideController.EndRide();
             }
         }
-
+        if (expired.Count > 0) RecalculateSpeedMultiplier();
         UpdateHudDisplay();
     }
-
-    /// <summary>
-    /// Called by PowerUpPickup when the player collects a power-up item.
-    /// </summary>
     public void ActivatePowerUp(PowerUpType type)
     {
         if (playerController != null && playerController.IsGameOver) return;
-        float duration = GetDurationFor(type);
-        activeTimers[type] = duration; // resets timer if already active (re-collecting refreshes it)
-
-        AudioManager.Play(AudioManager.Sfx.PowerUp);
-
-        ApplyEffect(type);
-        UpdateHudDisplay();
-    }
-
-    private float GetDurationFor(PowerUpType type)
-    {
-        float baseDuration = GetBaseDurationFor(type);
-
-        // Shop upgrades extend duration, applied here so the upgraded value can never disagree with
-        // the one actually used. At level 1 the multiplier is exactly 1, so an un-upgraded game runs
-        // identically to before upgrades existed.
-        return baseDuration * PowerUpUpgrades.GetDurationMultiplier(type);
-    }
-
-    /// <summary>Duration before any shop upgrade - the value tuned in the Inspector.</summary>
-    public float GetBaseDurationFor(PowerUpType type)
-    {
-        switch (type)
+        if (type == PowerUpType.CrowdEvasion) shieldCharged = true;
+        else
         {
-            case PowerUpType.CobraEnergyDrink: return cobraDuration;
-            case PowerUpType.Motorcycle: return motorcycleDuration;
-            case PowerUpType.CrowdEvasion: return crowdEvasionDuration;
-            case PowerUpType.CoinMagnet: return coinMagnetDuration;
-            case PowerUpType.Ambulance: return ambulanceHudDisplayDuration; // instant effect, not timed
-            default: return 5f;
+            float duration = GetDurationFor(type);
+            activeTimers[type] = duration; fullDurations[type] = duration;
         }
-    }
-
-    private void ApplyEffect(PowerUpType type)
-    {
         switch (type)
         {
-            case PowerUpType.CobraEnergyDrink:
-                RecalculateSpeedMultiplier();
-                break;
-
+            case PowerUpType.CobraEnergyDrink: RecalculateSpeedMultiplier(); break;
             case PowerUpType.Motorcycle:
                 RecalculateSpeedMultiplier();
                 if (playerController != null) playerController.SetInvincible(true);
                 if (motorcycleRideController != null) motorcycleRideController.BeginRide();
                 break;
-
-            case PowerUpType.CrowdEvasion:
-                if (guardController != null) guardController.SetBlinded(true);
-                break;
-
             case PowerUpType.Ambulance:
                 ClearObstaclesAhead();
-                if (guardController != null) guardController.ApplySetback(ambulanceGuardSetback);
-                break;
-
-            case PowerUpType.CoinMagnet:
-                // Handled passively via IsCoinMagnetActive, checked by CoinCollectible/spawner each frame
+                if (GameManager.IsGuardModeEnabled && guardController != null) guardController.ApplySetback(ambulanceGuardSetback);
                 break;
         }
+        AudioManager.Play(AudioManager.Sfx.PowerUp);
+        PowerUpCollected?.Invoke(type);
+        UpdateHudDisplay();
     }
-
-    private void DeactivateEffect(PowerUpType type)
+    /// <summary>Contact grace prevents a multi-collider impact from consuming the charge and killing in the same instant.</summary>
+    public bool TryAbsorbObstacle(Collider obstacle = null)
     {
-        switch (type)
+        int contactId = 0;
+        if (obstacle != null)
         {
-            case PowerUpType.CobraEnergyDrink:
-                RecalculateSpeedMultiplier();
-                break;
-
-            case PowerUpType.Motorcycle:
-                RecalculateSpeedMultiplier();
-                if (playerController != null) playerController.SetInvincible(false);
-                if (motorcycleRideController != null) motorcycleRideController.EndRide();
-                break;
-
-            case PowerUpType.CrowdEvasion:
-                if (guardController != null) guardController.SetBlinded(false);
-                break;
-
-            // Ambulance and CoinMagnet need no cleanup - Ambulance was instant,
-            // CoinMagnet just stops being checked once its timer entry is removed.
+            var pooled = obstacle.GetComponentInParent<PooledObject>();
+            var vehicle = obstacle.GetComponentInParent<VehicleMover>();
+            var authored = obstacle.GetComponentInParent<HandPlacedItem>();
+            contactId = (pooled != null ? pooled.gameObject : authored != null ? authored.gameObject : vehicle != null ? vehicle.gameObject : obstacle.gameObject).GetInstanceID();
+        }
+        if (Time.time < shieldContactGraceUntil && contactId == shieldContactId) return true;
+        if (!shieldCharged) return false;
+        shieldCharged = false; shieldContactGraceUntil = Time.time + .15f; shieldContactId = contactId;
+        UpdateHudDisplay();
+        return true;
+    }
+    public float GetBaseDurationFor(PowerUpType type)
+    {
+        switch(type)
+        {
+            case PowerUpType.CobraEnergyDrink: return cobraDuration;
+            case PowerUpType.Motorcycle: return kalesaDuration;
+            case PowerUpType.CoinMagnet: return coinMagnetDuration;
+            case PowerUpType.Ambulance: return ambulanceHudDisplayDuration;
+            default: return 0; // Shield has a charge, not a duration.
         }
     }
-
-    // Cobra and Motorcycle both grant speed boosts. Re-collecting a power-up (the same
-    // one or the other speed type) only refreshes its duration - the speed effect itself
-    // never compounds, so the strongest active multiplier applies rather than multiplying.
-    private void RecalculateSpeedMultiplier()
+    void RecalculateSpeedMultiplier()
     {
-        float multiplier = 1f;
-
-        if (activeTimers.ContainsKey(PowerUpType.CobraEnergyDrink))
-            multiplier = Mathf.Max(multiplier, cobraSpeedMultiplier);
-
-        if (activeTimers.ContainsKey(PowerUpType.Motorcycle))
-            multiplier = Mathf.Max(multiplier, motorcycleSpeedMultiplier);
-
-        if (playerController != null)
-            playerController.SetSpeedMultiplier(multiplier);
+        float speed = 1;
+        if (IsCobraActive) speed = Mathf.Max(speed,cobraSpeedMultiplier);
+        if (IsMotorcycleActive) speed = Mathf.Max(speed,motorcycleSpeedMultiplier);
+        if (playerController != null) playerController.SetSpeedMultiplier(speed);
     }
-
-    private void ClearObstaclesAhead()
+    void ClearObstaclesAhead()
     {
         if (playerController == null) return;
-
-        Vector3 center = playerController.transform.position
-                         + playerController.ForwardDirection * (ambulanceClearRadiusAhead / 2f);
-        Collider[] hits = Physics.OverlapSphere(center, ambulanceClearRadiusAhead, obstacleLayer);
-
-        foreach (Collider hit in hits)
+        Vector3 position = playerController.transform.position, forward = playerController.ForwardDirection;
+        var cleared = new HashSet<GameObject>();
+        foreach (var hit in Physics.OverlapSphere(position + forward * (ambulanceClearRadiusAhead * .5f),ambulanceClearRadiusAhead,obstacleLayer))
         {
-            hit.gameObject.SetActive(false);
+            var pooled = hit.GetComponentInParent<PooledObject>();
+            var vehicle = hit.GetComponentInParent<VehicleMover>();
+            var root = pooled != null ? pooled.gameObject : vehicle != null ? vehicle.gameObject : hit.gameObject;
+            float ahead = Vector3.Dot(root.transform.position-position,forward);
+            if (ahead < 0 || ahead > ambulanceClearRadiusAhead || !cleared.Add(root)) continue;
+            if (vehicle == null && !hit.CompareTag("Obstacle") && !root.CompareTag("Obstacle")) continue;
+            if (RoadSpawner.Instance != null && pooled != null) RoadSpawner.Instance.CollectObject(root);
+            else root.SetActive(false);
         }
     }
-
-    private void UpdateHudDisplay()
+    void UpdateHudDisplay()
     {
         if (activePowerUpsText == null) return;
-
-        if (activeTimers.Count == 0)
-        {
-            activePowerUpsText.text = "";
-            return;
-        }
-
-        string display = "";
-        foreach (var kvp in activeTimers)
-        {
-            display += kvp.Key + ": " + Mathf.CeilToInt(kvp.Value) + "s  ";
-        }
+        string display = shieldCharged ? "SALAKOT SHIELD: 1 HIT  " : "";
+        foreach (var pair in activeTimers)
+            if (IsTimed(pair.Key)) display += PowerUpUpgrades.DisplayName(pair.Key) + ": " + Mathf.CeilToInt(pair.Value) + "s  ";
         activePowerUpsText.text = display;
     }
 }

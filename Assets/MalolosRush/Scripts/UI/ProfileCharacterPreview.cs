@@ -42,6 +42,8 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
         var binding = visual.GetComponentInChildren<RiderSkinBinding>(true);
         if (binding != null)
         {
+            binding.RestoreBind();
+            visual.transform.localRotation = Quaternion.FromToRotation(binding.modelForward, Vector3.forward);
             RelaxArm(binding.leftUpperArm, binding.leftForearm, binding.leftHand, true);
             RelaxArm(binding.rightUpperArm, binding.rightForearm, binding.rightHand, false);
             chest = binding.chest != null ? binding.chest : binding.spine;

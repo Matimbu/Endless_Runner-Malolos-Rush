@@ -150,7 +150,8 @@ public class PlayerController : MonoBehaviour
     private Renderer[] renderers;
     private Coroutine flickerRoutine;
 
-    public bool IsInvincible => isInvincible;
+    private float reviveProtectedUntil = -1;
+    public bool IsInvincible => isInvincible || Time.time < reviveProtectedUntil;
     public bool IsMotorcycleRiding { get; private set; }
     public float ActiveSpeedMultiplier => speedMultiplier;
     public Animator CharacterAnimator => animator;
@@ -308,11 +309,10 @@ public class PlayerController : MonoBehaviour
 
     private System.Collections.IEnumerator ReviveGrace(float seconds)
     {
-        bool wasInvincible = isInvincible;
-        isInvincible = true;
+        reviveProtectedUntil = Mathf.Max(reviveProtectedUntil, Time.time + Mathf.Max(0, seconds));
         PlayHitFeedback();                        // the flicker shows the grace period
         yield return new WaitForSeconds(seconds);
-        if (!IsMotorcycleRiding) isInvincible = wasInvincible;   // the motorcycle manages its own invincibility
+        // Revive grace and ride invincibility expire independently.
     }
 
     /// <summary>Called by GuardController when the guard catches the player: stops the run and
@@ -336,6 +336,7 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        if (LearningSettings.PauseShowcase && LandmarkShowcaseManager.Instance != null && LandmarkShowcaseManager.Instance.IsShowcasing) return;
         if (isGameOver)
         {
             ResetTouchSwipe();
@@ -834,7 +835,7 @@ public class PlayerController : MonoBehaviour
         if (HandleStumble(hit.collider)) return;
         if (HandleSideBump(hit.collider)) return;
 
-        if (isInvincible)
+        if (IsInvincible)
         {
             PlayHitFeedback(); // Motorcycle absorbed the hit - flicker as feedback, run continues
             RemoveObstacle(hit.collider); // clear it out of the way so the player isn't physically blocked by it
@@ -843,6 +844,7 @@ public class PlayerController : MonoBehaviour
 
         if (IsAvoidedBySliding(hit.collider)) return;
 
+        if (TryAbsorbObstacleHit(hit.collider)) return;
         StopCrashedVehicle(hit.collider);
         TriggerGameOver();
     }
@@ -853,7 +855,7 @@ public class PlayerController : MonoBehaviour
         if (HandleStumble(other)) return;
         if (HandleSideBump(other)) return;
 
-        if (isInvincible)
+        if (IsInvincible)
         {
             PlayHitFeedback(); // Motorcycle absorbed the hit - flicker as feedback, run continues
             RemoveObstacle(other);
@@ -862,6 +864,7 @@ public class PlayerController : MonoBehaviour
 
         if (IsAvoidedBySliding(other)) return;
 
+        if (TryAbsorbObstacleHit(other)) return;
         StopCrashedVehicle(other);
         TriggerGameOver();
     }
@@ -875,12 +878,13 @@ public class PlayerController : MonoBehaviour
         if (hazard == null) return false;
         if (isGameOver || !hazard.TryUse()) return true;
 
-        if (isInvincible)
+        if (IsInvincible)
         {
             PlayHitFeedback();
             return true;
         }
 
+        if (TryAbsorbObstacleHit(hitCollider)) return true;
         Stumble(pothole: true);
         return true;
     }
@@ -893,7 +897,7 @@ public class PlayerController : MonoBehaviour
         stumbleTimer = stumbleDuration;
         if (pothole) PlayPotholeJolt();
         else PlayHitFeedback();
-        if (GuardController.Instance != null) GuardController.Instance.OnPlayerStumbled();
+        if (GameManager.IsGuardModeEnabled && GuardController.Instance != null) GuardController.Instance.OnPlayerStumbled();
     }
 
     [Header("Pothole Jolt")]
@@ -946,7 +950,7 @@ public class PlayerController : MonoBehaviour
     /// </summary>
     private bool HandleSideBump(Collider c)
     {
-        if (!sideBumps || isGameOver || isInvincible) return false;
+        if (!sideBumps || isGameOver || IsInvincible) return false;
         if (bumpCooldown > 0f) return true;                                  // already bouncing off this one
         if (laneMoveT >= 1f || cornerSettle) return false;                   // not changing lanes: head-on
         Vector3 me = transform.position + Vector3.up * .8f;
@@ -957,6 +961,7 @@ public class PlayerController : MonoBehaviour
         if (ahead > sideBumpAheadTolerance) return false;                    // it is in front of us: a real crash
         if (Mathf.Abs(side) > .02f && Mathf.Sign(side) != moving) return false;
 
+        if (TryAbsorbObstacleHit(c)) return true;
         // bounce back where we came from
         currentLaneIndex = laneBeforeChange;
         targetLaneOffset = (currentLaneIndex - 1) * laneDistance;
@@ -970,9 +975,24 @@ public class PlayerController : MonoBehaviour
     /// doesn't keep physically blocking the CharacterController afterward. Returns it to
     /// RoadSpawner's pool (or destroys it if it wasn't spawned by RoadSpawner).
     /// </summary>
+    public bool TryAbsorbObstacleHit(Collider hitCollider)
+    {
+        if (isGameOver) return false;
+        bool protectedHit = IsInvincible || (PowerUpManager.Instance != null && PowerUpManager.Instance.TryAbsorbObstacle(hitCollider));
+        if (!protectedHit) return false;
+        PlayHitFeedback();
+        if (hitCollider != null) RemoveObstacle(hitCollider);
+        return true;
+    }
+
     private void RemoveObstacle(Collider hitCollider)
     {
-        if (RoadSpawner.Instance == null) return;
+        if (RoadSpawner.Instance == null)
+        {
+            var vehicle = hitCollider.GetComponentInParent<VehicleMover>();
+            (vehicle != null ? vehicle.gameObject : hitCollider.gameObject).SetActive(false);
+            return;
+        }
 
         PooledObject pooled = hitCollider.GetComponentInParent<PooledObject>();
         RoadSpawner.Instance.CollectObject(pooled != null ? pooled.gameObject : hitCollider.gameObject);
@@ -1038,3 +1058,4 @@ public class PlayerController : MonoBehaviour
         GUI.Label(new Rect(Screen.width - 260, 30, 250, 20), $"Player Speed: {currentForwardSpeed:F1}");
     }
 }
+

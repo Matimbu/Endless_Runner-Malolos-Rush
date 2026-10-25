@@ -110,18 +110,9 @@ public class CoinCollectible : MonoBehaviour
         collected = true;
         magnetLocked = false;
 
-        int totalValue = coinValue;
-
-        // Cobra Energy Drink: bonus points per coin while active
-        if (PowerUpManager.Instance != null && PowerUpManager.Instance.IsCobraActive)
-        {
-            totalValue += PowerUpManager.Instance.CobraBonusScorePerCoin;
-        }
-
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.AddCoins(totalValue);
-        }
+        int bonus = PowerUpManager.Instance != null && PowerUpManager.Instance.IsCobraActive
+            ? PowerUpManager.Instance.CobraBonusScorePerCoin : 0;
+        if (GameManager.Instance != null) GameManager.Instance.AddCoinPickup(coinValue, bonus);
 
         AudioManager.Play(AudioManager.Sfx.Coin);
         JuiceManager.PlayCoinPickup(transform.position);

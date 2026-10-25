@@ -11,6 +11,13 @@ public static class WardrobeSelection
 
     public static bool IsFemale(string skinId) => skinId == FemaleUniform || skinId == FemaleSingkaban;
 
+    public static bool IsFemale(SkinDefinition skin) => skin != null &&
+        (skin.gender == SkinDefinition.Gender.Female ||
+        (skin.gender == SkinDefinition.Gender.Unspecified && IsFemale(skin.skinId)));
+
+    public static bool IsMaleSet(SkinDefinition skin) => skin != null && !IsFemale(skin)
+        && !string.IsNullOrWhiteSpace(skin.setId);
+
     static SkinDefinition Find(IReadOnlyList<SkinDefinition> skins, string id)
     {
         if (skins == null) return null;

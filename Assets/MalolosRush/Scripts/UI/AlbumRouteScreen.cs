@@ -9,17 +9,13 @@ using UnityEngine.UI;
 public sealed class AlbumRouteScreen : MonoBehaviour
 {
     public const string ResourceFolder = "AlbumRoute_v03/";
-    public const string PieceMaskPrefix = "AlbumPieceMask_v1_";
-    static readonly string[] Ids = { "sti_student_id", "malolos_flyover", "paseo_del_congreso", "barasoain_church",
-        "casa_real_shrine", "malolos_cathedral", "bahay_paaralan", "outer_road_transition" };
-    static readonly string[] Names = { "School start", "Malolos Flyover", "Paseo del Congreso", "Barasoain Church",
-        "Casa Real Shrine", "Malolos Cathedral", "Bahay Paaralan", "Saint Elizabeth transition" };
-    static readonly string[] ShortNames = { "SCHOOL START", "FLYOVER", "PASEO", "BARASOAIN", "CASA REAL", "CATHEDRAL", "KABABAIHAN", "ST. ELIZABETH" };
-    // Same north-up display projection as the approved browser map. Distances are simplified.
-    static readonly Vector2[] PinPoints = { new(278,270), new(277,115), new(237,46), new(151,46),
-        new(59,46), new(104,125), new(36,143), new(210,316) };
-    static readonly Vector2[] RouteAnchors = { new(287.3f,289.11f), new(290,84.53f), new(239.05f,46), new(144.79f,46),
-        new(75.86f,46), new(64.39f,103.2f), new(30,116.2f), new(215.97f,315.96f) };
+    public const string PieceMaskPrefix = RelicAlbumProgress.LegacyPieceMaskPrefix;
+    static readonly string[] Ids = { "sti_student_id", "barasoain_church", "casa_real_shrine", "malolos_cathedral", "bahay_paaralan", "marcelo_del_pilar", "santa_isabel" };
+    static readonly string[] Names = { "STI Malolos", "Barasoain Church", "Casa Real Shrine", "Malolos Cathedral", "Women of Malolos", "Marcelo H. del Pilar", "Santa Isabel Church" };
+    static readonly string[] ShortNames = { "STI MALOLOS", "BARASOAIN", "CASA REAL", "CATHEDRAL", "WOMEN OF MALOLOS", "MARCELO / PENDING", "STA. ISABEL / PENDING" };
+    // Existing trail is an illustrative collection map. Pending stops are an inset, not invented world locations.
+    static readonly Vector2[] PinPoints = { new(278,270), new(151,46), new(59,46), new(104,125), new(36,166), new(112,284), new(112,364) };
+    static readonly Vector2[] RouteAnchors = { new(287.3f,289.11f), new(144.79f,46), new(75.86f,46), new(64.39f,103.2f), new(30,116.2f), new(112,284), new(112,364) };
     static readonly Color Backdrop = new Color32(38,78,101,255), Paper = new Color32(244,227,190,255);
     static readonly Color Brown = new Color32(105,85,57,255), Muted = new Color32(137,117,77,255);
     RectTransform design, map, pins;
@@ -28,8 +24,12 @@ public sealed class AlbumRouteScreen : MonoBehaviour
     IReadOnlyList<RelicDefinition> relics;
     Action onRelics, onClosed;
     float height;
-    int selected = 3;
+    int selected = 1;
     bool closing;
+    RelicAlbumCatalog stories;
+    RectTransform storyButton;
+    RelicAlbumCard activeStory;
+    BonusAlbumScreen activeBonus;
 
     public static AlbumRouteScreen Open(Canvas canvas, IReadOnlyList<RelicDefinition> definitions,
         Action viewRelics = null, Action closed = null)
@@ -48,13 +48,7 @@ public sealed class AlbumRouteScreen : MonoBehaviour
 
     // Read-only adapter for the planned album system. No sample 6/9 progress and no save writes.
     // Collectible spawning/bonus grants and wardrobe integration are a separate feature step.
-    public static int Pieces(string relicId)
-    {
-        int mask = PlayerPrefs.GetInt(PieceMaskPrefix + relicId, 0) & 511;
-        int count = 0;
-        for (int bit = 0; bit < 9; bit++) if ((mask & (1 << bit)) != 0) count++;
-        return count;
-    }
+    public static int Pieces(string relicId) => RelicAlbumProgress.LegacyPieceCount(relicId);
 
     public void Close()
     {
@@ -64,33 +58,54 @@ public sealed class AlbumRouteScreen : MonoBehaviour
         if (Application.isPlaying) Destroy(gameObject); else DestroyImmediate(gameObject);
     }
 
-    void Update() { if (Input.GetKeyDown(KeyCode.Escape)) Close(); }
+    void Update() { if (activeStory == null && activeBonus == null && transform.GetSiblingIndex() == transform.parent.childCount - 1 && Input.GetKeyDown(KeyCode.Escape)) Close(); }
+
+    RelicSetDefinition Story(int index) => stories != null ? stories.Find(Ids[index]) : null;
+    int StoryPieces(int index) => RelicAlbumProgress.IsUnlocked(Story(index))
+        || RelicAlbumProgress.IsLegacyComplete(Ids[index]) ? RelicSetDefinition.PieceCount : 0;
+
+    void OpenStory()
+    {
+        var set = Story(selected);
+        if (set == null || activeStory != null) return;
+        activeStory = RelicAlbumCard.Open(GetComponentInParent<Canvas>(), set, () => activeStory = null);
+    }
+
+    void OpenBonus()
+    {
+        if (activeBonus != null || activeStory != null) return;
+        activeBonus = MenuScreen.Open<BonusAlbumScreen>(GetComponentInParent<Canvas>(), null, () => activeBonus = null);
+    }
 
     static Sprite Art(string name) => Resources.Load<Sprite>(ResourceFolder + name);
 
     void Build()
     {
+        stories = RelicAlbumCatalog.Load();
         design = MalolosUI.DesignRoot((RectTransform)transform, "AlbumRoute", out height);
         float top = Screen.height > 0 ? (Screen.height - Screen.safeArea.yMax) / Screen.height * height : 0;
         float bottom = Screen.height > 0 ? Screen.safeArea.yMin / Screen.height * height : 0;
-        MalolosUI.Stretch(MalolosUI.Img(design, "Backdrop", null, Backdrop, true).rectTransform);
+        float bleed = MalolosUI.Bleed(design);
+        var backdrop = MalolosUI.Stretch(MalolosUI.Img(design, "Backdrop", null, Backdrop, true).rectTransform);
+        backdrop.offsetMin = new Vector2(-bleed, 0); backdrop.offsetMax = new Vector2(bleed, 0);
         var dots = MalolosUI.Img(design, "Dots", MalolosUI.Art.halftone, new Color(1,1,1,.055f));
         dots.type = Image.Type.Tiled; dots.preserveAspect = false; MalolosUI.Stretch(dots.rectTransform);
+        dots.rectTransform.offsetMin = new Vector2(-bleed, 0); dots.rectTransform.offsetMax = new Vector2(bleed, 0);
 
         MenuNavigation.Back(design, top, Close);
         Label(design, "THE PLACES WE DISCOVER", 427, top+77, 548, 32, 24, new Color(.8f,.87f,.85f), false, TextAlignmentOptions.Left);
         Label(design, "MY MALOLOS ALBUM", 427, top+124, 548, 68, 55, Color.white, true, TextAlignmentOptions.Left);
 
-        int total = 0, complete = 0;
-        foreach (var id in Ids) { int found=Pieces(id); total+=found; if(found==9)complete++; }
+        int complete = 0;
+        for (int i = 0; i < Ids.Length; i++) if (StoryPieces(i) == RelicSetDefinition.PieceCount) complete++;
         MalolosUI.PlaceC(MalolosUI.Img(design,"Book",Art("Album_Book"),Color.white).rectTransform,75,top+233,64,64);
-        Label(design,$"{total} / 72 PIECES",373,top+220,500,55,43,Color.white,false,TextAlignmentOptions.Left);
-        Label(design,"8 landmark stories to complete",373,top+260,500,34,25,new Color(.75f,.83f,.82f),false,TextAlignmentOptions.Left);
+        Label(design,$"{complete} / 7 DISCOVERED",373,top+220,500,55,43,Color.white,false,TextAlignmentOptions.Left);
+        Label(design,"Quiz unlocks + old 9/9 completions",373,top+260,500,34,25,new Color(.75f,.83f,.82f),false,TextAlignmentOptions.Left);
         var chapter = MalolosUI.Img(design,"CompleteStories",MalolosUI.Rounded,new Color32(22,53,77,255)).rectTransform;
         MalolosUI.PlaceC(chapter,666,top+234,114,62);
-        Label(chapter,$"{complete} / 8",57,31,110,52,34,Color.white);
+        Label(chapter,$"{complete} / 7",57,31,110,52,34,Color.white);
 
-        float mapY=top+310, mapH=Mathf.Max(360,height-top-bottom-654);
+        float mapY=top+310, mapH=Mathf.Max(360,height-top-bottom-740);
         var outer = MalolosUI.Img(design,"MapOutline",MalolosUI.Rounded,MalolosUI.Ink).rectTransform;
         MalolosUI.PlaceC(outer,380,mapY+mapH/2,694,mapH);
         map = MalolosUI.Img(outer,"MapPaper",MalolosUI.Rounded,Paper).rectTransform;
@@ -113,6 +128,8 @@ public sealed class AlbumRouteScreen : MonoBehaviour
         Label(map,"A LANDMARK COLLECTION TRAIL",w*.45f,h-31,w*.86f,35,19,Muted,false,TextAlignmentOptions.Left);
         pins=MalolosUI.Rect(map,"LandmarkPins");MalolosUI.Stretch(pins);
 
+        Button(design,"AroundMalolos","AROUND MALOLOS  /  BONUS",380,height-bottom-352,570,68,
+            MalolosUI.Orange,MalolosUI.OrangeDark,OpenBonus,30);
         float cardY=height-bottom-217;
         var card=MalolosUI.Card(design,"SelectedLandmark",MalolosUI.Cream,out var face);
         MalolosUI.PlaceC(card,380,cardY,684,184);
@@ -127,7 +144,14 @@ public sealed class AlbumRouteScreen : MonoBehaviour
         selectedFill.preserveAspect=false;
         selectedCount=Label(face,"",400,152,452,30,20,Muted,false,TextAlignmentOptions.Left);
 
-        // The existing, functional relic catalogue stays available until puzzle earning is implemented.
+        storyButton = MalolosUI.Chunky(face,"OpenStory",MalolosUI.Sky,MalolosUI.SkyDark,out var storyFace,5,4,OpenStory,false);
+        MalolosUI.PlaceC(storyButton,573,150,178,48);
+        var storyLabel=MalolosUI.Outlined(MalolosUI.Text(storyFace,"VIEW CARD",24,MalolosUI.TitleFont,Color.white),.22f,.5f);
+        MalolosUI.Fill(storyLabel);
+        MalolosUI.Stretch(MalolosUI.Img(storyButton,"TapArea",null,new Color(0,0,0,0),true).rectTransform,-18f);
+        MalolosUI.PlaceC(selectedCount.rectTransform,325,152,292,30);
+
+        // Keep the original catalogue and its independent unlock behavior available.
         Button(design,"ViewRelics","HERITAGE RELICS",380,height-bottom-70,470,82,MalolosUI.Yellow,MalolosUI.YellowDark,
             ()=>{Close();onRelics?.Invoke();},37);
         RenderPins(w,h);
@@ -141,15 +165,22 @@ public sealed class AlbumRouteScreen : MonoBehaviour
         for(int i=0;i<Ids.Length;i++)
         {
             int index=i;bool active=i==selected;
+            bool discovered=StoryPieces(i)==3;
             float x=Mathf.Clamp(PinPoints[i].x/330*w,92,w-92),y=PinPoints[i].y/420*h;
             var root=MalolosUI.Rect(pins,"Pin_"+Ids[i]);
             MalolosUI.PlaceC(root,x,y,144,132);
+            if(!discovered)
+            {
+                var fog=MalolosUI.Img(root,"UndiscoveredFog",MalolosUI.Rounded,new Color(.47f,.52f,.56f,.56f)).rectTransform;
+                MalolosUI.PlaceC(fog,72,75,176,134);
+            }
             var hit=root.gameObject.AddComponent<Image>();hit.color=Color.clear;
             var button=root.gameObject.AddComponent<UnityEngine.UI.Button>();button.targetGraphic=hit;button.transition=Selectable.Transition.None;
             button.onClick.AddListener(()=>{AudioManager.Play(AudioManager.Sfx.ButtonConfirm);selected=index;RenderPins(w,h);RefreshSelection();});
             root.gameObject.AddComponent<PressPop>();
-            var marker=MalolosUI.Img(root,"Marker",Art(active?"Map_Pin_Active":"Map_Pin_Idle"),Color.white).rectTransform;
+            var marker=MalolosUI.Img(root,"Marker",Art(active?"Map_Pin_Active":"Map_Pin_Idle"),discovered?Color.white:new Color(.44f,.49f,.55f,1)).rectTransform;
             MalolosUI.PlaceC(marker,72,66,active?96:76,active?112:92);
+            if(!discovered) Label(root,"?",72,50,50,54,39,Color.white,true);
             if(active)MalolosUI.PlaceC(MalolosUI.Img(root,"SelectedBook",Art("Album_Book"),Color.white).rectTransform,72,54,39,39);
             else MalolosUI.PlaceC(MalolosUI.Img(root,"MarkerDot",MalolosUI.Rounded,Brown).rectTransform,72,52,15,15);
             var label=Label(root,ShortNames[i],72,active?138:125,164,38,active?27:23,active?Color.white:Brown);
@@ -160,7 +191,7 @@ public sealed class AlbumRouteScreen : MonoBehaviour
             {
                 var badge=MalolosUI.Img(root,"PieceBadge",MalolosUI.Rounded,MalolosUI.Yellow).rectTransform;
                 MalolosUI.PlaceC(badge,127,18,62,38);
-                Label(badge,$"{Pieces(Ids[i])}/9",31,19,60,36,25,Brown);
+                Label(badge,$"{StoryPieces(i)}/3",31,19,60,36,25,Brown);
             }
         }
     }
@@ -170,10 +201,15 @@ public sealed class AlbumRouteScreen : MonoBehaviour
         RelicDefinition relic=null;
         if(relics!=null)foreach(var r in relics)if(r!=null&&r.relicId==Ids[selected]){relic=r;break;}
         selectedTitle.text=Names[selected].ToUpperInvariant();
-        selectedImage.sprite=selected==3?Art("Barasoain_Render"):(relic!=null?relic.icon:MalolosUI.Art.relic);
-        int count=Pieces(Ids[selected]);selectedCount.text=$"{count} / 9 pieces";
+        selectedImage.sprite=selected==1?Art("Barasoain_Render"):(relic!=null?relic.icon:MalolosUI.Art.relic);
+        var story=Story(selected);
+        int count=StoryPieces(selected);
+        selectedCount.text=RelicAlbumProgress.IsLegacyComplete(Ids[selected]) && !RelicAlbumProgress.HasPassedQuiz(story)
+            ? "OLD ALBUM COMPLETE: 9/9" : story==null?"STORY COMING NEXT":count==3?"3/3 + QUIZ PASSED":"0/3 - QUIZ TO UNLOCK";
+        if (story != null && story.roadZoneIndex < 0) selectedCount.text="WORLD PICKUPS PENDING";
+        storyButton.gameObject.SetActive(story!=null);
         var fill=selectedFill.rectTransform;
-        fill.anchorMin=Vector2.zero;fill.anchorMax=new Vector2(count/9f,1);fill.offsetMin=fill.offsetMax=Vector2.zero;
+        fill.anchorMin=Vector2.zero;fill.anchorMax=new Vector2(count/(float)RelicSetDefinition.PieceCount,1);fill.offsetMin=fill.offsetMax=Vector2.zero;
         selectedFill.enabled=count>0;
     }
 
@@ -206,3 +242,6 @@ public sealed class AlbumRouteScreen : MonoBehaviour
         arrow.rectTransform.localEulerAngles=new Vector3(0,0,degrees);
     }
 }
+
+
+

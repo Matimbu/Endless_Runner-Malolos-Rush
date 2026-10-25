@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27fc323cb90caa7488a420fe2b70ba33, type: 3}
+  m_Name: RelicAlbumCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::RelicAlbumCatalog
+  completionRequirements: {fileID: 11400000, guid: c5879fe32ee845df8b00cf5e212bd5df, type: 2}
+  sets:
+  - {fileID: 11400000, guid: 60cf907ab02a0c64c8aeb1f692ca0113, type: 2}
+  - {fileID: 11400000, guid: 85173c04200814a4fa1e5c9cae039015, type: 2}
+  - {fileID: 11400000, guid: b4128300d305ba2418857642b27ec8c5, type: 2}
+  - {fileID: 11400000, guid: d0bd59a8618767f4ba8bc1d4c5207d42, type: 2}
+  - {fileID: 11400000, guid: 259d51f117a62da44be3e97a0b64999c, type: 2}
+  - {fileID: 11400000, guid: 2147dc99d2d0dd044b68285f9774ed6f, type: 2}
+  - {fileID: 11400000, guid: 1f6770def35ca534c956b4674d680594, type: 2}

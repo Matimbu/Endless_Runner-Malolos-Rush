@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d91ecce15a316c4dbe610f6246efc26, type: 3}
+  m_Name: RelicSet_cathedral_Core_v01
+  m_EditorClassIdentifier: Assembly-CSharp::RelicSetDefinition
+  setId: cathedral_three_piece_v1
+  landmarkName: Malolos Cathedral
+  roadZoneIndex: 5
+  hasCollectionWindow: 1
+  collectionCenter: {x: -860, y: 1.2, z: 540}
+  collectionRadius: 120
+  icon: {fileID: 21300000, guid: d409947ac6f938147ba5126f7e931395, type: 3}
+  relicNames:
+  - Bell Tower Brick
+  - Presidential Desk Plaque
+  - Immaculate Conception Medal
+  facts:
+  - text: The cathedral is dedicated to the Immaculate Conception.
+    sourceUrl: https://philhistoricsites.nhcp.gov.ph/registry_database/katedral-ng-malolos/
+    reviewStatus: 0
+  - text: Aguinaldo used the convent as a presidential headquarters in 1898-1899.
+    sourceUrl: https://philhistoricsites.nhcp.gov.ph/registry_database/katedral-ng-malolos/
+    reviewStatus: 0
+  - text: The church became the cathedral of the Diocese of Malolos in 1962.
+    sourceUrl: https://philhistoricsites.nhcp.gov.ph/registry_database/katedral-ng-malolos/
+    reviewStatus: 0
+  quizQuestions:
+  - questionId: cathedral_q0
+    factIndex: 1
+    requiredFactIndices: 01000000
+    prompt: Whose presidential headquarters was at the convent?
+    choices:
+    - Jose Rizal's
+    - Emilio Aguinaldo's
+    - Andres Bonifacio's
+    correctChoice: 1
+    reviewStatus: 0
+  - questionId: cathedral_q1
+    factIndex: 0
+    requiredFactIndices: 00000000
+    prompt: To whom is Malolos Cathedral dedicated?
+    choices:
+    - The Immaculate Conception
+    - Saint Elizabeth of Hungary
+    - Saint Joseph the Worker
+    correctChoice: 0
+    reviewStatus: 0
+  albumRelicId: malolos_cathedral
+  albumGameRender: {fileID: 0}
+  albumRealPhoto: {fileID: 0}
+  albumHistory: Malolos Cathedral is dedicated to the Immaculate Conception. Its
+    convent served Aguinaldo and the revolutionary government during the Malolos
+    period. The church became the diocesan cathedral in 1962.
+  albumFunFact: 'The cathedral and Barasoain played different roles in the Malolos
+    government: this convent was associated with the presidency.'
+  albumHistorySourceUrl: https://philhistoricsites.nhcp.gov.ph/registry_database/katedral-ng-malolos/
+  albumPhotoSourceUrl: 
+  albumPhotoCredit: Real photo pending a credited source from the team.
+  albumReviewStatus: 0

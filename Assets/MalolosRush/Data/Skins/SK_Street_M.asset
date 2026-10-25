@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa8db0db9896504d88ff60372d4091b, type: 3}
+  m_Name: SK_Street_M
+  m_EditorClassIdentifier: Assembly-CSharp::SkinDefinition
+  skinId: SK_Street_M
+  displayName: STI PE Uniform
+  description: STI Malolos PE shirt, track pants, ID lace and backpack.
+  price: 0
+  icon: {fileID: 21300000, guid: 728e3367f3cee96458d2e76db985d3bd, type: 3}
+  previewColor: {r: 0.34, g: 0.37, b: 0.44, a: 1}
+  ownedByDefault: 0
+  gender: 1
+  setId: street
+  unlockLandmarkId: sti_student_id
+  unlockLandmarkName: STI Malolos
+  needsRiderRefit: 0
+  unlockMethod: 1
+  relicTokenCost: 0
+  unlockRequirements: {fileID: 0}
+  visualPrefab: {fileID: 4479340971668047100, guid: 2729d7f93ac37ed4bb636df451d0ec4b, type: 3}
+  motorcycleFit: {fileID: 11400000, guid: fc5b32fa663307643a7ab672fab91fdc, type: 2}
+  animatorController: {fileID: 0}

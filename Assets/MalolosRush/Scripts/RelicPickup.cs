@@ -32,7 +32,7 @@ public class RelicPickup : MonoBehaviour
             RelicManager.Instance.CollectRelic(relicData);
         else
             Debug.LogWarning("RelicPickup: no RelicManager found in the scene - relic will not be saved.");
-        if (GuardController.Instance != null) GuardController.Instance.PushBack();
+        if (GameManager.IsGuardModeEnabled && GuardController.Instance != null) GuardController.Instance.PushBack();
 
         gameObject.SetActive(false);
     }

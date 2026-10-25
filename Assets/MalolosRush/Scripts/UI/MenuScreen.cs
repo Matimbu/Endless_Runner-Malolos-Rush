@@ -59,13 +59,14 @@ public abstract class MenuScreen : MonoBehaviour
         var bg = MalolosUI.Img(Design, "Backdrop", Art.backdrop, Color.white, true);
         bg.preserveAspect = false;
         var bgr = bg.rectTransform; bgr.anchorMin = Vector2.zero; bgr.anchorMax = Vector2.one;
-        bgr.offsetMin = new Vector2(-40f, -40f); bgr.offsetMax = new Vector2(40f, 40f);
+        float bleed = MalolosUI.Bleed(Design);
+        bgr.offsetMin = new Vector2(-40f - bleed, -40f); bgr.offsetMax = new Vector2(40f + bleed, 40f);
 
         // top bar
         float barH = Top + (CompactFrame ? 94f : 108f);
         var bar = MalolosUI.Img(Design, "TopBar", null, MalolosUI.Slate).rectTransform;
         bar.anchorMin = new Vector2(0f, 1f); bar.anchorMax = Vector2.one; bar.pivot = new Vector2(.5f, 1f);
-        bar.offsetMin = new Vector2(-30f, -barH); bar.offsetMax = new Vector2(30f, 0f);
+        bar.offsetMin = new Vector2(-30f - bleed, -barH); bar.offsetMax = new Vector2(30f + bleed, 0f);
         var lip = MalolosUI.Img(bar, "Lip", null, MalolosUI.Ink).rectTransform;
         lip.anchorMin = Vector2.zero; lip.anchorMax = new Vector2(1f, 0f); lip.pivot = new Vector2(.5f, 1f); lip.sizeDelta = new Vector2(0f, 8f);
         MalolosUI.Drips(bar, MalolosUI.Slate, -6f, 11, 1.3f);
@@ -94,7 +95,7 @@ public abstract class MenuScreen : MonoBehaviour
         float bottomH = Bottom + (CompactFrame ? 70f : 120f);
         var bb = MalolosUI.Img(Design, "BottomBar", null, MalolosUI.Ink).rectTransform;
         bb.anchorMin = Vector2.zero; bb.anchorMax = new Vector2(1f, 0f); bb.pivot = new Vector2(.5f, 0f);
-        bb.offsetMin = new Vector2(-30f, -30f); bb.offsetMax = new Vector2(30f, bottomH);
+        bb.offsetMin = new Vector2(-30f - bleed, -30f); bb.offsetMax = new Vector2(30f + bleed, bottomH);
         var dots = MalolosUI.Img(bb, "Halftone", Art.halftone, new Color(1f, 1f, 1f, .08f));
         dots.type = Image.Type.Tiled; dots.preserveAspect = false; MalolosUI.Stretch(dots.rectTransform);
         var stripe = MalolosUI.Img(bb, "Stripe", null, MalolosUI.Sky).rectTransform;

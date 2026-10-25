@@ -38,7 +38,7 @@ public class PowerUpEntryUI : MonoBehaviour
         {
             if (!upgradeable)
             {
-                detailText.text = "Clears the road instantly. Nothing to extend.";
+                detailText.text = type == PowerUpType.CrowdEvasion ? "Blocks one obstacle hit. Lasts until used." : "Clears the road instantly. Nothing to extend.";
             }
             else
             {
@@ -55,7 +55,7 @@ public class PowerUpEntryUI : MonoBehaviour
 
         if (actionLabel != null)
         {
-            if (!upgradeable) actionLabel.text = "INSTANT";
+            if (!upgradeable) actionLabel.text = type == PowerUpType.CrowdEvasion ? "1 HIT" : "INSTANT";
             else if (maxed) actionLabel.text = "MAX";
             else actionLabel.text = PowerUpUpgrades.GetUpgradeCost(type) + " COINS";
         }

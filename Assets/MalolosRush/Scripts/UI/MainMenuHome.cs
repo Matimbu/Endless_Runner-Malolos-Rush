@@ -111,7 +111,7 @@ public class MainMenuHome : MonoBehaviour
         // background "cover" fit, positioned so the runners sit a little below the middle of the screen
         bg = MalolosUI.Img(design, "World", background, Color.white).rectTransform;
         bg.GetComponent<Image>().preserveAspect = false;
-        float s = Mathf.Max(MalolosUI.DesignWidth / 1080f, H / 2160f);
+        float s = Mathf.Max((MalolosUI.DesignWidth + 2f * MalolosUI.Bleed(design)) / 1080f, H / 2160f);
         float bw = 1080f * s, bh = 2160f * s;
         float topY = schoolStepsLayout ? (H - bh) * .5f : Mathf.Clamp(.60f * H - .655f * bh, H - bh, 0f);
         bg.anchorMin = bg.anchorMax = new Vector2(.5f, 1f); bg.pivot = new Vector2(.5f, 1f);
@@ -240,7 +240,8 @@ public class MainMenuHome : MonoBehaviour
         float barH = (schoolStepsLayout ? 188f : 150f) + bottom;
         var bar = MalolosUI.Img(design, "Bar", MalolosUI.Rounded, MalolosUI.Ink).rectTransform;
         bar.anchorMin = new Vector2(0f, 0f); bar.anchorMax = new Vector2(1f, 0f); bar.pivot = new Vector2(.5f, 0f);
-        bar.offsetMin = new Vector2(-30f, -30f); bar.offsetMax = new Vector2(30f, barH);
+        float bleed = MalolosUI.Bleed(design);
+        bar.offsetMin = new Vector2(-30f - bleed, -30f); bar.offsetMax = new Vector2(30f + bleed, barH);
         var stripe = MalolosUI.Img(bar, "Stripe", MalolosUI.Rounded, MalolosUI.Yellow).rectTransform;
         stripe.anchorMin = new Vector2(0f, 1f); stripe.anchorMax = Vector2.one; stripe.pivot = new Vector2(.5f, 1f);
         stripe.sizeDelta = new Vector2(0f, 10f); stripe.anchoredPosition = new Vector2(0f, 4f);

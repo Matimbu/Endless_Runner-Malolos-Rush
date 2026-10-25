@@ -4,17 +4,23 @@ using TMPro;
 
 /// <summary>
 /// Handles the Game Over flow for the Gameplay scene:
-///   Player hits obstacle -> EndGame() called -> shows Game Over panel,
-///   saves high score if beaten, offers Retry (reload Gameplay) or
+///   Player hits obstacle -> optional revive -> eligible relic quiz -> final score/save -> Game Over,
+///   offers Retry (reload Gameplay) or
 ///   Back to Menu (load MainMenu scene).
 ///
 /// Setup: Attach to an empty "GameManager" GameObject in your GamePlay scene.
 /// Assign the Game Over panel and its texts/buttons in the Inspector.
 /// </summary>
+[DefaultExecutionOrder(-200)]
 public class GameManager : MonoBehaviour
 {
     // Simple singleton so PlayerController can call GameManager.Instance.EndGame(...)
     public static GameManager Instance { get; private set; }
+
+    [Header("Run mode")]
+    [SerializeField] private bool guardEnabled = false;
+    public bool GuardEnabled => guardEnabled;
+    public static bool IsGuardModeEnabled => Instance != null && Instance.guardEnabled;
 
     [Header("Game Over UI")]
     [SerializeField] private GameObject gameOverPanel;
@@ -55,10 +61,40 @@ public class GameManager : MonoBehaviour
     private bool isPaused = false;
     private int coinsThisRun = 0;
     private float guardBonusAccumulator = 0f;
+    private int powerUpBonusScore;
 
     public int CoinsThisRun => coinsThisRun;
-    public int CurrentGuardBonus => Mathf.RoundToInt(guardBonusAccumulator);
+    public int CurrentGuardBonus => guardEnabled ? Mathf.RoundToInt(guardBonusAccumulator) : 0;
+    public int CurrentPowerUpBonus => powerUpBonusScore;
+    public int CurrentCoinScore => coinsThisRun * pointsPerCoin;
     public bool IsGameOver => isGameOver;
+    public const int QuizCorrectBonus = 500;
+    public RelicQuizCard ActiveQuiz { get; private set; }
+    public bool HasFinalizedScore { get; private set; }
+    public int LastQuizBonus { get; private set; }
+    public int LastFinalScore => lastFinalScore;
+    public int LastDistanceScore => lastDistanceScore;
+    public RelicRunProgress RunRelics { get; private set; }
+    public readonly System.Collections.Generic.List<RelicRunProgress> RunSets = new();
+    private AlbumRouteScreen activeRunAlbum;
+    private bool ledgerRecorded;
+    public int LastLaps { get; private set; }
+    private void RecordRunLedger(int distance)
+    {
+        if (ledgerRecorded || !Application.isPlaying) return;
+        ledgerRecorded = true;
+        int pieces = 0; bool complete = false;
+        foreach (var run in FindObjectsByType<RelicRunProgress>(FindObjectsSortMode.None))
+            if (run.gameObject.scene == gameObject.scene) { pieces += run.CollectedCount; complete |= run.IsComplete; }
+        LastLaps = LandmarkZoneManager.Instance != null ? LandmarkZoneManager.Instance.CompletedLaps : 0;
+        RunLedger.RecordRun(distance, LastLaps, pieces, complete);
+    }
+    private void OnApplicationQuit()
+    {
+        var player = FindFirstObjectByType<PlayerController>();
+        if (player != null && player.gameObject.scene == gameObject.scene) RecordRunLedger(Mathf.FloorToInt(player.CurrentDistance));
+    }
+    private void OnDestroy() { if (Instance == this) Instance = null; }
     // the "Continue?" card counts as paused: no input, showcases wait
     public bool IsPaused => isPaused || offeringRevive;
 
@@ -72,6 +108,9 @@ public class GameManager : MonoBehaviour
             return;
         }
         Instance = this;
+        if (!guardEnabled)
+            foreach (var guard in FindObjectsByType<GuardController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (guard.gameObject.scene == gameObject.scene) guard.gameObject.SetActive(false);
     }
 
     private void Start()
@@ -95,7 +134,7 @@ public class GameManager : MonoBehaviour
             zoneDisplay.SetActive(true);
 
         if (guardProximityDisplay != null)
-            guardProximityDisplay.SetActive(true);
+            guardProximityDisplay.SetActive(guardEnabled);
 
         if (pausePanel != null)
             pausePanel.SetActive(false);
@@ -113,7 +152,7 @@ public class GameManager : MonoBehaviour
 
         // Accumulate bonus score while the Guard is Far (multiplier > 1), per the capstone
         // flowchart's "Increase Score Multiplier" branch. Normal/Close proximity = no bonus.
-        if (GuardController.Instance != null)
+        if (guardEnabled && GuardController.Instance != null)
         {
             float multiplier = GuardController.Instance.CurrentScoreMultiplier;
             if (multiplier > 1f)
@@ -130,13 +169,23 @@ public class GameManager : MonoBehaviour
     {
         if (isGameOver) return;
 
-        coinsThisRun += amount;
+        if (amount <= 0) return;
+        coinsThisRun = (int)System.Math.Min(int.MaxValue, (long)coinsThisRun + amount);
 
         if (hudCoinText != null)
         {
             hudCoinText.text = coinsThisRun.ToString("N0");
             PunchCoinText();
         }
+    }
+
+    /// <summary>Inipit adds points, never extra spendable coins. Fused pickups use the same per-coin rule.</summary>
+    public void AddCoinPickup(int baseValue, int bonusPerCoin)
+    {
+        if (isGameOver || baseValue <= 0) return;
+        AddCoins(baseValue);
+        powerUpBonusScore = (int)System.Math.Min(int.MaxValue,
+            (long)powerUpBonusScore + (long)baseValue * Mathf.Max(0, bonusPerCoin));
     }
 
     [Header("Coin Counter Punch")]
@@ -185,7 +234,7 @@ public class GameManager : MonoBehaviour
     ///   Final Score = Distance Score + Coin Score (Coins x pointsPerCoin)
     /// </summary>
     [Header("Revive")]
-    [Tooltip("Coins for the first revive in a run; each further revive in the same run doubles it (100, 200, 400...)")]
+    [HideInInspector, Tooltip("Legacy serialized field retained; GetReviveCost uses the approved 100,200,500,1000,+1000 rule.")]
     [SerializeField] private int reviveBaseCost = 100;
     [Tooltip("Seconds of the fall shown before the Continue card appears (real time)")]
     [SerializeField] private float reviveOfferDelay = 1.0f;
@@ -197,7 +246,14 @@ public class GameManager : MonoBehaviour
     private bool offeringRevive;
     private int pendingDistanceScore;
 
-    public int ReviveCost => reviveBaseCost << Mathf.Min(revivesThisRun, 10);
+    public static int GetReviveCost(int used)
+    {
+        if (used <= 0) return 100;
+        if (used == 1) return 200;
+        if (used == 2) return 500;
+        return (int)System.Math.Min(int.MaxValue, ((long)used - 2) * 1000);
+    }
+    public int ReviveCost => GetReviveCost(revivesThisRun);
     private int CoinsAvailable => PlayerPrefs.GetInt(TOTAL_COINS_KEY, 0) + coinsThisRun;
 
     public void EndGame(int distanceScore)
@@ -228,6 +284,7 @@ public class GameManager : MonoBehaviour
 
     private void AcceptRevive()
     {
+        if (!offeringRevive || isGameOver) return;
         int cost = ReviveCost;
         int bank = PlayerPrefs.GetInt(TOTAL_COINS_KEY, 0);
         int fromBank = Mathf.Min(bank, cost);
@@ -241,13 +298,14 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1f;
         var pc = FindFirstObjectByType<PlayerController>();
         if (pc != null) pc.Revive(reviveGrace);
-        if (GuardController.Instance != null) GuardController.Instance.ResetAfterRevive(6f);
+        if (guardEnabled && GuardController.Instance != null) GuardController.Instance.ResetAfterRevive(6f);
         if (RoadSpawner.Instance != null) RoadSpawner.Instance.ClearAroundPlayer(35f);
         AudioManager.Play(AudioManager.Sfx.ButtonConfirm);
     }
 
     private void DeclineRevive()
     {
+        if (!offeringRevive || isGameOver) return;
         offeringRevive = false;
         FinishGameOver(pendingDistanceScore, true);   // the fall already played
     }
@@ -256,10 +314,59 @@ public class GameManager : MonoBehaviour
     {
         if (isGameOver) return;
         isGameOver = true;
+        StartCoroutine(ResolveGameOver(distanceScore, skipDelay));
+    }
+
+    private System.Collections.IEnumerator ResolveGameOver(int distanceScore, bool skipDelay)
+    {
+        // Preserve the caught animation before freezing. Revive decline has already played it.
+        if (gameOverDelay > 0f && !skipDelay) yield return new WaitForSecondsRealtime(gameOverDelay);
+        Time.timeScale = 0f;
+        HideRunHud();
+
+        int quizBonus = 0;
+        RunSets.Clear();
+        foreach (var run in FindObjectsByType<RelicRunProgress>(FindObjectsSortMode.None))
+            if (run.gameObject.scene == gameObject.scene && run.Definition != null) RunSets.Add(run);
+        RunSets.Sort((a,b) => a.CompletionOrder.CompareTo(b.CompletionOrder));
+        RunRelics = RunSets.Count > 0 ? RunSets[0] : null;
+        var canvas = gameOverPanel != null ? gameOverPanel.GetComponentInParent<Canvas>() : null;
+        // Every completed landmark gets its question. Latest user decision removes the former two-quiz cap.
+        foreach (var progress in RunSets)
+        {
+            if (!progress.IsComplete || progress.QuizResolved || canvas == null) continue;
+            ActiveQuiz = RelicQuizCard.Show(canvas.rootCanvas, progress);
+            while (ActiveQuiz != null && !ActiveQuiz.IsFinished) yield return null;
+            if (ActiveQuiz == null) continue;
+            bool correct = ActiveQuiz.IsCorrect;
+            if (progress.TryRecordQuizResult(correct))
+            {
+                RunLedger.RecordQuiz(correct);
+                if (correct)
+                {
+                    quizBonus += QuizCorrectBonus;
+                    RelicAlbumProgress.TryUnlock(progress);
+                    RelicWallet.TryAwardQuiz(progress);
+                }
+            }
+            ActiveQuiz.gameObject.SetActive(false);
+            Destroy(ActiveQuiz.gameObject);
+            ActiveQuiz = null;
+        }
+
+        FinalizeScoreAndShowGameOver(distanceScore, quizBonus);
+    }
+
+    private void FinalizeScoreAndShowGameOver(int distanceScore, int quizBonus)
+    {
+        if (HasFinalizedScore) return;
+        HasFinalizedScore = true;
+        LastQuizBonus = quizBonus;
+        RecordRunLedger(distanceScore);
 
         int coinScore = coinsThisRun * pointsPerCoin;
         int guardBonus = CurrentGuardBonus;
-        int finalScore = distanceScore + coinScore + guardBonus;
+        int finalScore = distanceScore + coinScore + guardBonus + powerUpBonusScore + quizBonus;
 
         int previousHighScore = PlayerPrefs.GetInt(HIGH_SCORE_KEY, 0);
         bool isNewHighScore = finalScore > previousHighScore;
@@ -291,22 +398,13 @@ public class GameManager : MonoBehaviour
         if (newHighScoreLabel != null)
             newHighScoreLabel.gameObject.SetActive(isNewHighScore);
 
-        // Let the "caught" moment play out (player stumbles back and falls, guard walks up)
-        // before the panel appears and gameplay freezes.
-        if (gameOverDelay > 0f && !skipDelay) StartCoroutine(ShowGameOverAfterDelay());
-        else ShowGameOverPanel();
+        ShowGameOverPanel();
     }
 
-    [Header("Caught Moment")]
+    [Header("Fall Moment")]
     [Tooltip("Seconds of real time between the catch/crash and the Game Over panel + freeze, " +
              "so the fall and the guard's walk-up can play. 0 = old instant behaviour.")]
     [SerializeField] private float gameOverDelay = 2.2f;
-
-    private System.Collections.IEnumerator ShowGameOverAfterDelay()
-    {
-        yield return new WaitForSecondsRealtime(gameOverDelay);
-        ShowGameOverPanel();
-    }
 
     [Header("Leaderboard")]
     [Tooltip("Show the SQLite leaderboard (Top 5 + Personal Best, name entry on a top score) at Game Over")]
@@ -337,6 +435,14 @@ public class GameManager : MonoBehaviour
             }
         }
 
+        HideRunHud();
+
+        // Freeze gameplay behind the panel.
+        Time.timeScale = 0f;
+    }
+
+    private void HideRunHud()
+    {
         if (hudScoreText != null)
             hudScoreText.SetActive(false);
 
@@ -352,8 +458,6 @@ public class GameManager : MonoBehaviour
         if (guardProximityDisplay != null)
             guardProximityDisplay.SetActive(false);
 
-        // Freeze gameplay behind the panel (optional - remove if you don't want a hard pause)
-        Time.timeScale = 0f;
     }
 
     // ---------------- PAUSE ----------------
@@ -387,12 +491,27 @@ public class GameManager : MonoBehaviour
     // Wire this to the Pause panel's "Main Menu" button OnClick()
     public void OnPauseMainMenuButtonPressed()
     {
+        var player = FindFirstObjectByType<PlayerController>();
+        if (player != null) RecordRunLedger(Mathf.FloorToInt(player.CurrentDistance));
         isPaused = false;
         Time.timeScale = 1f;
         SceneLoader.Go(mainMenuSceneName);   // behind the loading screen, not a frozen frame
     }
 
     // ---------------- BUTTON HANDLERS ----------------
+
+    public void OnAlbumButtonPressed()
+    {
+        if (!HasFinalizedScore || activeRunAlbum != null || gameOverPanel == null) return;
+        var canvas = gameOverPanel.GetComponentInParent<Canvas>();
+        if (canvas == null) return;
+        var relics = RelicManager.Instance != null ? RelicManager.Instance.AllRelics : null;
+        activeRunAlbum = AlbumRouteScreen.Open(canvas.rootCanvas, relics,
+            () => MenuScreen.Open<RelicsScreen>(canvas.rootCanvas, screen =>
+            {
+                if (relics != null) screen.Relics = new System.Collections.Generic.List<RelicDefinition>(relics);
+            }), () => activeRunAlbum = null);
+    }
 
     // Wire this to the Game Over panel's "Retry" button OnClick()
     public void OnRetryButtonPressed()
@@ -408,3 +527,4 @@ public class GameManager : MonoBehaviour
         SceneLoader.Go(mainMenuSceneName);   // behind the loading screen, not a frozen frame
     }
 }
+

@@ -47,6 +47,12 @@ namespace MalolosRush.EditorTools
             EditorApplication.delayCall += RestoreLive;
         }
 
+        [MenuItem("Malolos Rush/UI Preview/Education/My Ledger", false, 100)]
+        static void Ledger() => Menu(Ledger, c => MenuScreen.Open<LedgerScreen>(c));
+
+        [MenuItem("Malolos Rush/UI Preview/Goal HUD/Power-ups and Lap 02", false, 101)]
+        static void GoalEffects() => Education(GoalEffects, 2, -1, false, false, false, true);
+
         [MenuItem("Malolos Rush/UI Preview/Live in Editor", false, 30)]
         static void ToggleLive()
         {
@@ -75,6 +81,24 @@ namespace MalolosRush.EditorTools
         static void RestoreLive()
         {
             if (!SessionState.GetBool(LiveKey, true) || EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) return;
+            // Educational previews work in either scene and retain the chosen state after resize/reload.
+            switch (SessionState.GetString(ScreenKey, ""))
+            {
+                case "GoalEffects": GoalEffects(); return;
+                case "RelicEmpty": RelicEmpty(); return;
+                case "RelicPartial": RelicPartial(); return;
+                case "RelicComplete": RelicComplete(); return;
+                case "QuizQuestion": QuizQuestion(); return;
+                case "QuizCorrect": QuizCorrect(); return;
+                case "QuizWrong": QuizWrong(); return;
+                case "QuizRecap": QuizRecap(); return;
+                case "QuizRelaxed": QuizRelaxed(); return;
+                case "QuizTimeout": QuizTimeout(); return;
+                case "GameOverIncomplete": GameOverIncomplete(); return;
+                case "GameOverPassed": GameOverPassed(); return;
+                case "AlbumLocked": AlbumLocked(); return;
+                case "AlbumUnlocked": AlbumUnlocked(); return;
+            }
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             if (scene.name == "MainMenu" && Object.FindFirstObjectByType<MainMenuHome>(FindObjectsInactive.Include) != null)
             {
@@ -85,6 +109,8 @@ namespace MalolosRush.EditorTools
                     case "AlbumRoute": AlbumRoute(); break;
                     case "Settings": Settings(); break;
                     case "HowTo": HowTo(); break;
+                    case "Ledger": Ledger(); break;
+                    case "Profile": Profile(); break;
                     default: Home(); break;
                 }
             }
@@ -118,7 +144,7 @@ namespace MalolosRush.EditorTools
             {
                 s.Skins = m.CatalogSkins ?? s.Skins;
                 s.PowerUps = Get<List<PowerUpType>>(m, "upgradeablePowerUps") ?? s.PowerUps;
-                s.BaseDurations = Get<List<float>>(m, "powerUpBaseDurations") ?? s.BaseDurations;
+                s.BaseDurations = m != null ? m.ShopBaseDurations() : s.BaseDurations;
             });
         });
         [MenuItem("Malolos Rush/UI Preview/Relics", false, 2)] static void Relics() => Menu(Relics, c =>
@@ -149,6 +175,123 @@ namespace MalolosRush.EditorTools
                     Object.DestroyImmediate(mb);
             HideSource(canvas);
             Queue(Hud, clone, root => Invoke(root.GetComponentInChildren<GameplaySkin>(true), "Start"));
+        }
+
+        [MenuItem("Malolos Rush/UI Preview/Relic Set/HUD - 0 of 3", false, 10)]
+        static void RelicEmpty() => Education(RelicEmpty, 0, -1, false, false);
+        [MenuItem("Malolos Rush/UI Preview/Relic Set/HUD + Fact - 2 of 3", false, 11)]
+        static void RelicPartial() => Education(RelicPartial, 2, -1, false, false);
+        [MenuItem("Malolos Rush/UI Preview/Relic Set/HUD + Fact - 3 of 3", false, 12)]
+        static void RelicComplete() => Education(RelicComplete, 3, -1, false, false);
+        [MenuItem("Malolos Rush/UI Preview/Quiz/Question", false, 13)]
+        static void QuizQuestion() => Education(QuizQuestion, 3, 0, false, false);
+        [MenuItem("Malolos Rush/UI Preview/Quiz/Correct Answer", false, 14)]
+        static void QuizCorrect() => Education(QuizCorrect, 3, 1, false, false);
+        [MenuItem("Malolos Rush/UI Preview/Quiz/Wrong Answer", false, 15)]
+        static void QuizWrong() => Education(QuizWrong, 3, 2, false, false);
+        [MenuItem("Malolos Rush/UI Preview/Quiz/Teach First Recap", false, 16)]
+        static void QuizRecap() => Education(QuizRecap, 3, 3, false, false);
+        [MenuItem("Malolos Rush/UI Preview/Quiz/Relaxed - No Timer", false, 17)]
+        static void QuizRelaxed() => Education(QuizRelaxed, 3, 4, false, false);
+        [MenuItem("Malolos Rush/UI Preview/Quiz/Timeout", false, 18)]
+        static void QuizTimeout() => Education(QuizTimeout, 3, 5, false, false);
+        [MenuItem("Malolos Rush/UI Preview/Game Over/Incomplete Relics", false, 21)]
+        static void GameOverIncomplete() => Education(GameOverIncomplete, 2, 6, false, false);
+        [MenuItem("Malolos Rush/UI Preview/Game Over/Quiz Passed", false, 22)]
+        static void GameOverPassed() => Education(GameOverPassed, 3, 7, false, false);
+
+        [MenuItem("Malolos Rush/UI Preview/Album Story/Locked", false, 17)]
+        static void AlbumLocked() => Education(AlbumLocked, 0, -1, true, false);
+        [MenuItem("Malolos Rush/UI Preview/Album Story/Unlocked", false, 18)]
+        static void AlbumUnlocked() => Education(AlbumUnlocked, 0, -1, true, true);
+
+        [MenuItem("Malolos Rush/UI Preview/Wardrobe/Full Male Sets", false, 23)]
+        static void MaleSets() => Menu(MaleSets, c => MenuScreen.Open<WardrobeScreen>(c, s =>
+        {
+            s.Catalog = AssetDatabase.LoadAssetAtPath<SkinCatalog>(SkinCatalogValidation.CatalogPath);
+            s.Skins = s.Catalog.skins;
+            s.PreviewMaleSets = true;
+        }));
+
+        [MenuItem("Malolos Rush/UI Preview/Profile (ME)", false, 5)]
+        static void Profile() => Menu(Profile, c => MenuScreen.Open<PlayerProfileScreen>(c, s =>
+        {
+            var m = Manager();
+            s.Catalog = AssetDatabase.LoadAssetAtPath<SkinCatalog>(SkinCatalogValidation.CatalogPath);
+            s.Skins = s.Catalog.skins;
+            if (m != null) { s.RelicsFound = m.RelicsFound; s.RelicsTotal = m.RelicsTotal; }
+        }));
+
+        [MenuItem("Malolos Rush/UI Preview/Album Bonus/Robinzons Spotlight", false, 24)]
+        static void BonusMall() => Menu(BonusMall, c => MenuScreen.Open<BonusAlbumScreen>(c));
+
+        [MenuItem("Malolos Rush/UI Preview/Album Story/Legacy 9 of 9", false, 19)]
+        static void AlbumLegacy() => Education(AlbumLegacy, 0, -1, true, true, true);
+
+        // Disposable run state only. No GameManager, saving, real pickups or scene switching.
+        static void Education(System.Action again, int pieces, int quizState, bool album, bool unlocked, bool legacy = false, bool effects = false)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            Clean(() =>
+            {
+                Clear();
+                var catalog = RelicAlbumCatalog.Load();
+                var set = catalog != null ? catalog.Find("barasoain_church") : null;
+                if (set == null) { Warn("Barasoain set is missing from RelicAlbumCatalog."); return; }
+                var source = Object.FindFirstObjectByType<Canvas>(FindObjectsInactive.Include);
+                var root = new GameObject(Root, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+                var canvas = root.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.sortingOrder = source != null ? source.sortingOrder + 100 : 100;
+                if (source != null)
+                {
+                    var scaler = source.GetComponent<CanvasScaler>();
+                    if (scaler != null) EditorUtility.CopySerialized(scaler, root.GetComponent<CanvasScaler>());
+                    HideSource(source.rootCanvas);
+                }
+                Queue(again, root, r =>
+                {
+                    if (album) { RelicAlbumCard.Preview(canvas, set, unlocked, legacy); return; }
+                    var state = new GameObject("PreviewRunState");
+                    state.transform.SetParent(r.transform, false);
+                    var run = state.AddComponent<RelicRunProgress>();
+                    typeof(RelicRunProgress).GetField("definition", Any).SetValue(run, set);
+                    for (int i = 0; i < pieces; i++) run.TryCollect(set, i);
+                    if (quizState >= 6)
+                    {
+                        GameOverCard.Preview(canvas, set, pieces, quizState == 7);
+                    }
+                    else if (quizState >= 0)
+                    {
+                        if (quizState != 3) for (int i = 0; i < pieces; i++) run.RecordFactPresented(i);
+                        var randomState = Random.state;
+                        Random.InitState(3703);
+                        var quiz = RelicQuizCard.Preview(canvas, run, quizState == 4);
+                        Random.state = randomState;
+                        if (quiz != null && (quizState == 1 || quizState == 2))
+                            quiz.TryAnswer(quizState == 1 ? quiz.Question.correctChoice : (quiz.Question.correctChoice + 1) % RelicSetDefinition.QuizChoiceCount);
+                        if (quiz != null && quizState == 5) quiz.PreviewTimeout();
+                    }
+                    else
+                    {
+                        var hud = r.AddComponent<RelicSetHUD>();
+                        typeof(RelicSetHUD).GetField("progress", Any).SetValue(hud, run);
+                        Invoke(hud, "Start");
+                        if (effects)
+                        {
+                            var manager = state.AddComponent<PowerUpManager>();
+                            manager.ActivatePowerUp(PowerUpType.CobraEnergyDrink);
+                            manager.ActivatePowerUp(PowerUpType.CoinMagnet);
+                            manager.ActivatePowerUp(PowerUpType.CrowdEvasion);
+                            typeof(RelicSetHUD).GetField("powers", Any).SetValue(hud, manager);
+                            var zone = state.AddComponent<LandmarkZoneManager>();
+                            typeof(LandmarkZoneManager).GetField("<CompletedLaps>k__BackingField", Any).SetValue(zone, 1);
+                            typeof(RelicSetHUD).GetField("zones", Any).SetValue(hud, zone);
+                        }
+                        Invoke(hud, "Update");
+                    }
+                });
+            });
         }
 
         [MenuItem("Malolos Rush/UI Preview/Clear", false, 40)]

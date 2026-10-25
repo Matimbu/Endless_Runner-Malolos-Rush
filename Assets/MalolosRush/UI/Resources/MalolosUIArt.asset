@@ -34,8 +34,8 @@ MonoBehaviour:
   swipe: {fileID: 21300000, guid: a54723fd4b88337419dd4a7f9dfd38e1, type: 3}
   runnerStudent: {fileID: 21300000, guid: b4c290dc33e3e204093725c4279230ec, type: 3}
   guard: {fileID: 21300000, guid: 29b99bdfa23a1cf4aa611672e0ba560f, type: 3}
-  puMagnet: {fileID: 21300000, guid: 7bbb8143a580e134dac2a5844457d219, type: 3}
-  puEnergy: {fileID: 21300000, guid: 504c20f1456c2024eb55ce907486810e, type: 3}
-  puMotorcycle: {fileID: 21300000, guid: c171b44a0f37b344f81c3632746747d7, type: 3}
-  puCrowd: {fileID: 21300000, guid: a6d37259add9b2a4fb72cc35a942af31, type: 3}
-  puAmbulance: {fileID: 21300000, guid: 48f0bc1438e2002428faab299bc0c8d8, type: 3}
+  puMagnet: {fileID: 21300000, guid: 02f5cbfa58fb34247a0c0f139f2d3bab, type: 3}
+  puEnergy: {fileID: 21300000, guid: 967d23fb39bae6a49b38656ae7cc2762, type: 3}
+  puMotorcycle: {fileID: 21300000, guid: d95a70026714e4b4899088928e4a634f, type: 3}
+  puCrowd: {fileID: 21300000, guid: 2fbc54ab3c7f9b14db6df9f09cefa03f, type: 3}
+  puAmbulance: {fileID: 21300000, guid: a7098ec7790c759488aa2064504099e9, type: 3}

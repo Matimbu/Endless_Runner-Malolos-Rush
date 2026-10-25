@@ -22,13 +22,13 @@ public class HowToPlayScreen : MenuScreen
         new Page { title = "SWIPE TO MOVE", icon = () => Art.swipe,
             body = "Swipe <b>left</b> or <b>right</b> to change lanes, <b>up</b> to jump, <b>down</b> to slide under barriers. You can keep your finger down and chain swipes.\n\nKeyboard: A / D, W or Space, S." },
         new Page { title = "GRAB THE COINS", icon = () => Art.coin,
-            body = "Every coin is worth <b>10 points</b> on your final score and is saved for the <b>Shop</b> - new runners and longer power-ups.\n\nCaught? Spend coins to <b>revive</b> (100, then 200, then 400...)." },
+            body = "Every coin is worth <b>10 points</b> on your final score and is saved for the <b>Shop</b> - new runners and longer power-ups.\n\nHit an obstacle? Spend coins to <b>revive</b>: 100, 200, 500, 1,000, then +1,000 each time." },
         new Page { title = "FIND THE RELICS", icon = () => Art.relic,
-            body = "One relic is hidden at each Malolos landmark. Grab it to unlock its story in <b>Heritage Relics</b>.\n\nWhen you pass a landmark the camera slows down to show it off." },
+            body = "Collect <b>3 different pieces of one landmark in a single run</b>. Each pickup teaches a fact. After the revive offer, pass its quiz to unlock the Album story, earn <b>+500 points</b> and <b>1 Relic Token</b>.\n\nPartial sets reset next run. Coins and tokens are separate." },
         new Page { title = "USE POWER-UPS", powerUps = true,
-            body = "<b>Coin Magnet</b> pulls coins in. <b>Cobra</b> speeds you up. <b>Motorcycle</b> rides through obstacles. <b>Crowd Evasion</b> holds the guard back. <b>Ambulance</b> clears the road." },
-        new Page { title = "ESCAPE THE GUARD", icon = () => Art.guard,
-            body = "The guard chases you the whole run. Crash into a car and he catches you. Hit a pothole or bump a car's side and you only stumble - but he gets closer!\n\nTap <b>II</b> any time to pause." },
+            body = "<b>Ensaymada Magnet</b> attracts coins. <b>Inipit Rush</b> boosts speed and score. <b>Kalesa</b> rides through obstacles. <b>Salakot Shield</b> blocks one hit. <b>Fiesta Marching Band</b> clears traffic." },
+        new Page { title = "RUN AND DISCOVER", icon = () => Art.relic,
+            body = "Dodge obstacles and collect three relic pieces near a landmark. After the run, pass its quiz to reveal its history. Pieces reset next run.\n\nComplete the route for a lap. Check the <b>Ledger</b> for lifetime progress and the <b>Album</b> for discoveries. Photo puzzles are coming later.\n\nTap <b>II</b> any time to pause." },
     };
 
     protected override void BuildContent()

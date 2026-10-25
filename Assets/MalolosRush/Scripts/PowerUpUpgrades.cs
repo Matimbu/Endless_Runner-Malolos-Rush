@@ -22,7 +22,7 @@ public static class PowerUpUpgrades
     public const float DurationBonusPerLevel = 0.35f;
 
     /// <summary>Ambulance has no duration to extend - see the class summary.</summary>
-    public static bool IsUpgradeable(PowerUpType type) => type != PowerUpType.Ambulance;
+    public static bool IsUpgradeable(PowerUpType type) => type != PowerUpType.Ambulance && type != PowerUpType.CrowdEvasion;
 
     public static int GetLevel(PowerUpType type)
     {
@@ -53,7 +53,7 @@ public static class PowerUpUpgrades
     }
 
     public static bool CanAfford(PowerUpType type)
-        => !IsMaxLevel(type) && SkinShop.GetCoins() >= GetUpgradeCost(type);
+        => IsUpgradeable(type) && !IsMaxLevel(type) && SkinShop.GetCoins() >= GetUpgradeCost(type);
 
     /// <summary>
     /// Buys the next level if it's affordable and there is one. Returns false and changes nothing
@@ -78,11 +78,11 @@ public static class PowerUpUpgrades
     {
         switch (type)
         {
-            case PowerUpType.CoinMagnet:       return "Coin Magnet";
-            case PowerUpType.CobraEnergyDrink: return "Cobra Energy Drink";
-            case PowerUpType.Motorcycle:       return "Motorcycle";
-            case PowerUpType.CrowdEvasion:     return "Crowd Evasion";
-            case PowerUpType.Ambulance:        return "Ambulance";
+            case PowerUpType.CoinMagnet:       return "Ensaymada Magnet";
+            case PowerUpType.CobraEnergyDrink: return "Inipit Rush";
+            case PowerUpType.Motorcycle:       return "Kalesa";
+            case PowerUpType.CrowdEvasion:     return "Salakot Shield";
+            case PowerUpType.Ambulance:        return "Fiesta Marching Band";
             default:                           return type.ToString();
         }
     }
