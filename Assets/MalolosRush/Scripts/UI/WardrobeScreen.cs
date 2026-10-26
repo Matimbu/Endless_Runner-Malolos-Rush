@@ -19,7 +19,8 @@ public sealed class WardrobeScreen : MenuScreen
     protected override bool BackToProfile => true;
     string draftSkin, femaleOutfit, draftHair;
     bool showDetails;
-    RectTransform page;
+    RectTransform page, gridContent;
+    float gridScrollY;
     string notice;
     ProfileCharacterPreview preview;
     float viewingYaw;
@@ -77,6 +78,7 @@ public sealed class WardrobeScreen : MenuScreen
     void Draw()
     {
         if (preview != null) { viewingYaw = preview.Yaw; preview.DisposePreview(); }
+        if (gridContent != null) gridScrollY = gridContent.anchoredPosition.y;   // keep the list where the player left it
         if (page != null)
         {
             page.gameObject.SetActive(false);
@@ -84,6 +86,8 @@ public sealed class WardrobeScreen : MenuScreen
         }
         page = MalolosUI.Rect(Content, "WardrobePage");
         MalolosUI.Stretch(page);
+        gridContent = null;
+        if (showDetails) { DrawDetails(); return; }
         float totalHeight = ContentH + 108;
         float panelH = 360, dockH = 104;
         float panelTop = totalHeight - dockH - panelH - 18;
@@ -158,20 +162,48 @@ public sealed class WardrobeScreen : MenuScreen
         equipButton = equip;
         MalolosUI.PlaceC(equip, 236, totalHeight - 52, 452, 88);
         CustomizeUI.Symbol(ef, "hanger", 60, 38, 60, MalolosUI.Ink);
-        Label(ef, !ready ? "MODEL PENDING" : Pending ? "EQUIP OUTFIT" : "EQUIPPED", 38, 250, 38, 320, 64);
-        equip.GetComponent<Button>().interactable = Pending && SkinShop.CanEquip(draft);
+        bool buy = draft != null && !SkinShop.IsOwned(draft);
+        Label(ef, !ready ? "MODEL PENDING" : buy ? SkinShop.ActionLabel(draft) : Pending ? "EQUIP OUTFIT" : "EQUIPPED", 38, 250, 38, 320, 64);
+        equip.GetComponent<Button>().interactable = Pending && (SkinShop.CanEquip(draft) || (buy && SkinShop.CanAfford(draft)));
         var details = CustomizeUI.Button(page, "Details", false, out var df, () => { showDetails = !showDetails; Draw(); });
         MalolosUI.PlaceC(details, 590, totalHeight - 52, 232, 88);
         CustomizeUI.Symbol(df, "list", 32, 38, 40, Color.white);
         Label(df, "DETAILS / CODEX", 22, 126, 38, 150, 60, true, Color.white);
         if (notice != null) Label(page, notice, 19, 350, totalHeight - 110, 680, 28, false, MalolosUI.SkyDark);
-        if (showDetails)
-        {
-            var info = MalolosUI.Card(items, "LookDetails", new Color32(9, 39, 79, 255), out var inf);
-            MalolosUI.PlaceC(info, 350, 190, 440, 170);
-            Label(inf, "LOOK DETAILS", 28, 220, 28, 410, 40, true, MalolosUI.Yellow);
-            Label(inf, Summary() + "\n" + Status(draft), 20, 220, 104, 406, 100, false, Color.white);
-        }
+    }
+
+    /// <summary>Dedicated Details window: close-up model, its story, and one BACK to the outfit selection.</summary>
+    void DrawDetails()
+    {
+        float totalHeight = ContentH + 108;
+        var draft = Find(draftSkin);
+        var items = MalolosUI.Rect(page, "DetailsContent");
+        MalolosUI.PlaceC(items, 350, totalHeight * .5f, 700, totalHeight);
+        float infoH = 250, dockH = 104;
+        float stageH = totalHeight - dockH - infoH - 30;
+
+        var raw = new GameObject("CharacterCloseUp", typeof(RectTransform), typeof(RawImage));
+        raw.transform.SetParent(items, false);
+        MalolosUI.PlaceC(raw.GetComponent<RectTransform>(), 350, 10 + stageH * .5f, 680, stageH);
+        preview = raw.AddComponent<ProfileCharacterPreview>();
+        preview.CloseUp = true;
+        preview.Initialize(draft, Catalog, draftHair == HeadwearSelection.SingkabanFlowers, viewingYaw);
+        if (draft != null && draft.UsesSetRewards && !SkinShop.IsVisualReady(draft))
+            Label(items, "MODEL PENDING", 30, 350, stageH * .5f, 400, 44, true, MalolosUI.Yellow);
+        Label(items, "DRAG TO ROTATE", 18, 350, stageH - 6, 220, 30, true, MalolosUI.Ink);
+
+        var card = MalolosUI.Img(items, "OutfitInfo", MalolosUI.Rounded, GlassPanel).rectTransform;
+        MalolosUI.PlaceC(card, 350, stageH + 20 + infoH * .5f, 680, infoH);
+        Label(card, DisplayName(draftSkin).ToUpperInvariant(), 34, 340, 34, 640, 46, true, MalolosUI.Yellow);
+        string about = (draft != null && !string.IsNullOrEmpty(draft.description) ? draft.description : "Your STI Malolos runner.")
+            + "\n\n" + Status(draft);
+        var body = MalolosUI.Text(card, about, 21, BodyFont, Color.white, TextAlignmentOptions.TopLeft);
+        body.enableAutoSizing = true; body.fontSizeMin = 14; body.fontSizeMax = 21; body.textWrappingMode = TextWrappingModes.Normal;
+        MalolosUI.PlaceC(body.rectTransform, 340, 66 + (infoH - 86) * .5f, 630, infoH - 86);
+
+        var back = CustomizeUI.Button(page, "DetailsBack", true, out var bf, () => { showDetails = false; Draw(); });
+        MalolosUI.PlaceC(back, 350, totalHeight - 52, 452, 88);
+        Label(bf, "BACK TO OUTFITS", 34, 226, 38, 420, 64);
     }
 
     void ConfigureChrome()
@@ -204,7 +236,7 @@ public sealed class WardrobeScreen : MenuScreen
         if (skin == null) return "";
         if (skin.UsesSetRewards)
             return SkinShop.RequirementLabel(skin) + (!SkinShop.IsVisualReady(skin) ? "\nModel pending" : "");
-        if (!SkinShop.IsOwned(skin)) return "Unlock this runner in the Shop.";
+        if (!SkinShop.IsOwned(skin)) return "Locked: " + SkinShop.RequirementLabel(skin);
         return Pending ? "Trying on - tap EQUIP to save." : "Equipped";
     }
 
@@ -218,7 +250,9 @@ public sealed class WardrobeScreen : MenuScreen
     {
         if (!Pending) return;
         var target = Find(draftSkin);
-        if (!SkinShop.TryEquip(target)) { notice = "Unlock this runner in the Shop to equip."; Draw(); return; }
+        // The Shop is power-ups only now, so locked outfits are bought right here.
+        if (!SkinShop.IsOwned(target)) SkinShop.TryPurchase(target);
+        if (!SkinShop.TryEquip(target)) { notice = "Not unlocked yet: " + SkinShop.RequirementLabel(target); Draw(); return; }
         if (SkinShop.IsOwned(Find(femaleOutfit))) PlayerPrefs.SetString(OutfitKey, femaleOutfit);
         HeadwearSelection.Equip(draftHair);
         PlayerPrefs.Save();
@@ -246,6 +280,9 @@ public sealed class WardrobeScreen : MenuScreen
         var scroll = view.gameObject.AddComponent<ScrollRect>();
         scroll.viewport = view; scroll.content = entries; scroll.horizontal = false;
         scroll.movementType = ScrollRect.MovementType.Clamped; scroll.scrollSensitivity = 30;
+        float maxScroll = Mathf.Max(0, entries.sizeDelta.y - height);
+        entries.anchoredPosition = new Vector2(0, Mathf.Clamp(gridScrollY, 0, maxScroll));
+        gridContent = entries;
         for (int i = 0; i < ids.Count; i++) Tile(entries, ids[i], 76 + (i % 3) * 152, 78 + (i / 3) * 162);
     }
 

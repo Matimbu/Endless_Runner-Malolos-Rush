@@ -38,4 +38,4 @@ MonoBehaviour:
   puEnergy: {fileID: 21300000, guid: 967d23fb39bae6a49b38656ae7cc2762, type: 3}
   puMotorcycle: {fileID: 21300000, guid: d95a70026714e4b4899088928e4a634f, type: 3}
   puCrowd: {fileID: 21300000, guid: 2fbc54ab3c7f9b14db6df9f09cefa03f, type: 3}
-  puAmbulance: {fileID: 21300000, guid: a7098ec7790c759488aa2064504099e9, type: 3}
+  puAmbulance: {fileID: 21300000, guid: 5fb1d8320dfc74945906d6ab7fef9374, type: 3}

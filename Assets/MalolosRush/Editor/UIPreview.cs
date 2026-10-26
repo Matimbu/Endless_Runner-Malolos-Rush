@@ -50,6 +50,9 @@ namespace MalolosRush.EditorTools
         [MenuItem("Malolos Rush/UI Preview/Education/My Ledger", false, 100)]
         static void Ledger() => Menu(Ledger, c => MenuScreen.Open<LedgerScreen>(c));
 
+        [MenuItem("Malolos Rush/UI Preview/Education/Stamp Book", false, 101)]
+        static void StampBook() => Menu(StampBook, c => MenuScreen.Open<StampBookScreen>(c));
+
         [MenuItem("Malolos Rush/UI Preview/Goal HUD/Power-ups and Lap 02", false, 101)]
         static void GoalEffects() => Education(GoalEffects, 2, -1, false, false, false, true);
 
@@ -110,6 +113,7 @@ namespace MalolosRush.EditorTools
                     case "Settings": Settings(); break;
                     case "HowTo": HowTo(); break;
                     case "Ledger": Ledger(); break;
+                    case "StampBook": StampBook(); break;
                     case "Profile": Profile(); break;
                     default: Home(); break;
                 }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Playables;
 
 /// <summary>
 /// Main player controller for the endless runner.
@@ -167,6 +168,7 @@ public class PlayerController : MonoBehaviour
             if (renderers != null) foreach (var r in renderers) if (r != null) r.enabled = true;
             flickerRoutine = null;
         }
+        StopStumbleClip();
         animator = next;
         var visible = new System.Collections.Generic.List<Renderer>();
         foreach (var r in GetComponentsInChildren<Renderer>()) if (r.enabled) visible.Add(r);
@@ -895,9 +897,63 @@ public class PlayerController : MonoBehaviour
     private void Stumble(bool pothole = false)
     {
         stumbleTimer = stumbleDuration;
-        if (pothole) PlayPotholeJolt();
+        if (pothole) { PlayPotholeJolt(); PlayStumbleClip(); }
         else PlayHitFeedback();
         if (GameManager.IsGuardModeEnabled && GuardController.Instance != null) GuardController.Instance.OnPlayerStumbled();
+        else if (stumbleGuardCameo != null) stumbleGuardCameo.Show();   // guard mode off: he only shows up for a moment
+    }
+
+
+    [Header("Stumble guard cameo")]
+    [Tooltip("Shows the guard behind the runner for a couple of seconds after a stumble when Guard Mode is off (no catch)")]
+    [SerializeField] private StumbleGuardCameo stumbleGuardCameo;
+
+    [Header("Stumble animation (pothole barrier)")]
+    [Tooltip("Mixamo stumble clip played over the run animation when the runner trips on the pothole barrier. Humanoid, so it fits every skin.")]
+    [SerializeField] private AnimationClip stumbleClip;
+    [Tooltip("Playback speed of that clip (the clip is ~5 s long; the run goes on while it plays)")]
+    [SerializeField] private float stumbleClipSpeed = 2.2f;
+    [SerializeField] private float stumbleClipFadeIn = .08f;
+    [SerializeField] private float stumbleClipFadeOut = .3f;
+    private Coroutine stumbleClipRoutine;
+    private UnityEngine.Playables.PlayableGraph stumbleGraph;
+
+    private void PlayStumbleClip()
+    {
+        if (stumbleClip == null || animator == null || IsMotorcycleRiding || !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null) return;
+        StopStumbleClip();
+        stumbleClipRoutine = StartCoroutine(StumbleClipRoutine());
+    }
+
+    private void StopStumbleClip()
+    {
+        if (stumbleClipRoutine != null) { StopCoroutine(stumbleClipRoutine); stumbleClipRoutine = null; }
+        if (stumbleGraph.IsValid()) stumbleGraph.Destroy();
+    }
+
+    private System.Collections.IEnumerator StumbleClipRoutine()
+    {
+        // the animator controller keeps running underneath (so Run / Jump state carries on); the clip is mixed over it
+        stumbleGraph = UnityEngine.Playables.PlayableGraph.Create("StumbleClip");
+        stumbleGraph.SetTimeUpdateMode(UnityEngine.Playables.DirectorUpdateMode.GameTime);
+        var output = UnityEngine.Animations.AnimationPlayableOutput.Create(stumbleGraph, "out", animator);
+        var mixer = UnityEngine.Animations.AnimationMixerPlayable.Create(stumbleGraph, 2);
+        var ctrl = UnityEngine.Animations.AnimatorControllerPlayable.Create(stumbleGraph, animator.runtimeAnimatorController);
+        var clip = UnityEngine.Animations.AnimationClipPlayable.Create(stumbleGraph, stumbleClip);
+        clip.SetSpeed(stumbleClipSpeed);
+        stumbleGraph.Connect(ctrl, 0, mixer, 0); stumbleGraph.Connect(clip, 0, mixer, 1);
+        mixer.SetInputWeight(0, 1f); mixer.SetInputWeight(1, 0f);
+        output.SetSourcePlayable(mixer);
+        stumbleGraph.Play();
+        float dur = stumbleClip.length / Mathf.Max(.1f, stumbleClipSpeed);
+        for (float t = 0f; t < dur && !isGameOver; t += Time.deltaTime)
+        {
+            float w = Mathf.Min(Mathf.Clamp01(t / Mathf.Max(.01f, stumbleClipFadeIn)), Mathf.Clamp01((dur - t) / Mathf.Max(.01f, stumbleClipFadeOut)));
+            mixer.SetInputWeight(0, 1f - w); mixer.SetInputWeight(1, w);
+            yield return null;
+        }
+        stumbleClipRoutine = null;
+        if (stumbleGraph.IsValid()) stumbleGraph.Destroy();
     }
 
     [Header("Pothole Jolt")]

@@ -386,10 +386,45 @@ public class MainMenuManager : MonoBehaviour
             screen.Skins = CatalogSkins;
                         screen.Catalog = skinCatalog;
 screen.RelicsFound = RelicsFound; screen.RelicsTotal = RelicsTotal;
-            screen.OnScores = OnHighScoreButtonPressed;
-            screen.OnShop = OnShopButtonPressed;
+            screen.OnScores = OpenScoresFromMe;
+            screen.OnShop = OpenPowerUpsFromMe;
+            screen.OnMissions = OpenMissionsFromMe;
+            screen.OnAlbum = OpenAlbumFromMe;
               screen.OnReopen = OnProfileButtonPressed;
         }, RefreshHome);
+    }
+
+    // ME hub tiles: each opens its page and returns to ME on Back.
+    private void OpenPowerUpsFromMe()
+    {
+        if (NewUI(out var canvas)) MenuScreen.Open<ShopScreen>(canvas, s =>
+        {
+            s.Skins = CatalogSkins; s.PowerUps = upgradeablePowerUps; s.BaseDurations = ShopBaseDurations();
+        }, OnProfileButtonPressed);
+    }
+
+    private void OpenMissionsFromMe()
+    {
+        if (NewUI(out var canvas)) MenuScreen.Open<MissionsScreen>(canvas, screen =>
+        {
+            screen.BestScore = MenuProgress.BestScore();
+            screen.RelicsFound = RelicsFound; screen.RelicsTotal = RelicsTotal;
+            screen.OnRelics = OnAchievementsButtonPressed;
+        }, OnProfileButtonPressed);
+    }
+
+    private void OpenAlbumFromMe()
+    {
+        if (NewUI(out var canvas))
+            AlbumRouteScreen.Open(canvas, allRelics, OnAchievementsButtonPressed, OnProfileButtonPressed);
+    }
+
+    private void OpenScoresFromMe()
+    {
+        var canvas = mainMenuPanel != null ? mainMenuPanel.GetComponentInParent<Canvas>() : null;
+        if (canvas == null) { OnHighScoreButtonPressed(); return; }
+        try { LeaderboardUI.ShowBoard(canvas.rootCanvas, leaderboardTitleFont, leaderboardBodyFont, OnProfileButtonPressed); }
+        catch (System.Exception ex) { Debug.LogWarning("[MainMenu] Leaderboard unavailable: " + ex.Message); OnHighScoreButtonPressed(); }
     }
 
     // Approved album route UI. Existing relic catalogue and save keys are retained.

@@ -1,0 +1,9 @@
+# Skin corrections v14 — PE reverted at DON's request
+
+DON stopped PE work on 26 October 2026 after rejecting the visual result. **Do not install or continue any PE model, texture, native garment, lettering, ID or strap experiment in this folder.** All 14 original PE files were restored exactly from `Backups`; their hashes match. The 22 newly added PE asset paths were moved out of Unity to `Quarantined_PE_Additions`, preserving the rejected work without putting its Resources into a build. `Checks/PE_RESTORATION_RESULT.json` and `PE_QUARANTINE.json` record the rollback. The live manual installer rejects `Street` explicitly. No further PE edits are authorized by this delivery.
+
+The Festival idle correction remains installed: the original supplied standing motion is filtered into a smooth periodic clip, with continuous cubic tangents. Preview posing/framing occurs near the origin and the synchronous render temporarily recenters its stage, eliminating precision loss from the parked position around x10,000–14,000. The stage is restored before other cameras render. Preview idle time starts locally at zero. `Checks/IDLE_VALIDATION.txt` measured 94.279% less peak frame-to-frame acceleration across the sampled idle, a seamless loop, and identical rendered pixels for different parked world positions. This is an animation/precision metric, not a device FPS measurement.
+
+Presidential shoulder geometry and animation continued in `../Presidential_SuppliedIdle_v15`. Use that delivery as the current handoff. The v14 PE and intermediate shoulder renders are historical/rejected experiments, not final previews.
+
+Original assets were backed up before edits. Authoring scenes, saves, currency, ownership and unlock rules were not changed. No APK was rebuilt. Do not rerun historical staging/export scripts against the live project; they predate the PE stop and rollback.

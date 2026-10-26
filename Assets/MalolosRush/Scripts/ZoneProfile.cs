@@ -38,6 +38,29 @@ public class ZoneProfile : ScriptableObject
     public List<RoadSpawner.ObstaclePattern> obstaclePatterns = new();
     public List<RoadSpawner.PatternWeight> coinPatternWeights = new();
 
+    [Header("Authored obstacle sequences (wave sets) - opt-in")]
+    [Tooltip("Turn ON to give this zone its own multi-row set pieces (waves) from the list below. " +
+             "OFF = this zone uses RoadSpawner's own sequences, unchanged.")]
+    public bool overrideSequences = false;
+    public List<RoadSpawner.ObstacleSequence> obstacleSequences = new();
+    [Range(0f, 1f)] public float sequenceChance = 0.3f;
+    public float sequenceChanceRampPer100Units = 0.01f;
+    [Range(0f, 1f)] public float maxSequenceChance = 0.45f;
+    [Tooltip("Rows forced clear after a wave set ends.")]
+    public int breathingRowsAfterSequence = 2;
+    [Tooltip("Longest gap between the rows of one wave set, in metres (0 = use this profile's / RoadSpawner's max row spacing).")]
+    public float sequenceMaxRowGap = 0f;
+
+    [Header("Hand the road back (optional)")]
+    [Tooltip("When set, this profile only applies until the lap distance below; after that the spawner uses this fallback profile " +
+             "(a themed street inside a longer zone). Empty = this profile applies for the whole zone.")]
+    public ZoneProfile fallbackProfile;
+    public float fallbackAfterLapDistance = 0f;
+    [Tooltip("When set, the spawner switches to this profile from the lap distance below, while this profile's zone is active " +
+             "(a themed street that starts before the next zone does). Empty = off.")]
+    public ZoneProfile redirectProfile;
+    public float redirectFromLapDistance = 0f;
+
     [Header("Difficulty")]
     [Tooltip("Turn ON to let this zone override RoadSpawner's pacing numbers below. " +
              "OFF = this zone runs on RoadSpawner's own values, unchanged.")]

@@ -14,7 +14,63 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ZoneProfile
   zoneLabel: MacArthur highway traffic - e-jeeps, buses, trucks, regular jeepneys;
     no Karatigs
-  centerLaneObstacles: []
+  centerLaneObstacles:
+  - prefab: {fileID: 6731869154126739116, guid: 02cdd86391a82564a94b9cbcb215a01b, type: 3}
+    category: 0
+    allowedLane: 1
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 5791810058660595666, guid: 77e5662f0e769cd4d8c7b7d3546159c2, type: 3}
+    category: 0
+    allowedLane: 0
+    weight: 0.2
+    minDistanceToUnlock: 200
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 6874392886377914920, guid: 7911afb388fccba4ebfc2a2d99cb8591, type: 3}
+    category: 0
+    allowedLane: 1
+    weight: 0.2
+    minDistanceToUnlock: 200
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 8836042990144015404, guid: 3851c19f41541e94bb71d01350688437, type: 3}
+    category: 0
+    allowedLane: 2
+    weight: 0.2
+    minDistanceToUnlock: 200
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 4341319121987244548, guid: 9d9ff5c4441282b488debc7fd68f47a2, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.6
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 5984901965334246818, guid: ca5cd3f16939b30439b682c9f5b83f7a, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 8953907828634598279, guid: f8b480c26b105c443bcf82714f72153a, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.6
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
   incomingLaneVehicles:
   - prefab: {fileID: 8165804085248327616, guid: acad6b67a856eba48b6a870ce9c0e0bd, type: 3}
     category: 1
@@ -84,6 +140,17 @@ MonoBehaviour:
   powerUpItems: []
   obstaclePatterns: []
   coinPatternWeights: []
+  overrideSequences: 0
+  obstacleSequences: []
+  sequenceChance: 0.3
+  sequenceChanceRampPer100Units: 0.01
+  maxSequenceChance: 0.45
+  breathingRowsAfterSequence: 2
+  sequenceMaxRowGap: 0
+  fallbackProfile: {fileID: 0}
+  fallbackAfterLapDistance: 0
+  redirectProfile: {fileID: 0}
+  redirectFromLapDistance: 0
   overrideDifficulty: 1
   baseObstacleRowChance: 0.55
   obstacleRowChanceRampPer100Units: 0.02

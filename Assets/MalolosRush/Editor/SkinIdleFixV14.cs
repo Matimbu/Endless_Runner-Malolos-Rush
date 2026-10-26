@@ -1,0 +1,11 @@
+using System;using System.Linq;using System.IO;using UnityEngine;using UnityEditor;using UnityEditor.Animations;
+public static class SkinIdleFixV14 {
+const string H="Assets/MalolosRush/Art/Characters/Skins/Resources/FestivalPreview_v13/";
+public static void Install(){
+ if(EditorApplication.isPlayingOrWillChangePlaymode)throw new Exception("Use Edit Mode");
+ var source=AssetDatabase.LoadAssetAtPath<AnimationClip>(H+"Festival_StandingIdle.anim");var clip=new AnimationClip{name="Festival_StandingIdle_Stable_v14",frameRate=30};int n=Mathf.RoundToInt(source.length*30);var bindings=AnimationUtility.GetCurveBindings(source);int curves=0;
+ foreach(var b in bindings){var original=AnimationUtility.GetEditorCurve(source,b);var values=new float[n];for(int i=0;i<n;i++)values[i]=original.Evaluate(i/30f);var filtered=new float[n];for(int i=0;i<n;i++){float total=0,weight=0;for(int k=-12;k<=12;k++){float w=Mathf.Exp(-.5f*k*k/16f);total+=values[(i+k+n)%n]*w;weight+=w;}filtered[i]=total/weight;}var keys=new Keyframe[n+1];for(int i=0;i<=n;i++){int j=i%n;float tangent=(filtered[(j+1)%n]-filtered[(j+n-1)%n])*15;keys[i]=new Keyframe(i/30f,filtered[j],tangent,tangent);}AnimationUtility.SetEditorCurve(clip,b,new AnimationCurve(keys));curves++;}
+ clip.EnsureQuaternionContinuity();var settings=AnimationUtility.GetAnimationClipSettings(clip);settings.loopTime=true;AnimationUtility.SetAnimationClipSettings(clip,settings);string path=H+"Festival_StandingIdle_Stable_v14.anim";var existing=AssetDatabase.LoadAssetAtPath<AnimationClip>(path);if(existing==null){AssetDatabase.CreateAsset(clip,path);existing=clip;}else{EditorUtility.CopySerialized(clip,existing);UnityEngine.Object.DestroyImmediate(clip);EditorUtility.SetDirty(existing);AssetDatabase.SaveAssetIfDirty(existing);}var controller=AssetDatabase.LoadAssetAtPath<AnimatorController>(H+"Festival_Preview.controller");var state=controller.layers[0].stateMachine.defaultState;state.motion=existing;EditorUtility.SetDirty(state);AssetDatabase.SaveAssetIfDirty(state);AssetDatabase.SaveAssetIfDirty(controller);
+ File.WriteAllText("C:/Users/DON/Blender Projects/ChatGPT/Skin_Idle_Presidential_PE_v14_fix/Checks/IDLE_INSTALL.txt","Stable periodic idle: "+curves+" transform curves, Gaussian sigma 0.133sec, continuous cubic tangents, original clip preserved.\n");
+}
+}

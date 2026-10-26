@@ -12,15 +12,20 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
     GameObject stage, turntable;
     Camera cam;
     RenderTexture texture;
-    Transform chest, head;
+    Transform chest, head, previewVisual;
+    AnimationClip previewIdleClip;
+    public bool UsingHighDefinition { get; private set; }
     Vector3 chestScale;
     Quaternion headRotation;
-    float displayedYaw, turnVelocity, coastVelocity;
+    float displayedYaw, turnVelocity, coastVelocity, idleTime;
+    Vector3 parkedPosition;
     bool dragging;
     public float Yaw { get; private set; }
     public float DisplayedYaw => displayedYaw;
     public string PreviewSkinId { get; private set; }
     public bool PreviewFlowers { get; private set; }
+    /// <summary>Set before Initialize for the tighter Details framing.</summary>
+    public bool CloseUp;
 
     public void Initialize(SkinDefinition skin, SkinCatalog catalog, bool showFlowers = false, float initialYaw = 0)
     {
@@ -28,15 +33,27 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
         PreviewSkinId = skin.skinId;
         PreviewFlowers = showFlowers && HeadwearSelection.Supports(skin.skinId);
         Yaw = displayedYaw = initialYaw;
+        idleTime = 0;
         stage = new GameObject("ME_PreviewStage");
         stage.hideFlags = HideFlags.HideAndDontSave;
-        stage.transform.position = new Vector3(10000f + Mathf.Abs(GetInstanceID() % 1000) * 4f, 0, 0);
+        parkedPosition = new Vector3(10000f + Mathf.Abs(GetInstanceID() % 1000) * 4f, 0, 0);
+        // Fit and pose near the origin; sub-millimetre idle motion loses precision far away.
+        stage.transform.position = Vector3.zero;
         turntable = new GameObject("Turntable");
         turntable.transform.SetParent(stage.transform, false);
-        var visual = Instantiate(skin.visualPrefab, turntable.transform, false);
+        var source = string.IsNullOrEmpty(skin.previewResourcePath) ? null : Resources.Load<GameObject>(skin.previewResourcePath);
+        UsingHighDefinition = source != null;
+        var visual = Instantiate(source != null ? source : skin.visualPrefab, turntable.transform, false);
+        previewVisual = visual.transform;
         visual.SetActive(true);
         foreach (var script in visual.GetComponentsInChildren<MonoBehaviour>(true)) script.enabled = false;
-        foreach (var animator in visual.GetComponentsInChildren<Animator>(true)) animator.enabled = false;
+        foreach (var animator in visual.GetComponentsInChildren<Animator>(true))
+        {
+            if (UsingHighDefinition && animator.runtimeAnimatorController != null)
+                foreach (var clip in animator.runtimeAnimatorController.animationClips)
+                    if (clip != null && clip.name.Contains("StandingIdle")) { previewIdleClip = clip; break; }
+            animator.enabled = false;
+        }
         foreach (var collider in visual.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
         foreach (var body in visual.GetComponentsInChildren<Rigidbody>(true)) body.isKinematic = true;
         var binding = visual.GetComponentInChildren<RiderSkinBinding>(true);
@@ -44,8 +61,12 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
         {
             binding.RestoreBind();
             visual.transform.localRotation = Quaternion.FromToRotation(binding.modelForward, Vector3.forward);
-            RelaxArm(binding.leftUpperArm, binding.leftForearm, binding.leftHand, true);
-            RelaxArm(binding.rightUpperArm, binding.rightForearm, binding.rightHand, false);
+            if (previewIdleClip == null)
+            {
+                RelaxArm(binding.leftUpperArm, binding.leftForearm, binding.leftHand, true);
+                RelaxArm(binding.rightUpperArm, binding.rightForearm, binding.rightHand, false);
+            }
+            else previewIdleClip.SampleAnimation(visual, 0);
             chest = binding.chest != null ? binding.chest : binding.spine;
             head = binding.head;
             if (chest != null) chestScale = chest.localScale;
@@ -80,7 +101,10 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
         visual.transform.localPosition -= new Vector3(offset.x, bounds.min.y - stage.transform.position.y, offset.z);
         var rect = GetComponent<RectTransform>().rect;
         float aspect = Mathf.Clamp(rect.width / Mathf.Max(1, rect.height), .4f, 2f);
-        texture = new RenderTexture(640, Mathf.RoundToInt(640 / aspect), 24, RenderTextureFormat.ARGB32);
+        int previewWidth = UsingHighDefinition ? 1024 : 640;
+        texture = new RenderTexture(previewWidth, Mathf.RoundToInt(previewWidth / aspect), 24, RenderTextureFormat.ARGB32);
+        texture.antiAliasing = UsingHighDefinition ? 4 : 1;
+        texture.filterMode = FilterMode.Bilinear;
         texture.Create();
         var image = GetComponent<RawImage>(); image.texture = texture; image.raycastTarget = true;
         var cameraGO = new GameObject("ME_PreviewCamera", typeof(Camera));
@@ -90,11 +114,18 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
         cameraGO.transform.LookAt(stage.transform.position + Vector3.up * centerY);
         cam = cameraGO.GetComponent<Camera>();
         cam.orthographic = true;
+        cam.allowMSAA = true;
         // Fit the full model at every yaw, including its widest sleeves and head accessory.
         float radius = new Vector2(bounds.extents.x, bounds.extents.z).magnitude;
         cam.orthographicSize = Mathf.Max(bounds.size.y * .56f, radius / aspect * 1.12f);
         // Ground the feet at a stable screen position even when a wide outfit limits the zoom.
         float groundCenter = cam.orthographicSize * .88f;
+        if (CloseUp)
+        {
+            // Details window: knees up, so the outfit reads big; turning may clip the widest sleeves.
+            cam.orthographicSize = bounds.size.y * .4f;
+            groundCenter = bounds.size.y * .6f;
+        }
         cam.transform.localPosition = new Vector3(0, groundCenter, 4);
         cam.nearClipPlane = .01f; cam.farClipPlane = 20;
         cam.aspect = aspect; cam.clearFlags = CameraClearFlags.SolidColor;
@@ -105,6 +136,7 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
         var light = lightGO.GetComponent<Light>(); light.type = LightType.Directional;
         light.intensity = 1.6f; light.cullingMask = 1 << Layer; light.shadows = LightShadows.None;
         foreach (var t in stage.GetComponentsInChildren<Transform>(true)) { t.gameObject.layer = Layer; t.gameObject.hideFlags = HideFlags.DontSave; }
+        stage.transform.position = parkedPosition;
         RenderPreview();
     }
 
@@ -139,6 +171,11 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
     public void OnEndDrag(PointerEventData data) { dragging = false; }
     public void SampleIdle(float seconds)
     {
+        if (previewIdleClip != null && previewVisual != null)
+        {
+            previewIdleClip.SampleAnimation(previewVisual.gameObject, Mathf.Repeat(seconds, Mathf.Max(.01f, previewIdleClip.length)));
+            return;
+        }
         float breath = Mathf.Sin(seconds * 1.7f);
         if (chest != null) chest.localScale = Vector3.Scale(chestScale, new Vector3(1, 1 + .006f * breath, 1 + .004f * breath));
         if (head != null) head.localRotation = headRotation * Quaternion.Euler(.45f * Mathf.Sin(seconds * .9f),
@@ -148,7 +185,15 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
     {
         if (turntable == null || cam == null) return;
         turntable.transform.localRotation = Quaternion.Euler(0, displayedYaw, 0);
-        cam.Render();
+        // The isolated camera renders synchronously, then the stage is parked away
+        // before any gameplay camera can render it. Bones and camera share a precise origin.
+        var parked = stage.transform.position;
+        try
+        {
+            stage.transform.position = Vector3.zero;
+            cam.Render();
+        }
+        finally { if (stage != null) stage.transform.position = parked; }
     }
     void LateUpdate()
     {
@@ -163,7 +208,8 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
             coastVelocity *= Mathf.Exp(-6f * dt);
             displayedYaw = Mathf.SmoothDampAngle(displayedYaw, Yaw, ref turnVelocity, .12f, Mathf.Infinity, dt);
         }
-        SampleIdle(seconds);
+        idleTime = Mathf.Repeat(idleTime + Mathf.Max(0, dt), 3600f);
+        SampleIdle(idleTime);
     }
     void OnDisable() { if (stage != null) stage.SetActive(false); }
     void OnEnable() { if (stage != null) stage.SetActive(true); }
@@ -178,5 +224,6 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
         if (texture != null) { texture.Release(); DestroyOwned(texture); }
         if (stage != null) DestroyOwned(stage);
         cam = null; texture = null; stage = null; turntable = null;
+        previewVisual = null; previewIdleClip = null; UsingHighDefinition = false;
     }
 }

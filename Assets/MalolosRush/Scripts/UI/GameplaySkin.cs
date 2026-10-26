@@ -391,8 +391,9 @@ public class GameOverCard : MonoBehaviour
         summaryName = Text(sf, "", 283, 87, 530, 48, 34, MalolosUI.TitleFont, MalolosUI.Ink);
         summaryStatus = Text(sf, "", 283, 145, 530, 38, 28, MalolosUI.TitleFont, MalolosUI.GreyDark);
         Restyle(retryButton, "RUN AGAIN", cf, 325, 795, 520, MalolosUI.Green, MalolosUI.GreenDark);
-        var album = GameplaySkin.BigButton(cf, "ALBUM", 325, 909, 520, MalolosUI.Yellow, MalolosUI.YellowDark, OpenAlbum);
-        album.name = "Album";
+        // DON 25 Oct: Game Over shows the Ledger (the run's mission log); the Album stays on the Main Menu.
+        var ledger = GameplaySkin.BigButton(cf, "LEDGER", 325, 909, 520, MalolosUI.Yellow, MalolosUI.YellowDark, OpenLedger);
+        ledger.name = "Ledger";
         Restyle(menuButton, "MENU", cf, 325, 1021, 520, MalolosUI.Sky, MalolosUI.SkyDark);
     }
 
@@ -419,12 +420,12 @@ public class GameOverCard : MonoBehaviour
         }
     }
 
-    void OpenAlbum()
+    void OpenLedger()
     {
-        if (manager != null) { manager.OnAlbumButtonPressed(); return; }
+        if (manager != null) { manager.OnLedgerButtonPressed(); return; }
 #if UNITY_EDITOR
-        // Temporary preview Canvas only; opening the Album is read-only.
-        AlbumRouteScreen.Open(GetComponentInParent<Canvas>(), null);
+        // Temporary preview Canvas only; the Ledger is read-only.
+        MenuScreen.Open<LedgerScreen>(GetComponentInParent<Canvas>());
 #endif
     }
 

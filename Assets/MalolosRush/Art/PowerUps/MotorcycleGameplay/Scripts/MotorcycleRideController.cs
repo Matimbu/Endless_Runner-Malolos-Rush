@@ -37,6 +37,26 @@ public class MotorcycleRideController : MonoBehaviour
     }
     void OnDestroy() { if (kalesaFit != null) Destroy(kalesaFit); }
 
+    [Tooltip("Kalesa only: highest the head bone may sit above the seat, so tall outfits stay under the roof.")]
+    public float kalesaMaxHeadAboveSeat = .75f;
+
+    bool Attach(RiderSkinBinding binding, RideFitProfile profile)
+    {
+        var fit = ResolveFit(profile);
+        if (!bikeRig.AttachSkin(binding, fit)) return false;
+        if (kalesaReady && binding.head != null && bikeRig.seat != null)
+        {
+            // Riders sit inside the cabin; shrink a tall outfit until its head clears the roof.
+            float head = Vector3.Dot(binding.head.position - bikeRig.seat.position, bikeRig.seat.parent.up);
+            if (head > kalesaMaxHeadAboveSeat)
+            {
+                fit.scaleMultiplier *= kalesaMaxHeadAboveSeat / head;
+                bikeRig.ReFit();
+            }
+        }
+        return true;
+    }
+
     public bool BeginRide()
     {
         if (IsRiding) return true; // another pickup only refreshes the existing effect timer
@@ -44,7 +64,7 @@ public class MotorcycleRideController : MonoBehaviour
         bikeRig.gameObject.SetActive(true);
         bikeRig.returnMount = skins.visualMount;
         var profile = skins.CurrentDefinition != null ? skins.CurrentDefinition.motorcycleFit : bikeRig.profile;
-        if (!bikeRig.AttachSkin(skins.CurrentBinding, ResolveFit(profile)))
+        if (!Attach(skins.CurrentBinding, profile))
         { Debug.LogWarning(LastError, this); bikeRig.gameObject.SetActive(false); return false; }
         player.SetMotorcycleRiding(true);
         player.SetCharacterAnimator(skins.CurrentBinding.animator);
@@ -54,7 +74,7 @@ public class MotorcycleRideController : MonoBehaviour
 
     public bool TryAttachSkin(RiderSkinBinding skin, RideFitProfile profile)
     {
-        if (bikeRig == null || !bikeRig.AttachSkin(skin, ResolveFit(profile))) return false;
+        if (bikeRig == null || !Attach(skin, profile)) return false;
         bikeRig.returnMount = skins.visualMount;
         return true;
     }

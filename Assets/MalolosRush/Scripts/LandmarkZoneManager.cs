@@ -87,7 +87,10 @@ public class LandmarkZoneManager : MonoBehaviour
 
     public string CurrentZoneName { get; private set; } = "";
     public int CurrentZoneIndex { get; private set; } = 0;
+    /// <summary>Distance run into the current lap (what each zone's startDistance is measured against).</summary>
+    public float LapDistance => playerController != null ? playerController.CurrentDistance - lapStartDistance : 0f;
     public int ZoneCount => zones.Count;
+    public string ZoneNameAt(int i) => i >= 0 && i < zones.Count ? zones[i].zoneName : "";
     public float DistanceToNextZone => CurrentZoneIndex + 1 < zones.Count && playerController != null
         ? zones[CurrentZoneIndex + 1].startDistance - (playerController.CurrentDistance - lapStartDistance) : float.PositiveInfinity;
     public bool IsInsideStraightZoneSpan(Vector3 position)
@@ -136,6 +139,15 @@ public class LandmarkZoneManager : MonoBehaviour
         CurrentZoneIndex = 0;
         CurrentZoneName = zones[0].zoneName;
         lapStartDistance = -firstLapOffset;
+
+        // Ledger exploration map: every stop the runner reaches is remembered across runs.
+        if (Application.isPlaying)
+        {
+            var stops = new string[zones.Count];
+            for (int i = 0; i < zones.Count; i++) stops[i] = zones[i].zoneName;
+            RunLedger.BeginRun(stops);
+            OnZoneChanged += (index, _) => RunLedger.MarkExplored(index);
+        }
 
         if (debugStartAtZone > 0) JumpToZoneForTesting(debugStartAtZone);
 

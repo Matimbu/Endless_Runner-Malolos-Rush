@@ -28,5 +28,6 @@ MonoBehaviour:
   relicTokenCost: 0
   unlockRequirements: {fileID: 0}
   visualPrefab: {fileID: 1409467232963721750, guid: 80a0be874c2f20547bdbe29b489ed8c4, type: 3}
+  previewResourcePath: FestivalPreview_v13/Preview_Festival_HD
   motorcycleFit: {fileID: 11400000, guid: 23c80eb403d927d4da194fad489aa872, type: 2}
   animatorController: {fileID: 0}

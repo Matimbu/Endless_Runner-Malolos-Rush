@@ -50,6 +50,8 @@ public class SkinDefinition : ScriptableObject
     [Header("Character visual and motorcycle fit")]
     [Tooltip("Visual-only prefab with a baked RiderSkinBinding; no player collider or controller.")]
     public GameObject visualPrefab;
+    [Tooltip("Optional Resources path for a detailed menu-only preview. Gameplay always uses visualPrefab.")]
+    public string previewResourcePath;
     public MalolosRush.Riding.SkinSwap.RideFitProfile motorcycleFit;
     [Tooltip("Optional override; otherwise the player's existing running controller is reused.")]
     public RuntimeAnimatorController animatorController;

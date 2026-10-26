@@ -29,7 +29,7 @@ public sealed class AlbumRouteScreen : MonoBehaviour
     RelicAlbumCatalog stories;
     RectTransform storyButton;
     RelicAlbumCard activeStory;
-    BonusAlbumScreen activeBonus;
+    MenuScreen activeBonus;   // Bonus or Stamp Book, whichever is open on top
 
     public static AlbumRouteScreen Open(Canvas canvas, IReadOnlyList<RelicDefinition> definitions,
         Action viewRelics = null, Action closed = null)
@@ -75,6 +75,12 @@ public sealed class AlbumRouteScreen : MonoBehaviour
     {
         if (activeBonus != null || activeStory != null) return;
         activeBonus = MenuScreen.Open<BonusAlbumScreen>(GetComponentInParent<Canvas>(), null, () => activeBonus = null);
+    }
+
+    void OpenStampBook()
+    {
+        if (activeBonus != null || activeStory != null) return;
+        activeBonus = MenuScreen.Open<StampBookScreen>(GetComponentInParent<Canvas>(), null, () => activeBonus = null);
     }
 
     static Sprite Art(string name) => Resources.Load<Sprite>(ResourceFolder + name);
@@ -128,7 +134,9 @@ public sealed class AlbumRouteScreen : MonoBehaviour
         Label(map,"A LANDMARK COLLECTION TRAIL",w*.45f,h-31,w*.86f,35,19,Muted,false,TextAlignmentOptions.Left);
         pins=MalolosUI.Rect(map,"LandmarkPins");MalolosUI.Stretch(pins);
 
-        Button(design,"AroundMalolos","AROUND MALOLOS  /  BONUS",380,height-bottom-352,570,68,
+        Button(design,"StampBook","STAMP BOOK",215,height-bottom-352,300,68,
+            MalolosUI.Yellow,MalolosUI.YellowDark,OpenStampBook,30);
+        Button(design,"AroundMalolos","BONUS",545,height-bottom-352,300,68,
             MalolosUI.Orange,MalolosUI.OrangeDark,OpenBonus,30);
         float cardY=height-bottom-217;
         var card=MalolosUI.Card(design,"SelectedLandmark",MalolosUI.Cream,out var face);

@@ -26,7 +26,7 @@ public class HowToPlayScreen : MenuScreen
         new Page { title = "FIND THE RELICS", icon = () => Art.relic,
             body = "Collect <b>3 different pieces of one landmark in a single run</b>. Each pickup teaches a fact. After the revive offer, pass its quiz to unlock the Album story, earn <b>+500 points</b> and <b>1 Relic Token</b>.\n\nPartial sets reset next run. Coins and tokens are separate." },
         new Page { title = "USE POWER-UPS", powerUps = true,
-            body = "<b>Ensaymada Magnet</b> attracts coins. <b>Inipit Rush</b> boosts speed and score. <b>Kalesa</b> rides through obstacles. <b>Salakot Shield</b> blocks one hit. <b>Fiesta Marching Band</b> clears traffic." },
+            body = "<b>Ensaymada Magnet</b> attracts coins. <b>Inipit Rush</b> boosts speed and score. <b>Kalesa</b> rides through obstacles. <b>Salakot Shield</b> blocks one hit. <b>Singkaban Festival</b> dancers clear traffic." },
         new Page { title = "RUN AND DISCOVER", icon = () => Art.relic,
             body = "Dodge obstacles and collect three relic pieces near a landmark. After the run, pass its quiz to reveal its history. Pieces reset next run.\n\nComplete the route for a lap. Check the <b>Ledger</b> for lifetime progress and the <b>Album</b> for discoveries. Photo puzzles are coming later.\n\nTap <b>II</b> any time to pause." },
     };

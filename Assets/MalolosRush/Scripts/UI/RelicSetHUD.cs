@@ -70,9 +70,9 @@ public sealed class RelicSetHUD : MonoBehaviour
     void LapComplete(int number) => toasts.Enqueue("LOOP COMPLETE!", "Lap " + number + " complete. Keep discovering!");
     void PowerCollected(PowerUpType type)
     {
-        // Timed effects already show as a chip with their countdown; only untimed ones get a banner.
-        if (PowerUpManager.IsTimed(type)) return;
-        string effect = type == PowerUpType.CrowdEvasion ? "1 HIT" : "TRAFFIC CLEARED";
+        // Timed effects already show as a chip with their countdown; only untimed ones (and the festival) get a banner.
+        if (PowerUpManager.IsTimed(type) && type != PowerUpType.Ambulance) return;
+        string effect = type == PowerUpType.CrowdEvasion ? "1 HIT" : "DANCERS CLEAR THE WAY!";
         toasts.Enqueue(PowerUpUpgrades.DisplayName(type).ToUpperInvariant() + "!", effect);
     }
     TMP_Text Text(Transform parent, string text, float x, float y, float w, float h, float size, Color color, bool title = false)

@@ -82,7 +82,7 @@ public static class PowerUpUpgrades
             case PowerUpType.CobraEnergyDrink: return "Inipit Rush";
             case PowerUpType.Motorcycle:       return "Kalesa";
             case PowerUpType.CrowdEvasion:     return "Salakot Shield";
-            case PowerUpType.Ambulance:        return "Fiesta Marching Band";
+            case PowerUpType.Ambulance:        return "Singkaban Festival";
             default:                           return type.ToString();
         }
     }

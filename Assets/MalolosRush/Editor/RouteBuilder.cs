@@ -505,12 +505,15 @@ namespace MalolosRush.EditorTools
                 // DON removed the Paseo pole at the viaduct-street corner (19 Oct); it blocked the view - ViaductStreetDresser
                 // puts a cleaner concrete pole there instead
                 bool viaductCorner = postPos.x > -8f && postPos.x < 2f && postPos.z > PaseoZ && postPos.z < PaseoZ + 12f;
-                if (posts && !behindLandmark && !viaductCorner)
+                // Old Malolos heritage street (DON, 25 Oct): no electric poles / wires, solar lights or grass verges there
+                bool oldZone = holder.name == "Leg_" + LegNames[Lucero] && c.z > OldMalolosDresser.ZoneZ0 && c.z < OldMalolosDresser.ZoneZ1;
+                if (oldZone) foreach (Transform ch in tile.transform) ch.gameObject.SetActive(false);   // the heritage street lays its own cobbles (no sidewalk); the tile keeps its collider
+                if (posts && !behindLandmark && !viaductCorner && !oldZone)
                 {
                     var post = Spawn("Side_ElectricPost", holder, postPos, swapSides ? rot * Quaternion.Euler(0, 180, 0) : rot);
                     post.transform.localScale = new Vector3(1, 1, tl / 20f);
                 }
-                if ((k + kOffset) % 2 == 0 && leftSide)
+                if ((k + kOffset) % 2 == 0 && leftSide && !oldZone)
                     Spawn("Side_SolarStreetLight", holder, c + right * (swapSides ? 7.3f : -7.3f), swapSides ? rot * Quaternion.Euler(0, 180, 0) : rot);   // lamp arm over the road (user fix, 19 Oct)
                 if (!verge) continue;
                 foreach (int s in new[] { 1, -1 })
@@ -522,7 +525,7 @@ namespace MalolosRush.EditorTools
                     g.transform.SetParent(holder, false);
                     g.transform.SetPositionAndRotation(c + right * (s > 0 ? rightVerge : -10.95f) + Vector3.up * -.04f, rot);
                     g.transform.localScale = new Vector3(5.3f, .1f, tl);
-                    g.GetComponent<Renderer>().sharedMaterial = grass;
+                    g.GetComponent<Renderer>().sharedMaterial = oldZone ? OldMalolosDresser.EarthMaterial() : grass;
                     g.isStatic = true;
                 }
             }

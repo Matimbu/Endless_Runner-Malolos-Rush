@@ -15,7 +15,9 @@ public class PowerUpPickup : MonoBehaviour
     public PowerUpType Type => powerUpType;
     void Awake()
     {
-        string path = powerUpType == PowerUpType.Motorcycle ? "KalesaCore/Kalesa_Visual_v01" : "PowerUpThemes_v01/" + (int)powerUpType;
+        string path = powerUpType == PowerUpType.Motorcycle ? "KalesaCore/Kalesa_Visual_v01"
+            : powerUpType == PowerUpType.Ambulance ? "SingkabanParade_v01/Singkaban_Pickup" // old band pickup kept at PowerUpThemes_v01/4
+            : "PowerUpThemes_v01/" + (int)powerUpType;
         var prefab = Resources.Load<GameObject>(path);
         if (prefab == null) return;
         foreach (var renderer in GetComponentsInChildren<Renderer>(true))

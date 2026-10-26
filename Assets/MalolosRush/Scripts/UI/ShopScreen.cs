@@ -20,8 +20,8 @@ public class ShopScreen : MenuScreen
     SkinDefinition preview;
     RectTransform page;
 
-    protected override string Title => "SHOP";
-    protected override string Subtitle => "Quiz tokens for outfits. Coins for upgrades.";
+    protected override string Title => "POWER-UPS";
+    protected override string Subtitle => "Spend coins to upgrade.";
 
     static readonly Dictionary<PowerUpType, string> Blurb = new()
     {
@@ -29,7 +29,7 @@ public class ShopScreen : MenuScreen
         { PowerUpType.CobraEnergyDrink, "Run faster and earn bonus score per coin." },
         { PowerUpType.Motorcycle, "Ride through obstacles with a speed boost." },
         { PowerUpType.CrowdEvasion, "Blocks one obstacle hit. Lasts until used." },
-        { PowerUpType.Ambulance, "A fiesta procession clears traffic ahead." },
+        { PowerUpType.Ambulance, "Singkaban dancers lead the way and clear traffic ahead." },
     };
 
     /// <summary>Equipped, or the default runner when nothing has been equipped yet.</summary>
@@ -49,10 +49,10 @@ public class ShopScreen : MenuScreen
     void Rebuild()
     {
         ClearChildren(Content);
-        Tabs(Content, 38f, new[] { "RUNNERS", "POWER-UPS" }, tab, i => { tab = i; Rebuild(); });
+        // DON 25 Oct: the Shop is power-up upgrades only; outfits live in Runner Outfits (BuildRunners kept, unused).
         page = MalolosUI.Rect(Content, "Page");
-        page.anchorMin = Vector2.zero; page.anchorMax = Vector2.one; page.offsetMin = Vector2.zero; page.offsetMax = new Vector2(0f, -100f);
-        if (tab == 0) BuildRunners(); else BuildPowerUps();
+        page.anchorMin = Vector2.zero; page.anchorMax = Vector2.one; page.offsetMin = Vector2.zero; page.offsetMax = new Vector2(0f, -20f);
+        BuildPowerUps();
         RefreshCoins();
     }
 
@@ -241,7 +241,8 @@ public class ShopScreen : MenuScreen
         }
         else
         {
-            var d = MalolosUI.Text(rf, type == PowerUpType.CrowdEvasion ? "1 HIT - LASTS UNTIL USED" : "INSTANT - NO UPGRADE NEEDED", 26, TitleFont, MalolosUI.GreyDark, TextAlignmentOptions.Left);
+            var d = MalolosUI.Text(rf, type == PowerUpType.CrowdEvasion ? "1 HIT - LASTS UNTIL USED"
+                : type == PowerUpType.Ambulance ? Mathf.RoundToInt(PowerUpManager.SingkabanBaseDuration) + "s FESTIVAL - NO UPGRADE NEEDED" : "INSTANT - NO UPGRADE NEEDED", 26, TitleFont, MalolosUI.GreyDark, TextAlignmentOptions.Left);
             MalolosUI.PlaceC(d.rectTransform, 300f, 112f, 330f, 34f);
         }
 

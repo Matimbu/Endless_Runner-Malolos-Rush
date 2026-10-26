@@ -22,11 +22,17 @@ public class PowerUpManager : MonoBehaviour
     [SerializeField] private MotorcycleRideController motorcycleRideController;
     [Header("Salakot Shield")]
     [HideInInspector, SerializeField] private float crowdEvasionDuration = 4f;
-    [Header("Fiesta Marching Band")]
+    [Header("Singkaban Festival (legacy Ambulance slot)")]
     [SerializeField] private float ambulanceClearRadiusAhead = 25f;
     [SerializeField] private LayerMask obstacleLayer;
     [SerializeField] private float ambulanceGuardSetback = 20f;
-    [SerializeField] private float ambulanceHudDisplayDuration = .1f;
+    [HideInInspector, SerializeField] private float ambulanceHudDisplayDuration = .1f; // old instant band; kept for the serialized scene
+    public const float SingkabanBaseDuration = 8f; // Shop reads this so its parade time matches gameplay.
+    [Tooltip("How long the Singkaban dancers dance beside the runner.")]
+    [SerializeField] private float singkabanParadeDuration = SingkabanBaseDuration;
+    [Tooltip("Keep clearing traffic ahead while the dancers are out, so nothing drives through them. Off = one clear on pickup only (the old band).")]
+    [SerializeField] private bool singkabanClearsWhileDancing = true;
+    [SerializeField] private float singkabanClearInterval = .4f;
     [Header("Ensaymada Magnet")]
     [SerializeField] private float coinMagnetDuration = 6f;
     [SerializeField] private float coinMagnetRadius = 8f;
@@ -39,6 +45,7 @@ public class PowerUpManager : MonoBehaviour
     readonly List<PowerUpType> expired = new(5);
     readonly List<PowerUpType> ticking = new(5);
     bool shieldCharged;
+    float nextParadeClear;
     float shieldContactGraceUntil = -1;
     int shieldContactId;
     public event Action<PowerUpType> PowerUpCollected;
@@ -50,7 +57,7 @@ public class PowerUpManager : MonoBehaviour
     public float CoinMagnetBehindRadius => coinMagnetBehindRadius;
     public float CoinMagnetPullSpeed => coinMagnetPullSpeed;
     public int CobraBonusScorePerCoin => cobraBonusScorePerCoin;
-    public static bool IsTimed(PowerUpType type) => type != PowerUpType.CrowdEvasion && type != PowerUpType.Ambulance;
+    public static bool IsTimed(PowerUpType type) => type != PowerUpType.CrowdEvasion;
     public bool IsActive(PowerUpType type) => type == PowerUpType.CrowdEvasion ? shieldCharged : activeTimers.ContainsKey(type);
     public float GetRemainingDuration(PowerUpType type) => activeTimers.TryGetValue(type,out float time) ? time : 0;
     public float GetFullDuration(PowerUpType type) => fullDurations.TryGetValue(type,out float time) ? time : 0;
@@ -69,6 +76,7 @@ public class PowerUpManager : MonoBehaviour
         bool hadRide = IsMotorcycleActive;
         activeTimers.Clear(); fullDurations.Clear(); shieldCharged = false; shieldContactGraceUntil = -1;
         if (hadRide && motorcycleRideController != null) motorcycleRideController.EndRide();
+        SingkabanParade.Stop(true);
         if (playerController != null) { playerController.SetInvincible(false); playerController.SetSpeedMultiplier(1); }
         UpdateHudDisplay();
     }
@@ -85,6 +93,7 @@ public class PowerUpManager : MonoBehaviour
         foreach (var type in expired)
         {
             activeTimers.Remove(type); fullDurations.Remove(type);
+            if (type == PowerUpType.Ambulance) SingkabanParade.Stop(false);
             if (type == PowerUpType.Motorcycle)
             {
                 if (playerController != null) playerController.SetInvincible(false);
@@ -92,6 +101,11 @@ public class PowerUpManager : MonoBehaviour
             }
         }
         if (expired.Count > 0) RecalculateSpeedMultiplier();
+        if (singkabanClearsWhileDancing && activeTimers.ContainsKey(PowerUpType.Ambulance) && Time.time >= nextParadeClear)
+        {
+            nextParadeClear = Time.time + singkabanClearInterval;
+            ClearObstaclesAhead();
+        }
         UpdateHudDisplay();
     }
     public void ActivatePowerUp(PowerUpType type)
@@ -113,6 +127,7 @@ public class PowerUpManager : MonoBehaviour
                 break;
             case PowerUpType.Ambulance:
                 ClearObstaclesAhead();
+                SingkabanParade.Begin(playerController,singkabanParadeDuration);
                 if (GameManager.IsGuardModeEnabled && guardController != null) guardController.ApplySetback(ambulanceGuardSetback);
                 break;
         }
@@ -144,7 +159,7 @@ public class PowerUpManager : MonoBehaviour
             case PowerUpType.CobraEnergyDrink: return cobraDuration;
             case PowerUpType.Motorcycle: return kalesaDuration;
             case PowerUpType.CoinMagnet: return coinMagnetDuration;
-            case PowerUpType.Ambulance: return ambulanceHudDisplayDuration;
+            case PowerUpType.Ambulance: return singkabanParadeDuration;
             default: return 0; // Shield has a charge, not a duration.
         }
     }
@@ -160,14 +175,23 @@ public class PowerUpManager : MonoBehaviour
         if (playerController == null) return;
         Vector3 position = playerController.transform.position, forward = playerController.ForwardDirection;
         var cleared = new HashSet<GameObject>();
-        foreach (var hit in Physics.OverlapSphere(position + forward * (ambulanceClearRadiusAhead * .5f),ambulanceClearRadiusAhead,obstacleLayer))
+        // Traffic vehicles sit on Default (tagged Obstacle), not on obstacleLayer, so they are included here, but only
+        // spawned ones inside the three lanes: hand-placed scenery such as the Mabini jam is never touched.
+        Vector3 right = playerController.RightDirection;
+        Vector3 roadCentre = position - right * ((playerController.CurrentLaneIndex - 1) * playerController.LaneDistance);
+        float laneHalfWidth = playerController.LaneDistance * 1.5f + .5f;
+        int mask = obstacleLayer | (1 << 0);
+        foreach (var hit in Physics.OverlapSphere(position + forward * (ambulanceClearRadiusAhead * .5f),ambulanceClearRadiusAhead,mask))
         {
             var pooled = hit.GetComponentInParent<PooledObject>();
             var vehicle = hit.GetComponentInParent<VehicleMover>();
             var root = pooled != null ? pooled.gameObject : vehicle != null ? vehicle.gameObject : hit.gameObject;
             float ahead = Vector3.Dot(root.transform.position-position,forward);
-            if (ahead < 0 || ahead > ambulanceClearRadiusAhead || !cleared.Add(root)) continue;
+            if (ahead < -3 || ahead > ambulanceClearRadiusAhead || !cleared.Add(root)) continue;
             if (vehicle == null && !hit.CompareTag("Obstacle") && !root.CompareTag("Obstacle")) continue;
+            if ((obstacleLayer & (1 << hit.gameObject.layer)) == 0 && (pooled == null && vehicle == null
+                || hit.GetComponentInParent<HandPlacedItem>() != null
+                || Mathf.Abs(Vector3.Dot(root.transform.position - roadCentre, right)) > laneHalfWidth)) continue;
             if (RoadSpawner.Instance != null && pooled != null) RoadSpawner.Instance.CollectObject(root);
             else root.SetActive(false);
         }

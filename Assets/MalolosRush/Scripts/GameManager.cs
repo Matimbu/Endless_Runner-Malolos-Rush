@@ -83,11 +83,16 @@ public class GameManager : MonoBehaviour
     {
         if (ledgerRecorded || !Application.isPlaying) return;
         ledgerRecorded = true;
-        int pieces = 0; bool complete = false;
+        int pieces = 0; bool complete = false; string sets = "";
         foreach (var run in FindObjectsByType<RelicRunProgress>(FindObjectsSortMode.None))
-            if (run.gameObject.scene == gameObject.scene) { pieces += run.CollectedCount; complete |= run.IsComplete; }
+            if (run.gameObject.scene == gameObject.scene)
+            {
+                pieces += run.CollectedCount; complete |= run.IsComplete;
+                if (run.Definition != null && run.CollectedCount > 0)
+                    sets += (sets.Length > 0 ? ", " : "") + run.Definition.landmarkName + " " + run.CollectedCount + "/3";
+            }
         LastLaps = LandmarkZoneManager.Instance != null ? LandmarkZoneManager.Instance.CompletedLaps : 0;
-        RunLedger.RecordRun(distance, LastLaps, pieces, complete);
+        RunLedger.RecordRun(distance, LastLaps, pieces, complete, sets);
     }
     private void OnApplicationQuit()
     {
@@ -382,6 +387,7 @@ public class GameManager : MonoBehaviour
         PlayerPrefs.SetInt(TOTAL_COINS_KEY, totalCoins);
         PlayerPrefs.Save();
 
+        if (Application.isPlaying) RunLedger.FinishRunReport(finalScore, isNewHighScore);
         int highScoreToShow = isNewHighScore ? finalScore : previousHighScore;
         lastFinalScore = finalScore;
         lastDistanceScore = distanceScore;
@@ -511,6 +517,16 @@ public class GameManager : MonoBehaviour
             {
                 if (relics != null) screen.Relics = new System.Collections.Generic.List<RelicDefinition>(relics);
             }), () => activeRunAlbum = null);
+    }
+
+    private LedgerScreen activeRunLedger;
+
+    public void OnLedgerButtonPressed()
+    {
+        if (!HasFinalizedScore || activeRunLedger != null || gameOverPanel == null) return;
+        var canvas = gameOverPanel.GetComponentInParent<Canvas>();
+        if (canvas == null) return;
+        activeRunLedger = MenuScreen.Open<LedgerScreen>(canvas.rootCanvas, null, () => activeRunLedger = null);
     }
 
     // Wire this to the Game Over panel's "Retry" button OnClick()

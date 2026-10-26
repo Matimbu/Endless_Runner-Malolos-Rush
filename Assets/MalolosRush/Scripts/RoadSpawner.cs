@@ -101,6 +101,15 @@ public class RoadSpawner : MonoBehaviour
     private List<ObstaclePattern> ObstaclePatterns => Pick(activeProfile?.obstaclePatterns, obstaclePatterns);
     private List<PatternWeight> CoinPatternWeights => Pick(activeProfile?.coinPatternWeights, coinPatternWeights);
 
+    // A zone brings its own authored sequences only when it opts in (overrideSequences) - every other zone is untouched.
+    private bool UseProfileSequences => activeProfile != null && activeProfile.overrideSequences
+                                        && activeProfile.obstacleSequences != null && activeProfile.obstacleSequences.Count > 0;
+    private List<ObstacleSequence> ObstacleSequences => UseProfileSequences ? activeProfile.obstacleSequences : obstacleSequences;
+    private float SequenceChance => UseProfileSequences ? activeProfile.sequenceChance : sequenceChance;
+    private float SequenceChanceRamp => UseProfileSequences ? activeProfile.sequenceChanceRampPer100Units : sequenceChanceRampPer100Units;
+    private float MaxSequenceChance => UseProfileSequences ? activeProfile.maxSequenceChance : maxSequenceChance;
+    private int BreathingRowsAfterSequence => UseProfileSequences ? activeProfile.breathingRowsAfterSequence : breathingRoomRowsAfterSequence;
+
     private float BaseObstacleRowChance => UseProfileDifficulty ? activeProfile.baseObstacleRowChance : baseObstacleRowChance;
     private float ObstacleRowChanceRamp => UseProfileDifficulty ? activeProfile.obstacleRowChanceRampPer100Units : obstacleRowChanceRampPer100Units;
     private float MaxObstacleRowChance => UseProfileDifficulty ? activeProfile.maxObstacleRowChance : maxObstacleRowChance;
@@ -177,6 +186,18 @@ public class RoadSpawner : MonoBehaviour
         public float minDistanceToUnlock = 0f;
         [Tooltip("2-lane combos - triggers forced breathing-room rows afterward.")]
         public bool isHard;
+
+        [Header("Authored rows (optional)")]
+        [Tooltip("Name the exact obstacle for a lane instead of a random pick. Left = the left lane, Right = the right lane. " +
+                 "Leave empty to pick randomly. A row with any of these set is trusted as authored: no reachability cut, " +
+                 "so make sure every blocked lane can be passed by a lane change, a jump or a slide.")]
+        public GameObject leftItem;
+        public GameObject centerItem;
+        public GameObject rightItem;
+
+        public bool HasAuthoredItems => leftItem != null || centerItem != null || rightItem != null;
+        public GameObject AuthoredItemFor(LaneType lane) =>
+            lane == LaneType.Incoming ? leftItem : lane == LaneType.SameDirection ? rightItem : centerItem;
     }
 
     [Header("References")]
@@ -383,6 +404,9 @@ public class RoadSpawner : MonoBehaviour
 
     [Header("Debug")]
     [SerializeField] private bool showDebugInfo = false;
+    [Tooltip("TEMP for testing: puts one Kalesa pickup in the first rows of every run. Untick before release.")]
+    [SerializeField] private bool testKalesaAtStart = true;
+    private bool testKalesaPlaced;
 
     // Settings for the zone the player is currently in. Null = run on this component's own
     // serialized defaults (which is the case for any zone with no profile assigned).
@@ -612,8 +636,26 @@ public class RoadSpawner : MonoBehaviour
             Debug.Log($"[RoadSpawner] Corner runway: examined {examined} tracked objects, cleared {cleared}.");
     }
 
+    // a profile may hand the rest of its zone to a fallback profile after a lap distance (Old Malolos street -> normal outer road)
+    private void ApplyProfileFallback(float segmentDist)
+    {
+        var zm = LandmarkZoneManager.Instance;
+        if (zm == null) return;
+        var zoneProfile = zm.GetProfile(zm.CurrentZoneIndex);
+        if (zoneProfile == null) return;
+        // rows are planned ahead of the player: judge by the row's own distance, not the player's
+        float rowLap = zm.LapDistance + Mathf.Max(0f, segmentDist - playerController.SegmentDistance);
+        ZoneProfile want = zoneProfile;
+        if (zoneProfile.redirectProfile != null && rowLap >= zoneProfile.redirectFromLapDistance) want = zoneProfile.redirectProfile;
+        else if (zoneProfile.fallbackProfile != null && rowLap >= zoneProfile.fallbackAfterLapDistance) want = zoneProfile.fallbackProfile;
+        if (want == activeProfile) return;
+        activeProfile = want;
+        RebuildBlockingItems();
+    }
+
     private void SpawnRow(float segmentDist)
     {
+        ApplyProfileFallback(segmentDist);
         debugRowsGenerated++;
         // Ramps use total path distance (never resets at a corner), NOT segmentDist (which does) -
         // difficulty should keep climbing through a turn, not reset every time the road bends.
@@ -641,7 +683,7 @@ public class RoadSpawner : MonoBehaviour
         // Only from a fresh straight stretch (nothing recent behind it), so its first row is always fair.
         if (activeSequence == null && Random.value < obstacleChance
             && segmentDist - lastObstacleRowDist > MinRowSpacing
-            && Random.value < Mathf.Min(sequenceChance + (distance / 100f) * sequenceChanceRampPer100Units, maxSequenceChance))
+            && Random.value < Mathf.Min(SequenceChance + (distance / 100f) * SequenceChanceRamp, MaxSequenceChance))
         {
             activeSequence = PickSequence(distance);
             sequenceRow = 0;
@@ -653,12 +695,12 @@ public class RoadSpawner : MonoBehaviour
         {
             var step = activeSequence.rows[sequenceRow++];
             bool last = sequenceRow >= activeSequence.rows.Length;
-            if (IsRowReachable(step, segmentDist)) pattern = step;
+            if (step.HasAuthoredItems || IsRowReachable(step, segmentDist)) pattern = step;   // authored rows are trusted
             else last = true;                                  // unfair from here: cut the set piece short
             if (last)
             {
                 activeSequence = null;
-                breathingRoomRowsRemaining = breathingRoomRowsAfterSequence;
+                breathingRoomRowsRemaining = BreathingRowsAfterSequence;
             }
         }
         else if (Random.value < obstacleChance)
@@ -680,7 +722,9 @@ public class RoadSpawner : MonoBehaviour
                 {
                     if (IsBlockedByNoSpawnZone(lane, segmentDist)) continue;
 
-                    var item = PickWeightedItem(allBlockingItems, lastUsedPerLane.GetValueOrDefault(lane), distance, lane);
+                    var authored = pattern.AuthoredItemFor(lane);
+                    var item = authored != null ? AuthoredItem(authored)
+                                                : PickWeightedItem(allBlockingItems, lastUsedPerLane.GetValueOrDefault(lane), distance, lane);
                     if (item == null) continue;
 
                     Plan(item, lane, segmentDist);
@@ -713,6 +757,22 @@ public class RoadSpawner : MonoBehaviour
             PowerUpChance + (distance / 100f) * PowerUpChanceRamp,
             MaxPowerUpChance
         );
+
+        // TEMP (DON 25 Oct): one Kalesa pickup right at the start of every run, for testing the sitting ride.
+        if (testKalesaAtStart && !testKalesaPlaced)
+        {
+            foreach (LaneType lane in new[] { LaneType.Center, LaneType.Incoming, LaneType.SameDirection })
+            {
+                if (occupiedLanes.Contains(lane) || IsBlockedByNoSpawnZone(lane, segmentDist)) continue;
+                var kalesa = PowerUpItems?.Find(i => i.prefab != null && i.prefab.GetComponent<PowerUpPickup>() != null
+                    && i.prefab.GetComponent<PowerUpPickup>().Type == PowerUpType.Motorcycle);
+                if (kalesa == null) break;
+                Plan(kalesa, lane, segmentDist);
+                lastPowerUpSegmentDistance = segmentDist;
+                testKalesaPlaced = true;
+                return;
+            }
+        }
 
         if (segmentDist - lastPowerUpSegmentDistance >= MinPowerUpSpacing && Random.value < currentPowerUpChance)
         {
@@ -816,14 +876,26 @@ public class RoadSpawner : MonoBehaviour
         return eligible[eligible.Count - 1];
     }
 
+    private readonly Dictionary<GameObject, SpawnableItem> authoredItems = new();
+    /// <summary>A spawnable obstacle for a prefab named in an authored row (cached; static obstacle, any lane).</summary>
+    private SpawnableItem AuthoredItem(GameObject prefab)
+    {
+        if (!authoredItems.TryGetValue(prefab, out var item))
+        {
+            item = new SpawnableItem { prefab = prefab, category = SpawnCategory.Obstacle, allowedLane = LaneType.Any, weight = 1f };
+            authoredItems[prefab] = item;
+        }
+        return item;
+    }
+
     private ObstacleSequence PickSequence(float distance)
     {
         float total = 0f;
-        foreach (var s in obstacleSequences)
+        foreach (var s in ObstacleSequences)
             if (s.rows != null && s.rows.Length > 0 && s.minDistanceToUnlock <= distance) total += s.weight;
         if (total <= 0f) return null;
         float roll = Random.Range(0f, total);
-        foreach (var s in obstacleSequences)
+        foreach (var s in ObstacleSequences)
         {
             if (s.rows == null || s.rows.Length == 0 || s.minDistanceToUnlock > distance) continue;
             roll -= s.weight;
@@ -837,7 +909,8 @@ public class RoadSpawner : MonoBehaviour
     {
         float v = Mathf.Max(8f, playerController.CurrentForwardSpeed * playerController.ActiveSpeedMultiplier);
         float floor = v * Mathf.Max(playerController.JumpAirTime, playerController.SlideDuration) + 4f;
-        return Mathf.Clamp(v * s.rowGapSeconds, Mathf.Max(floor, MinRowSpacing * .6f), MaxRowSpacing);
+        float cap = UseProfileSequences && activeProfile.sequenceMaxRowGap > 0f ? activeProfile.sequenceMaxRowGap : MaxRowSpacing;
+        return Mathf.Clamp(v * s.rowGapSeconds, Mathf.Max(floor, MinRowSpacing * .6f), Mathf.Max(cap, floor));
     }
 
     private float PatternWeightOf(ObstaclePattern p)
