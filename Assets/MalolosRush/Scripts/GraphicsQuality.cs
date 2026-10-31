@@ -42,7 +42,7 @@ public static class GraphicsQuality
         runtimeCopy.renderScale = level == Low ? .6f : level == Medium ? .75f : 1f;
         runtimeCopy.msaaSampleCount = level == High ? 2 : 1;
         runtimeCopy.supportsHDR = level == High;
-        runtimeCopy.shadowDistance = level == Low ? 12f : level == Medium ? 22f : 35f;
+        runtimeCopy.shadowDistance = level == Low ? 0f : level == Medium ? 22f : 35f;   // Low: distance 0 = no shadows at all
         runtimeCopy.mainLightShadowmapResolution = level == High ? 1024 : 512;
         QualitySettings.lodBias = level == Low ? .6f : level == Medium ? .8f : 1f;
         QualitySettings.anisotropicFiltering = level == Low ? AnisotropicFiltering.Disable : AnisotropicFiltering.Enable;
