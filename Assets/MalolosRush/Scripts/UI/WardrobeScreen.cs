@@ -24,6 +24,12 @@ public sealed class WardrobeScreen : MenuScreen
     string notice;
     ProfileCharacterPreview preview;
     float viewingYaw;
+    RectTransform gridView;                       // the outfit grid is kept between taps; only the two affected tiles are redrawn
+    bool selectionOnly;
+    string previousDraft;
+    readonly Dictionary<string, RectTransform> tileRoots = new();
+    readonly Dictionary<string, Vector2> tilePos = new();
+    bool resetYaw;
     RectTransform popTile, equipButton;
     float selectionAge = 1, confirmationAge = 1;
     bool popSelection;
@@ -46,7 +52,31 @@ public sealed class WardrobeScreen : MenuScreen
         ConfigureChrome();
         if (Application.isPlaying) SkinShop.ClaimEligibleCollections(Skins);
         ReadEquipped();
+        // First open (or after leaving ME): the HD outfit models are not loaded yet. Show a quick loading cover, load them
+        // properly, then build the page, so the player sees a calm screen instead of a frozen one.
+        if (Application.isPlaying && !SkinPreviewPreload.Warm) StartCoroutine(OpenWithVeil());
+        else { Draw(); if (Application.isPlaying) SkinPreviewPreload.Begin(Skins); }
+    }
+
+    System.Collections.IEnumerator OpenWithVeil()
+    {
+        var veil = MalolosUI.Img(Content, "LoadVeil", null, new Color32(247, 246, 238, 255), true).rectTransform;
+        MalolosUI.Stretch(veil);
+        var label = MalolosUI.Text(veil, "GETTING OUTFITS READY...", 40, TitleFont, MalolosUI.Ink);
+        MalolosUI.PlaceC(label.rectTransform, 350f, ContentH * .45f, 640f, 70f);
+        var group = veil.gameObject.AddComponent<CanvasGroup>();
+        yield return null;                                   // let the veil draw first
+        SkinPreviewPreload.Begin(Skins, true);
+        float wait = 0f;
+        while (!SkinPreviewPreload.Warm && wait < 4f)       // never hang on a slow device
+        {
+            wait += Time.unscaledDeltaTime;
+            label.alpha = .65f + .35f * Mathf.Sin(wait * 6f);
+            yield return null;
+        }
         Draw();
+        for (float t = 0; t < .15f; t += Time.unscaledDeltaTime) { group.alpha = 1f - t / .15f; yield return null; }
+        Destroy(veil.gameObject);
     }
 
     void ReadEquipped()
@@ -77,7 +107,11 @@ public sealed class WardrobeScreen : MenuScreen
 
     void Draw()
     {
-        if (preview != null) { viewingYaw = preview.Yaw; preview.DisposePreview(); }
+        bool reuseGrid = selectionOnly && !showDetails && gridView != null;
+        selectionOnly = false;
+        if (reuseGrid) gridView.SetParent(Content, false);   // keep it out of the page that is about to be destroyed
+        if (preview != null) { viewingYaw = resetYaw ? 0f : preview.Yaw; preview.DisposePreview(); }
+        resetYaw = false;   // a newly picked outfit always starts facing front
         if (gridContent != null) gridScrollY = gridContent.anchoredPosition.y;   // keep the list where the player left it
         if (page != null)
         {
@@ -146,7 +180,15 @@ public sealed class WardrobeScreen : MenuScreen
         MalolosUI.PlaceC(panel, 350, panelTop + panelH * .5f, 716, panelH);
         Label(items, "OUTFIT SELECTION", 26, 170, panelTop + 30, 300, 36, true, Color.white);
         Label(items, $"RELIC TOKENS: {RelicWallet.Balance}", 22, 560, panelTop + 30, 260, 34, true, MalolosUI.Yellow);
-        Grid(items, panelTop + 56, panelH - 70);
+        if (reuseGrid)
+        {
+            gridView.SetParent(items, false);
+            gridContent = gridView.Find("Sets") as RectTransform;
+            foreach (var id in previousDraft == draftSkin ? new[] { draftSkin } : new[] { previousDraft, draftSkin })
+                if (id != null && tileRoots.TryGetValue(id, out var old) && tilePos.TryGetValue(id, out var pos))
+                { Destroy(old.gameObject); Tile(gridContent, id, pos.x, pos.y); }
+        }
+        else Grid(items, panelTop + 56, panelH - 70);
         var about = MalolosUI.Img(items, "AboutOutfit", MalolosUI.Rounded, new Color(.12f, .2f, .38f, .95f)).rectTransform;
         MalolosUI.PlaceC(about, 590, panelTop + 56 + (panelH - 70) * .5f, 212, panelH - 74);
         Label(about, "ABOUT THIS OUTFIT:", 19, 106, 24, 196, 30, true, MalolosUI.Yellow);
@@ -283,7 +325,8 @@ public sealed class WardrobeScreen : MenuScreen
         float maxScroll = Mathf.Max(0, entries.sizeDelta.y - height);
         entries.anchoredPosition = new Vector2(0, Mathf.Clamp(gridScrollY, 0, maxScroll));
         gridContent = entries;
-        for (int i = 0; i < ids.Count; i++) Tile(entries, ids[i], 76 + (i % 3) * 152, 78 + (i / 3) * 162);
+        gridView = view; tileRoots.Clear(); tilePos.Clear();
+        for (int i = 0; i < ids.Count; i++) { float x = 76 + (i % 3) * 152, y = 78 + (i / 3) * 162; tilePos[ids[i]] = new Vector2(x, y); Tile(entries, ids[i], x, y); }
     }
 
     static int Rank(string[] order, string id) { int i = Array.IndexOf(order, id); return i < 0 ? order.Length : i; }
@@ -295,11 +338,12 @@ public sealed class WardrobeScreen : MenuScreen
         var tile = CustomizeUI.Button(parent, "Set_" + (skin != null && !string.IsNullOrEmpty(skin.setId) ? skin.setId : id), selected, out var face,
             () =>
             {
-                selectionAge = 0; popSelection = true; notice = null; draftSkin = id;
+                selectionAge = 0; popSelection = true; notice = null; if (draftSkin != id) resetYaw = true; previousDraft = draftSkin; selectionOnly = true; draftSkin = id;
                 if (WardrobeSelection.IsFemale(skin)) femaleOutfit = id; else draftHair = HeadwearSelection.None;
                 Draw();
             });
         MalolosUI.PlaceC(tile, x, y, 142, 150);
+        tileRoots[id] = tile;
         if (selected && popSelection) popTile = tile;
         Label(face, DisplayName(id).ToUpperInvariant(), 17, 66, 18, 124, 28, true, selected ? MalolosUI.Ink : Color.white);
         bool visible = owned && SkinShop.IsVisualReady(skin);

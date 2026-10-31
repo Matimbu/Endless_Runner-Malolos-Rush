@@ -1,0 +1,25 @@
+{
+  "verifiedDate": "2026-10-30",
+  "projectId": "malolos-rush-capstone",
+  "billingEnabled": false,
+  "androidAppId": "1:1065179974764:android:724eb2d41c422600c09c49",
+  "packageName": "com.malolosrush.capstone",
+  "databaseLocation": "asia-southeast1",
+  "googleProviderDeployment": "succeeded",
+  "databaseRulesDeployment": "succeeded",
+  "debugSha1Registered": true,
+  "debugSha256Registered": true,
+  "anonymousReadChecks": {
+    "boundedLeaderboard": 200,
+    "databaseRoot": 401,
+    "unboundedRunners": 401,
+    "usernameReservations": 401
+  },
+  "scoreSyncRegressions": "passed using isolated SQLite and fake transport",
+  "physicalDeviceGoogleSignInTest": "pending",
+  "physicalDeviceIncreasingScoreTest": "pending",
+  "apk": {
+    "state": "building",
+    "path": "Builds/Android/MalolosRush-Capstone-Debug.apk"
+  }
+}

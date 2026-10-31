@@ -59,7 +59,11 @@ public class AudioSettingsPanel : MonoBehaviour
     }
 
     private void OnChanged(float _) => Apply();
-    private void OnToggled(bool _) => Apply();
+    private void OnToggled(bool _)
+    {
+        AudioManager.Play(AudioManager.Sfx.Toggle);
+        Apply();
+    }
 
     private void Apply()
     {

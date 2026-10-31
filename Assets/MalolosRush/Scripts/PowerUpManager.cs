@@ -17,7 +17,8 @@ public class PowerUpManager : MonoBehaviour
     [Header("Kalesa / existing ride slot")]
     [SerializeField] private float motorcycleSpeedMultiplier = 1.6f;
     [HideInInspector, SerializeField] private float motorcycleDuration = 5f;
-    public const float KalesaBaseDuration = 10f; // Shop reads this so its ride time matches gameplay.
+    public const float KalesaSpeedMultiplier = 1.85f;
+    public const float KalesaBaseDuration = 6f;   // 28 Oct: was 10 s (20 s upgraded) - too long. Shop reads this so its ride time matches gameplay.
     [SerializeField] private float kalesaDuration = KalesaBaseDuration;
     [SerializeField] private MotorcycleRideController motorcycleRideController;
     [Header("Salakot Shield")]
@@ -111,6 +112,7 @@ public class PowerUpManager : MonoBehaviour
     public void ActivatePowerUp(PowerUpType type)
     {
         if (playerController != null && playerController.IsGameOver) return;
+        HeritageReelLibrary.MarkPowerUpCollected(type.ToString());   // Museum reel unlock; one tiny flag, no gameplay effect
         if (type == PowerUpType.CrowdEvasion) shieldCharged = true;
         else
         {
@@ -157,7 +159,7 @@ public class PowerUpManager : MonoBehaviour
         switch(type)
         {
             case PowerUpType.CobraEnergyDrink: return cobraDuration;
-            case PowerUpType.Motorcycle: return kalesaDuration;
+            case PowerUpType.Motorcycle: return KalesaBaseDuration;   // not the old serialized 10 s
             case PowerUpType.CoinMagnet: return coinMagnetDuration;
             case PowerUpType.Ambulance: return singkabanParadeDuration;
             default: return 0; // Shield has a charge, not a duration.
@@ -167,10 +169,14 @@ public class PowerUpManager : MonoBehaviour
     {
         float speed = 1;
         if (IsCobraActive) speed = Mathf.Max(speed,cobraSpeedMultiplier);
-        if (IsMotorcycleActive) speed = Mathf.Max(speed,motorcycleSpeedMultiplier);
+        if (IsMotorcycleActive) speed = Mathf.Max(speed,KalesaSpeedMultiplier);   // 28 Oct: faster than the old serialized 1.6x so the ride is a real boost
         if (playerController != null) playerController.SetSpeedMultiplier(speed);
     }
-    void ClearObstaclesAhead()
+    void ClearObstaclesAhead() { ClearObstaclesAhead(Mathf.Min(ambulanceClearRadiusAhead, SingkabanParade.FrontReach)); }
+
+    // Clears spawned traffic/obstacles up to 'reach' metres ahead. The Singkaban troupe only reaches FrontReach, so things now
+    // vanish beside the dancers instead of from far down the road.
+    void ClearObstaclesAhead(float reach)
     {
         if (playerController == null) return;
         Vector3 position = playerController.transform.position, forward = playerController.ForwardDirection;
@@ -181,17 +187,18 @@ public class PowerUpManager : MonoBehaviour
         Vector3 roadCentre = position - right * ((playerController.CurrentLaneIndex - 1) * playerController.LaneDistance);
         float laneHalfWidth = playerController.LaneDistance * 1.5f + .5f;
         int mask = obstacleLayer | (1 << 0);
-        foreach (var hit in Physics.OverlapSphere(position + forward * (ambulanceClearRadiusAhead * .5f),ambulanceClearRadiusAhead,mask))
+        foreach (var hit in Physics.OverlapSphere(position + forward * (reach * .5f),reach,mask))
         {
             var pooled = hit.GetComponentInParent<PooledObject>();
             var vehicle = hit.GetComponentInParent<VehicleMover>();
             var root = pooled != null ? pooled.gameObject : vehicle != null ? vehicle.gameObject : hit.gameObject;
             float ahead = Vector3.Dot(root.transform.position-position,forward);
-            if (ahead < -3 || ahead > ambulanceClearRadiusAhead || !cleared.Add(root)) continue;
+            if (ahead < -3 || ahead > reach || !cleared.Add(root)) continue;
             if (vehicle == null && !hit.CompareTag("Obstacle") && !root.CompareTag("Obstacle")) continue;
             if ((obstacleLayer & (1 << hit.gameObject.layer)) == 0 && (pooled == null && vehicle == null
                 || hit.GetComponentInParent<HandPlacedItem>() != null
                 || Mathf.Abs(Vector3.Dot(root.transform.position - roadCentre, right)) > laneHalfWidth)) continue;
+            PoofFx.PlayFor(root);   // soft poof instead of a silent vanish
             if (RoadSpawner.Instance != null && pooled != null) RoadSpawner.Instance.CollectObject(root);
             else root.SetActive(false);
         }

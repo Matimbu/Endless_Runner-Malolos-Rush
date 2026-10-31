@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1601170744900987045}
   - component: {fileID: 9175020471972307181}
+  - component: {fileID: 7977047307589553245}
   m_Layer: 7
   m_Name: Obs_Old2_BrokenPlanks_Game
   m_TagString: Obstacle
@@ -48,12 +49,24 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.3, y: 0.4, z: 2}
-  m_Center: {x: 0, y: 0.2, z: 0}
+  m_Size: {x: 2.3, y: 0.5, z: 1.6}
+  m_Center: {x: 0, y: 0.25, z: 0}
+--- !u!114 &7977047307589553245
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9179567469631789799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b9f4f2a09cd2fe478d99cb7bcf74141, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StumbleHazard
 --- !u!1001 &5440757395339445667
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -2,7 +2,7 @@ using System.Collections;
 using System.IO;
 using UnityEngine;
 
-/// <summary>TEMPORARY test harness (safe to delete): runs through the SKI College showcase and logs whether the
+/// <summary>TEMPORARY test harness (safe to delete): runs through the STI College showcase and logs whether the
 /// view point camera keeps the runner and guard in shot, how long the showcase lasts, and what's left on the road
 /// ahead when the camera comes back.</summary>
 public class ShowcaseViewTest : MonoBehaviour

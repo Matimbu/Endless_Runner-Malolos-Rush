@@ -77,6 +77,12 @@ public sealed class AlbumRouteScreen : MonoBehaviour
         activeBonus = MenuScreen.Open<BonusAlbumScreen>(GetComponentInParent<Canvas>(), null, () => activeBonus = null);
     }
 
+    void OpenReels()
+    {
+        if (activeBonus != null || activeStory != null) return;
+        activeBonus = MenuScreen.Open<HeritageReelsScreen>(GetComponentInParent<Canvas>(), null, () => activeBonus = null);
+    }
+
     void OpenStampBook()
     {
         if (activeBonus != null || activeStory != null) return;
@@ -134,10 +140,12 @@ public sealed class AlbumRouteScreen : MonoBehaviour
         Label(map,"A LANDMARK COLLECTION TRAIL",w*.45f,h-31,w*.86f,35,19,Muted,false,TextAlignmentOptions.Left);
         pins=MalolosUI.Rect(map,"LandmarkPins");MalolosUI.Stretch(pins);
 
-        Button(design,"StampBook","STAMP BOOK",215,height-bottom-352,300,68,
-            MalolosUI.Yellow,MalolosUI.YellowDark,OpenStampBook,30);
-        Button(design,"AroundMalolos","BONUS",545,height-bottom-352,300,68,
-            MalolosUI.Orange,MalolosUI.OrangeDark,OpenBonus,30);
+        Button(design,"StampBook","STAMP BOOK",130,height-bottom-352,240,68,
+            MalolosUI.Yellow,MalolosUI.YellowDark,OpenStampBook,26);
+        Button(design,"HeritageReels","REELS",380,height-bottom-352,220,68,
+            MalolosUI.Green,MalolosUI.GreenDark,OpenReels,28);
+        Button(design,"AroundMalolos","BONUS",630,height-bottom-352,240,68,
+            MalolosUI.Orange,MalolosUI.OrangeDark,OpenBonus,26);
         float cardY=height-bottom-217;
         var card=MalolosUI.Card(design,"SelectedLandmark",MalolosUI.Cream,out var face);
         MalolosUI.PlaceC(card,380,cardY,684,184);

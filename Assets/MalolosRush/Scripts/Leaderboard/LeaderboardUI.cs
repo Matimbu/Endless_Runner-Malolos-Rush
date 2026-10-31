@@ -6,8 +6,7 @@ using UnityEngine.UI;
 /// <summary>
 /// The leaderboard card (Top 5 plus Personal Best), the Game Over name entry and the revive "CONTINUE?" card,
 /// in the game's chunky menu style (see MalolosUI): white card with an ink outline and paint drips, a tilted
-/// sky-blue header banner, outlined titles, beveled buttons. At Game Over it asks for a name only when the run
-/// makes the Top 5 or beats the Personal Best; otherwise the run is saved under the last name used. Built in
+/// sky-blue header banner, outlined titles, beveled buttons. Game Over saves under the selected account name. Built in
 /// code, so no scene wiring is needed - call <see cref="ShowAfterRun"/> from Game Over or
 /// <see cref="ShowBoard"/> from a menu button.
 /// </summary>
@@ -26,20 +25,18 @@ public class LeaderboardUI : MonoBehaviour
     Action onClosed;
     int highlightId = -1;
     float shown;
+    bool showingOnline;
+    int onlineRun = -1;
 
-    /// <summary>Game Over flow: save the run (asking for a name if it qualifies), then show the board.</summary>
+    /// <summary>Show a saved run, or save it first when called independently of GameManager.</summary>
     public static LeaderboardUI ShowAfterRun(Canvas canvas, int score, int coins, int distance,
-                                             TMP_FontAsset titleFont, TMP_FontAsset bodyFont, Action onClosed = null)
+                                             TMP_FontAsset titleFont, TMP_FontAsset bodyFont, Action onClosed = null, ScoreEntry savedEntry = null)
     {
         var ui = Create(canvas, titleFont, bodyFont, onClosed);
-        if (ScoreDatabase.Qualifies(score))
-            ui.BuildNameEntry(score, coins, distance);
-        else
-        {
-            var e = ScoreDatabase.Save(ScoreDatabase.LastName, score, coins, distance);
-            ui.highlightId = e.Id;
-            ui.BuildBoard(score);
-        }
+        var e = savedEntry ?? ScoreDatabase.Save(PlayerAccount.Username, score, coins, distance);
+        ui.highlightId = e.Id;
+        ui.BuildBoard(score);
+        OnlineAccounts.Instance.SyncNow();
         return ui;
     }
 
@@ -64,6 +61,7 @@ public class LeaderboardUI : MonoBehaviour
         ui.titleFont = MalolosUI.TitleFont != null ? MalolosUI.TitleFont : titleFont;
         ui.bodyFont = MalolosUI.BodyFont != null ? MalolosUI.BodyFont : (bodyFont != null ? bodyFont : titleFont);
         ui.onClosed = onClosed;
+        OnlineAccounts.Instance.Changed += ui.RefreshOnline;
         return ui;
     }
 
@@ -203,8 +201,10 @@ public class LeaderboardUI : MonoBehaviour
 
     void BuildBoard(int justScored)
     {
+        showingOnline = false;
         var c = NewCard("TOP RUNNERS", MalolosUI.Green, MalolosUI.GreenDark);
         Label(c, "Best 5 on this phone", 26, bodyFont, new Color(.35f, .4f, .52f), TextAlignmentOptions.Center, 30f);
+        Btn(c, "ONLINE HIGH SCORES", MalolosUI.Sky, MalolosUI.SkyDark, () => BuildOnlineBoard(justScored));
 
         var top = ScoreDatabase.Top();
         if (top.Count == 0) Label(c, "No scores yet - be the first!", 32, bodyFont, Ink, TextAlignmentOptions.Center, 120f);
@@ -238,12 +238,12 @@ public class LeaderboardUI : MonoBehaviour
         }
 
         // personal best strip
-        var pb = ScoreDatabase.PersonalBest();
         var strip = new GameObject("PersonalBest", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
         strip.transform.SetParent(c, false);
         var si = strip.GetComponent<Image>(); si.sprite = MalolosUI.Rounded; si.type = Image.Type.Sliced; si.pixelsPerUnitMultiplier = .8f; si.color = Ink;
         strip.GetComponent<LayoutElement>().preferredHeight = 84;
-        var st = MalolosUI.Text(strip.transform, pb == null ? "PERSONAL BEST  -" : $"PERSONAL BEST  <color=#FFC430>{pb.Score:N0}</color>", 40, titleFont, Color.white);
+        int bestScore = MenuProgress.BestScore();
+        var st = MalolosUI.Text(strip.transform, bestScore <= 0 ? "PERSONAL BEST  -" : $"PERSONAL BEST  <color=#FFC430>{bestScore:N0}</color>", 40, titleFont, Color.white);
         MalolosUI.Fill(st, 70f, 10f);
         var trophy = MalolosUI.Art != null ? MalolosUI.Art.trophy : null;
         if (trophy != null)
@@ -255,6 +255,31 @@ public class LeaderboardUI : MonoBehaviour
 
         Btn(c, "CONTINUE", MalolosUI.Sky, MalolosUI.SkyDark, Close);
     }
+
+    void BuildOnlineBoard(int justScored, bool fetch = true)
+    {
+        showingOnline = true; onlineRun = justScored;
+        var online = OnlineAccounts.Instance;
+        if (fetch) online.FetchBoard();
+        var c = NewCard("ONLINE TOP RUNNERS", MalolosUI.Green, MalolosUI.GreenDark);
+        Label(c, online.HasCachedBoard ? "Last fetched: " + online.CachedAt.ToString("MMM d, HH:mm") : "No online scores downloaded yet.",
+            24, bodyFont, Ink, TextAlignmentOptions.Center, 45);
+        int rank = 0;
+        foreach (var runner in online.CachedBoard)
+        {
+            var row = Label(c, $"{++rank}.  {runner.username}    {runner.score:N0}", 34, titleFont,
+                runner.usernameKey == PlayerAccount.UsernameKey(PlayerAccount.Username) && !PlayerAccount.IsGuest ? MalolosUI.OrangeDark : Ink,
+                TextAlignmentOptions.Center, 65);
+            row.richText = false;
+        }
+        Label(c, online.Status, 24, bodyFont, Ink, TextAlignmentOptions.Center, 100);
+        Btn(c, "REFRESH", MalolosUI.Green, MalolosUI.GreenDark, () => BuildOnlineBoard(justScored));
+        Btn(c, "ACCOUNT / PLAYER NAME", MalolosUI.Orange, MalolosUI.OrangeDark, () => AccountGate.Show());
+        Btn(c, "ON THIS PHONE", MalolosUI.Sky, MalolosUI.SkyDark, () => BuildBoard(justScored));
+        Btn(c, "CONTINUE", MalolosUI.Grey, MalolosUI.GreyDark, Close);
+    }
+    void RefreshOnline() { if (showingOnline) BuildOnlineBoard(onlineRun, false); }
+    void OnDestroy() { if (OnlineAccounts.Existing != null) OnlineAccounts.Existing.Changed -= RefreshOnline; }
 
     // ---------------------------------------------------------------- revive
 

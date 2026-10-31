@@ -15,6 +15,12 @@ public class RelicPickup : MonoBehaviour
 
     private bool collected;
 
+    /// <summary>28 Oct: DON asked for the relics that were placed by hand in the map to go. Landmark pieces now come only from the road spawner.
+    /// Set true to bring the placed ones back.</summary>
+    public static bool PlacedRelicsEnabled = false;
+
+    private void OnEnable() { if (!PlacedRelicsEnabled) gameObject.SetActive(false); }
+
     private void Reset()
     {
         Collider col = GetComponent<Collider>();
@@ -36,4 +42,7 @@ public class RelicPickup : MonoBehaviour
 
         gameObject.SetActive(false);
     }
+
+    public void ResetForNewRun() => collected = false;
+
 }

@@ -64,9 +64,37 @@ public class PathTurnTrigger : MonoBehaviour
         return transform.position;
     }
 
+    private static readonly System.Collections.Generic.List<PathTurnTrigger> instances = new();
+
     private void OnEnable()
     {
         hasFired = false;
+        instances.Add(this);
+    }
+
+    private void OnDisable() => instances.Remove(this);
+
+    /// <summary>
+    /// Distance, along the player's current leg (same scale as PlayerController.SegmentDistance), to the nearest
+    /// corner still ahead on this road. RoadSpawner stops building coins and obstacles short of it, because
+    /// anything placed past it on the old straight line would sit off the bent road until the turn happens.
+    /// Returns float.MaxValue when no corner is ahead.
+    /// </summary>
+    public static float NextCornerSegmentDistance(PlayerController pc)
+    {
+        float best = float.MaxValue;
+        foreach (var t in instances)
+        {
+            if (t == null || !t.isActiveAndEnabled || !t.IsHeadingThisWay(pc)) continue;
+            Vector3 corner = t.GetCornerPoint();
+            Vector3 right = Vector3.Cross(Vector3.up, t.ApproachDirection());
+            float halfWidth = t.GetComponent<Collider>() is BoxCollider box ? box.size.x * 0.5f * Mathf.Abs(t.transform.lossyScale.x) : 15f;
+            Vector3 rel = corner - pc.transform.position; rel.y = 0f;
+            if (Mathf.Abs(Vector3.Dot(rel, right)) > halfWidth + 1f) continue;   // a different road
+            float along = Vector3.Dot(corner - pc.SegmentOrigin, pc.ForwardDirection);
+            if (along > pc.SegmentDistance && along < best) best = along;
+        }
+        return best;
     }
 
     // Arms the player once they're running toward this corner within armDistance of it. Polled, not a

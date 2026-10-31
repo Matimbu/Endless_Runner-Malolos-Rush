@@ -1,0 +1,377 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_Barasoain
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: barasoain
+  setId: barasoain_three_piece_v1
+  title: The Birth of the First Philippine Republic
+  era: 1898-1899
+  stagePrefab: {fileID: 0}
+  stageResource: ReelModels/barasoain/Reel_Main_13_Barasoain_Church
+  fitSize: 0
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 0
+  animatorController: {fileID: 0}
+  props: []
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.52, g: 0.62, b: 0.38, a: 1}
+  backdrop: {r: 0.55, g: 0.78, b: 0.95, a: 1}
+  bigGround: 1
+  actorsAlwaysVisible: 0
+  unlockRule: 1
+  unlockId: 
+  unlockHint: Complete the Barasoain set and quiz to unlock
+  shots:
+  - preset: WideEstablish
+    duration: 3
+    camFrom: {x: 14, y: 6, z: 72}
+    camTo: {x: 14, y: 7, z: 54}
+    lookFrom: {x: 14, y: 5, z: 0}
+    lookTo: {x: 14, y: 5, z: 0}
+    fov: 50
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: TODAY
+    caption: Barasoain Church, Malolos, Bulacan
+  - preset: DollyIn
+    duration: 2.5
+    camFrom: {x: 14, y: 5, z: 54}
+    camTo: {x: 8, y: 3, z: 34}
+    lookFrom: {x: 14, y: 5, z: 0}
+    lookTo: {x: 8, y: 5, z: 4}
+    fov: 50
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.4, b: 0.14, a: 0.22}
+    dateCard: 1898
+    caption: Travel back in time...
+  - preset: SideTracking
+    duration: 5
+    camFrom: {x: -16, y: 1.8, z: 26}
+    camTo: {x: 14, y: 1.8, z: 26}
+    lookFrom: {x: -10, y: 1.6, z: 12}
+    lookTo: {x: 12, y: 1.6, z: 12}
+    fov: 46
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.4, b: 0.14, a: 0.22}
+    dateCard: SEPTEMBER 15, 1898
+    caption: The Malolos Congress convened at Barasoain Church.
+  - preset: SideTracking
+    duration: 4.5
+    camFrom: {x: 14, y: 1.6, z: 22}
+    camTo: {x: -10, y: 1.9, z: 20}
+    lookFrom: {x: 10, y: 1.5, z: 12}
+    lookTo: {x: -12, y: 1.6, z: 12}
+    fov: 40
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.2, g: 0.28, b: 0.45, a: 0.22}
+    dateCard: DECEMBER 1898
+    caption: "Felipe Calder\xF3n's draft of the Constitution was approved by Congress."
+  - preset: OverShoulder
+    duration: 4.5
+    camFrom: {x: 20, y: 2.4, z: 13}
+    camTo: {x: 18.5, y: 1.9, z: 11.5}
+    lookFrom: {x: 16, y: 1.3, z: 9}
+    lookTo: {x: 16, y: 1.2, z: 9}
+    fov: 38
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.55, g: 0.42, b: 0.22, a: 0.26}
+    dateCard: JANUARY 21, 1899
+    caption: Emilio Aguinaldo promulgated the Malolos Constitution.
+  - preset: LowAngleTableau
+    duration: 6
+    camFrom: {x: 0, y: 0.7, z: 30}
+    camTo: {x: 0, y: 1.3, z: 24}
+    lookFrom: {x: 0, y: 2.6, z: 12}
+    lookTo: {x: 0, y: 3.4, z: 12}
+    fov: 50
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
+    dateCard: JANUARY 23, 1899
+    caption: Pedro Paterno administered the oath. Aguinaldo became President of the
+      First Philippine Republic.
+  - preset: Pullback
+    duration: 4
+    camFrom: {x: 0, y: 6, z: 40}
+    camTo: {x: 0, y: 22, z: 100}
+    lookFrom: {x: 0, y: 9, z: 4}
+    lookTo: {x: 0, y: -3, z: 0}
+    fov: 50
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.3, g: 0.2, b: 0.35, a: 0.24}
+    dateCard: 
+    caption: Often called the first constitutional republic in Asia.
+  actors:
+  - label: Delegate_0
+    pos: {x: -16, y: 0, z: 12}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.2, g: 0.22, b: 0.28, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 1.1, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Delegate_1
+    pos: {x: -14.3, y: 0, z: 13.2}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.78, g: 0.74, b: 0.66, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 1.1, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Delegate_2
+    pos: {x: -12.6, y: 0, z: 12}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.3, g: 0.26, b: 0.2, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 1.1, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Delegate_3
+    pos: {x: -10.9, y: 0, z: 13.2}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.2, g: 0.22, b: 0.28, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 1.1, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Delegate_4
+    pos: {x: -9.2, y: 0, z: 12}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.78, g: 0.74, b: 0.66, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 1.1, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Delegate_5
+    pos: {x: -7.5, y: 0, z: 13.2}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.3, g: 0.26, b: 0.2, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 1.1, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Delegate_6
+    pos: {x: -5.7999997, y: 0, z: 12}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.2, g: 0.22, b: 0.28, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 1.1, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Delegate_7
+    pos: {x: -4.0999994, y: 0, z: 13.2}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.78, g: 0.74, b: 0.66, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 1.1, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Delegate_8
+    pos: {x: -2.3999996, y: 0, z: 12}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.3, g: 0.26, b: 0.2, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 1.1, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Desk_Office
+    pos: {x: 16, y: 0, z: 9}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 1
+    plate: 0
+  - label: Aguinaldo_StandIn
+    pos: {x: 16, y: 0, z: 7.6}
+    yaw: 180
+    scale: 1.04
+    coat: {r: 0.88, g: 0.85, b: 0.78, a: 1}
+    accent: {r: 0.93, g: 0.72, b: 0.28, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Tableau_0
+    pos: {x: -7.517541, y: 0, z: 16.144949}
+    yaw: 156.50769
+    scale: 1
+    coat: {r: 0.2, g: 0.22, b: 0.28, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Tableau_1
+    pos: {x: -5.818989, y: 0, z: 15.284396}
+    yaw: 161.81566
+    scale: 1
+    coat: {r: 0.78, g: 0.74, b: 0.66, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Tableau_2
+    pos: {x: -3.168638, y: 0, z: 14.70446}
+    yaw: 170.098
+    scale: 1
+    coat: {r: 0.2, g: 0.22, b: 0.28, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Tableau_3
+    pos: {x: 0, y: 0, z: 14.5}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.78, g: 0.74, b: 0.66, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Tableau_4
+    pos: {x: 3.1686382, y: 0, z: 14.70446}
+    yaw: 189.902
+    scale: 1
+    coat: {r: 0.2, g: 0.22, b: 0.28, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Tableau_5
+    pos: {x: 5.818989, y: 0, z: 15.284396}
+    yaw: 198.18434
+    scale: 1
+    coat: {r: 0.78, g: 0.74, b: 0.66, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Tableau_6
+    pos: {x: 7.517541, y: 0, z: 16.144949}
+    yaw: 203.49231
+    scale: 1
+    coat: {r: 0.2, g: 0.22, b: 0.28, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Aguinaldo_Tableau_StandIn
+    pos: {x: 0, y: 0, z: 12.5}
+    yaw: 180
+    scale: 1.05
+    coat: {r: 0.88, g: 0.85, b: 0.78, a: 1}
+    accent: {r: 0.93, g: 0.72, b: 0.28, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  endTitle: BARASOAIN CHURCH
+  endCaption: Historic site of the Malolos Congress and the inauguration of the First
+    Philippine Republic.
+  sourceNotes: 'STORY (28 Oct): 5 acts, 29.5 s. Every caption is a factual claim
+    with a source; the scenes are dramatised with stand-in figures and invent no
+    dialogue or action.
+
+    - Sept 15, 1898: Revolutionary (Malolos) Congress convened
+    at Barasoain, Aguinaldo presided over the opening (Wikipedia ''Malolos Congress'',
+    citing Kalaw 1927).
+
+    - Dec 1898: Felipe Calderon chiefly wrote the draft
+    Constitution, Congress approved the draft in Dec 1898 (Wikipedia ''First Philippine
+    Republic'', citing Guevara 1972 and Tucker 2009).
+
+    - Jan 21, 1899: Aguinaldo
+    promulgated the Constitution; Congress approved the final text on Jan 20 (same
+    article). Official Gazette Proclamation 533 s.2013 also gives Jan 21. NHCP gives
+    Jan 22 - CONFLICT, kept at Jan 21; needs NHCP review.
+
+    - Jan 23, 1899: Congress
+    elected Aguinaldo unanimously; he was escorted in procession from Malolos Cathedral
+    to Barasoain; Congress president Pedro Paterno administered the oath (Wikipedia
+    ''First Philippine Republic'').
+
+    - ''First constitutional republic in Asia''
+    is a characterisation, not a settled fact (the article lists earlier Asian republics),
+    so the caption says ''Often called''.
+
+    NHCP and Official Gazette pages could
+    not be opened by the tool (HTTP 403); secondary sources (Wikipedia, which cites
+    Kalaw/Guevara/Tucker) were used. Verify against the primary pages before release
+    (historicalReviewRequired stays on).'
+  sourceUrls:
+  - https://en.wikipedia.org/wiki/Malolos_Congress
+  - https://en.wikipedia.org/wiki/First_Philippine_Republic
+  - https://www.officialgazette.gov.ph/2013/01/09/proclamation-no-533-s-2013/
+  - https://nhcp.gov.ph/articles/la-primera-the-1899-philippine-constitution/
+  - https://nhcp.gov.ph/articles/asias-first-remembering-the-inauguration-of-the-first-philippine-republic/
+  - https://philhistoricsites.nhcp.gov.ph/registry_database/church-of-barasoain/
+  sourceLine: 'Sources: NHCP; Official Gazette of the Philippines; Wikipedia'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

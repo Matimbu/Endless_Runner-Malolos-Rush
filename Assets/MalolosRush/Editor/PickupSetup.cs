@@ -288,7 +288,7 @@ namespace MalolosRush.EditorTools
             Vector3 On(int leg, float along) => Corners[leg].p + LegDir(leg) * along;
             var spots = new (int zone, Vector3 p, Vector3 dir)[]
             {
-                (0, new Vector3(0, 0, 60f), Vector3.forward),                                   // SKI College start
+                (0, new Vector3(0, 0, 60f), Vector3.forward),                                   // STI College start
                 (1, new Vector3(NorthX, 0, PaseoZ - 13f), Vector3.forward),                     // flyover, past the obstacle run
                 (2, On(Paseo, 120f), LegDir(Paseo)),
                 (3, On(Paseo, BarasoainAlong - 20f), LegDir(Paseo)),                                          // by Barasoain

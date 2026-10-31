@@ -28,6 +28,8 @@ MonoBehaviour:
   relicTokenCost: 0
   unlockRequirements: {fileID: 11400000, guid: c5879fe32ee845df8b00cf5e212bd5df, type: 2}
   visualPrefab: {fileID: 6941939254677789429, guid: c6865be6e810135418b891fdd24c9d6d, type: 3}
+  runningScaleMultiplier: 1.0177
+  runningGroundOffset: 0.023
   previewResourcePath: PresidentialPreview_v14/Preview_Presidential_HD_v14
   motorcycleFit: {fileID: 11400000, guid: d20ebe10e1cd51141b292ed50fc66094, type: 2}
   animatorController: {fileID: 0}

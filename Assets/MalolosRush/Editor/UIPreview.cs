@@ -53,7 +53,7 @@ namespace MalolosRush.EditorTools
         [MenuItem("Malolos Rush/UI Preview/Education/Stamp Book", false, 101)]
         static void StampBook() => Menu(StampBook, c => MenuScreen.Open<StampBookScreen>(c));
 
-        [MenuItem("Malolos Rush/UI Preview/Goal HUD/Power-ups and Lap 02", false, 101)]
+        [MenuItem("Malolos Rush/UI Preview/Goal HUD/Power-ups", false, 101)]
         static void GoalEffects() => Education(GoalEffects, 2, -1, false, false, false, true);
 
         [MenuItem("Malolos Rush/UI Preview/Live in Editor", false, 30)]

@@ -1,0 +1,123 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_Inipit
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: inipit
+  setId: 
+  title: Inipit
+  era: Bulacan delicacy
+  stagePrefab: {fileID: 0}
+  stageResource: ReelModels/inipit/Reel_Main_Inipit_Rush_v01
+  fitSize: 0.4
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 0
+  animatorController: {fileID: 0}
+  props: []
+  stageYaw: 0
+  stageTilt: 90
+  spinDegPerSec: 30
+  groundColor: {r: 0.42, g: 0.27, b: 0.18, a: 1}
+  backdrop: {r: 0.99, g: 0.93, b: 0.82, a: 1}
+  bigGround: 0
+  actorsAlwaysVisible: 1
+  unlockRule: 3
+  unlockId: CobraEnergyDrink
+  unlockHint: Collect the Inipit Rush power-up in a run
+  shots:
+  - preset: DetailCloseUp
+    duration: 3.5
+    camFrom: {x: 0.45, y: 0.35, z: 1}
+    camTo: {x: 0.35, y: 0.3, z: 0.8}
+    lookFrom: {x: 0, y: 0.1, z: 0}
+    lookTo: {x: 0, y: 0.1, z: 0}
+    fov: 30
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.95, g: 0.78, b: 0.45, a: 0.16}
+    dateCard: MALOLOS, BULACAN
+    caption: Inipit means pressed in between.
+  - preset: HeroOrbit
+    duration: 5
+    camFrom: {x: 0, y: 0.55, z: 1.5}
+    camTo: {x: 0, y: 0.55, z: 1.5}
+    lookFrom: {x: 0, y: 0.12, z: 0}
+    lookTo: {x: 0, y: 0.12, z: 0}
+    fov: 38
+    orbitDegrees: 140
+    historic: 0
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.4, b: 0.14, a: 0.22}
+    dateCard: 
+    caption: Soft sponge sandwiching a sweet custard.
+  - preset: DollyIn
+    duration: 4.5
+    camFrom: {x: 0, y: 0.45, z: 2.4}
+    camTo: {x: 0, y: 0.25, z: 1.3}
+    lookFrom: {x: 0, y: 0.1, z: 0}
+    lookTo: {x: 0, y: 0.1, z: 0}
+    fov: 34
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.95, g: 0.78, b: 0.45, a: 0.16}
+    dateCard: 
+    caption: Malolos is most often credited as its birthplace.
+  - preset: Pullback
+    duration: 4
+    camFrom: {x: 0, y: 0.7, z: 2}
+    camTo: {x: 0, y: 0.9, z: 3}
+    lookFrom: {x: 0, y: 0.1, z: 0}
+    lookTo: {x: 0, y: 0.1, z: 0}
+    fov: 40
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
+    dateCard: 
+    caption: A beloved Bulacan pasalubong.
+  actors:
+  - label: Plate
+    pos: {x: 0, y: 0, z: 0}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 1
+  endTitle: INIPIT
+  endCaption: 'Inipit: a sandwiched sponge pastry that Malolos is most often credited
+    with.'
+  sourceNotes: 'STORY (28 Oct): Warm and cosy macro. Origin credit differs (Eurobake
+    of Malolos vs Salome de Ramos of Pulilan), so the reel says ''most often credited'',
+    not who. Sponge/custard filling per Wikipedia. Captions are sourced claims; scenes
+    are labeled game models or stand-ins, with no invented dialogue. NHCP / Official
+    Gazette pages were not reachable by the fetch tool, so secondary sources were
+    used; verify before release.'
+  sourceUrls:
+  - https://en.wikipedia.org/wiki/Inipit
+  - https://www.pinasmuna.com/2014/05/eurobake-original-inipit-of-malolos-bulacan.html
+  sourceLine: 'Sources: Wikipedia (Inipit); Pinas Muna (Eurobake)'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: GAME MODEL OF INIPIT

@@ -1,0 +1,113 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_OldMalolosStoneHouse
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: old_malolos_stone_house
+  setId: 
+  title: Old Malolos Stone House
+  era: Bahay na bato style
+  stagePrefab: {fileID: 0}
+  stageResource: ReelModels/old_malolos_stone_house/Reel_Main_Old_BahayStone
+  fitSize: 14
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 0
+  animatorController: {fileID: 0}
+  props: []
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.74, g: 0.66, b: 0.52, a: 1}
+  backdrop: {r: 0.6, g: 0.8, b: 0.95, a: 1}
+  bigGround: 0
+  actorsAlwaysVisible: 1
+  unlockRule: 4
+  unlockId: Outer Road
+  unlockHint: Reach the Outer Road (Old Malolos) on a run
+  shots:
+  - preset: WideEstablish
+    duration: 4
+    camFrom: {x: -18, y: 2.4, z: 32}
+    camTo: {x: -10, y: 2.4, z: 26}
+    lookFrom: {x: 0, y: 3, z: 0}
+    lookTo: {x: 0, y: 3, z: 0}
+    fov: 50
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.55, g: 0.42, b: 0.22, a: 0.24}
+    dateCard: OLD MALOLOS
+    caption: A heavy stone base carries the whole house.
+  - preset: DollyIn
+    duration: 4
+    camFrom: {x: 0, y: 2.2, z: 22}
+    camTo: {x: 0, y: 2.2, z: 13}
+    lookFrom: {x: 0, y: 3.5, z: 0}
+    lookTo: {x: 0, y: 3.5, z: 0}
+    fov: 48
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.3, g: 0.32, b: 0.38, a: 0.24}
+    dateCard: 
+    caption: Its weight sits low, which helps it stand through earthquakes.
+  - preset: DetailCloseUp
+    duration: 4
+    camFrom: {x: 6, y: 3.6, z: 10}
+    camTo: {x: -6, y: 3.6, z: 10}
+    lookFrom: {x: 0, y: 4, z: 0}
+    lookTo: {x: 0, y: 4, z: 0}
+    fov: 36
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.4, b: 0.14, a: 0.22}
+    dateCard: 
+    caption: Wooden posts stand behind the stone.
+  - preset: Pullback
+    duration: 4
+    camFrom: {x: 0, y: 4, z: 15}
+    camTo: {x: 10, y: 9, z: 34}
+    lookFrom: {x: 0, y: 4, z: 0}
+    lookTo: {x: 0, y: 4, z: 0}
+    fov: 48
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.3, g: 0.2, b: 0.35, a: 0.24}
+    dateCard: 
+    caption: Built for a land of storms and earthquakes.
+  actors: []
+  endTitle: OLD MALOLOS
+  endCaption: A representative stone heritage house style from old Malolos - not
+    a specific historic residence.
+  sourceNotes: 'STORY (28 Oct): Built to last, weighty. Low centre of gravity and
+    posts behind the stone come from general bahay na bato sources, not a Malolos
+    survey. Captions are sourced claims; scenes are labeled game models or stand-ins,
+    with no invented dialogue. NHCP / Official Gazette pages were not reachable by
+    the fetch tool, so secondary sources were used; verify before release.'
+  sourceUrls:
+  - https://en.wikipedia.org/wiki/Jose_P._Laurel_Ancestral_House_(Manila)
+  - https://bluprint-onemega.com/modern-bahay-na-bato-architecture-300-years-in-the-making/
+  sourceLine: 'Sources: Wikipedia (Jose P. Laurel Ancestral House); heritage architecture
+    pages'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: REPRESENTATIVE HOUSE STYLE - NOT A NAMED HISTORIC HOME

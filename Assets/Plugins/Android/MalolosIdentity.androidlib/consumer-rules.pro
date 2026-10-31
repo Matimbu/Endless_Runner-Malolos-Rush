@@ -1,0 +1,1 @@
+-keep class com.malolosrush.identity.GoogleIdentity { public static *; }

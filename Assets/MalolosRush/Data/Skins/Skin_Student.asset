@@ -28,5 +28,7 @@ MonoBehaviour:
   relicTokenCost: 0
   unlockRequirements: {fileID: 0}
   visualPrefab: {fileID: 2329047356496694567, guid: 402a32517e48749499d9cfc76b71ff33, type: 3}
+  runningScaleMultiplier: 1
+  runningGroundOffset: 0.007
   motorcycleFit: {fileID: 11400000, guid: 94eea25ed11a2204597e6bdc3163fda7, type: 2}
   animatorController: {fileID: 0}

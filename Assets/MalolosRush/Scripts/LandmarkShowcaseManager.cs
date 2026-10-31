@@ -11,9 +11,8 @@ using TMPro;
 /// which building to look at) lives on each LandmarkShowcaseTrigger, so adding a landmark means
 /// dropping in a trigger, not touching this script.
 ///
-/// Deliberately does NOT stop the game. The player keeps control the whole time - slow motion
-/// actually makes the stretch easier, and the trigger's own no-spawn zone keeps it clear of traffic
-/// so looking at the building can't get you killed.
+/// With Pause at Landmarks enabled, a tap freezes the scene for reading. A second tap resumes
+/// immediately; the top pause button opens the pause menu, whose Continue uses a countdown.
 /// </summary>
 public class LandmarkShowcaseManager : MonoBehaviour
 {
@@ -37,6 +36,62 @@ public class LandmarkShowcaseManager : MonoBehaviour
     public bool IsShowcasing { get; private set; }
 
     private Coroutine routine;
+    public bool ReadingPaused { get; private set; }
+    bool readingAvailable, finishReading, tapArmed;
+    Vector2 tapStart;
+    float beforeReading;
+    readonly System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult> tapHits =
+        new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
+
+    bool OnMenuControl(Vector2 position)
+    {
+        var system=UnityEngine.EventSystems.EventSystem.current;
+        if(system==null) return false;
+        tapHits.Clear();
+        system.RaycastAll(new UnityEngine.EventSystems.PointerEventData(system){position=position},tapHits);
+        foreach(var hit in tapHits)
+            if(hit.gameObject.GetComponentInParent<UnityEngine.UI.Selectable>()!=null) return true;
+        return false;
+    }
+    void Update()
+    {
+        var gm=GameManager.Instance;
+        if(gm==null) return;
+        if(IsShowcasing || readingAvailable)
+            gm.PausePresentation.SetReading(IsShowcasing && readingAvailable && !Paused,ReadingPaused);
+        if(!IsShowcasing || !readingAvailable || Paused || Over) { tapArmed=false; return; }
+        bool down=false,up=false; Vector2 position=Vector2.zero;
+        if(Input.touchCount>0)
+        {
+            var touch=Input.GetTouch(0); position=touch.position;
+            down=touch.phase==TouchPhase.Began; up=touch.phase==TouchPhase.Ended;
+            if(touch.phase==TouchPhase.Canceled) tapArmed=false;
+        }
+        else { position=Input.mousePosition; down=Input.GetMouseButtonDown(0); up=Input.GetMouseButtonUp(0); }
+        if(down) { tapStart=position; tapArmed=!OnMenuControl(position); }
+        if(up)
+        {
+            bool tap=tapArmed && (position-tapStart).sqrMagnitude<900 && !OnMenuControl(position);
+            tapArmed=false;
+            if(tap) ToggleReadingPause();
+        }
+    }
+    public void ToggleReadingPause()
+    {
+        if(!IsShowcasing || !readingAvailable || Paused || Over) return;
+        if(!ReadingPaused)
+        {
+            beforeReading=ShowcaseTimeScale; ReadingPaused=true;
+            ShowcaseTimeScale=0; Time.timeScale=0;
+        }
+        else
+        {
+            ReadingPaused=false; finishReading=true; readingAvailable=false;
+            ShowcaseTimeScale=beforeReading;
+            Time.timeScale=beforeReading;
+            GameManager.Instance.PausePresentation.SetReading(false,false);
+        }
+    }
 
     private void Awake()
     {
@@ -54,7 +109,7 @@ public class LandmarkShowcaseManager : MonoBehaviour
     /// the guard) go past with the building in the background, then glides back. Null = the usual swing.</param>
     public void Play(string landmarkName, string history, Transform focusTarget, float slowMoTimeScale, Transform viewPoint = null)
     {
-        if (GameManager.Instance != null && GameManager.Instance.IsGameOver) return;
+        if (Over || Paused || ReadingPaused) return;
 
         if (routine != null) StopCoroutine(routine);
         routine = StartCoroutine(ShowcaseRoutine(landmarkName, history, focusTarget, slowMoTimeScale, viewPoint));
@@ -73,7 +128,7 @@ public class LandmarkShowcaseManager : MonoBehaviour
         IsShowcasing = true;
         aborted = false;
         ShowcaseTimeScale = 1f;
-        if (LearningSettings.PauseShowcase) slowMoTimeScale = 0f;
+        ReadingPaused=false; finishReading=false; readingAvailable=false; tapArmed=false;
 
         AudioManager.Play(AudioManager.Sfx.LandmarkShowcase);
 
@@ -88,13 +143,17 @@ public class LandmarkShowcaseManager : MonoBehaviour
         yield return RampTimeScale(1f, slowMoTimeScale, easeInDuration, true);
         if (aborted) yield break;
 
+        readingAvailable=LearningSettings.PauseShowcase;
         float held = 0f;
-        while (held < holdDuration)
+        while (held < (readingAvailable ? Mathf.Max(5f,holdDuration) : holdDuration) && !finishReading)
         {
             if (Over) { Abort(); yield break; }
-            if (!Paused) held += Time.unscaledDeltaTime;
+            if (!Paused && !ReadingPaused) held += Time.unscaledDeltaTime;
             yield return null;
         }
+
+        readingAvailable=false;
+        if(GameManager.Instance!=null) GameManager.Instance.PausePresentation.SetReading(false,false);
 
         // Handing the camera back: the player was watching the building, not the road, so clear the road
         // ahead before they're back in control of reading it.
@@ -113,7 +172,7 @@ public class LandmarkShowcaseManager : MonoBehaviour
         while (t < duration)
         {
             if (Over) { Abort(); yield break; }
-            if (Paused) { yield return null; continue; }      // hold everything while the pause menu is up
+            if (Paused || ReadingPaused) { yield return null; continue; }      // hold everything while the pause menu is up
 
             t += Time.unscaledDeltaTime;
             float k = Mathf.SmoothStep(0f, 1f, t / duration);
@@ -137,8 +196,10 @@ public class LandmarkShowcaseManager : MonoBehaviour
 
     private void Cleanup()
     {
+        ReadingPaused=false; readingAvailable=false; tapArmed=false;
+        if(GameManager.Instance!=null) GameManager.Instance.PausePresentation.SetReading(false,false);
         // Only hand time back if nothing else has claimed it.
-        if (!Over && !Paused) Time.timeScale = 1f;
+        if (!Over && !Paused && !SceneLoader.IsGameplaySuspended) Time.timeScale = 1f;
         ShowcaseTimeScale = 1f;
 
         if (showcasePanel != null) showcasePanel.SetActive(false);
@@ -153,6 +214,11 @@ public class LandmarkShowcaseManager : MonoBehaviour
     {
         // Never leave the game stuck in slow motion because this object went away mid-beat.
         if (IsShowcasing && !Over && !Paused) Time.timeScale = 1f;
+        ReadingPaused=false; readingAvailable=false;
+        if(GameManager.Instance!=null) GameManager.Instance.PausePresentation.SetReading(false,false);
         IsShowcasing = false;
     }
+
+    public void ResetForNewRun() { StopAllCoroutines(); aborted = true; Cleanup(); }
+
 }

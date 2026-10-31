@@ -46,6 +46,8 @@ public abstract class MenuScreen : MonoBehaviour
     protected virtual string Subtitle => null;
     // Opt-in compact chrome for the ME dressing room; other screens keep their existing frame.
     protected virtual bool CompactFrame => false;
+    protected virtual bool ShowCoins => true;
+    protected virtual bool FullHeightContent => false;
     protected virtual bool BackToProfile => false;
     protected abstract void BuildContent();
 
@@ -63,7 +65,7 @@ public abstract class MenuScreen : MonoBehaviour
         bgr.offsetMin = new Vector2(-40f - bleed, -40f); bgr.offsetMax = new Vector2(40f + bleed, 40f);
 
         // top bar
-        float barH = Top + (CompactFrame ? 94f : 108f);
+        float barH = Top + (CompactFrame && ShowCoins ? 94f : 108f);
         var bar = MalolosUI.Img(Design, "TopBar", null, MalolosUI.Slate).rectTransform;
         bar.anchorMin = new Vector2(0f, 1f); bar.anchorMax = Vector2.one; bar.pivot = new Vector2(.5f, 1f);
         bar.offsetMin = new Vector2(-30f - bleed, -barH); bar.offsetMax = new Vector2(30f + bleed, 0f);
@@ -71,18 +73,18 @@ public abstract class MenuScreen : MonoBehaviour
         lip.anchorMin = Vector2.zero; lip.anchorMax = new Vector2(1f, 0f); lip.pivot = new Vector2(.5f, 1f); lip.sizeDelta = new Vector2(0f, 8f);
         MalolosUI.Drips(bar, MalolosUI.Slate, -6f, 11, 1.3f);
         MalolosUI.Drips(bar, MalolosUI.Slate, -6f, 37, 1.1f);
-        CoinsText = CoinPill(Design, 465f, Top + 54f);
+        if (ShowCoins) CoinsText = CoinPill(Design, 465f, Top + 54f);
 
         // title
         var title = MalolosUI.Text(Design, Title, CompactFrame ? 58 : 96, TitleFont, Color.white);
         MalolosUI.Outlined(MalolosUI.Gradient(title, Color.white, new Color(.85f, .93f, 1f)), .3f, 1.4f);
         if (CompactFrame)
         {
-            MalolosUI.PlaceC(title.rectTransform, 283f, Top + 54f, 324f, 78f);
+            MalolosUI.PlaceC(title.rectTransform, ShowCoins ? 283f : 380f, Top + 54f, ShowCoins ? 324f : 400f, 78f);
             title.enableAutoSizing = true; title.fontSizeMin = 36; title.fontSizeMax = 58;
         }
         else MalolosUI.PlaceC(title.rectTransform, 380f, Top + 190f, 720f, 110f);
-        float contentTop = Top + (CompactFrame ? 124f : 250f);
+        float contentTop = Top + (CompactFrame ? (ShowCoins ? 124f : 132f) : 250f);
         if (!string.IsNullOrEmpty(Subtitle))
         {
             var sub = MalolosUI.Text(Design, Subtitle, 28, BodyFont, Color.white);
@@ -100,18 +102,21 @@ public abstract class MenuScreen : MonoBehaviour
         dots.type = Image.Type.Tiled; dots.preserveAspect = false; MalolosUI.Stretch(dots.rectTransform);
         var stripe = MalolosUI.Img(bb, "Stripe", null, MalolosUI.Sky).rectTransform;
         stripe.anchorMin = new Vector2(0f, 1f); stripe.anchorMax = Vector2.one; stripe.pivot = new Vector2(.5f, 1f); stripe.sizeDelta = new Vector2(0f, 8f);
+        if (FullHeightContent) bb.gameObject.SetActive(false);
 
         var back = MenuNavigation.Back(Design, Top, Close);
 
         Content = MalolosUI.Rect(Design, "Content");
         Content.anchorMin = Vector2.zero; Content.anchorMax = Vector2.one;
         float closeGap = CompactFrame ? 80f : 120f;
-        Content.offsetMin = new Vector2(30f, bottomH + closeGap); Content.offsetMax = new Vector2(-30f, -contentTop);
-        ContentH = H - contentTop - bottomH - closeGap;
+        float contentBottom = FullHeightContent ? Bottom + 24f : bottomH + closeGap;
+        Content.offsetMin = new Vector2(30f, contentBottom); Content.offsetMax = new Vector2(-30f, -contentTop);
+        ContentH = H - contentTop - contentBottom;
         Content.SetSiblingIndex(back.GetSiblingIndex());          // under the navigation button
         animated = Content;
         animatedBase = Content.anchoredPosition;
         animatedGroup = Content.gameObject.AddComponent<CanvasGroup>();
+        animatedGroup.alpha = .6f;   // start where the fade starts, so there is no 1 -> .6 -> 1 flicker
 
         BuildContent();
         RefreshCoins();
@@ -149,10 +154,12 @@ public abstract class MenuScreen : MonoBehaviour
         shown += Mathf.Min(Time.unscaledDeltaTime, .05f);
         if (animated != null)
         {
-            float k = Mathf.Clamp01(shown / .35f);
-            float e = 1f - Mathf.Pow(1f - k, 3f);
-            animated.anchoredPosition = animatedBase + new Vector2(0f, Mathf.Lerp(-80f, 0f, e));
-            animatedGroup.alpha = e;
+            // 28 Oct: DON found the old 80-unit slide-up (plus fade from 0) felt like a shake/fps drop, especially when going
+            // back. Now a short, gentle fade only: no movement, and it never starts from an empty screen.
+            float k = Mathf.Clamp01(shown / .18f);
+            float e = k * k * (3f - 2f * k);
+            animated.anchoredPosition = animatedBase;
+            animatedGroup.alpha = Mathf.Lerp(.6f, 1f, e);
             if (k >= 1f) animated = null;
         }
     }

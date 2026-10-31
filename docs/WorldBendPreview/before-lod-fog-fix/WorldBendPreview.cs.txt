@@ -1,0 +1,209 @@
+#if UNITY_EDITOR
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+// Editor-only trial. No scene, material asset, physics or player-save changes.
+[InitializeOnLoad]
+public static class WorldBendPreviewMenu
+{
+    public static WorldBendPreview Active { get; private set; }
+    const string Key = "MalolosRush.WorldBendPreview";
+    public static bool Requested => SessionState.GetBool(Key, true);
+    static WorldBendPreviewMenu()
+    {
+        EditorApplication.playModeStateChanged += state => {
+            if (state == PlayModeStateChange.EnteredPlayMode && Requested) Enable();
+            if (state == PlayModeStateChange.ExitingPlayMode) Shader.SetGlobalVector("_MRBendSettings", Vector4.zero);
+        };
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, mode) => {
+            if (scene.name == "GamePlay" && Requested && EditorApplication.isPlaying) Enable();
+        };
+        EditorApplication.delayCall += () => { if (EditorApplication.isPlaying && Requested) Enable(); };
+    }
+    [MenuItem("Malolos Rush/World Bend Preview/ON (Play Mode)")]
+    public static void Enable()
+    {
+        SessionState.SetBool(Key, true);
+        if (!EditorApplication.isPlaying) { Debug.Log("World Bend preview ready. Press Play in GamePlay to see it."); return; }
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "GamePlay") return;
+        if (Active != null) return;
+        Active = Object.FindFirstObjectByType<WorldBendPreview>();
+        if (Active != null) return;
+        var go = new GameObject("World Bend Preview — temporary");
+        Active = go.AddComponent<WorldBendPreview>();
+        if (Active == null) { Object.DestroyImmediate(go); Debug.LogError("Could not attach World Bend preview."); return; }
+        Debug.Log("World Bend preview enabled: " + Active.RendererCount + " renderers.");
+    }
+    [MenuItem("Malolos Rush/World Bend Preview/OFF — Original Flat View")]
+    public static void Disable()
+    {
+        SessionState.SetBool(Key, false);
+        if (Active != null) Object.DestroyImmediate(Active.gameObject);
+        Active = null;
+        foreach (var preview in Object.FindObjectsByType<WorldBendPreview>(FindObjectsSortMode.None))
+            Object.DestroyImmediate(preview.gameObject);
+        Shader.SetGlobalVector("_MRBendSettings", Vector4.zero);
+    }
+}
+[DefaultExecutionOrder(10000)]
+public sealed class WorldBendPreview : MonoBehaviour
+{
+    [Range(0, 1)] public float strength = 1f;
+    [Min(15)] public float flatDistance = 30f;
+    [Range(.0001f, .004f)] public float curvature = .00085f;
+    public int RendererCount => originals.Count;
+    public int MaterialCount => copies.Count;
+    public float AppliedStrength { get; private set; }
+    struct Original { public Material[] materials; public Bounds bounds; }
+    readonly Dictionary<Renderer, Original> originals = new Dictionary<Renderer, Original>();
+    readonly Dictionary<Material, Material> copies = new Dictionary<Material, Material>();
+    PlayerController player;
+    Camera cameraTarget;
+    Shader shader;
+    float nextScan;
+    GameObject groundSupport;
+    Mesh supportMesh;
+    bool fogApplied, originalFog;
+    FogMode originalFogMode;
+    float originalFogStart, originalFogEnd;
+    static readonly int Settings = Shader.PropertyToID("_MRBendSettings");
+    void OnEnable()
+    {
+        shader = Shader.Find("MalolosRush/Preview/WorldBendLit");
+        if (shader == null || !shader.isSupported || !SystemInfo.supportsTessellationShaders) { Debug.LogError("This desktop World Bend preview requires tessellation support; original view retained."); enabled = false; return; }
+        RenderPipelineManager.beginCameraRendering += BeginCamera;
+        RenderPipelineManager.endCameraRendering += EndCamera;
+        AssemblyReloadEvents.beforeAssemblyReload += Restore;
+        Scan();
+        CreateGroundSupport();
+    }
+    void Scan()
+    {
+        foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (originals.ContainsKey(r) || !r.gameObject.scene.IsValid() || r.GetComponentInParent<Canvas>() != null) continue;
+            var mats = r.sharedMaterials;
+            Material[] replacement = null;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                var m = mats[i];
+                if (m == null || m.shader.name != "Universal Render Pipeline/Lit") continue;
+                if (replacement == null) replacement = (Material[])mats.Clone();
+                if (!copies.TryGetValue(m, out var copy))
+                {
+                    copy = new Material(m) { shader = shader, name = m.name + " (bend preview)", hideFlags = HideFlags.HideAndDontSave };
+                    // Curving the view can reveal the backs of single-sided facade panels.
+                    // Only temporary copies change; the authored materials retain their culling.
+                    copy.SetFloat("_Cull", (float)CullMode.Off);
+                    copies.Add(m, copy);
+                }
+                replacement[i] = copy;
+            }
+            if (replacement == null) continue;
+            originals.Add(r, new Original { materials = mats, bounds = r.localBounds });
+            r.sharedMaterials = replacement;
+            // Bounds only; meshes, transforms and collider shapes remain untouched.
+            var b = r.localBounds;
+            float scale = Mathf.Max(.001f, Mathf.Min(Mathf.Abs(r.transform.lossyScale.x), Mathf.Abs(r.transform.lossyScale.y), Mathf.Abs(r.transform.lossyScale.z)));
+            b.Expand(320f / scale);
+            r.localBounds = b;
+        }
+    }
+    void CreateGroundSupport()
+    {
+        Material groundMaterial = null;
+        foreach (var pair in originals)
+            if (pair.Key != null && pair.Key.name.StartsWith("Ground_") && pair.Key.sharedMaterial != null)
+            { groundMaterial = pair.Key.sharedMaterial; break; }
+        if (groundMaterial == null) return;
+        // Dense temporary visual floor seals gaps under enormous, sparsely tessellated ground boxes.
+        // No collider and no changes to the authored city.
+        const int cells = 120;
+        const float step = 10f;
+        var vertices = new Vector3[(cells + 1) * (cells + 1)];
+        var normals = new Vector3[vertices.Length];
+        var uv = new Vector2[vertices.Length];
+        var indices = new int[cells * cells * 6];
+        for (int z = 0; z <= cells; z++) for (int x = 0; x <= cells; x++)
+        {
+            int i = z * (cells + 1) + x;
+            vertices[i] = new Vector3((x - cells / 2) * step, -1.5f, (z - cells / 2) * step);
+            normals[i] = Vector3.up;
+            uv[i] = new Vector2(x, z);
+        }
+        int t = 0;
+        for (int z = 0; z < cells; z++) for (int x = 0; x < cells; x++)
+        {
+            int i = z * (cells + 1) + x;
+            indices[t++] = i; indices[t++] = i + cells + 1; indices[t++] = i + 1;
+            indices[t++] = i + 1; indices[t++] = i + cells + 1; indices[t++] = i + cells + 2;
+        }
+        supportMesh = new Mesh { name = "Temporary curved ground support", hideFlags = HideFlags.HideAndDontSave };
+        supportMesh.vertices = vertices; supportMesh.normals = normals; supportMesh.uv = uv;
+        supportMesh.triangles = indices;
+        supportMesh.bounds = new Bounds(new Vector3(0, -300, 0), new Vector3(1200, 1200, 1200));
+        groundSupport = new GameObject("Temporary ground under curved city");
+        groundSupport.transform.SetParent(transform, false);
+        groundSupport.AddComponent<MeshFilter>().sharedMesh = supportMesh;
+        var renderer = groundSupport.AddComponent<MeshRenderer>();
+        renderer.sharedMaterial = groundMaterial;
+        renderer.shadowCastingMode = ShadowCastingMode.Off;
+    }
+    void LateUpdate()
+    {
+        if (player == null) player = Object.FindFirstObjectByType<PlayerController>();
+        if (cameraTarget == null) cameraTarget = Camera.main;
+        if (player == null || cameraTarget == null || player.gameObject.scene.name != "GamePlay") { AppliedStrength = 0; return; }
+        if (Time.unscaledTime >= nextScan) { nextScan = Time.unscaledTime + 1f; Scan(); }
+        AppliedStrength = strength;
+        Shader.SetGlobalVector("_MRBendOrigin", player.transform.position);
+        if (groundSupport != null)
+            groundSupport.transform.position = new Vector3(Mathf.Round(player.transform.position.x / 10) * 10, 0,
+                Mathf.Round(player.transform.position.z / 10) * 10);
+    }
+    void BeginCamera(ScriptableRenderContext context, Camera cam)
+    {
+        Shader.SetGlobalVector(Settings, cam == cameraTarget ? new Vector4(AppliedStrength, flatDistance, curvature, 0) : Vector4.zero);
+        if (cam == cameraTarget && AppliedStrength > 0)
+        {
+            originalFog = RenderSettings.fog; originalFogMode = RenderSettings.fogMode;
+            originalFogStart = RenderSettings.fogStartDistance; originalFogEnd = RenderSettings.fogEndDistance;
+            fogApplied = true;
+            // Far structures behind the crest should merge into the horizon instead of
+            // leaving isolated lamp heads / roof tips silhouetted above hidden bases.
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogStartDistance = 60; RenderSettings.fogEndDistance = 125;
+        }
+    }
+    void RestoreFog()
+    {
+        if (!fogApplied) return;
+        RenderSettings.fog = originalFog; RenderSettings.fogMode = originalFogMode;
+        RenderSettings.fogStartDistance = originalFogStart; RenderSettings.fogEndDistance = originalFogEnd;
+        fogApplied = false;
+    }
+    void EndCamera(ScriptableRenderContext context, Camera cam)
+    {
+        Shader.SetGlobalVector(Settings, Vector4.zero);
+        RestoreFog();
+    }
+    void OnDisable() => Restore();
+    void Restore()
+    {
+        RenderPipelineManager.beginCameraRendering -= BeginCamera;
+        RenderPipelineManager.endCameraRendering -= EndCamera;
+        AssemblyReloadEvents.beforeAssemblyReload -= Restore;
+        Shader.SetGlobalVector(Settings, Vector4.zero);
+        RestoreFog();
+        if (groundSupport != null) DestroyImmediate(groundSupport);
+        if (supportMesh != null) DestroyImmediate(supportMesh);
+        foreach (var pair in originals)
+            if (pair.Key != null) { pair.Key.sharedMaterials = pair.Value.materials; pair.Key.localBounds = pair.Value.bounds; }
+        originals.Clear();
+        foreach (var m in copies.Values) if (m != null) DestroyImmediate(m);
+        copies.Clear();
+    }
+}
+#endif

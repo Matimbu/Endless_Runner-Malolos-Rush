@@ -29,7 +29,7 @@ namespace MalolosRush.EditorTools
         static readonly string[] RightPool = { "Shop_MalolosFamilyClinic", "Shop_GulongNgPalad", "Shop_BotikaNiAlingNena",
             "Shop_AlabCollegeStrip", "Shop_SanglaGanda", "Shop_PandesalPanalo", "Shop_StarLightMall", "Shop_ManokMoTo",
             "Shop_IlawMoAutoElectrical", "Shop_Motorlandiya", "Shop_BufecaBuilding", "Shop_BibingkaNiLola" };
-        // right side: SKI College at the start, Robinzons, the crossings, the Catmon creek, then up to the Paseo junction
+        // right side: STI College at the start, Robinzons, the crossings, the Catmon creek, then up to the Paseo junction
         static (float a, float b)[] BaseSkipZ => new[] { (SchoolZ + 15f + CornerClusterLen, 22f),   // bukid from the corner cluster to past STI (DON, 21 Oct)
             (RobinzonsCenterZ - 83f, RobinzonsCenterZ + 82f),
             (CrossingZ[1] - 10f, CrossingZ[1] + 10f), (CrossingZ[2] - 10f, CrossingZ[2] + 10f), (CatmonZ - 10f, CatmonZ + 10f),

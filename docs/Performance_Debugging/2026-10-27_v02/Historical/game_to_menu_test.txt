@@ -1,0 +1,3 @@
+NEW loader: loading screen shown True
+tap -> menu scene 1.09 s, tap -> menu usable 4.14 s, longest frozen frame 2629 ms
+next game preload running on the menu: True

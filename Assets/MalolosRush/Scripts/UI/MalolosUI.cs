@@ -203,8 +203,7 @@ public static class MalolosUI
             b.transition = Selectable.Transition.None;
             b.targetGraphic = hit;
             b.onClick.AddListener(() => { AudioManager.Play(AudioManager.Sfx.ButtonConfirm); onClick(); });
-            root.gameObject.AddComponent<PressPop>();
-        }
+            root.gameObject.AddComponent<PressPop>();        }
         return root;
     }
 
@@ -255,6 +254,8 @@ public static class MalolosUI
     public static Slider SliderBar(Transform parent, string name, float value, Action<float> onChange)
     {
         var root = Rect(parent, name);
+        var hit = root.gameObject.AddComponent<UnityEngine.UI.Image>();
+        hit.color = Color.clear; hit.raycastTarget = true;
         var track = Stretch(Img(root, "Track", Rounded, Ink).rectTransform);
         track.offsetMin = new Vector2(0f, 14f); track.offsetMax = new Vector2(0f, -14f);
         var fillArea = Stretch(Rect(root, "FillArea")); fillArea.offsetMin = new Vector2(8f, 20f); fillArea.offsetMax = new Vector2(-8f, -20f);

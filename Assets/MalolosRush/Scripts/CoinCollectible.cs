@@ -85,11 +85,11 @@ public class CoinCollectible : MonoBehaviour
             float playerSpeed = playerController != null ? playerController.CurrentForwardSpeed : 0f;
             float chaseSpeed = playerSpeed + PowerUpManager.Instance.CoinMagnetPullSpeed;
 
-            transform.position = Vector3.MoveTowards(
-                transform.position,
-                playerTransform.position,
-                chaseSpeed * Time.deltaTime
-            );
+            // Aim at the runner's chest, not the feet, and collect on arrival instead of waiting for the physics
+            // trigger. Otherwise a coin can reach the pivot, sit inside the body and never vanish.
+            Vector3 target = playerTransform.position + Vector3.up * 0.9f;
+            transform.position = Vector3.MoveTowards(transform.position, target, chaseSpeed * Time.deltaTime);
+            if ((target - transform.position).sqrMagnitude < 0.5f * 0.5f) Collect();
         }
     }
 

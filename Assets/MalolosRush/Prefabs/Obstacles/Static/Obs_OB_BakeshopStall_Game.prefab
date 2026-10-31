@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4136433473144458855}
   - component: {fileID: 2914708998841911536}
+  - component: {fileID: 7967010891746214021}
   m_Layer: 7
   m_Name: Obs_OB_BakeshopStall_Game
   m_TagString: Obstacle
@@ -49,12 +50,24 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.879696, y: 1.6317167, z: 1.0391188}
-  m_Center: {x: 0.03157401, y: 0.81585836, z: -0.018792331}
+  m_Size: {x: 1.879696, y: 0.95, z: 1.0391188}
+  m_Center: {x: 0.03157401, y: 0.475, z: -0.018792331}
+--- !u!114 &7967010891746214021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 331857506818084468}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b9f4f2a09cd2fe478d99cb7bcf74141, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StumbleHazard
 --- !u!1 &2638543025858204487
 GameObject:
   m_ObjectHideFlags: 0

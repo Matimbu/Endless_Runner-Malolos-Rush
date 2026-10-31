@@ -25,7 +25,7 @@ namespace MalolosRush.EditorTools
     {
         const string Kit = "Assets/MalolosRush/Art/RoadKit/";
         const string Bld = "Assets/MalolosRush/Art/Buildings/Landmarks/";
-        const string SKI = "Assets/MalolosRush/Art/Buildings/Rebranded/07_SKI_College_Campus/Prefabs/07_SKI_College_Campus.prefab";
+        const string STI = "Assets/MalolosRush/Art/Buildings/Rebranded/07_STI_College_Campus/Prefabs/07_STI_College_Campus.prefab";
         const string Lot = Kit + "Lot_Reserved/Prefabs/Lot_Reserved.prefab";
         const float W = 8.3f;                         // road + sidewalk half width (tile outer edge)
         const float SideJunctionX = -6.6f;            // MacArthur's one-way left asphalt edge at the Paseo mouth
@@ -83,7 +83,7 @@ namespace MalolosRush.EditorTools
             var paseoOld = Find("Zone2_PaseoDelCongreso_Road")?.Find("RoadKit_Tiles");
             if (paseoOld != null) paseoOld.gameObject.SetActive(false);
             // MacArthur is generated here now: drop Swap Road Tiles' version (it held the old flyover too)
-            var macOld = Find("Zone0_SKICollege_Road")?.Find("RoadKit_Tiles");
+            var macOld = Find("Zone0_STICollege_Road")?.Find("RoadKit_Tiles");
             if (macOld != null) Object.DestroyImmediate(macOld.gameObject);
             // the Backdrop holds DON's hand-arranged houses (19 Oct): Build Route keeps it; only Fill Ground rebuilds it
 
@@ -107,7 +107,7 @@ namespace MalolosRush.EditorTools
 
             // ---- landmarks and lots first (posts in front of them are left out)
             float Mac(float z) => z - SchoolZ;               // MacArthur: distance along from the School Rd corner
-            PlaceOn("07_SKI_College_Campus", SKI, MacArthurLeg, Mac(0f), +1);
+            PlaceOn("07_STI_College_Campus", STI, MacArthurLeg, Mac(0f), +1);
             PlaceZoneBlock("12_Robinzons_Malolos_Site", Bld + "12_Robinzons_Malolos_Site_v08/Prefabs/12_Robinzons_Malolos_Site_v08.prefab",
                     new Vector3(0, 0, RobinzonsCenterZ), Quaternion.identity);
             PlaceOn("13_Barasoain_Church", Bld + "13_Barasoain_Church/Prefabs/13_Barasoain_Church.prefab", Paseo, BarasoainAlong, +1);
@@ -266,7 +266,7 @@ namespace MalolosRush.EditorTools
                 var e = zones.GetArrayElementAtIndex(z);
                 e.FindPropertyRelative("startDistance").floatValue = Mathf.Round(zoneDist[z]);
                 var (pos, dir) = PointAtLapDistance(zoneDist[z] + 5f, legStart, dirs);
-                if (z == 0) { pos = new Vector3(0, 0, PlayerSpawnZ); dir = Vector3.forward; }   // the real start, beside SKI
+                if (z == 0) { pos = new Vector3(0, 0, PlayerSpawnZ); dir = Vector3.forward; }   // the real start, beside STI
                 var anchor = e.FindPropertyRelative("testStartAnchor").objectReferenceValue as Transform;
                 if (anchor == null && anchors != null)
                 {
@@ -567,22 +567,22 @@ namespace MalolosRush.EditorTools
             { "14_Malolos_Cathedral", "Malolos Cathedral" }, { "16_Bahay_Paaralan_Kababaihan", "Bahay Paaralan ng Kababaihan" },
         };
 
-        /// <summary>The first slow-mo beats of a run: the flyover (about 550 m in) and SKI College (from lap 2; lap 1
+        /// <summary>The first slow-mo beats of a run: the flyover (about 550 m in) and STI College (from lap 2; lap 1
         /// starts beside it). Each gets a no-spawn stretch round it, like the old-town landmarks. Also callable on
         /// its own (Tools menu) so it can be added without rebuilding the whole route.</summary>
         static void AddEarlyShowcases(Vector3[] dirs)
         {
-            var ski = Showcase("Showcase_SKICollege", "SKI College Malolos",
+            var ski = Showcase("Showcase_STICollege", "STI College Malolos",
                 "Where our runner's school day starts, on MacArthur Highway. Class is about to begin - and the guard has noticed you are late.");
             // the flyover showcase was removed at the user's request (16 Oct)
             var oldFly = SceneFind("Showcase_MalolosFlyover");
             if (oldFly != null) Object.DestroyImmediate(oldFly.gameObject);
             Transform skiLm = null;
-            foreach (Transform c in lmT) if (c.name.Contains("SKI")) { skiLm = c; break; }
+            foreach (Transform c in lmT) if (c.name.Contains("STI")) { skiLm = c; break; }
             MoveShowcase(ski, MacArthurLeg, 95f, skiLm != null ? skiLm.name : "", dirs);
-            foreach (var n in new[] { "NoSpawn_SKICollege", "NoSpawn_Cathedral_Jacinto" })
+            foreach (var n in new[] { "NoSpawn_STICollege", "NoSpawn_Cathedral_Jacinto" })
                 for (var old = SceneFind(n); old != null; old = SceneFind(n)) Object.DestroyImmediate(old.gameObject);
-            NoSpawn("NoSpawn_SKICollege", MacArthurLeg, 80f, 160f, dirs);
+            NoSpawn("NoSpawn_STICollege", MacArthurLeg, 80f, 160f, dirs);
             NoSpawn("NoSpawn_Cathedral_Jacinto", Jacinto, 0f, 90f, dirs);
         }
 

@@ -6,7 +6,7 @@ namespace MalolosRush.EditorTools
     /// <summary>
     /// The ONE layout of the Malolos loop that every map tool reads (Build Route, Place Shop Rows, Build Flyover
     /// Stretch, Fill Ground), so nothing can drift out of line. From the user's map drawings (Oct 2026):
-    ///   MacArthur north from School Rd (start beside SKI College at z 0) past Robinzons, Catmon Bridge and the
+    ///   MacArthur north from School Rd (start beside STI College at z 0) past Robinzons, Catmon Bridge and the
     ///   flyover (the road widens on the right before it) -> left into Paseo del Congreso (Barasoain on the right,
     ///   Casa Real on the left) -> Bank of Commerce Rd -> Jacinto St -> Bahay Paaralan -> South St -> round three sides
     ///   of the Cathedral -> east along Lucero St past the Public Market -> south down the outer road (Saint Elizabeth
@@ -23,7 +23,7 @@ namespace MalolosRush.EditorTools
         public const float SchoolRdLen = 280f;
         /// <summary>The market starts this far along Lucero St: the first stretch holds Mang Ihaw / Jolly Bubuyog (DON, 21 Oct).</summary>
         public const float MarketStart = 25f;
-        public const float PlayerSpawnZ = 4f;             // start on the SKI (STI) crosswalk, DON's value (19 Oct)
+        public const float PlayerSpawnZ = 4f;             // start on the STI crosswalk, DON's value (19 Oct)
         public const float PaseoZ = 650f;                // MacArthur -> Paseo del Congreso junction
         public const float FlyoverZ = PaseoZ - 74.1f;    // flyover prefab pivot (ramp start); Paseo passes under it
         public const float NorthEndZ = PaseoZ + 90f;     // MacArthur stub north of the junction
@@ -43,7 +43,7 @@ namespace MalolosRush.EditorTools
         /// <summary>Robinzons zone road (user, 19 Oct): this stretch of MacArthur lives inside the Robinzons prefab
         /// (tiles, lamps, cones, planters), so the whole block moves as one. Build Route leaves it out. Tile edges.</summary>
         public const float RobinzonsRoadZ0 = 140.835f, RobinzonsRoadZ1 = 289.385f;
-        public static readonly float[] CrossingZ = { 5.3f, 305f, 410f };   // [0] at the SKI entrance (user, 19 Oct)
+        public static readonly float[] CrossingZ = { 5.3f, 305f, 410f };   // [0] at the STI entrance (user, 19 Oct)
         public static readonly float[] StallZ = { 60f, 330f, 380f };
         /// <summary>Everything authored on the first layout (Paseo at z 455) moves north by this much.</summary>
         public const float Dz = PaseoZ - 455f;

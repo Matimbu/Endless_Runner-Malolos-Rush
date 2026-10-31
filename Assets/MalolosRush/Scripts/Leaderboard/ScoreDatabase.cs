@@ -16,6 +16,7 @@ public class ScoreEntry
     public long PlayedAtUnix { get; set; }
     /// <summary>For the future online leaderboard: false until an uploader has sent this score.</summary>
     public bool Uploaded { get; set; }
+    [Indexed] public string OwnerId { get; set; }
 }
 
 /// <summary>
@@ -43,6 +44,8 @@ public static class ScoreDatabase
             string path = Path.Combine(Application.persistentDataPath, FileName);
             connection = new SQLiteConnection(path);
             connection.CreateTable<ScoreEntry>();
+            // SQLite-net adds OwnerId to existing installations. Old runs remain device guest runs.
+            connection.Execute("UPDATE ScoreEntry SET OwnerId = ? WHERE OwnerId IS NULL OR OwnerId = ''", PlayerAccount.GuestId);
             return connection;
         }
     }
@@ -63,8 +66,21 @@ public static class ScoreDatabase
     public static List<ScoreEntry> Top(int count = TopCount) =>
         Db.Table<ScoreEntry>().OrderByDescending(e => e.Score).ThenBy(e => e.PlayedAtUnix).Take(count).ToList();
 
-    public static ScoreEntry PersonalBest() =>
-        Db.Table<ScoreEntry>().OrderByDescending(e => e.Score).ThenBy(e => e.PlayedAtUnix).FirstOrDefault();
+    public static ScoreEntry PersonalBest()
+    {
+        string owner = PlayerAccount.OwnerId;
+        return Db.Table<ScoreEntry>().Where(e => e.OwnerId == owner).OrderByDescending(e => e.Score)
+            .ThenBy(e => e.PlayedAtUnix).FirstOrDefault();
+    }
+
+    public static int PendingCount(string owner) => Db.Table<ScoreEntry>().Count(e => e.OwnerId == owner && !e.Uploaded);
+    public static ScoreEntry PendingBest(string owner) => Db.Table<ScoreEntry>()
+        .Where(e => e.OwnerId == owner && !e.Uploaded).OrderByDescending(e => e.Score).FirstOrDefault();
+    public static void MarkUploaded(string owner, int acceptedScore) =>
+        Db.Execute("UPDATE ScoreEntry SET Uploaded = 1 WHERE OwnerId = ? AND Score <= ?", owner, acceptedScore);
+    // Explicit opt-in only: never silently publish somebody else's runs on a shared phone.
+    public static void ClaimGuestRuns(string uid) =>
+        Db.Execute("UPDATE ScoreEntry SET OwnerId = ?, Uploaded = 0 WHERE OwnerId = ?", uid, PlayerAccount.GuestId);
 
     /// <summary>True if this score would enter the Top 5 or beat the Personal Best - the only time we ask for a name.</summary>
     public static bool Qualifies(int score)
@@ -84,6 +100,7 @@ public static class ScoreDatabase
             Coins = coins,
             Distance = distance,
             PlayedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+            OwnerId = PlayerAccount.OwnerId,
         };
         try
         {
@@ -104,7 +121,8 @@ public static class ScoreDatabase
         if (Uploader == null) return;
         try
         {
-            foreach (var e in Db.Table<ScoreEntry>().Where(x => !x.Uploaded).ToList())
+            string owner = PlayerAccount.OwnerId;
+            foreach (var e in Db.Table<ScoreEntry>().Where(x => !x.Uploaded && x.OwnerId == owner).ToList())
             {
                 var captured = e;
                 Uploader.Upload(captured, ok =>

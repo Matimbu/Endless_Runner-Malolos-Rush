@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6483965459021782231}
   - component: {fileID: 8048961975199976083}
+  - component: {fileID: 2457756754543016993}
   m_Layer: 7
   m_Name: Obs_Old2_Tapayan_Game
   m_TagString: Obstacle
@@ -48,12 +49,24 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 1.8, y: 0.94, z: 1.4}
   m_Center: {x: 0, y: 0.47, z: 0}
+--- !u!114 &2457756754543016993
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 366301799669896710}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b9f4f2a09cd2fe478d99cb7bcf74141, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StumbleHazard
 --- !u!1001 &6909736225079229465
 PrefabInstance:
   m_ObjectHideFlags: 0

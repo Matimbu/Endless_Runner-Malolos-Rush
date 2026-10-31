@@ -26,6 +26,7 @@ public static class SkinShop
     public static bool IsOwned(SkinDefinition skin)
     {
         if (skin == null) return false;
+        if (AdminMode.UnlockAll) return true;   // tester switch: shown as owned, nothing is saved
         if (skin.ownedByDefault) return true;
         return PlayerPrefs.GetInt(OWNED_PREFIX + skin.skinId, 0) == 1;
     }

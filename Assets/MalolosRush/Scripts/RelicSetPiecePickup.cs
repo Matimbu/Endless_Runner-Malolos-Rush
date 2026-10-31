@@ -31,7 +31,7 @@ public sealed class RelicSetPiecePickup : MonoBehaviour
         if (game != null && (game.IsGameOver || game.IsPaused)) return false;
         if (!progress.TryCollect(definition, pieceIndex)) return false;
 
-        AudioManager.Play(AudioManager.Sfx.RelicPickup);
+        AudioManager.PlayRelicProgress(progress.CollectedCount);
         if (GetComponent<PooledObject>() != null && RoadSpawner.Instance != null) RoadSpawner.Instance.CollectObject(gameObject);
         else gameObject.SetActive(false);
         return true;

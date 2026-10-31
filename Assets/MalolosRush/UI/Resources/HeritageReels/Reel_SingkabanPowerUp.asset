@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_SingkabanPowerUp
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: singkaban_powerup
+  setId: 
+  title: Singkaban Festival Power-up
+  era: Bulacan festival
+  stagePrefab: {fileID: 0}
+  stageResource: 
+  fitSize: 0
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 1
+  animatorController: {fileID: 0}
+  props:
+  - prefab: {fileID: 0}
+    resource: ReelModels/singkaban_powerup/Reel_Prop0_Parade_FlowerArch
+    pos: {x: 0, y: 0, z: 0}
+    yaw: 0
+    fitSize: 5
+  - prefab: {fileID: 0}
+    resource: ReelModels/singkaban_powerup/Reel_Prop1_Parade_DancerM
+    pos: {x: -1.4, y: 0, z: 2.2}
+    yaw: 20
+    fitSize: 1.9
+  - prefab: {fileID: 0}
+    resource: ReelModels/singkaban_powerup/Reel_Prop2_Parade_DancerF
+    pos: {x: 1.4, y: 0, z: 2.2}
+    yaw: -20
+    fitSize: 1.9
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.66, g: 0.6, b: 0.5, a: 1}
+  backdrop: {r: 0.98, g: 0.92, b: 0.82, a: 1}
+  bigGround: 0
+  actorsAlwaysVisible: 1
+  unlockRule: 3
+  unlockId: Ambulance
+  unlockHint: Collect the Singkaban parade power-up in a run
+  shots:
+  - preset: DollyIn
+    duration: 3
+    camFrom: {x: 0, y: 1.6, z: 9}
+    camTo: {x: 0, y: 1.6, z: 7}
+    lookFrom: {x: 0, y: 2, z: 0}
+    lookTo: {x: 0, y: 2, z: 0}
+    fov: 42
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 1, g: 0.85, b: 0.4, a: 0.12}
+    dateCard: 
+    caption: In the game, the parade clears traffic ahead.
+  - preset: HeroOrbit
+    duration: 5
+    camFrom: {x: 0, y: 2, z: 6.5}
+    camTo: {x: 0, y: 2, z: 6.5}
+    lookFrom: {x: 0, y: 1.8, z: 0}
+    lookTo: {x: 0, y: 1.8, z: 0}
+    fov: 44
+    orbitDegrees: 150
+    historic: 0
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
+    dateCard: REAL LIFE
+    caption: A singkaban is a decorated bamboo arch.
+  - preset: SideTracking
+    duration: 4
+    camFrom: {x: -7, y: 1.4, z: 5}
+    camTo: {x: 7, y: 1.4, z: 5}
+    lookFrom: {x: 0, y: 1.8, z: 0}
+    lookTo: {x: 0, y: 1.8, z: 0}
+    fov: 44
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 1, g: 0.5, b: 0.6, a: 0.12}
+    dateCard: 
+    caption: Bamboo craft is strongest in the old towns of Hagonoy and Malolos.
+  - preset: Pullback
+    duration: 4
+    camFrom: {x: 0, y: 2.4, z: 7}
+    camTo: {x: 0, y: 3.2, z: 11}
+    lookFrom: {x: 0, y: 1.8, z: 0}
+    lookTo: {x: 0, y: 1.8, z: 0}
+    fov: 46
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 1, g: 0.85, b: 0.4, a: 0.12}
+    dateCard: 
+    caption: A fiesta decoration said to have originated in Bulacan.
+  actors: []
+  endTitle: SINGKABAN
+  endCaption: In the game the parade clears traffic. In real life, a singkaban is
+    a decorated bamboo arch from Bulacan fiestas.
+  sourceNotes: 'STORY (28 Oct): Playful. Gameplay line and real-life line kept separate.
+    ''Originated in Bulacan'' is the governor''s claim quoted by Philstar 2006, hence
+    ''said to''. The arch shown is the game''s flower arch, not a bamboo one. Captions
+    are sourced claims; scenes are labeled game models or stand-ins, with no invented
+    dialogue. NHCP / Official Gazette pages were not reachable by the fetch tool,
+    so secondary sources were used; verify before release.'
+  sourceUrls:
+  - https://bulacan.gov.ph/bulacans-singkaban-festival-2023-bags-most-outstanding-festival
+  - https://www.philstar.com/opinion/2006/09/09/357124/bulacan-150-then-and-now
+  sourceLine: 'Sources: Provincial Government of Bulacan; Philstar (2006)'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: GAME POWER-UP VISUAL

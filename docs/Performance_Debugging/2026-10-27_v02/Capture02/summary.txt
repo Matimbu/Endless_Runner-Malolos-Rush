@@ -1,0 +1,8 @@
+Editor CPU frame timings; profiler enabled, deep profile off. Invincible test runner. Capture overhead includes 3-second inventories; no screenshots/MCP calls inside the capture window. Errors=0
+startup: frames=264 p50=16.94 p95=23.80 p99=61.55 max=3694.68 ms over100=2
+play_short_transition: frames=20 p50=16.79 p95=128.83 p99=128.83 max=1464.99 ms over100=2
+short_run: frames=698 p50=17.27 p95=24.25 p99=33.03 max=162.61 ms over100=1
+menu_after_short: frames=317 p50=16.75 p95=21.74 p99=49.62 max=1925.23 ms over100=2
+play_long_transition: frames=19 p50=18.46 p95=110.95 p99=110.95 max=1278.89 ms over100=2
+long_run: frames=6803 p50=17.59 p95=24.06 p99=47.76 max=251.35 ms over100=18
+menu_after_long: frames=263 p50=17.03 p95=21.64 p99=139.44 max=2542.43 ms over100=4

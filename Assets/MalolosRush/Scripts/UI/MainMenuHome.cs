@@ -52,7 +52,7 @@ public class MainMenuHome : MonoBehaviour
         if (coinsText != null) coinsText.text = SkinShop.GetCoins().ToString("N0");
         int best = 0;
         try { var pb = ScoreDatabase.PersonalBest(); if (pb != null) best = pb.Score; } catch { }
-        best = Mathf.Max(best, PlayerPrefs.GetInt("HighScore", 0));
+        best = Mathf.Max(best, MenuProgress.BestScore());
         if (bestText != null) bestText.text = best.ToString("N0");
         if (missionBadge != null && manager != null)
         {

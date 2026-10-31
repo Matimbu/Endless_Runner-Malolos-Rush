@@ -18,7 +18,7 @@ MonoBehaviour:
   price: 0
   icon: {fileID: 21300000, guid: b319e92ec139dd64995c91320a21c10d, type: 3}
   previewColor: {r: 0.1, g: 0.46, b: 0.4, a: 1}
-  ownedByDefault: 0
+  ownedByDefault: 1
   gender: 1
   setId: festival
   unlockLandmarkId: casa_real_shrine
@@ -27,7 +27,9 @@ MonoBehaviour:
   unlockMethod: 1
   relicTokenCost: 0
   unlockRequirements: {fileID: 0}
-  visualPrefab: {fileID: 1409467232963721750, guid: 80a0be874c2f20547bdbe29b489ed8c4, type: 3}
+  visualPrefab: {fileID: 4089794645269746415, guid: cd9ad871ab11259438c823f52184000d, type: 3}
+  runningScaleMultiplier: 0.70667976
+  runningGroundOffset: 0.13328278
   previewResourcePath: FestivalPreview_v13/Preview_Festival_HD
   motorcycleFit: {fileID: 11400000, guid: 23c80eb403d927d4da194fad489aa872, type: 2}
   animatorController: {fileID: 0}

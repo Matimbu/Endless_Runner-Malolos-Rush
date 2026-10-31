@@ -81,7 +81,7 @@ public class GameManager : MonoBehaviour
     public int LastLaps { get; private set; }
     private void RecordRunLedger(int distance)
     {
-        if (ledgerRecorded || !Application.isPlaying) return;
+        if (ledgerRecorded || !HasRunStarted || !Application.isPlaying) return;
         ledgerRecorded = true;
         int pieces = 0; bool complete = false; string sets = "";
         foreach (var run in FindObjectsByType<RelicRunProgress>(FindObjectsSortMode.None))
@@ -101,7 +101,10 @@ public class GameManager : MonoBehaviour
     }
     private void OnDestroy() { if (Instance == this) Instance = null; }
     // the "Continue?" card counts as paused: no input, showcases wait
-    public bool IsPaused => isPaused || offeringRevive;
+    public bool IsPaused => isPaused || offeringRevive || resumeCountdown != null;
+    Coroutine resumeCountdown;
+    RunPausePresentation pausePresentation;
+    public RunPausePresentation PausePresentation => pausePresentation != null ? pausePresentation : pausePresentation = RunPausePresentation.Create(transform);
 
     private void Awake()
     {
@@ -113,6 +116,7 @@ public class GameManager : MonoBehaviour
             return;
         }
         Instance = this;
+        SceneLoader.RegisterGameplay(this);
         if (!guardEnabled)
             foreach (var guard in FindObjectsByType<GuardController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (guard.gameObject.scene == gameObject.scene) guard.gameObject.SetActive(false);
@@ -146,14 +150,15 @@ public class GameManager : MonoBehaviour
 
         // Make sure gameplay isn't paused from a previous run
         isPaused = false;
-        Time.timeScale = 1f;
+        HasRunStarted = !SceneLoader.IsGameplaySuspended;
+        Time.timeScale = SceneLoader.IsGameplaySuspended ? 0f : 1f;
 
-        if (AudioManager.Instance != null) AudioManager.Instance.PlayGameplayMusic();
+        if (HasRunStarted && AudioManager.Instance != null) AudioManager.Instance.PlayGameplayMusic();
     }
 
     private void Update()
     {
-        if (isGameOver) return;
+        if (isGameOver || SceneLoader.IsGameplaySuspended) return;
 
         // Accumulate bonus score while the Guard is Far (multiplier > 1), per the capstone
         // flowchart's "Increase Score Multiplier" branch. Normal/Close proximity = no bonus.
@@ -339,7 +344,19 @@ public class GameManager : MonoBehaviour
         // Every completed landmark gets its question. Latest user decision removes the former two-quiz cap.
         foreach (var progress in RunSets)
         {
-            if (!progress.IsComplete || progress.QuizResolved || canvas == null) continue;
+            if (!progress.IsComplete || progress.QuizResolved) continue;
+            if (!QuizSettings.Enabled)
+            {
+                // Quiz switched off: completing the 3 pieces counts as passed. No quiz attempt is invented for the Ledger.
+                if (progress.TryRecordQuizResult(true))
+                {
+                    quizBonus += QuizCorrectBonus;
+                    RelicAlbumProgress.TryUnlock(progress);
+                    RelicWallet.TryAwardQuiz(progress);
+                }
+                continue;
+            }
+            if (canvas == null) continue;
             ActiveQuiz = RelicQuizCard.Show(canvas.rootCanvas, progress);
             while (ActiveQuiz != null && !ActiveQuiz.IsFinished) yield return null;
             if (ActiveQuiz == null) continue;
@@ -373,12 +390,12 @@ public class GameManager : MonoBehaviour
         int guardBonus = CurrentGuardBonus;
         int finalScore = distanceScore + coinScore + guardBonus + powerUpBonusScore + quizBonus;
 
-        int previousHighScore = PlayerPrefs.GetInt(HIGH_SCORE_KEY, 0);
+        int previousHighScore = PlayerPrefs.GetInt(PlayerAccount.BestScoreKey, 0);
         bool isNewHighScore = finalScore > previousHighScore;
 
         if (isNewHighScore)
         {
-            PlayerPrefs.SetInt(HIGH_SCORE_KEY, finalScore);
+            PlayerPrefs.SetInt(PlayerAccount.BestScoreKey, finalScore);
             PlayerPrefs.Save();
         }
 
@@ -421,6 +438,10 @@ public class GameManager : MonoBehaviour
 
     private void ShowGameOverPanel()
     {
+        AudioManager.Play(AudioManager.Sfx.GameOver);
+        // Persist once before optional presentation so a UI failure cannot lose or duplicate the run.
+        var savedScore = ScoreDatabase.Save(PlayerAccount.Username, lastFinalScore, coinsThisRun, lastDistanceScore);
+        OnlineAccounts.Instance.SyncNow();
         if (gameOverPanel != null)
             gameOverPanel.SetActive(true);
 
@@ -432,7 +453,7 @@ public class GameManager : MonoBehaviour
                 try
                 {
                     LeaderboardUI.ShowAfterRun(canvas.rootCanvas, lastFinalScore, coinsThisRun, lastDistanceScore,
-                                               finalScoreText != null ? finalScoreText.font : null, leaderboardBodyFont);
+                                               finalScoreText != null ? finalScoreText.font : null, leaderboardBodyFont, savedEntry: savedScore);
                 }
                 catch (System.Exception ex)
                 {
@@ -471,7 +492,7 @@ public class GameManager : MonoBehaviour
     // Wire this to the in-game Pause button's OnClick()
     public void OnPauseButtonPressed()
     {
-        if (isGameOver || isPaused) return;
+        if (isGameOver || IsPaused) return;
 
         isPaused = true;
         Time.timeScale = 0f;
@@ -485,13 +506,36 @@ public class GameManager : MonoBehaviour
     {
         if (!isPaused) return;
 
-        isPaused = false;
-        // back to the speed the game was at - the slow motion of a landmark showcase if one was playing
-        var showcase = LandmarkShowcaseManager.Instance;
-        Time.timeScale = showcase != null && showcase.IsShowcasing ? showcase.ShowcaseTimeScale : 1f;
+        if (resumeCountdown != null) return;
+        if (pausePanel != null) pausePanel.SetActive(false);
+        ResumeWithCountdown(() => { isPaused = false; });
+    }
 
-        if (pausePanel != null)
-            pausePanel.SetActive(false);
+    public void ResumeWithCountdown(System.Action completed)
+    {
+        if (resumeCountdown != null || isGameOver || !isActiveAndEnabled) return;
+        resumeCountdown = StartCoroutine(ResumeRoutine(completed));
+    }
+    System.Collections.IEnumerator ResumeRoutine(System.Action completed)
+    {
+        Time.timeScale = 0;
+        for(int n=3;n>=1;n--)
+        {
+            PausePresentation.ShowCount(n);
+            yield return new WaitForSecondsRealtime(1);
+            if (isGameOver || SceneLoader.IsGameplaySuspended) { CancelResumeCountdown(); yield break; }
+        }
+        PausePresentation.HideCount();
+        resumeCountdown = null;
+        completed?.Invoke();
+        var showcase=LandmarkShowcaseManager.Instance;
+        Time.timeScale=showcase!=null && showcase.IsShowcasing ? showcase.ShowcaseTimeScale : 1;
+    }
+    void CancelResumeCountdown()
+    {
+        if(resumeCountdown!=null) StopCoroutine(resumeCountdown);
+        resumeCountdown=null;
+        if(pausePresentation!=null) { pausePresentation.HideCount(); pausePresentation.SetReading(false,false); }
     }
 
     // Wire this to the Pause panel's "Main Menu" button OnClick()
@@ -542,5 +586,42 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1f;
         SceneLoader.Go(mainMenuSceneName);   // behind the loading screen, not a frozen frame
     }
+
+    public bool HasRunStarted { get; private set; }
+    public void LeaveRetainedRun()
+    {
+        CancelResumeCountdown();
+        var player = FindFirstObjectByType<PlayerController>();
+        if (player != null) RecordRunLedger(Mathf.FloorToInt(player.CurrentDistance));
+        HasRunStarted = false;
+    }
+    public void BeginPreparedRun()
+    {
+        HasRunStarted = true; isPaused = false;
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayGameplayMusic();
+    }
+    public void ResetForNewRun()
+    {
+        CancelResumeCountdown();
+        StopAllCoroutines(); coinPunchRoutine = null;
+        // Run-only cards have pending callbacks; destroy them without invoking their close/reward actions.
+        foreach (var root in gameObject.scene.GetRootGameObjects())
+            foreach (var behaviour in root.GetComponentsInChildren<MonoBehaviour>(true))
+                if (behaviour is RelicQuizCard || behaviour is LeaderboardUI || behaviour is MenuScreen || behaviour is AlbumRouteScreen)
+                { behaviour.gameObject.SetActive(false); Destroy(behaviour.gameObject); }
+        ActiveQuiz = null; activeRunAlbum = null; activeRunLedger = null;
+        RunRelics = null; RunSets.Clear(); HasRunStarted = false; HasFinalizedScore = false;
+        ledgerRecorded = false; LastLaps = 0; LastQuizBonus = 0; lastFinalScore = lastDistanceScore = 0;
+        isGameOver = false; isPaused = false; offeringRevive = false; revivesThisRun = 0;
+        pendingDistanceScore = coinsThisRun = powerUpBonusScore = 0; guardBonusAccumulator = 0;
+        if (gameOverPanel != null) gameOverPanel.SetActive(false);
+        if (pausePanel != null) pausePanel.SetActive(false);
+        if (hudScoreText != null) hudScoreText.SetActive(true);
+        if (hudCoinText != null) { hudCoinText.gameObject.SetActive(true); hudCoinText.text = "0"; hudCoinText.transform.localScale = Vector3.one; }
+        if (powerUpsText != null) powerUpsText.SetActive(true);
+        if (zoneDisplay != null) zoneDisplay.SetActive(true);
+        if (guardProximityDisplay != null) guardProximityDisplay.SetActive(guardEnabled);
+    }
+
 }
 

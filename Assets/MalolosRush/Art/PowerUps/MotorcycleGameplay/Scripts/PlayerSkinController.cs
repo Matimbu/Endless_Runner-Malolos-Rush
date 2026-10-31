@@ -19,6 +19,8 @@ public class PlayerSkinController : MonoBehaviour
     PlayerController player;
     MotorcycleRideController ride;
     GameObject activeHeadwear;
+    GameplayRunnerAnimation runAnimation;
+    RuntimeAnimatorController gameplayRunningController;
 
     void Awake()
     {
@@ -26,6 +28,16 @@ public class PlayerSkinController : MonoBehaviour
         ride = GetComponent<MotorcycleRideController>();
         CurrentBinding = initialSkin;
         CurrentDefinition = defaultSkin;
+        gameplayRunningController = Resources.Load<RuntimeAnimatorController>("GameplayRunner");
+        runAnimation = GetComponent<GameplayRunnerAnimation>();
+        if (runAnimation == null) runAnimation = gameObject.AddComponent<GameplayRunnerAnimation>();
+        if (CurrentBinding != null && CurrentBinding.animator != null)
+        {
+            CurrentBinding.animator.runtimeAnimatorController = ResolveRunningController(defaultSkin);
+            CurrentBinding.animator.applyRootMotion = false;
+            float humanScale = GameplayRunnerAnimation.FitVisual(CurrentBinding, defaultSkin);
+            runAnimation.Configure(CurrentBinding, humanScale);
+        }
         if (CurrentBinding != null) player.SetCharacterAnimator(CurrentBinding.animator);
     }
 
@@ -73,24 +85,31 @@ public class PlayerSkinController : MonoBehaviour
         var candidate = Instantiate(selected.visualPrefab, visualMount, false);
         candidate.SetActive(true);
         var binding = candidate.GetComponent<RiderSkinBinding>();
-        candidate.transform.localRotation = Quaternion.FromToRotation(binding.modelForward, Vector3.forward);
         if (binding.animator != null)
         {
-            binding.animator.runtimeAnimatorController = selected.animatorController != null
-                ? selected.animatorController : runningController;
+            binding.animator.runtimeAnimatorController = ResolveRunningController(selected);
             binding.animator.applyRootMotion = false;
         }
+        float fittedHumanScale = GameplayRunnerAnimation.FitVisual(binding, selected);
         if (ride != null && ride.IsRiding && !ride.TryAttachSkin(binding, selected.motorcycleFit))
         { Destroy(candidate); LastError = ride.LastError; return false; }
 
         var previous = CurrentBinding;
         CurrentBinding = binding;
         CurrentDefinition = selected;
+        runAnimation.Configure(binding, fittedHumanScale);
         player.SetCharacterAnimator(binding.animator);
         if (previous != null && previous != binding)
         { previous.gameObject.SetActive(false); Destroy(previous.gameObject); }
         ApplyHeadwear();
         return true;
+    }
+
+    RuntimeAnimatorController ResolveRunningController(SkinDefinition definition)
+    {
+        if (definition != null && definition.animatorController != null && definition.animatorController != runningController)
+            return definition.animatorController;
+        return gameplayRunningController != null ? gameplayRunningController : runningController;
     }
 
     void ApplyHeadwear()
@@ -106,5 +125,6 @@ public class PlayerSkinController : MonoBehaviour
         activeHeadwear.transform.localRotation = Quaternion.identity;
         activeHeadwear.transform.localScale = Vector3.one;
     }
+    public void RefreshEquippedSkin() => Start();
 }
 

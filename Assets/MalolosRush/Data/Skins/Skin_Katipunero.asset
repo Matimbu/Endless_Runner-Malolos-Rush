@@ -19,7 +19,7 @@ MonoBehaviour:
   price: 400
   icon: {fileID: 21300000, guid: 9d04688f9164688428ade083e036f5c0, type: 3}
   previewColor: {r: 0.75, g: 0.2, b: 0.2, a: 1}
-  ownedByDefault: 0
+  ownedByDefault: 1
   gender: 1
   setId: katipunero
   unlockLandmarkId: marcelo_del_pilar
@@ -28,6 +28,9 @@ MonoBehaviour:
   unlockMethod: 1
   relicTokenCost: 0
   unlockRequirements: {fileID: 0}
-  visualPrefab: {fileID: 8782756745510042320, guid: b6f1f1fb0f6f74e44a2b06768257598a, type: 3}
+  visualPrefab: {fileID: 7317931446106447837, guid: 6c3ffe0381a22f94fb85eb97a191727b, type: 3}
+  runningScaleMultiplier: 0.62452877
+  runningGroundOffset: 0.15992868
+  previewResourcePath: 
   motorcycleFit: {fileID: 11400000, guid: d3ece568cb0620d4eab53accfaa217ce, type: 2}
   animatorController: {fileID: 0}

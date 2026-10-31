@@ -1,0 +1,15 @@
+0.241s [startup] distance=0.0 scene=MainMenu objects=353 allocatedMB=3464.6 monoMB=1010.4
+3.244s [startup] distance=0.0 scene=MainMenu objects=347 allocatedMB=3486.5 monoMB=1014.7
+PHASE 5.001s startup -> play_short_transition
+7.104s [play_short_transition] distance=3109.0 scene=GamePlay objects=12633 allocatedMB=3958.0 monoMB=1007.1 list=0 active=0 inactiveInList=0 nulls=0 poolTypes=0 pooled=0 queues=
+PHASE 7.613s play_short_transition -> short_run
+10.107s [short_run] distance=3211.5 scene=GamePlay objects=12671 allocatedMB=3902.5 monoMB=1007.9 list=24 active=24 inactiveInList=0 nulls=0 poolTypes=5 pooled=2 queues=PowerUp_Motorcycle:1;Obs_Old_BambooGate_Game:1;Obs_Old_CarabaoCart_Game:0;Coin_New:0;Obs_Old_BayongPile_Game:0
+13.332s [short_run] distance=3358.2 scene=GamePlay objects=12684 allocatedMB=3927.9 monoMB=1009.0 list=21 active=21 inactiveInList=0 nulls=0 poolTypes=7 pooled=11 queues=PowerUp_Motorcycle:1;Obs_Old_BambooGate_Game:2;Obs_Old_CarabaoCart_Game:1;Coin_New:5;Obs_Old_BayongPile_Game:1;Obs_Old_MarketCart_Game:1;PowerUp_CoinMagnet:0
+16.332s [short_run] distance=3524.2 scene=GamePlay objects=12721 allocatedMB=3956.2 monoMB=1010.6 list=23 active=23 inactiveInList=0 nulls=0 poolTypes=10 pooled=18 queues=PowerUp_Motorcycle:1;Obs_Old_BambooGate_Game:2;Obs_Old_CarabaoCart_Game:1;Coin_New:11;Obs_Old_BayongPile_Game:1;Obs_Old_MarketCart_Game:1;PowerUp_CoinMagnet:1;Obs_OB_UtilityScaffolding_Game:0;Obs_OB_DPWH_Signage_Game:0;Obs_OB_RoadExcavation_Game:0
+19.345s [short_run] distance=3681.0 scene=GamePlay objects=12757 allocatedMB=3984.2 monoMB=1013.0 list=27 active=27 inactiveInList=0 nulls=0 poolTypes=13 pooled=18 queues=PowerUp_Motorcycle:1;Obs_Old_BambooGate_Game:2;Obs_Old_CarabaoCart_Game:1;Coin_New:5;Obs_Old_BayongPile_Game:1;Obs_Old_MarketCart_Game:1;PowerUp_CoinMagnet:1;Obs_OB_UtilityScaffolding_Game:2;Obs_OB_DPWH_Signage_Game:1;Obs_OB_RoadExcavation_Game:1;Obs_OB_MarchingBandSun_Left_Game:1;Obs_OB_BakeshopStall_Game:1;PowerUp_Cobra:0
+19.622s [short_run] distance=3695.7 scene=GamePlay objects=12757 allocatedMB=3985.8 monoMB=1013.5 list=22 active=22 inactiveInList=0 nulls=0 poolTypes=13 pooled=23 queues=PowerUp_Motorcycle:1;Obs_Old_BambooGate_Game:2;Obs_Old_CarabaoCart_Game:1;Coin_New:10;Obs_Old_BayongPile_Game:1;Obs_Old_MarketCart_Game:1;PowerUp_CoinMagnet:1;Obs_OB_UtilityScaffolding_Game:2;Obs_OB_DPWH_Signage_Game:1;Obs_OB_RoadExcavation_Game:1;Obs_OB_MarchingBandSun_Left_Game:1;Obs_OB_BakeshopStall_Game:1;PowerUp_Cobra:0
+PHASE 19.666s short_run -> menu_after_short
+23.531s [menu_after_short] distance=0.0 scene=MainMenu objects=347 allocatedMB=3669.0 monoMB=1008.8
+26.532s [menu_after_short] distance=0.0 scene=MainMenu objects=347 allocatedMB=3682.5 monoMB=1009.3
+PHASE 27.670s menu_after_short -> completed
+27.669s [completed] distance=0.0 scene=MainMenu objects=347 allocatedMB=3688.5 monoMB=1009.6

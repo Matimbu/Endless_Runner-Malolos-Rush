@@ -4,6 +4,10 @@
 
 > **Robinsons junction request — 19 Oct 2026:** Read [Codex intersection handoff](CODEX_ROBINZONS_INTERSECTION_HANDOFF_2026-10-19.md) before blending the Fausta-side design into the installed v08 ZoneRoad. Preserve current placements; this is a documentation/audit handoff, not a new map rebuild.
 
+> **Jobili flyover corner — 29 Oct 2026:** Installed on DON's red-outlined corner lot. `_Environment/Jobili_Flyover_v01` replaces only the active pharmacy placeholder at z588.8 (kept inactive). See [Jobili handoff](CODEX_JOBILI_FLYOVER_2026-10-29.md). Preserve its placement; no route rebuild.
+
+> **MCronald's Cathedral corner — 29 Oct 2026:** Installed at the marked gap opposite the bell tower. `_Environment/MCronalds_Cathedral_v01` uses DON's live adjusted placement; preserve it. See [MCronald's handoff](CODEX_MCRONALDS_CATHEDRAL_2026-10-29.md). Cathedral and roads were not rebuilt.
+
 # Malolos Rush: map session (roads and layout only)
 
 Paste this into a new Claude Code session:
@@ -36,7 +40,7 @@ Game frame: **+Z is north**. MacArthur runs north at x = 0. **−X is west**. Tu
 
 ### The loop (current, 19 Oct)
 
-1. Start on MacArthur at SKI College (z 0).
+1. Start on MacArthur at STI College (z 0).
 2. North past Robinzons (z 140–294), Catmon Bridge (z 490), the 20° jog (z 515) and the flyover.
 3. Left into **Paseo del Congreso** (z 650), under the NSCR viaduct.
 4. Bank of Commerce Rd (110 m, river bridge), then Jacinto St (180 m), then Bahay Paaralan (60 m), then South St (117 m).

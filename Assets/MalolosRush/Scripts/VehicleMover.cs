@@ -209,6 +209,9 @@ public class VehicleMover : MonoBehaviour
         foreach (var l in brakeLights) if (l != null && l.gameObject.activeSelf != on) l.gameObject.SetActive(on);
     }
 
+    float authoredSpeed;
+    private void Awake() => authoredSpeed = speed;
+
     private void Start()
     {
         // If RoadSpawner spawned this, it already tagged it with PooledObject —
@@ -237,7 +240,8 @@ public class VehicleMover : MonoBehaviour
             // "Behind" measured along the road's direction, so this still works after a corner turn.
             if (Vector3.Dot(transform.position - player.position, pathForward) < -selfDespawnDistanceBehindPlayer)
             {
-                Destroy(gameObject); // not pooled, so nothing to return — just clean it up
+                if (SceneLoader.IsRetainedScene(gameObject.scene)) gameObject.SetActive(false);
+                else Destroy(gameObject); // standalone scene without the retained loader
             }
         }
     }
@@ -252,4 +256,11 @@ public class VehicleMover : MonoBehaviour
         speed = newSpeed;
         cruiseSpeed = newSpeed;
     }
+
+    public void ResetForNewRun()
+    {
+        StopAllCoroutines(); braking = false; speed = authoredSpeed; cruiseSpeed = -1; pathForward = Vector3.forward;
+        SetBrakeLights(false);
+    }
+
 }

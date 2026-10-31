@@ -1,0 +1,14 @@
+{
+  "database": {
+    "instance": "malolos-rush-default-rtdb",
+    "rules": "database.rules.json"
+  },
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Malolos Rush",
+        "supportEmail": "raywelfrancismartin@gmail.com"
+      }
+    }
+  }
+}

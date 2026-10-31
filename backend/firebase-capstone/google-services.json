@@ -1,0 +1,77 @@
+{
+  "project_info": {
+    "project_number": "1065179974764",
+    "firebase_url": "https://malolos-rush-capstone-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "malolos-rush-capstone",
+    "storage_bucket": "malolos-rush-capstone.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1065179974764:android:724eb2d41c422600c09c49",
+        "android_client_info": {
+          "package_name": "com.malolosrush.capstone"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1065179974764-h53vma4s9ee6lf5bl584drfaq2ne09is.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.malolosrush.capstone",
+            "certificate_hash": "76b262d5d96830b821cf12d61384ad9a13729f1d"
+          }
+        },
+        {
+          "client_id": "1065179974764-5ulm4g9888s8rh84dvt8cuom5tphs3us.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAkIIwu1_XW896UmISi1fLtMNu0xTkve58"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1065179974764-5ulm4g9888s8rh84dvt8cuom5tphs3us.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1065179974764:android:4d9acf6d2b8bfea8c09c49",
+        "android_client_info": {
+          "package_name": "com.malolosrush.game"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1065179974764-5ulm4g9888s8rh84dvt8cuom5tphs3us.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAkIIwu1_XW896UmISi1fLtMNu0xTkve58"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1065179974764-5ulm4g9888s8rh84dvt8cuom5tphs3us.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

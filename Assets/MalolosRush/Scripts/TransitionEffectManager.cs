@@ -103,4 +103,12 @@ public class TransitionEffectManager : MonoBehaviour
         color.a = alpha;
         screenFlash.color = color;
     }
+
+    public void ResetForNewRun()
+    {
+        StopAllCoroutines(); flashRoutine = null;
+        if (screenFlash != null) SetFlash(flashColor, 0);
+        if (smokePuff != null) smokePuff.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+    }
+
 }

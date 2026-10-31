@@ -1,0 +1,234 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_WomenOfMalolos
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: women_of_malolos
+  setId: women_malolos_three_piece_v1
+  title: Women of Malolos
+  era: Late 1880s
+  stagePrefab: {fileID: 0}
+  stageResource: ReelModels/women_of_malolos/Reel_Main_16_Bahay_Paaralan_Kababaihan
+  fitSize: 30
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 0
+  animatorController: {fileID: 0}
+  props: []
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.52, g: 0.62, b: 0.38, a: 1}
+  backdrop: {r: 0.55, g: 0.78, b: 0.95, a: 1}
+  bigGround: 1
+  actorsAlwaysVisible: 0
+  unlockRule: 1
+  unlockId: 
+  unlockHint: Complete this landmark's set and quiz to unlock
+  shots:
+  - preset: WideEstablish
+    duration: 5
+    camFrom: {x: 8, y: 3.6, z: 46}
+    camTo: {x: 3, y: 4.2, z: 36}
+    lookFrom: {x: 0, y: 3, z: 10}
+    lookTo: {x: 0, y: 3, z: 14}
+    fov: 50
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.95, g: 0.6, b: 0.2, a: 0.24}
+    dateCard: DECEMBER 1888
+    caption: Women of Malolos petitioned Governor-General Weyler for a night school
+      to study Spanish.
+  - preset: SideTracking
+    duration: 4.5
+    camFrom: {x: -9, y: 1.6, z: 30}
+    camTo: {x: 7, y: 1.6, z: 30}
+    lookFrom: {x: -4, y: 1.5, z: 17}
+    lookTo: {x: 4, y: 1.5, z: 17}
+    fov: 44
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.55, g: 0.42, b: 0.22, a: 0.24}
+    dateCard: 
+    caption: Alberta Uitangcoy and Basilia Tantoco were among their leaders.
+  - preset: OverShoulder
+    duration: 4.5
+    camFrom: {x: 3, y: 2.2, z: 27}
+    camTo: {x: 1.5, y: 1.8, z: 20}
+    lookFrom: {x: 0, y: 1.4, z: 12}
+    lookTo: {x: 0, y: 1.3, z: 11}
+    fov: 38
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.95, g: 0.6, b: 0.2, a: 0.24}
+    dateCard: 1889
+    caption: 'Permission came with conditions: they paid for it, and classes were
+      held in the daytime.'
+  - preset: DetailCloseUp
+    duration: 4.5
+    camFrom: {x: -3.5, y: 2, z: 17}
+    camTo: {x: 3.5, y: 2, z: 17}
+    lookFrom: {x: 0, y: 1.2, z: 11.5}
+    lookTo: {x: 0, y: 1.2, z: 11.5}
+    fov: 34
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.22}
+    dateCard: FEBRUARY 1889
+    caption: Jose Rizal wrote a letter praising their courage.
+  - preset: Pullback
+    duration: 4.5
+    camFrom: {x: 0, y: 3.6, z: 24}
+    camTo: {x: 0, y: 10.5, z: 57}
+    lookFrom: {x: 0, y: 4.5, z: 0}
+    lookTo: {x: 0, y: 4.5, z: 0}
+    fov: 50
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.3, g: 0.2, b: 0.35, a: 0.24}
+    dateCard: 
+    caption: The school reportedly ran for only about three months.
+  actors:
+  - label: Woman_StandIn_0
+    pos: {x: -4, y: 0, z: 22}
+    yaw: 180
+    scale: 0.96
+    coat: {r: 0.92, g: 0.9, b: 0.84, a: 1}
+    accent: {r: 0.55, g: 0.15, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: -1.1}
+    desk: 0
+    plate: 0
+  - label: Woman_StandIn_1
+    pos: {x: -3.4, y: 0, z: 24.2}
+    yaw: 180
+    scale: 0.96
+    coat: {r: 0.92, g: 0.9, b: 0.84, a: 1}
+    accent: {r: 0.2, g: 0.3, b: 0.5, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: -1.1}
+    desk: 0
+    plate: 0
+  - label: Woman_StandIn_2
+    pos: {x: -2.8, y: 0, z: 26.4}
+    yaw: 180
+    scale: 0.96
+    coat: {r: 0.92, g: 0.9, b: 0.84, a: 1}
+    accent: {r: 0.35, g: 0.45, b: 0.25, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: -1.1}
+    desk: 0
+    plate: 0
+  - label: Woman_StandIn_3
+    pos: {x: -0.79999995, y: 0, z: 22}
+    yaw: 180
+    scale: 0.96
+    coat: {r: 0.92, g: 0.9, b: 0.84, a: 1}
+    accent: {r: 0.5, g: 0.35, b: 0.55, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: -1.1}
+    desk: 0
+    plate: 0
+  - label: Woman_StandIn_4
+    pos: {x: -0.19999993, y: 0, z: 24.2}
+    yaw: 180
+    scale: 0.96
+    coat: {r: 0.92, g: 0.9, b: 0.84, a: 1}
+    accent: {r: 0.6, g: 0.4, b: 0.15, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: -1.1}
+    desk: 0
+    plate: 0
+  - label: Woman_StandIn_5
+    pos: {x: 0.4000001, y: 0, z: 26.4}
+    yaw: 180
+    scale: 0.96
+    coat: {r: 0.92, g: 0.9, b: 0.84, a: 1}
+    accent: {r: 0.55, g: 0.15, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: -1.1}
+    desk: 0
+    plate: 0
+  - label: Woman_StandIn_6
+    pos: {x: 2.4, y: 0, z: 22}
+    yaw: 180
+    scale: 0.96
+    coat: {r: 0.92, g: 0.9, b: 0.84, a: 1}
+    accent: {r: 0.2, g: 0.3, b: 0.5, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: -1.1}
+    desk: 0
+    plate: 0
+  - label: Woman_StandIn_7
+    pos: {x: 3, y: 0, z: 24.2}
+    yaw: 180
+    scale: 0.96
+    coat: {r: 0.92, g: 0.9, b: 0.84, a: 1}
+    accent: {r: 0.35, g: 0.45, b: 0.25, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: -1.1}
+    desk: 0
+    plate: 0
+  - label: Woman_StandIn_8
+    pos: {x: 3.6000001, y: 0, z: 26.4}
+    yaw: 180
+    scale: 0.96
+    coat: {r: 0.92, g: 0.9, b: 0.84, a: 1}
+    accent: {r: 0.5, g: 0.35, b: 0.55, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: -1.1}
+    desk: 0
+    plate: 0
+  - label: Petition_Table
+    pos: {x: 0, y: 0, z: 11}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 1
+    plate: 0
+  endTitle: WOMEN OF MALOLOS
+  endCaption: In 1888 the women of Malolos asked to open a night school to learn
+    Spanish; Rizal praised them in a letter in 1889.
+  sourceNotes: 'STORY (28 Oct): Quiet defiance. Petition Dec 1888 (one source says
+    Dec 20), permission early 1889 with conditions, Rizal letter Feb 17 1889, school
+    reportedly 3 months. Petitioner count and Rizal''s writing place (Barcelona vs
+    London) conflict, so neither is stated. Sources are blogs and community pages
+    - HIGH priority to verify against NHCP. Captions are sourced claims; scenes are
+    labeled game models or stand-ins, with no invented dialogue. NHCP / Official
+    Gazette pages were not reachable by the fetch tool, so secondary sources were
+    used; verify before release.'
+  sourceUrls:
+  - https://en.wikipedia.org/wiki/Alberta_Uitangcoy-Santos
+  - https://fma.ph/today-herstory-women-malolos
+  - https://news2.abs-cbn.com/ancx/culture/spotlight/03/29/21/why-rizals-letter-to-the-women-of-malolos-remains-relevant-to-filipino-feminists-of-today
+  sourceLine: 'Sources: Wikipedia; Filipinas Heritage Library; community history
+    pages'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: GAME MODEL OF THE LANDMARK

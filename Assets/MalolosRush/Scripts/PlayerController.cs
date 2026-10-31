@@ -10,6 +10,8 @@ using UnityEngine.Playables;
 public class PlayerController : MonoBehaviour
 {
     [Header("Forward Movement")]
+    [Tooltip("DON's 29 Oct pace adjustment. Multiplies the authored start and top speeds once when a run is initialized.")]
+    [SerializeField, Min(0.1f)] private float forwardPaceMultiplier = 1.08f;
     [SerializeField] private float initialForwardSpeed = 18f;
     [SerializeField] private float maxForwardSpeed = 38f;
     [Tooltip("Distance (world Z units traveled) at which currentForwardSpeed smoothly reaches maxForwardSpeed")]
@@ -140,6 +142,11 @@ public class PlayerController : MonoBehaviour
     private float currentForwardSpeed;
     private float verticalVelocity;
     private float slideTimer;
+    [SerializeField, Range(0f, .6f), Tooltip("A swipe down during a slide starts the next slide as soon as the runner stands, if it came within this many seconds before the end.")]
+    private float slideBufferSeconds = .45f;
+    private float slideBufferedUntil;
+    /// <summary>Time.time when the current slide began; lets animation tell back-to-back slides apart.</summary>
+    public float SlideStartedAt { get; private set; } = -9f;
 
     private bool isGrounded;
     private bool isSliding;
@@ -237,9 +244,19 @@ public class PlayerController : MonoBehaviour
     // care which way the player happens to be facing in world space right now.
     public float CurrentDistance => totalDistanceTraveled;
     public bool IsGameOver => isGameOver;
+    public bool IsAirborne => !isGrounded;
+    public bool IsSliding => isSliding;
+    public bool IsStumbling => stumbleTimer > 0f;
+    public float SecondsSinceLaneChange => Time.time - lastLaneChangeTime;
+    [Header("Input feel")]
+    [Tooltip("A jump swipe made this soon before landing is remembered and happens on landing (seconds). 0 = off.")]
+    [SerializeField, Range(0f, .3f)] private float jumpBufferSeconds = .14f;
+    private float jumpBufferedUntil, lastLaneChangeTime = -9f;
 
     private void Awake()
     {
+        initialForwardSpeed *= forwardPaceMultiplier;
+        maxForwardSpeed *= forwardPaceMultiplier;
         controller = GetComponent<CharacterController>();
         // a jump is designed by its height and air time; take-off speed and gravity follow from them
         if (jumpHeight > 0.1f && jumpAirTime > 0.1f)
@@ -322,6 +339,7 @@ public class PlayerController : MonoBehaviour
     public void StopForCatch()
     {
         if (isGameOver) return;
+        GameHaptics.Pulse();
         isGameOver = true;
         speedBeforeStop = currentForwardSpeed;
         currentForwardSpeed = 0f;
@@ -338,7 +356,8 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
-        if (LearningSettings.PauseShowcase && LandmarkShowcaseManager.Instance != null && LandmarkShowcaseManager.Instance.IsShowcasing) return;
+        if (SceneLoader.IsGameplaySuspended) { ResetTouchSwipe(); return; }
+        if (LandmarkShowcaseManager.Instance != null && LandmarkShowcaseManager.Instance.ReadingPaused) { ResetTouchSwipe(); return; }
         if (isGameOver)
         {
             ResetTouchSwipe();
@@ -359,7 +378,9 @@ public class PlayerController : MonoBehaviour
         }
 
         CheckGrounded();
+        UpdateSquashStretch();
         if (slideOnLanding && isGrounded) { slideOnLanding = false; Slide(); }
+        else if (jumpBufferedUntil > 0f && isGrounded) { bool fresh = Time.time <= jumpBufferedUntil; jumpBufferedUntil = 0f; if (fresh) Jump(); }
         if (bumpCooldown > 0f) bumpCooldown -= Time.deltaTime;
         HandleLaneLockTimer();
         HandleInput();
@@ -367,6 +388,39 @@ public class PlayerController : MonoBehaviour
         HandleSlideTimer();
         MovePlayer();
     }
+
+    // ---------------- RUN FEEL (squash and stretch, 28 Oct) ----------------
+    [Header("Run feel")]
+    [Tooltip("Squash and stretch on the runner's body while jumping and landing. Volume is kept (wider when squashed). 0 turns it off.")]
+    [SerializeField, Range(0f, 2f)] private float squashStretchAmount = 1f;
+    private bool fxWasGrounded = true; private float fxAirVy, fxLandT = 1f, fxLandPower; private Transform fxModel; private Vector3 fxModelBase;
+    private void UpdateSquashStretch()
+    {
+        if (squashStretchAmount <= 0f || animator == null || IsMotorcycleRiding || isGameOver) { RestoreSquash(); return; }
+        if (fxModel != animator.transform) { RestoreSquash(); fxModel = animator.transform; fxModelBase = fxModel.localScale; }
+        if (!isGrounded) fxAirVy = verticalVelocity;
+        if (isGrounded && !fxWasGrounded)
+        {
+            float fall = Mathf.Max(0f, -fxAirVy);
+            if (fall > 4f)
+            {
+                fxLandT = 0f; fxLandPower = Mathf.Clamp01(fall / Mathf.Max(6f, jumpForce));
+                PoofFx.Dust(transform.position + Vector3.up * .05f, .55f + .35f * fxLandPower);
+            }
+        }
+        fxWasGrounded = isGrounded;
+        float y = 1f;
+        if (!isGrounded) y = 1f + .06f * squashStretchAmount * Mathf.Clamp01(Mathf.Abs(verticalVelocity) / Mathf.Max(6f, jumpForce));   // stretch while travelling fast in the air
+        if (fxLandT < 1f)
+        {
+            fxLandT = Mathf.Min(1f, fxLandT + Time.deltaTime / .26f);
+            // squash first (about 10%), then a small stretch back up, then rest - no snapping
+            y = 1f - .10f * squashStretchAmount * fxLandPower * Mathf.Sin(fxLandT * Mathf.PI * 2f) * (1f - fxLandT);
+        }
+        float xz = 1f / Mathf.Sqrt(Mathf.Max(.5f, y));   // keep volume: shorter = wider
+        fxModel.localScale = new Vector3(fxModelBase.x * xz, fxModelBase.y * y, fxModelBase.z * xz);
+    }
+    private void RestoreSquash() { if (fxModel != null) { fxModel.localScale = fxModelBase; fxModel = null; } }
 
     // ---------------- GROUND CHECK ----------------
     private void CheckGrounded()
@@ -499,6 +553,7 @@ public class PlayerController : MonoBehaviour
     private void ChangeLane(int direction)
     {
         if (laneLockTimer > 0f) return; // scripted transition in progress - ignore player input
+        lastLaneChangeTime = Time.time;
 
         int nextLaneIndex = currentLaneIndex + direction;
 
@@ -508,7 +563,11 @@ public class PlayerController : MonoBehaviour
         laneBeforeChange = currentLaneIndex;
         currentLaneIndex = nextLaneIndex;
         targetLaneOffset = (currentLaneIndex - 1) * laneDistance;
+        AudioManager.Play(AudioManager.Sfx.LaneSwitch);
+        if (laneAnimation == null) laneAnimation = GetComponent<GameplayRunnerAnimation>();
+        if (laneAnimation != null) laneAnimation.LaneChange(direction);
     }
+    private GameplayRunnerAnimation laneAnimation;
 
     private void HandleLaneLockTimer()
     {
@@ -683,11 +742,13 @@ public class PlayerController : MonoBehaviour
     // ---------------- JUMP ----------------
     private void Jump()
     {
-        if (!isGrounded) return;
+        CancelStumbleClip();
+        // a swipe up just before landing (or while a bar is still overhead) is kept for a moment instead of being thrown away
+        if (!isGrounded) { jumpBufferedUntil = Time.time + jumpBufferSeconds; return; }
         if (isSliding)
         {
             // jump straight out of a slide to escape a tight spot - unless something is still overhead
-            if (ObstacleOverhead()) return;
+            if (ObstacleOverhead()) { jumpBufferedUntil = Time.time + jumpBufferSeconds; return; }
             StopSlide();
         }
         verticalVelocity = jumpForce;
@@ -698,6 +759,7 @@ public class PlayerController : MonoBehaviour
     // ---------------- SLIDE ----------------
     private void Slide()
     {
+        CancelStumbleClip();
         // in the air: drop fast and slide the moment the feet touch down (Subway Surfers style)
         if (!isGrounded && !isSliding)
         {
@@ -705,10 +767,17 @@ public class PlayerController : MonoBehaviour
             slideOnLanding = true;
             return;
         }
+        if (isSliding && isGrounded)
+        {
+            // a swipe during a slide is kept for a moment, so a new slide starts the instant the runner stands up
+            slideBufferedUntil = Time.time + slideBufferSeconds;
+            return;
+        }
         if (isSliding || !isGrounded) return;
 
         isSliding = true;
         slideTimer = slideDuration;
+        SlideStartedAt = Time.time;
         AudioManager.Play(AudioManager.Sfx.Slide);
         if (animator != null && animator.enabled && !IsMotorcycleRiding)
         {
@@ -741,7 +810,11 @@ public class PlayerController : MonoBehaviour
 
         // never stand up into something: stay low while an obstacle is still above the runner's head
         if (slideTimer <= 0f && !ObstacleOverhead())
+        {
             StopSlide();
+            // swiped down again during the slide: slide again straight away
+            if (Time.time < slideBufferedUntil && isGrounded) { slideBufferedUntil = 0f; Slide(); }
+        }
     }
 
     /// <summary>True if a solid obstacle is in the space the runner would fill standing up (between slide height
@@ -896,6 +969,7 @@ public class PlayerController : MonoBehaviour
     /// flicker); a pothole looks like a lubak - the runner drops into it and bounces out, the view jolts up and down.</summary>
     private void Stumble(bool pothole = false)
     {
+        GameHaptics.Pulse();
         stumbleTimer = stumbleDuration;
         if (pothole) { PlayPotholeJolt(); PlayStumbleClip(); }
         else PlayHitFeedback();
@@ -915,7 +989,14 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float stumbleClipSpeed = 2.2f;
     [SerializeField] private float stumbleClipFadeIn = .08f;
     [SerializeField] private float stumbleClipFadeOut = .3f;
+    [Tooltip("28 Oct: the trip clip is 5 s with ~1 s lying and then a long kneel. Playback runs the fall, skips the lying part fast, plays the get-up and stops, so control returns quickly. Times are seconds inside the clip.")]
+    [SerializeField] private float stumbleLyingStart = 1.55f, stumbleLyingEnd = 2.6f, stumbleClipEnd = 1.8f, stumbleLyingSpeed = 9f;
+    [Tooltip("Extra speed on top of Stumble Clip Speed for the fall and get-up (1 = the old pace).")]
+    [SerializeField, Range(1f, 2.5f)] private float stumbleClipSpeedBoost = 1.4f;
+    private bool stumbleCancel;
     private Coroutine stumbleClipRoutine;
+    /// <summary>Jump/Slide input ends the trip animation at once, so the runner pops back to running when you need to react.</summary>
+    private void CancelStumbleClip() { if (stumbleClipRoutine != null) stumbleCancel = true; }
     private UnityEngine.Playables.PlayableGraph stumbleGraph;
 
     private void PlayStumbleClip()
@@ -940,16 +1021,25 @@ public class PlayerController : MonoBehaviour
         var mixer = UnityEngine.Animations.AnimationMixerPlayable.Create(stumbleGraph, 2);
         var ctrl = UnityEngine.Animations.AnimatorControllerPlayable.Create(stumbleGraph, animator.runtimeAnimatorController);
         var clip = UnityEngine.Animations.AnimationClipPlayable.Create(stumbleGraph, stumbleClip);
-        clip.SetSpeed(stumbleClipSpeed);
+        clip.SetSpeed(0f);   // time is stepped by hand below so the lying part can be skipped
+        stumbleCancel = false;
         stumbleGraph.Connect(ctrl, 0, mixer, 0); stumbleGraph.Connect(clip, 0, mixer, 1);
         mixer.SetInputWeight(0, 1f); mixer.SetInputWeight(1, 0f);
         output.SetSourcePlayable(mixer);
         stumbleGraph.Play();
-        float dur = stumbleClip.length / Mathf.Max(.1f, stumbleClipSpeed);
-        for (float t = 0f; t < dur && !isGameOver; t += Time.deltaTime)
+        float end = Mathf.Min(stumbleClipEnd, stumbleClip.length), src = 0f, real = 0f, cancelAt = -1f;
+        const float fadeSrc = .32f;                       // clip seconds spent blending back into running
+        while (src < end && !isGameOver)
         {
-            float w = Mathf.Min(Mathf.Clamp01(t / Mathf.Max(.01f, stumbleClipFadeIn)), Mathf.Clamp01((dur - t) / Mathf.Max(.01f, stumbleClipFadeOut)));
+            if (stumbleCancel && cancelAt < 0f) cancelAt = real;
+            float dt = Time.deltaTime; real += dt;
+            float speed = src >= stumbleLyingStart && src < stumbleLyingEnd ? stumbleLyingSpeed : stumbleClipSpeed * stumbleClipSpeedBoost;
+            src += dt * speed;
+            clip.SetTime(Mathf.Min(src, end));
+            float w = Mathf.Min(Mathf.Clamp01(real / Mathf.Max(.01f, stumbleClipFadeIn)), Mathf.Clamp01((end - src) / fadeSrc));
+            if (cancelAt >= 0f) w = Mathf.Min(w, 1f - Mathf.Clamp01((real - cancelAt) / .09f));   // quick blend out on input
             mixer.SetInputWeight(0, 1f - w); mixer.SetInputWeight(1, w);
+            if (cancelAt >= 0f && real - cancelAt >= .09f) break;
             yield return null;
         }
         stumbleClipRoutine = null;
@@ -1043,6 +1133,9 @@ public class PlayerController : MonoBehaviour
 
     private void RemoveObstacle(Collider hitCollider)
     {
+        var poofPooled = hitCollider.GetComponentInParent<PooledObject>();
+        var poofVehicle = hitCollider.GetComponentInParent<VehicleMover>();
+        PoofFx.PlayFor(poofPooled != null ? poofPooled.gameObject : poofVehicle != null ? poofVehicle.gameObject : hitCollider.gameObject);   // soft poof instead of a silent vanish
         if (RoadSpawner.Instance == null)
         {
             var vehicle = hitCollider.GetComponentInParent<VehicleMover>();
@@ -1074,6 +1167,7 @@ public class PlayerController : MonoBehaviour
     public void TriggerGameOver()
     {
         if (isGameOver) return;
+        GameHaptics.Pulse();
 
         isGameOver = true;
         speedBeforeStop = currentForwardSpeed;
@@ -1113,5 +1207,22 @@ public class PlayerController : MonoBehaviour
         GUI.Label(new Rect(Screen.width - 260, 10, 250, 20), $"Distance: {CurrentDistance:F0}m");
         GUI.Label(new Rect(Screen.width - 260, 30, 250, 20), $"Player Speed: {currentForwardSpeed:F1}");
     }
+
+    public void ResetForNewRun(Vector3 position, Quaternion facing)
+    {
+        if (potholeRoutine != null && animator != null) animator.transform.localPosition = potholeModelRest;
+        StopAllCoroutines(); StopStumbleClip();
+        flickerRoutine = potholeRoutine = stumbleClipRoutine = null;
+        if (renderers != null) foreach (var r in renderers) if (r != null) r.enabled = true;
+        StopSlide(); slideTimer = verticalVelocity = stumbleTimer = bumpCooldown = laneLockTimer = 0;
+        slideOnLanding = isGameOver = isSliding = cornerPending = cornerSettle = false;
+        pendingOnTurn = null; isInvincible = false; reviveProtectedUntil = -1; speedMultiplier = 1;
+        IsMotorcycleRiding = false; currentForwardSpeed = speedBeforeStop = initialForwardSpeed;
+        laneMoveT = 1; laneMoveFrom = laneMoveTarget = 0; laneBeforeChange = 1;
+        TeleportToPathStart(position, facing * Vector3.forward, 0);
+        ResetTouchSwipe(); RecognizedSwipeCount = 0; LastRecognizedSwipe = default;
+        if (animator != null) { animator.Rebind(); animator.Update(0); ResumeRunAnimation(); }
+    }
+
 }
 

@@ -10,7 +10,7 @@ public sealed class RelicSetHUD : MonoBehaviour
     [SerializeField] private RelicRunProgress progress;
     [SerializeField, Min(1f)] private float factDuration = 2.5f;
     RectTransform design;
-    TMP_Text counter, hint, laps, streak, collection;
+    TMP_Text counter, hint, streak, collection;
     RectTransform badge;
     Image picture;
     float effectBase;
@@ -25,7 +25,7 @@ public sealed class RelicSetHUD : MonoBehaviour
     PlayerController player;
     bool built, subscribed;
     float height, top;
-    sealed class EffectRow { public RectTransform root; public TMP_Text time; public Image bar; public PowerUpType type; }
+    sealed class EffectRow { public RectTransform root; public TMP_Text time; public Image bar; public PowerUpType type; public CanvasGroup group; public float fade; }
     public string CounterText => counter != null ? counter.text : "";
     public string CurrentFactText => toasts != null ? toasts.CurrentText : "";
     public bool IsFactVisible => toasts != null && toasts.IsVisible && toasts.CurrentFactIndex >= 0;
@@ -54,27 +54,17 @@ public sealed class RelicSetHUD : MonoBehaviour
         if (!trackers.Contains(progress)) trackers.Add(progress);
         foreach (var run in trackers) run.ProgressChanged += Refresh;
         zones = LandmarkZoneManager.Instance; powers = PowerUpManager.Instance;
-        if (zones != null) { zones.OnZoneChanged += ZoneChanged; zones.OnLapCompleted += LapComplete; }
-        if (powers != null) powers.PowerUpCollected += PowerCollected;
+        if (zones != null) { zones.OnZoneChanged += ZoneChanged; }
         subscribed = true; Refresh();
     }
     void Unsubscribe()
     {
         if (!subscribed) return;
         foreach (var run in trackers) if (run != null) run.ProgressChanged -= Refresh;
-        if (zones != null) { zones.OnZoneChanged -= ZoneChanged; zones.OnLapCompleted -= LapComplete; }
-        if (powers != null) powers.PowerUpCollected -= PowerCollected;
+        if (zones != null) { zones.OnZoneChanged -= ZoneChanged; }
         subscribed = false;
     }
     void ZoneChanged(int index, string name) => Refresh();
-    void LapComplete(int number) => toasts.Enqueue("LOOP COMPLETE!", "Lap " + number + " complete. Keep discovering!");
-    void PowerCollected(PowerUpType type)
-    {
-        // Timed effects already show as a chip with their countdown; only untimed ones (and the festival) get a banner.
-        if (PowerUpManager.IsTimed(type) && type != PowerUpType.Ambulance) return;
-        string effect = type == PowerUpType.CrowdEvasion ? "1 HIT" : "DANCERS CLEAR THE WAY!";
-        toasts.Enqueue(PowerUpUpgrades.DisplayName(type).ToUpperInvariant() + "!", effect);
-    }
     TMP_Text Text(Transform parent, string text, float x, float y, float w, float h, float size, Color color, bool title = false)
     {
         var t = MalolosUI.Text(parent, text, size, title ? MalolosUI.TitleFont : MalolosUI.BodyFont, color);
@@ -109,8 +99,9 @@ public sealed class RelicSetHUD : MonoBehaviour
         // DON 25 Oct mockup: icon pills, landmark card with its picture, power-up rows bottom-left,
         // Collection pill bottom-right. The middle of the screen stays clear for the road.
         float bottom = Screen.height > 0 ? Screen.safeArea.yMin / Screen.height * height : 0;
-        laps = IconPill("LapPill", Resources.Load<Sprite>("HUD_v02/Icon_LapFlag"), 495, top + 56, 190, out _);
-        streak = IconPill("KnowledgePill", Resources.Load<Sprite>("HUD_v02/Icon_Knowledge"), 560, top + 136, 300, out _);
+        // 28 Oct: no LAP pill - the run is measured in distance
+        streak = IconPill("KnowledgePill", Resources.Load<Sprite>("HUD_v02/Icon_Knowledge"), 560, top + 136, 300, out var knowledgePill);
+        if (!QuizSettings.Enabled) knowledgePill.gameObject.SetActive(false);   // 28 Oct: quiz is off, so its Knowledge streak has no place in the run HUD
         badge = MalolosUI.Chunky(design, "GoalPanel", MalolosUI.Sky, MalolosUI.SkyDark, out var face, 7, 4, null, false);
         MalolosUI.PlaceC(badge, 380, top + 276, 680, 164);
         Sparkles(badge, 680, 164);
@@ -127,15 +118,17 @@ public sealed class RelicSetHUD : MonoBehaviour
         hint = Text(face, "", 432, 134, 470, 36, 26, Color.white);
         collection = IconPill("CollectionPill", Resources.Load<Sprite>("AlbumRoute_v03/Map_Pin_Active"), 556, height - bottom - 52, 388, out _, 28);
         // Power-up rows stack upward from the bottom-left corner.
-        foreach (PowerUpType type in new[] { PowerUpType.CobraEnergyDrink, PowerUpType.CoinMagnet, PowerUpType.Motorcycle, PowerUpType.CrowdEvasion })
+        foreach (PowerUpType type in new[] { PowerUpType.CobraEnergyDrink, PowerUpType.CoinMagnet, PowerUpType.Motorcycle, PowerUpType.CrowdEvasion, PowerUpType.Ambulance })
         {
             var row = new EffectRow { type = type };
-            row.root = MalolosUI.Chunky(design, "Effect" + type, MalolosUI.Cream, MalolosUI.SkyDark, out var paper, 5, 4, null, false);
-            MalolosUI.PlaceC(MalolosUI.Img(paper, "Icon", MalolosUI.Art.PowerUp(type), Color.white).rectTransform, 44, 38, 66, 66);
-            var name = Text(paper, PowerUpUpgrades.DisplayName(type), 170, 24, 170, 34, 26, MalolosUI.Ink, true); name.alignment = TextAlignmentOptions.Left;
-            row.time = Text(paper, "", 300, 24, 90, 34, 26, MalolosUI.SkyDark, true); row.time.alignment = TextAlignmentOptions.Right;
+            row.root = MalolosUI.Chunky(design, "Effect" + type, MalolosUI.Cream, MalolosUI.SkyDark, out var paper, 2, 2, null, false);
+            row.group = row.root.gameObject.AddComponent<CanvasGroup>(); row.group.blocksRaycasts = false; row.group.interactable = false;
+            MalolosUI.PlaceC(MalolosUI.Img(paper, "Icon", MalolosUI.Art.PowerUp(type), Color.white).rectTransform, 30, 30, 44, 44);
+            var name = Text(paper, PowerUpUpgrades.DisplayName(type), 144, 19, 170, 28, 21, MalolosUI.Ink, true); name.alignment = TextAlignmentOptions.Left;
+            name.overflowMode = TextOverflowModes.Ellipsis;
+            row.time = Text(paper, "", 259, 19, 66, 28, 22, MalolosUI.SkyDark, true); row.time.alignment = TextAlignmentOptions.Right;
             var track = MalolosUI.Img(paper, "TimerTrack", MalolosUI.Rounded, MalolosUI.GreyDark).rectTransform;
-            MalolosUI.PlaceC(track, 216, 56, 252, 16);
+            MalolosUI.PlaceC(track, 175, 45, 230, 6);
             row.bar = MalolosUI.Img(track, "Remaining", MalolosUI.Rounded, MalolosUI.Green); MalolosUI.Stretch(row.bar.rectTransform);
             row.bar.rectTransform.pivot = new Vector2(0, .5f);
             row.root.gameObject.SetActive(false); effects.Add(row);
@@ -164,8 +157,8 @@ public sealed class RelicSetHUD : MonoBehaviour
         if (counter == null) return;
         var target = Target();
         counter.text = target.Definition.landmarkName.ToUpperInvariant() + "  " + target.CollectedCount + "/3";
-        for (int i = 0; i < 3; i++) dots[i].color = target.HasPiece(i) ? MalolosUI.Yellow : MalolosUI.GreyDark;
-        hint.text = target.IsComplete ? "Next: Quiz after this run" : "Next: Find " + (3 - target.CollectedCount) + " more relic" + (target.CollectedCount == 2 ? "" : "s");
+        for (int i = 0; i < 3 && i < dots.Count; i++) dots[i].color =target.HasPiece(i) ? MalolosUI.Yellow : MalolosUI.GreyDark;
+        hint.text = target.IsComplete ? (QuizSettings.Enabled ? "Next: Quiz after this run" : "Next: Story unlocks after this run") : "Next: Find " + (3 - target.CollectedCount) + " more relic" + (target.CollectedCount == 2 ? "" : "s");
         var art = target.Definition.albumGameRender != null ? target.Definition.albumGameRender : target.Definition.icon;
         picture.sprite = art; picture.enabled = art != null;
         foreach (var run in trackers)
@@ -178,12 +171,12 @@ public sealed class RelicSetHUD : MonoBehaviour
                 int bit = 1 << i; if (!run.HasPiece(i) || run.HasSeenFact(i) || (mask & bit) != 0) continue;
                 int index = i; var owner = run; var fact = run.Definition.GetFact(i);
                 string piece = run.Definition.relicNames != null && i < run.Definition.relicNames.Length ? run.Definition.relicNames[i] : "Relic";
-                toasts.Enqueue("RELIC FOUND! " + run.CollectedCount + "/3 - " + piece,
+                bool accepted = toasts.Enqueue("Relic " + run.CollectedCount + "/3 - " + piece,
                     (fact.reviewStatus == RelicSetDefinition.ReviewStatus.Verify ? "VERIFY: " : "") + fact.text,
                     Mathf.Max(2.5f, factDuration), () => { if (owner != null) owner.RecordFactPresented(index); }, i, run.Definition.icon);
-                mask |= bit;
+                if (accepted) mask |= bit;
             }
-            if (run.IsComplete && (mask & 8) == 0) { toasts.Enqueue("SET COMPLETE!", run.Definition.landmarkName + " - quiz after this run"); mask |= 8; }
+            if (run.IsComplete && (mask & 8) == 0 && toasts.Enqueue("Set complete", run.Definition.landmarkName + (QuizSettings.Enabled ? " - quiz after this run" : " - story unlocks after this run"), priority: RelicToastUI.Priority.Milestone)) mask |= 8;
             queuedMasks[run] = mask;
         }
     }
@@ -194,7 +187,6 @@ public sealed class RelicSetHUD : MonoBehaviour
         bool visible = canvas.isActiveAndEnabled && Time.timeScale > 0 && (game == null || (!game.IsPaused && !game.IsGameOver)) && (player == null || !player.IsGameOver);
         design.parent.gameObject.SetActive(visible);
         if (!visible) return;
-        laps.text = "LAP " + (zones != null ? zones.CurrentLap : 1).ToString("00");
         streak.text = "KNOWLEDGE x" + RunLedger.DelicacyMultiplier;
         var catalog = RelicAlbumCatalog.Load(); collection.text = "Collection: " + (catalog != null ? catalog.DiscoveredCount : 0) + "/7 landmarks";
         // The "A moment in history" card takes the top area while it shows.
@@ -202,12 +194,22 @@ public sealed class RelicSetHUD : MonoBehaviour
         int index = 0;
         foreach (var row in effects)
         {
-            bool active = powers != null && powers.IsActive(row.type); row.root.gameObject.SetActive(active); if (!active) continue;
-            MalolosUI.PlaceC(row.root, 200, effectBase - 98 * index++, 360, 84);
+            bool active = powers != null && powers.IsActive(row.type);
+            row.fade = Mathf.MoveTowards(row.fade, active ? 1 : 0, Time.unscaledDeltaTime / .18f);
+            row.root.gameObject.SetActive(row.fade > 0); row.group.alpha = row.fade; if (row.fade <= 0) continue;
+            MalolosUI.PlaceC(row.root, 174 - 5 * (1 - row.fade), effectBase - 70 * index++, 304, 58);
+            if (!active) continue;
             bool timed = PowerUpManager.IsTimed(row.type); float remaining = powers.GetRemainingDuration(row.type);
                         row.time.text = timed ? Mathf.CeilToInt(remaining) + "s" : "1 HIT";
             row.bar.rectTransform.localScale = new Vector3(timed ? Mathf.Clamp01(remaining / Mathf.Max(.01f, powers.GetFullDuration(row.type))) : 1, 1, 1);
-            row.bar.color = timed && remaining <= 2 && Mathf.FloorToInt(Time.unscaledTime * 6) % 2 == 0 ? MalolosUI.Red : MalolosUI.Green;
+            row.bar.color = timed && remaining <= 2 ? MalolosUI.YellowDark : MalolosUI.GreenDark;
         }
     }
+
+    public void ResetForNewRun() { queuedMasks.Clear(); foreach (var row in effects) row.fade = 0; if (built) Refresh(); }
+    public void BeginPreparedRun()
+    {
+        if (built && toasts != null) toasts.Enqueue("LET'S DISCOVER!", "Collect 3 relics of a landmark to unlock its history!", 2);
+    }
+
 }

@@ -1,0 +1,12 @@
+PASS: separate controller; original clips and Jump/Slide/Caught speeds retained.
+PASS: forward speed 19.44 -> 41.04, same 5000 m ramp.
+PASS: SK_Barong_M height=1.4608m minSole=0.0051m cadence=1.461 facing/boost/ride-restore OK.
+PASS: SK_Farmer_M height=1.4608m minSole=0.0056m cadence=1.575 facing/boost/ride-restore OK.
+PASS: SK_Festival_M height=1.4607m minSole=0.0055m cadence=1.494 facing/boost/ride-restore OK.
+PASS: SK_Presidential_M height=1.4608m minSole=0.0059m cadence=1.407 facing/boost/ride-restore OK.
+PASS: SK_Street_M height=1.4607m minSole=0.0059m cadence=1.499 facing/boost/ride-restore OK.
+PASS: Skin_Katipunero height=1.4608m minSole=0.0060m cadence=1.468 facing/boost/ride-restore OK.
+PASS: Skin_Singkaban_F_Test height=1.4608m minSole=0.0064m cadence=1.165 facing/boost/ride-restore OK.
+PASS: Skin_Student height=1.4608m minSole=0.0051m cadence=1.188 facing/boost/ride-restore OK.
+PASS: Skin_Student_Female height=1.4607m minSole=0.0063m cadence=1.223 facing/boost/ride-restore OK.
+PASS: nine skins checked; preview scene removed; no saves or authored scene changes.

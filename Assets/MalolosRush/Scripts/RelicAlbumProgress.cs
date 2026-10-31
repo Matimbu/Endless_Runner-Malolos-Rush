@@ -22,7 +22,7 @@ public static class RelicAlbumProgress
 
     public static bool IsLegacyComplete(string relicId) => LegacyPieceCount(relicId) == 9;
     public static bool IsUnlocked(RelicSetDefinition set)
-        => set != null && !string.IsNullOrWhiteSpace(set.setId)
+        => AdminMode.UnlockAll && set != null || set != null && !string.IsNullOrWhiteSpace(set.setId)
             && (HasPassedQuiz(set) || IsLegacyComplete(set.albumRelicId));
 
     /// <summary>Only an actual completed, passed quiz writes the new story key. Old masks are never changed.</summary>

@@ -445,4 +445,15 @@ public class GuardController : MonoBehaviour
         Vector3 forward = playerController != null ? playerController.ForwardDirection : Vector3.forward;
         transform.position -= forward * distanceToPushBack;
     }
+
+    public void ResetForNewRun()
+    {
+        StopAllCoroutines(); pressure = stumbleTimer = introClock = 0;
+        introPlaced = caughtSequence = arrivedAtPlayer = isBlinded = false; isActive = true;
+        currentSpeed = 0; currentTargetGap = targetGap; nextZoneTransitionDistance = zoneTransitionInterval;
+        CurrentProximity = ProximityState.Normal; CurrentScoreMultiplier = 1;
+        if (GameManager.IsGuardModeEnabled && player != null) SnapBehindPlayer(player.position, playerController.ForwardDirection);
+        if (animator != null) { animator.Rebind(); animator.Update(0); }
+    }
+
 }

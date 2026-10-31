@@ -50,7 +50,7 @@ public class LandmarkZoneManager : MonoBehaviour
     [SerializeField]
     private List<LandmarkZone> zones = new List<LandmarkZone>
     {
-        new LandmarkZone { zoneName = "SKI College Malolos", startDistance = 0f },
+        new LandmarkZone { zoneName = "STI College Malolos", startDistance = 0f },
         new LandmarkZone { zoneName = "Malolos Flyover", startDistance = 400f },
         new LandmarkZone { zoneName = "Paseo del Congreso", startDistance = 800f },
         new LandmarkZone { zoneName = "Barasoain Church / First Philippine Republic Zone", startDistance = 1200f },
@@ -145,8 +145,8 @@ public class LandmarkZoneManager : MonoBehaviour
         {
             var stops = new string[zones.Count];
             for (int i = 0; i < zones.Count; i++) stops[i] = zones[i].zoneName;
-            RunLedger.BeginRun(stops);
-            OnZoneChanged += (index, _) => RunLedger.MarkExplored(index);
+            if (!SceneLoader.IsGameplaySuspended) RunLedger.BeginRun(stops);
+            OnZoneChanged += (index, _) => { if (!SceneLoader.IsGameplaySuspended) RunLedger.MarkExplored(index); };
         }
 
         if (debugStartAtZone > 0) JumpToZoneForTesting(debugStartAtZone);
@@ -268,4 +268,20 @@ public class LandmarkZoneManager : MonoBehaviour
     {
         EnterZone(CurrentZoneIndex + 1);
     }
+
+    public void ResetForNewRun()
+    {
+        CompletedLaps = 0; lastLapCrossingDistance = 0; debugPartialLap = false;
+        lapStartDistance = -firstLapOffset; CurrentZoneIndex = 0;
+        CurrentZoneName = zones.Count > 0 ? zones[0].zoneName : "";
+        if (debugStartAtZone > 0) JumpToZoneForTesting(debugStartAtZone);
+        OnZoneChanged?.Invoke(CurrentZoneIndex, CurrentZoneName);
+    }
+    public void BeginRunLedger()
+    {
+        var stops = new string[zones.Count];
+        for (int i = 0; i < zones.Count; i++) stops[i] = zones[i].zoneName;
+        RunLedger.BeginRun(stops); RunLedger.MarkExplored(CurrentZoneIndex);
+    }
+
 }

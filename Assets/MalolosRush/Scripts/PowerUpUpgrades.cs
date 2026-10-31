@@ -20,6 +20,8 @@ public static class PowerUpUpgrades
 
     /// <summary>Extra duration per level above the first, as a fraction. 0.35 = +35% per level.</summary>
     public const float DurationBonusPerLevel = 0.35f;
+    /// <summary>Longest a Kalesa ride can last, upgrades included (seconds).</summary>
+    public const float KalesaMaxDuration = 9f;
 
     /// <summary>Ambulance has no duration to extend - see the class summary.</summary>
     public static bool IsUpgradeable(PowerUpType type) => type != PowerUpType.Ambulance && type != PowerUpType.CrowdEvasion;
@@ -39,7 +41,10 @@ public static class PowerUpUpgrades
     public static float GetDurationMultiplier(PowerUpType type)
     {
         if (!IsUpgradeable(type)) return 1f;
-        return 1f + (GetLevel(type) - 1) * DurationBonusPerLevel;
+        float mult = 1f + (GetLevel(type) - 1) * DurationBonusPerLevel;
+        // The Kalesa ride never exceeds KalesaMaxDuration, however far it is upgraded (shop and gameplay both read this).
+        if (type == PowerUpType.Motorcycle) mult = Mathf.Min(mult, KalesaMaxDuration / PowerUpManager.KalesaBaseDuration);
+        return mult;
     }
 
     /// <summary>

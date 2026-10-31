@@ -1,0 +1,230 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_CongressDelegates
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: malolos_congress_delegates
+  setId: barasoain_three_piece_v1
+  title: Delegates of the Malolos Congress
+  era: 1898-1899
+  stagePrefab: {fileID: 0}
+  stageResource: ReelModels/malolos_congress_delegates/Reel_Main_13_Barasoain_Church
+  fitSize: 0
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 0
+  animatorController: {fileID: 0}
+  props: []
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.52, g: 0.62, b: 0.38, a: 1}
+  backdrop: {r: 0.55, g: 0.78, b: 0.95, a: 1}
+  bigGround: 1
+  actorsAlwaysVisible: 0
+  unlockRule: 1
+  unlockId: 
+  unlockHint: Complete the Barasoain set and quiz to unlock
+  shots:
+  - preset: WideEstablish
+    duration: 3
+    camFrom: {x: 14, y: 6, z: 70}
+    camTo: {x: 14, y: 7, z: 54}
+    lookFrom: {x: 14, y: 5, z: 0}
+    lookTo: {x: 14, y: 5, z: 0}
+    fov: 50
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: Barasoain Church, Malolos
+  - preset: SideTracking
+    duration: 5
+    camFrom: {x: -16, y: 1.8, z: 26}
+    camTo: {x: 14, y: 1.8, z: 26}
+    lookFrom: {x: -10, y: 1.6, z: 12}
+    lookTo: {x: 12, y: 1.6, z: 12}
+    fov: 46
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.4, b: 0.14, a: 0.22}
+    dateCard: SEPTEMBER 15, 1898
+    caption: The Revolutionary Congress opened at Barasoain, with Aguinaldo presiding
+      over the first session.
+  - preset: DetailCloseUp
+    duration: 5
+    camFrom: {x: 10, y: 1.8, z: 20}
+    camTo: {x: 2, y: 1.8, z: 20}
+    lookFrom: {x: 2, y: 1.5, z: 11}
+    lookTo: {x: -6, y: 1.5, z: 11}
+    fov: 34
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.2, g: 0.28, b: 0.45, a: 0.22}
+    dateCard: 
+    caption: Some delegates were elected in provincial assemblies; others were appointed
+      by the president.
+  - preset: LowAngleTableau
+    duration: 4.5
+    camFrom: {x: 0, y: 0.7, z: 30}
+    camTo: {x: 0, y: 1.3, z: 24}
+    lookFrom: {x: 0, y: 2.6, z: 12}
+    lookTo: {x: 0, y: 3.4, z: 12}
+    fov: 50
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
+    dateCard: SEPTEMBER 29, 1898
+    caption: The Congress ratified the Declaration of Independence proclaimed on
+      June 12.
+  - preset: Pullback
+    duration: 4
+    camFrom: {x: 0, y: 6, z: 40}
+    camTo: {x: 0, y: 22, z: 100}
+    lookFrom: {x: 0, y: 9, z: 4}
+    lookTo: {x: 0, y: -3, z: 0}
+    fov: 50
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.3, g: 0.2, b: 0.35, a: 0.24}
+    dateCard: 
+    caption: Then it began to draft a constitution.
+  actors:
+  - label: Delegate_0
+    pos: {x: -12, y: 0, z: 11}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.2, g: 0.22, b: 0.28, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0.9, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Delegate_1
+    pos: {x: -9.4, y: 0, z: 12.5}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.78, g: 0.74, b: 0.66, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0.9, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Delegate_2
+    pos: {x: -6.8, y: 0, z: 11}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.3, g: 0.26, b: 0.2, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0.9, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Delegate_3
+    pos: {x: -4.2000003, y: 0, z: 12.5}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.2, g: 0.22, b: 0.28, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0.9, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Delegate_4
+    pos: {x: -1.6000004, y: 0, z: 11}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.78, g: 0.74, b: 0.66, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0.9, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Delegate_5
+    pos: {x: 0.9999995, y: 0, z: 12.5}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.3, g: 0.26, b: 0.2, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0.9, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Delegate_6
+    pos: {x: 3.5999994, y: 0, z: 11}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.2, g: 0.22, b: 0.28, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0.9, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Delegate_7
+    pos: {x: 6.1999993, y: 0, z: 12.5}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.78, g: 0.74, b: 0.66, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0.9, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Delegate_8
+    pos: {x: 8.799999, y: 0, z: 11}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.3, g: 0.26, b: 0.2, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0.9, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Delegate_9
+    pos: {x: 11.4, y: 0, z: 12.5}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.2, g: 0.22, b: 0.28, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0.9, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  endTitle: MALOLOS CONGRESS
+  endCaption: The Malolos Congress met at Barasoain Church from September 1898.
+  sourceNotes: 'STORY (28 Oct): Tense and hopeful. Convened Sept 15 1898, Aguinaldo
+    presided over opening; elected and appointed delegates; Declaration ratified
+    Sept 29 1898 (Wikipedia citing Kalaw 1927). Delegate counts differ (136 / 193)
+    so none is stated. Captions are sourced claims; scenes are labeled game models
+    or stand-ins, with no invented dialogue. NHCP / Official Gazette pages were not
+    reachable by the fetch tool, so secondary sources were used; verify before release.'
+  sourceUrls:
+  - https://en.wikipedia.org/wiki/Malolos_Congress
+  - https://philhistoricsites.nhcp.gov.ph/registry_database/church-of-barasoain/
+  sourceLine: 'Sources: Wikipedia (Malolos Congress; Kalaw 1927); NHCP marker'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

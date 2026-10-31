@@ -37,7 +37,7 @@ Paste this into a new Claude Code session:
 
 ### Relics (8, one per landmark; cards are free, and collecting one unlocks its story)
 
-1. Student ID (SKI College)
+1. Student ID (STI College)
 2. Flyover Sign
 3. Congress Medal (Paseo del Congreso)
 4. Malolos Constitution Scroll (Barasoain)

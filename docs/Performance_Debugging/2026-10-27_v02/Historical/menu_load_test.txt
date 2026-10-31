@@ -1,0 +1,3 @@
+NEW loader: startup loading screen up for 2.14 s, then 0.5 s on the menu
+tap -> scene switched 1.46 s, tap -> playing 2.05 s
+longest frozen frame after tap 1534 ms

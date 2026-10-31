@@ -20,5 +20,7 @@ MonoBehaviour:
   previewColor: {r: 0.28, g: 0.38, b: 0.68, a: 1}
   ownedByDefault: 0
   visualPrefab: {fileID: 3566135065982774847, guid: 0e83653be5c9322489cfb386c6a24286, type: 3}
+  runningScaleMultiplier: 1.0001
+  runningGroundOffset: 0.024
   motorcycleFit: {fileID: 11400000, guid: 3ec1ec96bf612c94ca8505c0d99bbd41, type: 2}
   animatorController: {fileID: 0}

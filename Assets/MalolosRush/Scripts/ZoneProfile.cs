@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Per-zone settings for one landmark zone (SKI College, Paseo del Congreso, Barasoain, ...).
+/// Per-zone settings for one landmark zone (STI College, Paseo del Congreso, Barasoain, ...).
 /// Assign one of these to a zone on LandmarkZoneManager and RoadSpawner will use it while the
 /// player is inside that zone.
 ///
 /// The whole point is ISOLATION: retuning Paseo del Congreso must not change the main straight
-/// SKI College route. So every field here is an OPT-IN override:
+/// STI College route. So every field here is an OPT-IN override:
 ///   - Leave a prefab list EMPTY  -> that zone keeps using RoadSpawner's own list for it.
 ///   - Leave an override toggle OFF -> that zone keeps using RoadSpawner's own numbers.
 /// A zone with no profile at all, or an all-empty profile, behaves exactly as before this existed -
@@ -60,6 +60,10 @@ public class ZoneProfile : ScriptableObject
              "(a themed street that starts before the next zone does). Empty = off.")]
     public ZoneProfile redirectProfile;
     public float redirectFromLapDistance = 0f;
+
+    [Header("Pattern Director (28 Oct)")]
+    [Tooltip("ON = obstacle rows in this zone come from the authored pattern library (PatternLibrary), validated for fairness, with tier progression and breathers. OFF = the older random row picker and wave sets.")]
+    public bool usePatternDirector = false;
 
     [Header("Difficulty")]
     [Tooltip("Turn ON to let this zone override RoadSpawner's pacing numbers below. " +

@@ -50,6 +50,10 @@ public class SkinDefinition : ScriptableObject
     [Header("Character visual and motorcycle fit")]
     [Tooltip("Visual-only prefab with a baked RiderSkinBinding; no player collider or controller.")]
     public GameObject visualPrefab;
+    [Tooltip("Gameplay-only size correction to match the original Mixamo student. Menu and cutscene prefabs retain their authored scale.")]
+    [Min(0.01f)] public float runningScaleMultiplier = 1f;
+    [Tooltip("Gameplay-only shoe clearance above the model origin, in player-local metres.")]
+    public float runningGroundOffset;
     [Tooltip("Optional Resources path for a detailed menu-only preview. Gameplay always uses visualPrefab.")]
     public string previewResourcePath;
     public MalolosRush.Riding.SkinSwap.RideFitProfile motorcycleFit;

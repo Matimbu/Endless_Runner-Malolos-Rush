@@ -19,6 +19,10 @@ public sealed class PlayerProfileScreen : MenuScreen
     Button saveNameButton, editNameButton;
     CanvasGroup nameBackgroundGroup;
 
+    bool toWardrobe;
+    // The outfit previews stay loaded between runs (no reload after Game Over); only the big preview texture is freed.
+    void OnDestroy() { if (!toWardrobe) ProfileCharacterPreview.ReleaseSharedTexture(); }
+
     protected override void BuildContent()
     {
         if (MenuPresentation.Art != null) MenuPresentation.Backdrop(Design, MenuPresentation.Art.meBackdrop);
@@ -79,7 +83,7 @@ public sealed class PlayerProfileScreen : MenuScreen
         var edit = MalolosUI.Chunky(face, "EditName", MalolosUI.Yellow, MalolosUI.YellowDark, out var editFace, 6, 4, OpenNameEditor, false);
         MalolosUI.PlaceC(edit, 492, 402, 296, 70);
         MalolosUI.PlaceC(MalolosUI.Img(editFace, "Icon", Icon("Icon_Pencil"), Color.white).rectTransform, 40, 35, 40, 40);
-        Text(editFace, "EDIT NAME", 30, 140, 35, 150, 44, true, MalolosUI.Ink);
+        Text(editFace, "ACCOUNT", 30, 140, 35, 150, 44, true, MalolosUI.Ink);
         Text(editFace, ">", 32, 268, 35, 30, 44, true, MalolosUI.Ink);
         editNameButton = edit.GetComponent<Button>();
 
@@ -126,6 +130,14 @@ public sealed class PlayerProfileScreen : MenuScreen
     }
 
     void OpenNameEditor()
+    {
+        AccountGate.Show(() =>
+        {
+            if (playerNameLabel != null) playerNameLabel.text = ScoreDatabase.CleanName(PlayerAccount.Username).ToUpperInvariant();
+        });
+    }
+
+    void OpenLegacyNameEditor()
     {
         if (nameModal != null) return;
         nameBackgroundGroup = Design.GetComponent<CanvasGroup>();
@@ -231,6 +243,7 @@ public sealed class PlayerProfileScreen : MenuScreen
         var skins = Skins; var catalog = Catalog;
         int found = RelicsFound, total = RelicsTotal;
         Action reopen = OnReopen, scores = OnScores, shop = OnShop, missions = OnMissions, album = OnAlbum, closed = OnClosed;
+        toWardrobe = true;
         Close();
         MenuScreen.Open<WardrobeScreen>(canvas, s => { s.Skins = skins; s.Catalog = catalog; }, () =>
         {

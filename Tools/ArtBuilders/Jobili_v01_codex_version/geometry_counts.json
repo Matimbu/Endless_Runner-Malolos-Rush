@@ -1,0 +1,14 @@
+{
+  "Jobili_LOD0": {
+    "triangles": 16018,
+    "vertices": 9926
+  },
+  "Jobili_LOD1": {
+    "triangles": 7504,
+    "vertices": 5020
+  },
+  "Jobili_LOD2": {
+    "triangles": 3206,
+    "vertices": 2218
+  }
+}

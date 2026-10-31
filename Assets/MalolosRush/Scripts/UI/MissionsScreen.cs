@@ -16,7 +16,8 @@ public sealed class MissionsScreen : MenuScreen
         var catalog = RelicAlbumCatalog.Load();
         Mission(items, 18, "A LEARNING RUN", "Run 500 m and collect a relic in the same run.", ledger.ran500WithRelic ? 1 : 0, 1, Art.swipe);
         Mission(items, 218, "COMPLETE A SET", "Collect all 3 pieces in a single run.", ledger.completedSet ? 1 : 0, 1, Art.relic);
-        Mission(items, 418, "SHOW WHAT YOU LEARNED", "Pass a landmark quiz.", ledger.quizCorrect, 1, Art.star);
+        if (QuizSettings.Enabled) Mission(items, 418, "SHOW WHAT YOU LEARNED", "Pass a landmark quiz.", ledger.quizCorrect, 1, Art.star);
+        else Mission(items, 418, "SHOW WHAT YOU LEARNED", "Unlock a landmark story.", Mathf.Min(1, catalog != null ? catalog.DiscoveredCount : 0), 1, Art.star);
         Mission(items, 618, "HERITAGE EXPLORER", "Unlock 3 Album entries.", catalog != null ? catalog.DiscoveredCount : 0, 3, Art.trophy);
         var ledgerButton = MalolosUI.Chunky(items, "Ledger", MalolosUI.Sky, MalolosUI.SkyDark, out var ledgerFace, 9, 5,
             () => Open<LedgerScreen>(GetComponentInParent<Canvas>()));

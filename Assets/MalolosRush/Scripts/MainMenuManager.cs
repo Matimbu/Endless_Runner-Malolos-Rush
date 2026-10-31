@@ -100,6 +100,10 @@ public class MainMenuManager : MonoBehaviour
         // Load the city ahead of Play: behind a loading screen when the app first opens, in the background on
         // later visits to the menu, so Start doesn't freeze
         SceneLoader.PreloadOnFirstLaunch(gameplaySceneName);
+        _ = OnlineAccounts.Instance;
+        // Start immediately with the saved identity (or local guest). Google connection lives in Settings.
+        PlayerAccount.EntryChosen = true;
+        if (!PlayerAccount.IsGuest) OnlineAccounts.Instance.SyncNow();
     }
 
     // ---------------- TUTORIAL ----------------
@@ -228,8 +232,9 @@ public class MainMenuManager : MonoBehaviour
     // ---------------- PLAY ----------------
     public void OnPlayButtonPressed()
     {
+        PlayerAccount.EntryChosen = true;
         // "Start Gameplay -> Go to Gameplay System" - switches to the preloaded scene, or shows the loading bar
-        SceneLoader.Go(gameplaySceneName);
+        SceneLoader.PlayFromMenu(gameplaySceneName);
     }
 
     // ---------------- SETTINGS ----------------
@@ -302,7 +307,7 @@ public class MainMenuManager : MonoBehaviour
             }
         }
 
-        int highScore = PlayerPrefs.GetInt(HIGH_SCORE_KEY, 0);
+        int highScore = MenuProgress.BestScore();
 
         if (highScoreText != null)
             highScoreText.text = "High Score: " + highScore;
@@ -488,4 +493,12 @@ screen.RelicsFound = RelicsFound; screen.RelicsTotal = RelicsTotal;
         if (tutorialPanel != null)
             tutorialPanel.SetActive(panelToShow == tutorialPanel);
     }
+
+    public void RefreshRetainedMenu()
+    {
+        RefreshCoinBalance(); ShowMainMenu();
+        var home = GetComponent<MainMenuHome>(); if (home != null) home.Refresh();
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayMenuMusic();
+    }
+
 }

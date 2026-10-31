@@ -1,0 +1,157 @@
+#if UNITY_EDITOR
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+// Editor-only trial. No scene, material asset, physics or player-save changes.
+[InitializeOnLoad]
+public static class WorldBendPreviewMenu
+{
+    public static WorldBendPreview Active { get; private set; }
+    const string Key = "MalolosRush.WorldBendPreview";
+    public static bool Requested => SessionState.GetBool(Key, true);
+    static WorldBendPreviewMenu()
+    {
+        EditorApplication.playModeStateChanged += state => {
+            if (state == PlayModeStateChange.EnteredPlayMode && Requested) Enable();
+            if (state == PlayModeStateChange.ExitingPlayMode) Shader.SetGlobalVector("_MRBendSettings", Vector4.zero);
+        };
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, mode) => {
+            if (scene.name == "GamePlay" && Requested && EditorApplication.isPlaying) Enable();
+        };
+        EditorApplication.delayCall += () => { if (EditorApplication.isPlaying && Requested) Enable(); };
+    }
+    [MenuItem("Malolos Rush/World Bend Preview/ON (Play Mode)")]
+    public static void Enable()
+    {
+        SessionState.SetBool(Key, true);
+        if (!EditorApplication.isPlaying) { Debug.Log("World Bend preview ready. Press Play in GamePlay to see it."); return; }
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "GamePlay") return;
+        if (Active != null) return;
+        Active = Object.FindFirstObjectByType<WorldBendPreview>();
+        if (Active != null) return;
+        var go = new GameObject("World Bend Preview — temporary");
+        Active = go.AddComponent<WorldBendPreview>();
+        if (Active == null) { Object.DestroyImmediate(go); Debug.LogError("Could not attach World Bend preview."); return; }
+        Debug.Log("World Bend preview enabled: " + Active.RendererCount + " renderers.");
+    }
+    [MenuItem("Malolos Rush/World Bend Preview/OFF — Original Flat View")]
+    public static void Disable()
+    {
+        SessionState.SetBool(Key, false);
+        if (Active != null) Object.DestroyImmediate(Active.gameObject);
+        Active = null;
+        foreach (var preview in Object.FindObjectsByType<WorldBendPreview>(FindObjectsSortMode.None))
+            Object.DestroyImmediate(preview.gameObject);
+        Shader.SetGlobalVector("_MRBendSettings", Vector4.zero);
+    }
+}
+[DefaultExecutionOrder(10000)]
+public sealed class WorldBendPreview : MonoBehaviour
+{
+    [Range(0, 1)] public float strength = 1f;
+    [Min(15)] public float flatDistance = 30f;
+    [Range(.0001f, .004f)] public float curvature = .00085f;
+    public int RendererCount => originals.Count;
+    public int MaterialCount => copies.Count;
+    public float AppliedStrength { get; private set; }
+    struct Original { public Material[] materials; public Bounds bounds; }
+    readonly Dictionary<Renderer, Original> originals = new Dictionary<Renderer, Original>();
+    readonly Dictionary<Material, Material> copies = new Dictionary<Material, Material>();
+    PlayerController player;
+    Camera cameraTarget;
+    PathTurnTrigger[] turns;
+    Shader shader;
+    float nextScan;
+    Vector3 previousDirection;
+    float cornerHold;
+    static readonly int Settings = Shader.PropertyToID("_MRBendSettings");
+    void OnEnable()
+    {
+        shader = Shader.Find("MalolosRush/Preview/WorldBendLit");
+        if (shader == null || !shader.isSupported) { Debug.LogError("World Bend preview shader unavailable."); enabled = false; return; }
+        RenderPipelineManager.beginCameraRendering += BeginCamera;
+        RenderPipelineManager.endCameraRendering += EndCamera;
+        AssemblyReloadEvents.beforeAssemblyReload += Restore;
+        Scan();
+    }
+    void Scan()
+    {
+        foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (originals.ContainsKey(r) || !r.gameObject.scene.IsValid() || r.GetComponentInParent<Canvas>() != null) continue;
+            var mats = r.sharedMaterials;
+            Material[] replacement = null;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                var m = mats[i];
+                if (m == null || m.shader.name != "Universal Render Pipeline/Lit") continue;
+                if (replacement == null) replacement = (Material[])mats.Clone();
+                if (!copies.TryGetValue(m, out var copy))
+                {
+                    copy = new Material(m) { shader = shader, name = m.name + " (bend preview)", hideFlags = HideFlags.HideAndDontSave };
+                    copies.Add(m, copy);
+                }
+                replacement[i] = copy;
+            }
+            if (replacement == null) continue;
+            originals.Add(r, new Original { materials = mats, bounds = r.localBounds });
+            r.sharedMaterials = replacement;
+            // Bounds only; meshes, transforms and collider shapes remain untouched.
+            var b = r.localBounds;
+            float scale = Mathf.Max(.001f, Mathf.Min(Mathf.Abs(r.transform.lossyScale.x), Mathf.Abs(r.transform.lossyScale.y), Mathf.Abs(r.transform.lossyScale.z)));
+            b.Expand(320f / scale);
+            r.localBounds = b;
+        }
+        turns = Object.FindObjectsByType<PathTurnTrigger>(FindObjectsSortMode.None);
+    }
+    void LateUpdate()
+    {
+        if (player == null) player = Object.FindFirstObjectByType<PlayerController>();
+        if (cameraTarget == null) cameraTarget = Camera.main;
+        if (player == null || cameraTarget == null || player.gameObject.scene.name != "GamePlay") { AppliedStrength = 0; return; }
+        if (Time.unscaledTime >= nextScan) { nextScan = Time.unscaledTime + 1f; Scan(); }
+        var forward = player.ForwardDirection.normalized;
+        if (previousDirection.sqrMagnitude > .1f && Vector3.Dot(previousDirection, forward) < .9f) cornerHold = 1f;
+        previousDirection = forward;
+        cornerHold = Mathf.Max(0, cornerHold - Time.unscaledDeltaTime);
+        float target = strength;
+        foreach (var turn in turns)
+        {
+            if (turn == null || !turn.isActiveAndEnabled || Vector3.Dot(turn.transform.forward, forward) < .7f) continue;
+            var delta = turn.transform.position - player.transform.position;
+            float ahead = Vector3.Dot(delta, forward);
+            float side = Mathf.Abs(Vector3.Dot(delta, player.RightDirection));
+            if (ahead > -8 && ahead < 65 && side < 12)
+                target = Mathf.Min(target, strength * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(15, 65, ahead)));
+        }
+        Vector3 camForward = Vector3.ProjectOnPlane(cameraTarget.transform.forward, Vector3.up).normalized;
+        // Fixed landmark cameras / intro shots and camera swings use the flat original view.
+        if (cornerHold > 0 || Vector3.Dot(camForward, forward) < .95f || Vector3.Distance(cameraTarget.transform.position, player.transform.position) > 16f)
+            target = 0;
+        AppliedStrength = Mathf.MoveTowards(AppliedStrength, target, Time.unscaledDeltaTime * 2f);
+        Shader.SetGlobalVector("_MRBendOrigin", player.transform.position);
+        Shader.SetGlobalVector("_MRBendForward", forward);
+    }
+    void BeginCamera(ScriptableRenderContext context, Camera cam)
+    {
+        float flat = player != null ? Mathf.Max(flatDistance, player.EffectiveForwardSpeed * 1.15f) : flatDistance;
+        Shader.SetGlobalVector(Settings, cam == cameraTarget ? new Vector4(AppliedStrength, flat, curvature, 150f) : Vector4.zero);
+    }
+    void EndCamera(ScriptableRenderContext context, Camera cam) => Shader.SetGlobalVector(Settings, Vector4.zero);
+    void OnDisable() => Restore();
+    void Restore()
+    {
+        RenderPipelineManager.beginCameraRendering -= BeginCamera;
+        RenderPipelineManager.endCameraRendering -= EndCamera;
+        AssemblyReloadEvents.beforeAssemblyReload -= Restore;
+        Shader.SetGlobalVector(Settings, Vector4.zero);
+        foreach (var pair in originals)
+            if (pair.Key != null) { pair.Key.sharedMaterials = pair.Value.materials; pair.Key.localBounds = pair.Value.bounds; }
+        originals.Clear();
+        foreach (var m in copies.Values) if (m != null) DestroyImmediate(m);
+        copies.Clear();
+    }
+}
+#endif

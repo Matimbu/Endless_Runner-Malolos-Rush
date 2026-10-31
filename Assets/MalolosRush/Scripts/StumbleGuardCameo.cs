@@ -111,4 +111,7 @@ public class StumbleGuardCameo : MonoBehaviour
     private void Hide() { clock = -1f; caught = false; lastStumbleTime = -99f; if (guard != null) guard.SetActive(false); }
     private void OnDisable() { if (guard != null) guard.SetActive(false); clock = -1f; }
     private void OnDestroy() { if (guard != null) Destroy(guard); }
+
+    public void ResetForNewRun() { caught = false; lastStumbleTime = -99f; Hide(); }
+
 }

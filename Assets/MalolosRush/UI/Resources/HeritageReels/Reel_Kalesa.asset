@@ -1,0 +1,114 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_Kalesa
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: kalesa
+  setId: 
+  title: Kalesa
+  era: Spanish era to today
+  stagePrefab: {fileID: 0}
+  stageResource: ReelModels/kalesa/Reel_Main_Kalesa_Visual_v01
+  fitSize: 4.2
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 1
+  animatorController: {fileID: 0}
+  props: []
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.62, g: 0.55, b: 0.45, a: 1}
+  backdrop: {r: 0.98, g: 0.92, b: 0.82, a: 1}
+  bigGround: 0
+  actorsAlwaysVisible: 1
+  unlockRule: 3
+  unlockId: Motorcycle
+  unlockHint: Collect the Kalesa power-up in a run
+  shots:
+  - preset: DetailCloseUp
+    duration: 3.5
+    camFrom: {x: 1.2, y: 0.9, z: 2.6}
+    camTo: {x: 0.8, y: 0.8, z: 2.1}
+    lookFrom: {x: 0, y: 1, z: 0}
+    lookTo: {x: 0, y: 1, z: 0}
+    fov: 34
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.4, b: 0.14, a: 0.22}
+    dateCard: SPANISH ERA
+    caption: The kalesa, a two-wheeled horse-drawn carriage, was brought by the Spanish.
+  - preset: HeroOrbit
+    duration: 5
+    camFrom: {x: 0, y: 1.6, z: 5.2}
+    camTo: {x: 0, y: 1.6, z: 5.2}
+    lookFrom: {x: 0, y: 1, z: 0}
+    lookTo: {x: 0, y: 1, z: 0}
+    fov: 42
+    orbitDegrees: 150
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
+    dateCard: 
+    caption: Under Spain and then America, it was a main way to travel.
+  - preset: SideTracking
+    duration: 4
+    camFrom: {x: -6, y: 1.4, z: 5}
+    camTo: {x: 6, y: 1.4, z: 5}
+    lookFrom: {x: 0, y: 1, z: 0}
+    lookTo: {x: 0, y: 1, z: 0}
+    fov: 42
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.3, g: 0.2, b: 0.35, a: 0.24}
+    dateCard: 
+    caption: Motor vehicles pushed it off the roads.
+  - preset: Pullback
+    duration: 4.5
+    camFrom: {x: 4.5, y: 2, z: 5}
+    camTo: {x: 7, y: 2.6, z: 8}
+    lookFrom: {x: 0, y: 1, z: 0}
+    lookTo: {x: 0, y: 1, z: 0}
+    fov: 46
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: TODAY
+    caption: Visitors still ride kalesas in Vigan.
+  actors: []
+  endTitle: KALESA
+  endCaption: The kalesa is a horse-drawn carriage from the Spanish era that is still
+    ridden by visitors in places like Vigan.
+  sourceNotes: 'STORY (28 Oct): Nostalgic travelogue. Spanish-introduced two-wheeled
+    carriage; main transport in Spanish and American periods; replaced by motor vehicles;
+    tourist rides in Vigan. Decline dates differ so none given; 18th-century introduction
+    is from one source and is not shown. Captions are sourced claims; scenes are
+    labeled game models or stand-ins, with no invented dialogue. NHCP / Official
+    Gazette pages were not reachable by the fetch tool, so secondary sources were
+    used; verify before release.'
+  sourceUrls:
+  - https://en.wikipedia.org/wiki/Kalesa
+  - https://renacimientomanila.org/2020/07/26/trivia-no-13-mass-transit-in-the-philippines-during-the-spanish-era/
+  sourceLine: 'Sources: Wikipedia (Kalesa); Renacimiento Manila'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: GAME MODEL OF THE KALESA POWER-UP

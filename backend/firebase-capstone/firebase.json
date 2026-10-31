@@ -1,0 +1,13 @@
+{
+  "database": {
+    "rules": "database.rules.json"
+  },
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Malolos Rush",
+        "supportEmail": "raywelfrancismartin@gmail.com"
+      }
+    }
+  }
+}

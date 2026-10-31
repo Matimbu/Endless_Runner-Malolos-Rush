@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "720889808324",
+    "firebase_url": "https://malolos-rush-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "malolos-rush",
+    "storage_bucket": "malolos-rush.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:720889808324:android:db72f939572fccbe9f5091",
+        "android_client_info": {
+          "package_name": "com.malolosrush.game"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "720889808324-s9hhb99j3tblr0drn79ako1te58vulg8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.malolosrush.game",
+            "certificate_hash": "76b262d5d96830b821cf12d61384ad9a13729f1d"
+          }
+        },
+        {
+          "client_id": "720889808324-l5uojcmos37c59rdmtqphiv5m7nfbha6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBYgY9yJ5LX_ht7Lf43Zm1v8w7OI7LKYWI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "720889808324-l5uojcmos37c59rdmtqphiv5m7nfbha6.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

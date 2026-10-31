@@ -6,7 +6,7 @@ public static class MenuProgress
 {
     public static int BestScore()
     {
-        int best = PlayerPrefs.GetInt("HighScore", 0);
+        int best = PlayerAccount.IsGuest ? PlayerPrefs.GetInt("HighScore", 0) : PlayerPrefs.GetInt("OnlineBest_" + PlayerAccount.UserId, 0);
         try { var score = ScoreDatabase.PersonalBest(); if (score != null) best = Mathf.Max(best, score.Score); }
         catch (System.Exception ex) { Debug.LogWarning("[Menu] Local score unavailable: " + ex.Message); }
         return best;

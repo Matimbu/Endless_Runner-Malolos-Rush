@@ -139,6 +139,8 @@ public class CameraFollow : MonoBehaviour
 
     private void LateUpdate()
     {
+        if ((GameManager.Instance != null && GameManager.Instance.IsPaused)
+            || (LandmarkShowcaseManager.Instance != null && LandmarkShowcaseManager.Instance.ReadingPaused)) return;
         if (player == null) return; // safety check in case Player isn't assigned yet
         RemoveJolt();
 
@@ -266,4 +268,17 @@ public class CameraFollow : MonoBehaviour
             (UnityEngine.Random.value - 0.5f) * 2f * strength,
             0f);
     }
+
+    public void ResetForNewRun()
+    {
+        focusTarget = viewPoint = null; focusWeight = 0; viewPointJustCut = false;
+        duckScale = 1; duckVelocity = joltTimeLeft = appliedJolt = shakeTimeLeft = 0;
+        if (player == null) return;
+        playerController = player.GetComponent<PlayerController>();
+        var frame = Quaternion.LookRotation(playerController != null ? playerController.ForwardDirection : Vector3.forward, Vector3.up);
+        transform.position = player.position + frame * offset;
+        var look = player.position + frame * new Vector3(0, lookHeight, lookAheadDistance);
+        transform.rotation = Quaternion.LookRotation(look - transform.position, Vector3.up);
+    }
+
 }

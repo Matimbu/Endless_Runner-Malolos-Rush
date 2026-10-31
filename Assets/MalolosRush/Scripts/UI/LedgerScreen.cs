@@ -17,8 +17,8 @@ public sealed class LedgerScreen : MenuScreen
         y += 20;
 
         string accuracy = r.quizAttempts > 0 ? (100f * r.quizCorrect / r.quizAttempts).ToString("0") + "% (" + r.quizCorrect + "/" + r.quizAttempts + ")" : "No quizzes yet";
-        string[] labels = { "RUNS", "TOTAL DISTANCE", "TOTAL LAPS", "BEST DISTANCE", "QUIZ ACCURACY", "KNOWLEDGE STREAK", "BEST RELIC RUN", "DELICACIES" };
-        string[] values = { r.runs.ToString("N0"), r.distance.ToString("N0") + " m", r.laps.ToString("N0"), r.bestDistance.ToString("N0") + " m", accuracy,
+        string[] labels = { "RUNS", "TOTAL DISTANCE", "AVERAGE RUN", "BEST DISTANCE", "QUIZ ACCURACY", "KNOWLEDGE STREAK", "BEST RELIC RUN", "DELICACIES" };
+        string[] values = { r.runs.ToString("N0"), r.distance.ToString("N0") + " m", (r.runs > 0 ? r.distance / r.runs : 0f).ToString("N0") + " m", r.bestDistance.ToString("N0") + " m", accuracy,
             r.correctStreak + " correct | best " + r.bestStreak, r.bestRelicRun + " pieces", "Coming later" };
         var header = MalolosUI.Text(items, "LIFETIME RECORDS", 32, TitleFont, Color.white);
         MalolosUI.PlaceC(header.rectTransform, 350, y + 22, 650, 44);
@@ -45,7 +45,7 @@ public sealed class LedgerScreen : MenuScreen
         if (run == null || !run.valid) lines.Add("Play a run to see your report here.");
         else
         {
-            lines.Add("<b>" + run.distance.ToString("N0") + " m</b> run" + (run.laps > 0 ? "  |  " + run.laps + (run.laps == 1 ? " lap" : " laps") : "")
+            lines.Add("<b>" + run.distance.ToString("N0") + " m</b> run" 
                 + (run.newBestDistance ? "  <color=#E0A800><b>NEW BEST!</b></color>" : ""));
             if (run.score > 0) lines.Add("Score <b>" + run.score.ToString("N0") + "</b>" + (run.newHighScore ? "  <color=#E0A800><b>NEW HIGH SCORE!</b></color>" : ""));
             lines.Add(run.newStops > 0 ? "<color=#1E8C4E><b>+" + run.newStops + " new " + (run.newStops == 1 ? "stop" : "stops") + " explored!</b></color>"

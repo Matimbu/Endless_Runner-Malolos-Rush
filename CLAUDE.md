@@ -1,3 +1,9 @@
+> **World bend / LOD / fog — 29 Oct 2026:** DON requested saving this work and informing Claude. Read [Codex's handoff](docs/CODEX_WORLD_BEND_HANDOFF_2026-10-29.md). Gentle radial bend preview, reversible ON/OFF, desktop tessellation, farther LOD and 110–240 m lighter fog are saved. PooledObject has an optional Editor-only activation hook to avoid delayed material drop-in. Latest LOD/event/fog code passed offline compilation; live testing remains blocked by Unity MCP “Connection revoked”. No Android implementation/build, scene save or commit. Preserve this work and unrelated cutscene edits.
+
+> **DON's request — 29 Oct 2026:** Speed up **forward movement** a little (clarified explicitly; Codex installed +8%). Gameplay runner sizing, facing, foot clearance and speed-dependent cadence are installed; nine-skin isolated Editor checks pass. Claude Code is working on the cutscene concurrently: shared source clips, `School_Boy.controller`, cutscene scripts, and scene authoring were preserved. Gameplay uses `Resources/GameplayRunner.controller`. Full gameplay feel check remains pending. Details: `docs/CODEX_RUNNER_ANIMATION_2026-10-29.md`.
+
+> **Performance debugging — 27 October 2026:** Before loading/spawning/run-reset work, read [PERFORMANCE_DEBUGGING_HISTORY.md](PERFORMANCE_DEBUGGING_HISTORY.md). It records the measured Editor asset-lock stall, separate transition/first-use costs, unresolved hypotheses, evidence and save-preservation checks. No fix is installed. Append future experiments/results so Codex, Claude Code and other developers retain the history.
+
 > **24 Oct 2026: continue from [Codex core checkpoint](docs/CODEX_CORE_CHECKPOINT_2026-10-24.md). Installed changes, protected work, test evidence and exact unfinished steps are documented there. Final regression and testing APK are pending; do not treat older planning-only status as current.
 
 # Malolos Rush: read before any change

@@ -1,0 +1,139 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_HeneralLuna
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: heneral_luna
+  setId: 
+  title: Heneral Luna
+  era: Philippine-American War
+  stagePrefab: {fileID: 0}
+  stageResource: 
+  fitSize: 0
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 0
+  animatorController: {fileID: 0}
+  props: []
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.62, g: 0.55, b: 0.46, a: 1}
+  backdrop: {r: 0.98, g: 0.91, b: 0.8, a: 1}
+  bigGround: 0
+  actorsAlwaysVisible: 1
+  unlockRule: 2
+  unlockId: SK_HeneralLuna_M
+  unlockHint: Unlock the Heneral Luna outfit
+  shots:
+  - preset: DollyIn
+    duration: 3.5
+    camFrom: {x: 0, y: 1.3, z: 7}
+    camTo: {x: 0, y: 1.3, z: 5}
+    lookFrom: {x: 0, y: 1.1, z: 0}
+    lookTo: {x: 0, y: 1.1, z: 0}
+    fov: 40
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.55, g: 0.42, b: 0.22, a: 0.24}
+    dateCard: 1866
+    caption: Antonio Luna was born in Binondo, Manila, in October 1866.
+  - preset: HeroOrbit
+    duration: 5
+    camFrom: {x: 0, y: 1.5, z: 3.6}
+    camTo: {x: 0, y: 1.5, z: 3.6}
+    lookFrom: {x: 0, y: 1, z: 0}
+    lookTo: {x: 0, y: 1, z: 0}
+    fov: 42
+    orbitDegrees: -110
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.2, g: 0.28, b: 0.45, a: 0.22}
+    dateCard: 
+    caption: A pharmacist and chemist, he wrote for La Solidaridad.
+  - preset: DetailCloseUp
+    duration: 4
+    camFrom: {x: 0.25, y: 1.75, z: 1.2}
+    camTo: {x: 0, y: 1.65, z: 0.95}
+    lookFrom: {x: 0, y: 1.55, z: 0}
+    lookTo: {x: 0, y: 1.45, z: 0}
+    fov: 30
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.5, g: 0.1, b: 0.1, a: 0.22}
+    dateCard: FEBRUARY 1899
+    caption: He became head of the Republic's army.
+  - preset: LowAngleTableau
+    duration: 4.5
+    camFrom: {x: 0, y: 0.5, z: 4}
+    camTo: {x: 0, y: 0.9, z: 2.8}
+    lookFrom: {x: 0, y: 1.5, z: 0}
+    lookTo: {x: 0, y: 1.7, z: 0}
+    fov: 46
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.3, g: 0.04, b: 0.04, a: 0.26}
+    dateCard: JUNE 5, 1899
+    caption: He was killed in Cabanatuan, Nueva Ecija.
+  - preset: Pullback
+    duration: 4.5
+    camFrom: {x: 0, y: 1, z: 2.4}
+    camTo: {x: 0, y: 1.4, z: 6}
+    lookFrom: {x: 0, y: 1.2, z: 0}
+    lookTo: {x: 0, y: 1.2, z: 0}
+    fov: 44
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.3, g: 0.2, b: 0.35, a: 0.24}
+    dateCard: 
+    caption: Historians still debate the circumstances of his death.
+  actors:
+  - label: Luna_StandIn
+    pos: {x: 0, y: 0, z: 0}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.16, g: 0.22, b: 0.42, a: 1}
+    accent: {r: 0.93, g: 0.72, b: 0.28, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  endTitle: HENERAL LUNA
+  endCaption: 'Antonio Luna: pharmacist, writer, general of the Republic''s army,
+    killed June 5, 1899.'
+  sourceNotes: 'STORY (28 Oct): Fierce, then tragic (dark red grade, low angle).
+    Born Oct 29 1866 Binondo; pharmacist/chemist; La Solidaridad writer; chief commander
+    of the army Feb 1899; killed June 5 1899 Cabanatuan. The circumstances are debated,
+    so none are claimed. NOT Kawit. Stand-in only until the Luna model exists. Captions
+    are sourced claims; scenes are labeled game models or stand-ins, with no invented
+    dialogue. NHCP / Official Gazette pages were not reachable by the fetch tool,
+    so secondary sources were used; verify before release.'
+  sourceUrls:
+  - https://en.wikipedia.org/wiki/Antonio_Luna
+  - https://newsinfo.inquirer.net/?p=1182804
+  sourceLine: 'Sources: Wikipedia (Antonio Luna); Inquirer'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: STAND-IN FIGURE - HENERAL LUNA MODEL PENDING

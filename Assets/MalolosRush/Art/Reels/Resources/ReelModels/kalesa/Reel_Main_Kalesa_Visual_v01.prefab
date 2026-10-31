@@ -1,0 +1,231 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5020755088412084912
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5396193804606994740}
+  m_Layer: 0
+  m_Name: Reel_Main_Kalesa_Visual_v01
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5396193804606994740
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5020755088412084912}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6458290202552147363}
+  - {fileID: 3120092114899296893}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &3226391811415901590
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5396193804606994740}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7991074711993244229, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 29fef7d2ac87f144ebe9a68feaee3ca0, type: 2}
+    - target: {fileID: -3290511978144282342, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 29fef7d2ac87f144ebe9a68feaee3ca0, type: 2}
+    - target: {fileID: 919132149155446097, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+      propertyPath: m_Name
+      value: Kalesa_Horses_v02
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: -165897235604225224, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2111169192148204319}
+    - targetCorrespondingSourceObject: {fileID: -9123336751566484227, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6883877104040608868}
+  m_SourcePrefab: {fileID: 100100000, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+--- !u!4 &3120092114899296893 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+  m_PrefabInstance: {fileID: 3226391811415901590}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &3289061276347631979 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -9123336751566484227, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+  m_PrefabInstance: {fileID: 3226391811415901590}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6883877104040608868
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3289061276347631979}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9feded3d8de3c7458813b87cf0cf5ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KalesaHorseTrot
+  bobHeight: 0.035
+  nodDegrees: 2.5
+  stepsPerSecond: 2.4
+  phase: 0.5
+--- !u!1 &5869579092058949294 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -165897235604225224, guid: 3fb1ddfeaf77d684d9fb56ffb25f4508, type: 3}
+  m_PrefabInstance: {fileID: 3226391811415901590}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2111169192148204319
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5869579092058949294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9feded3d8de3c7458813b87cf0cf5ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KalesaHorseTrot
+  bobHeight: 0.035
+  nodDegrees: 2.5
+  stepsPerSecond: 2.4
+  phase: 0
+--- !u!1001 &6785462037754214984
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5396193804606994740}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: aaa3879362a1e644db0b8fc53e96ba25, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: aaa3879362a1e644db0b8fc53e96ba25, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: aaa3879362a1e644db0b8fc53e96ba25, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: aaa3879362a1e644db0b8fc53e96ba25, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071067
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: aaa3879362a1e644db0b8fc53e96ba25, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: aaa3879362a1e644db0b8fc53e96ba25, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: aaa3879362a1e644db0b8fc53e96ba25, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: aaa3879362a1e644db0b8fc53e96ba25, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: aaa3879362a1e644db0b8fc53e96ba25, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: aaa3879362a1e644db0b8fc53e96ba25, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: aaa3879362a1e644db0b8fc53e96ba25, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 29fef7d2ac87f144ebe9a68feaee3ca0, type: 2}
+    - target: {fileID: 919132149155446097, guid: aaa3879362a1e644db0b8fc53e96ba25, type: 3}
+      propertyPath: m_Name
+      value: Kalesa_Rounded_Mobile_v01
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: aaa3879362a1e644db0b8fc53e96ba25, type: 3}
+--- !u!4 &6458290202552147363 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: aaa3879362a1e644db0b8fc53e96ba25, type: 3}
+  m_PrefabInstance: {fileID: 6785462037754214984}
+  m_PrefabAsset: {fileID: 0}

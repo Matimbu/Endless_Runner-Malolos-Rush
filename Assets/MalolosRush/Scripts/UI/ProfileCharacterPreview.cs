@@ -20,6 +20,7 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
     float displayedYaw, turnVelocity, coastVelocity, idleTime;
     Vector3 parkedPosition;
     bool dragging;
+    float nextRender;
     public float Yaw { get; private set; }
     public float DisplayedYaw => displayedYaw;
     public string PreviewSkinId { get; private set; }
@@ -102,10 +103,7 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
         var rect = GetComponent<RectTransform>().rect;
         float aspect = Mathf.Clamp(rect.width / Mathf.Max(1, rect.height), .4f, 2f);
         int previewWidth = UsingHighDefinition ? 1024 : 640;
-        texture = new RenderTexture(previewWidth, Mathf.RoundToInt(previewWidth / aspect), 24, RenderTextureFormat.ARGB32);
-        texture.antiAliasing = UsingHighDefinition ? 4 : 1;
-        texture.filterMode = FilterMode.Bilinear;
-        texture.Create();
+        texture = AcquireTexture(previewWidth, Mathf.RoundToInt(previewWidth / aspect), UsingHighDefinition ? 4 : 1);
         var image = GetComponent<RawImage>(); image.texture = texture; image.raycastTarget = true;
         var cameraGO = new GameObject("ME_PreviewCamera", typeof(Camera));
         cameraGO.transform.SetParent(stage.transform, false);
@@ -138,6 +136,25 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
         foreach (var t in stage.GetComponentsInChildren<Transform>(true)) { t.gameObject.layer = Layer; t.gameObject.hideFlags = HideFlags.DontSave; }
         stage.transform.position = parkedPosition;
         RenderPreview();
+    }
+
+    // One shared, reused preview texture: creating/freeing a 1024x2048 4xMSAA target on every outfit tap was a visible hitch.
+    static RenderTexture shared;
+    static RenderTexture AcquireTexture(int w, int h, int aa)
+    {
+        if (shared != null && (shared.width != w || shared.height != h || shared.antiAliasing != aa)) ReleaseSharedTexture();
+        if (shared == null)
+        {
+            shared = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = aa, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
+            shared.Create();
+        }
+        return shared;
+    }
+    /// <summary>Frees the shared preview texture (call when the outfit/profile pages close).</summary>
+    public static void ReleaseSharedTexture()
+    {
+        if (shared == null) return;
+        shared.Release(); DestroyOwned(shared); shared = null;
     }
 
     static void RelaxArm(Transform upper, Transform forearm, Transform hand, bool left)
@@ -198,6 +215,9 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
     void LateUpdate()
     {
         if (Application.isPlaying) AdvancePreview(Mathf.Min(Time.unscaledDeltaTime, .05f), Time.unscaledTime);
+        // The idle motion is gentle: render the (large, anti-aliased) preview at ~30 fps, but every frame while the player turns it.
+        if (Application.isPlaying && !dragging && Mathf.Abs(coastVelocity) < 1f && Time.unscaledTime < nextRender) return;
+        nextRender = Time.unscaledTime + 1f / 30f;
         RenderPreview();
     }
     public void AdvancePreview(float dt, float seconds)
@@ -221,7 +241,8 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
     public void DisposePreview()
     {
         if (cam != null) cam.targetTexture = null;
-        if (texture != null) { texture.Release(); DestroyOwned(texture); }
+        if (texture != null && texture != shared) { texture.Release(); DestroyOwned(texture); }
+        texture = null;
         if (stage != null) DestroyOwned(stage);
         cam = null; texture = null; stage = null; turntable = null;
         previewVisual = null; previewIdleClip = null; UsingHighDefinition = false;

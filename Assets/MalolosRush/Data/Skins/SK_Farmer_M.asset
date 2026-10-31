@@ -19,7 +19,7 @@ MonoBehaviour:
   price: 0
   icon: {fileID: 21300000, guid: 33184ba3d57db554fb0e313f1dd8b980, type: 3}
   previewColor: {r: 0.6, g: 0.4, b: 0.2, a: 1}
-  ownedByDefault: 0
+  ownedByDefault: 1
   gender: 1
   setId: farmer
   unlockLandmarkId: bahay_paaralan
@@ -28,6 +28,9 @@ MonoBehaviour:
   unlockMethod: 1
   relicTokenCost: 0
   unlockRequirements: {fileID: 0}
-  visualPrefab: {fileID: 6347107910038569783, guid: 57b0026f8309534409d382a020b8fd69, type: 3}
+  visualPrefab: {fileID: 59615925834425862, guid: 8c3cc7a71f6708e4d980df24bf9211fc, type: 3}
+  runningScaleMultiplier: 0.68831354
+  runningGroundOffset: 0.16842051
+  previewResourcePath: 
   motorcycleFit: {fileID: 11400000, guid: 6330d41f5af22854c85aab07d324274f, type: 2}
   animatorController: {fileID: 0}

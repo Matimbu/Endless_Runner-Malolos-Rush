@@ -13,7 +13,7 @@ The game combines **fast-paced endless-runner gameplay** with a stylized interpr
 ## 🎮 Game Features
 
 - 🏃 **3-Lane Endless Running** — eased lane changes, a designed jump with an air drop, and an animated slide.
-- 🗺️ **A Real Malolos Loop** — a ~2.7 km route following the real street order, from SKI College past the flyover, Barasoain, Casa Real, the Cathedral and Bahay Paaralan.
+- 🗺️ **A Real Malolos Loop** — a ~2.7 km route following the real street order, from STI College past the flyover, Barasoain, Casa Real, the Cathedral and Bahay Paaralan.
 - 🚗 **Living Traffic** — vehicles stop and queue at junctions with brake lights, and pile up after a crash.
 - 🪙 **Coin Trails** — continuous coin lines that steer around obstacles and never hide them.
 - ⚡ **Power-Ups & Relics** — five power-ups and eight zone relics, each with a glow so it is never mistaken for a coin.
@@ -31,8 +31,31 @@ The game combines **fast-paced endless-runner gameplay** with a stylized interpr
 
 | Build | Date | Download |
 |---|---|---|
-| **v0.2.0-dev** — Malolos route development build | October 16, 2026 | [**Download APK**](https://github.com/Matimbu/Endless_Runner-Malolos-Rush/releases/tag/v0.2.0-dev) |
+| **v0.4.6** — Latest test build (release-signed) | October 30, 2026 | Local build, not yet on GitHub Releases |
+| v0.4.5-dev — World bend + mobile LOD/fog check | October 30, 2026 | Local build |
+| v0.4.4-dev — World bend + mobile LOD/fog check | October 30, 2026 | Local build |
+| v0.4.3-dev — World bend on Android | October 30, 2026 | Local build |
+| Core Test v01 — Core gameplay checkpoint | October 25, 2026 | Local build |
+| v0.4.2-dev — Corner turns and guard chase | October 20, 2026 | Local build |
+| v0.4.1-dev | October 19, 2026 | Local build |
+| v0.4.0-dev | October 18, 2026 | Local build |
+| v0.3.0-dev | October 15, 2026 | Local build |
+| v0.2.0-dev — Malolos route development build | October 16, 2026 | [Download APK](https://github.com/Matimbu/Endless_Runner-Malolos-Rush/releases/tag/v0.2.0-dev) |
 | v0.1.0 — First playable build | August 20, 2026 | [Download APK](https://github.com/Matimbu/Endless_Runner-Malolos-Rush/releases/tag/v0.1.0) |
+
+### Why each build was released
+
+APKs are large (130–500 MB) and are not stored in the repository. Each build exists so the team can test a specific change on a real phone, because the Unity Editor does not show Android performance or look.
+
+- **v0.1.0** — first playable build, to confirm the core run, dodge and collect loop works on a phone.
+- **v0.2.0-dev** — adds the real Malolos route, so testers can check the street order and landmarks.
+- **v0.3.0-dev / v0.4.0-dev / v0.4.1-dev** — incremental test builds for menu, HUD, skins and gameplay fixes between route milestones.
+- **v0.4.2-dev** — per-lane corner turns, guard chase fix, camera duck and landmark showcase viewpoints. Fixes the guard starting at a random distance and rushing in too close after a stumble (see `docs/BUGS_AND_FIXES.md`).
+- **Core Test v01** — checkpoint of the core gameplay (see `docs/CODEX_CORE_CHECKPOINT_2026-10-24.md`) so the adviser and testers could try the whole loop.
+- **v0.4.3-dev to v0.4.5-dev** — Android tests of the curved world bend, farther LOD and lighter fog, which had only been seen in the Editor (see `docs/ANDROID_WORLD_BEND_AND_CONSOLE_2026-10-30.md`). Checks that the bend looks right and the game still runs smoothly on a phone.
+- **v0.4.6** — latest build with those fixes, signed as a release build.
+
+> The first few rows of this list are filled in from file dates and project notes. Details for the builds marked "incremental" should be corrected by whoever released them.
 
 **→ [All releases](https://github.com/Matimbu/Endless_Runner-Malolos-Rush/releases)**
 

@@ -1,0 +1,14 @@
+#ifndef MR_WORLD_BEND_INCLUDED
+#define MR_WORLD_BEND_INCLUDED
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+float4 _MRBendOrigin;
+float4 _MRBendForward;
+float4 _MRBendSettings; // strength, flat distance, curvature, maximum drop
+float3 MRWorldBendOS(float3 positionOS)
+{
+    float3 ws = TransformObjectToWorld(positionOS);
+    float distanceAhead = max(0.0, dot(ws - _MRBendOrigin.xyz, _MRBendForward.xyz) - _MRBendSettings.y);
+    ws.y -= min(distanceAhead * distanceAhead * _MRBendSettings.z, _MRBendSettings.w) * _MRBendSettings.x;
+    return TransformWorldToObject(ws);
+}
+#endif

@@ -1,0 +1,30 @@
+{
+  "verifiedDate": "2026-10-28",
+  "projectId": "malolos-rush",
+  "androidAppId": "1:720889808324:android:db72f939572fccbe9f5091",
+  "packageName": "com.malolosrush.game",
+  "databaseLocation": "asia-southeast1",
+  "googleProviderDeployment": "succeeded",
+  "databaseRulesDryRun": "passed",
+  "databaseRulesDeployment": "succeeded",
+  "anonymousReadChecks": {
+    "boundedLeaderboard": 200,
+    "databaseRoot": 401,
+    "unboundedRunners": 401,
+    "usernameReservations": 401
+  },
+  "apk": {
+    "path": "Builds/Android/MalolosRush-Online-Debug.apk",
+    "bytes": 362826712,
+    "versionName": "0.4.2",
+    "versionCode": 6,
+    "architecture": "arm64-v8a",
+    "minimumApi": 25,
+    "targetApi": 36,
+    "sha256": "639c59ac7309364e4a43941cf7e3de290e688d20cf5ab32179e846cefb6d287f",
+    "signatureVerified": true,
+    "certificateMatchesFirebase": true
+  },
+  "physicalDeviceGoogleSignInTest": "pending",
+  "physicalDeviceOfflineSyncTest": "pending"
+}

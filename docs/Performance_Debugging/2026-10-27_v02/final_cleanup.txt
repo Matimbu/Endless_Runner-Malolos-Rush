@@ -1,0 +1,5 @@
+Temporary diagnostic and meta removed: True
+Leaderboard database SHA256 matches original: True
+Gameplay source mismatches against v01 snapshot: 0
+All three preference backup snapshots match; 36 preferences restored with zero mismatches in each restoration report.
+Unity MCP confirmed stopped, clean GamePlay scene, profiling and ProfileEditor disabled, probe disarmed before removal.

@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19cdf53ee5feb1e489d0c153be41f27b, type: 3}
+  m_Name: OpeningCutsceneConfig
+  m_EditorClassIdentifier: Assembly-CSharp::OpeningCutsceneConfig
+  studentPrefab: {fileID: 7985142778978515500, guid: 13df0579257492043bdb568598475bcd, type: 3}
+  studentController: {fileID: 9100000, guid: d437839768748a846ae0dfb5a9ac180b, type: 2}
+  guardPrefab: {fileID: 4146198386381415242, guid: 7b0127a99fa90114982a6d82408e6570, type: 3}
+  guardController: {fileID: 9100000, guid: 1deb86431d02e7548ab4d1e806af2211, type: 2}
+  standingPoseTime: 0.25

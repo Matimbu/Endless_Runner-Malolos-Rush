@@ -56,7 +56,7 @@ Subway Surfers and Clash of Clans are references for approachable, readable, rou
 **Technical constraints** (see [`ART_ASSET_SPECS.md`](ART_ASSET_SPECS.md) for the full list)
 - 1 Unity unit = 1 metre; model at real-world scale.
 - Blender −Y (front) exports to Unity +Z. Check that models stand upright in Unity — three power-ups were once exported lying down because Blender's Z-up axis was not converted.
-- Real brands are fictionalised (for example *Robinzons*, *SKI College*).
+- Real brands are fictionalised (for example *Robinzons*, *STI College*).
 
 ---
 
@@ -64,8 +64,8 @@ Subway Surfers and Clash of Clans are references for approachable, readable, rou
 
 Landmarks are placed by **Tools → Malolos Rush → Build Route** and can be fine-tuned by hand in the scene (hand adjustments survive rebuilds — see `DEVELOPMENT_LOG.md`, Section 3.4).
 
-### SKI College Malolos — start of the run (MacArthur Highway)
-![SKI College](images/landmark_07_ski_college_campus.jpg)
+### STI College Malolos — start of the run (MacArthur Highway)
+![STI College](images/landmark_07_ski_college_campus.jpg)
 
 ### Robinzons Malolos — MacArthur Highway, right side
 Fictionalised mall. The in-game "site" version removes the model's built-in highway and uses the *Rz* logo on the street side.
@@ -132,7 +132,7 @@ Traffic must look like Malolos, not like a generic city. Each zone now has its o
 
 | Zone | Real traffic | In the game now |
 |---|---|---|
-| **MacArthur Highway** (SKI College, Robinzons, flyover) | Buses, jeepneys, trucks, everything | Full mix: buses, e-jeeps, jeepneys, Karatig, tricycles, container hauler |
+| **MacArthur Highway** (STI College, Robinzons, flyover) | Buses, jeepneys, trucks, everything | Full mix: buses, e-jeeps, jeepneys, Karatig, tricycles, container hauler |
 | **Town streets** (Paseo del Congreso, the old town, Lucero St, School Rd) | Tricycles, motorcycles, sedans, L300 vans, Karatigs, jeepneys — **no buses** | E-jeeps and jeepneys oncoming; mostly tricycles, then Karatigs and the odd jeepney |
 
 ### Note for the next 3D models

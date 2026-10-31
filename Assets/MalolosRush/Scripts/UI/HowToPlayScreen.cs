@@ -24,11 +24,11 @@ public class HowToPlayScreen : MenuScreen
         new Page { title = "GRAB THE COINS", icon = () => Art.coin,
             body = "Every coin is worth <b>10 points</b> on your final score and is saved for the <b>Shop</b> - new runners and longer power-ups.\n\nHit an obstacle? Spend coins to <b>revive</b>: 100, 200, 500, 1,000, then +1,000 each time." },
         new Page { title = "FIND THE RELICS", icon = () => Art.relic,
-            body = "Collect <b>3 different pieces of one landmark in a single run</b>. Each pickup teaches a fact. After the revive offer, pass its quiz to unlock the Album story, earn <b>+500 points</b> and <b>1 Relic Token</b>.\n\nPartial sets reset next run. Coins and tokens are separate." },
+            body = "Collect <b>3 different pieces of one landmark in a single run</b>. Each pickup teaches a fact. After the run, the set unlocks its Album story, earns <b>+500 points</b> and <b>1 Relic Token</b>.\n\nPartial sets reset next run. Coins and tokens are separate." },
         new Page { title = "USE POWER-UPS", powerUps = true,
             body = "<b>Ensaymada Magnet</b> attracts coins. <b>Inipit Rush</b> boosts speed and score. <b>Kalesa</b> rides through obstacles. <b>Salakot Shield</b> blocks one hit. <b>Singkaban Festival</b> dancers clear traffic." },
         new Page { title = "RUN AND DISCOVER", icon = () => Art.relic,
-            body = "Dodge obstacles and collect three relic pieces near a landmark. After the run, pass its quiz to reveal its history. Pieces reset next run.\n\nComplete the route for a lap. Check the <b>Ledger</b> for lifetime progress and the <b>Album</b> for discoveries. Photo puzzles are coming later.\n\nTap <b>II</b> any time to pause." },
+            body = "Dodge obstacles and collect three relic pieces near a landmark. After the run, the story is added to your Album. Pieces reset next run.\n\nCheck the <b>Ledger</b> for lifetime progress and the <b>Album</b> for discoveries. Photo puzzles are coming later.\n\nTap <b>II</b> any time to pause." },
     };
 
     protected override void BuildContent()

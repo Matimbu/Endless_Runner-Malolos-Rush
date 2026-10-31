@@ -1,0 +1,113 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_Katipunero
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: katipunero
+  setId: 
+  title: Katipunero Outfit
+  era: 1892 onward
+  stagePrefab: {fileID: 0}
+  stageResource: ReelModels/katipunero/Reel_Main_Player_Katipunero_M
+  fitSize: 0
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 1
+  animatorController: {fileID: 9100000, guid: d437839768748a846ae0dfb5a9ac180b, type: 2}
+  props: []
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.66, g: 0.6, b: 0.5, a: 1}
+  backdrop: {r: 0.98, g: 0.92, b: 0.82, a: 1}
+  bigGround: 0
+  actorsAlwaysVisible: 1
+  unlockRule: 2
+  unlockId: Skin_Katipunero
+  unlockHint: Unlock the Katipunero outfit
+  shots:
+  - preset: DollyIn
+    duration: 3.5
+    camFrom: {x: 0, y: 1.3, z: 7}
+    camTo: {x: 0, y: 1.3, z: 5}
+    lookFrom: {x: 0, y: 1.1, z: 0}
+    lookTo: {x: 0, y: 1.1, z: 0}
+    fov: 40
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.06, g: 0.28, b: 0.26, a: 0.26}
+    dateCard: JULY 7, 1892
+    caption: The Katipunan was founded in Manila.
+  - preset: HeroOrbit
+    duration: 5
+    camFrom: {x: 0, y: 1.5, z: 3.6}
+    camTo: {x: 0, y: 1.5, z: 3.6}
+    lookFrom: {x: 0, y: 1, z: 0}
+    lookTo: {x: 0, y: 1, z: 0}
+    fov: 42
+    orbitDegrees: 100
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.06, g: 0.28, b: 0.26, a: 0.26}
+    dateCard: 
+    caption: Its name means the Highest and Most Respected Society of the Children
+      of the Nation.
+  - preset: DetailCloseUp
+    duration: 4
+    camFrom: {x: 0.25, y: 1.75, z: 1.2}
+    camTo: {x: 0, y: 1.65, z: 0.95}
+    lookFrom: {x: 0, y: 1.55, z: 0}
+    lookTo: {x: 0, y: 1.45, z: 0}
+    fov: 30
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.5, g: 0.1, b: 0.1, a: 0.22}
+    dateCard: 
+    caption: Members sealed their oath with a blood compact, the sanduguan.
+  - preset: Pullback
+    duration: 4.5
+    camFrom: {x: 0, y: 1, z: 2.4}
+    camTo: {x: 0, y: 1.4, z: 5.6}
+    lookFrom: {x: 0, y: 1.2, z: 0}
+    lookTo: {x: 0, y: 1.2, z: 0}
+    fov: 44
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.3, g: 0.2, b: 0.35, a: 0.24}
+    dateCard: AUGUST 19, 1896
+    caption: On August 19, 1896, the Spanish discovered the society.
+  actors: []
+  endTitle: KATIPUNERO
+  endCaption: The Katipunan was a secret society founded in Manila on July 7, 1892.
+  sourceNotes: 'STORY (28 Oct): Secret and intense (night-green grade, red for the
+    oath). Founded July 7 1892; location disputed so only ''Manila''; exact founder
+    list differs so none named; discovered Aug 19 1896. Generic outfit, not claimed
+    as a specific person. Captions are sourced claims; scenes are labeled game models
+    or stand-ins, with no invented dialogue. NHCP / Official Gazette pages were not
+    reachable by the fetch tool, so secondary sources were used; verify before release.'
+  sourceUrls:
+  - https://en.wikipedia.org/wiki/Katipunan
+  - https://lawphil.net/executive/proc/proc1992/proc_884_1992.html
+  sourceLine: 'Sources: Wikipedia (Katipunan); Proclamation 884 (1992)'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: OUTFIT PREVIEW FROM THE GAME

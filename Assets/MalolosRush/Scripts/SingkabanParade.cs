@@ -23,7 +23,19 @@ public class SingkabanParade : MonoBehaviour
         (3.0f, 8.5f, "Parade_DancerF_Yellow", Move.Ribbon),
         (3.5f, 12f, "Parade_DancerM", Move.Cheer),
         (4.4f, 16f, "Parade_SunPole", Move.Pole),
+        (2.1f, -2.2f, "Parade_DancerM", Move.Cheer),      // 28 Oct: more dancers, one beside/behind the runner
+        (3.9f, 14.5f, "Parade_DancerF", Move.Ribbon),     // and one more near the front
     };
+    // 28 Oct: a welcome group AHEAD of the runner. x is signed (negative = left); they flank the runner's path, so every lane stays readable.
+    static readonly (float x, float z, string body, Move move)[] FrontSlots =
+    {
+        (-1.3f, 10f, "Parade_DancerF_Yellow", Move.Cheer),
+        (1.3f, 11.5f, "Parade_DancerM", Move.Cheer),
+        (-1.8f, 15f, "Parade_DancerM", Move.Ribbon),
+        (1.8f, 16.5f, "Parade_DancerF", Move.Ribbon),
+    };
+    /// <summary>How far ahead the troupe reaches. Traffic is cleared only up to here, i.e. right where the dancers are.</summary>
+    public const float FrontReach = 18.5f;
     static readonly Color[] ConfettiColors =
     {
         new(.84f, .15f, .24f), new(.96f, .77f, .19f), new(.18f, .42f, .87f), new(.18f, .66f, .31f),
@@ -45,7 +57,7 @@ public class SingkabanParade : MonoBehaviour
     float remaining, age, endAge = -1, lateral;
     Quaternion frame;
 
-    public static bool IsActive => active != null && active.endAge < 0;
+    public static bool IsActive => active != null && active.gameObject.activeSelf && active.endAge < 0;
 
     /// <summary>Starts the parade, or restarts its timer if it is already dancing.</summary>
     public static void Begin(PlayerController runner, float duration)
@@ -59,6 +71,13 @@ public class SingkabanParade : MonoBehaviour
             active.player = runner;
             active.Build();
         }
+        if (!active.gameObject.activeSelf)
+        {
+            active.player = runner; active.age = 0; active.endAge = -1;
+            active.lateral = active.LaneOffset();
+            active.frame = Quaternion.LookRotation(runner.ForwardDirection, Vector3.up);
+            active.gameObject.SetActive(true);
+        }
         active.remaining = duration;
         if (active.endAge >= 0) { active.endAge = -1; active.age = Mathf.Min(active.age, PopTime); }
         if (active.confetti != null) { active.confetti.Play(); active.confetti.Emit(80); }
@@ -68,7 +87,12 @@ public class SingkabanParade : MonoBehaviour
     public static void Stop(bool immediate)
     {
         if (active == null) return;
-        if (immediate) { Destroy(active.gameObject); active = null; }
+        if (immediate)
+        {
+            if (active.confetti != null) active.confetti.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            active.remaining = 0; active.endAge = 0; active.age = 0;
+            active.gameObject.SetActive(false);
+        }
         else if (active.endAge < 0)
         {
             active.endAge = active.age;
@@ -83,31 +107,35 @@ public class SingkabanParade : MonoBehaviour
         lateral = LaneOffset();
         frame = Quaternion.LookRotation(player.ForwardDirection, Vector3.up);
         int k = 0;
+        void AddDancer(float slotX, float slotZ, string body, Move move, string tag)
+        {
+            var d = new Dancer { slot = new Vector3(slotX, 0, slotZ), move = move, phase = k * 1.3f, spinEvery = 2.6f + (k % 3) * .7f };
+            k++;
+            d.root = new GameObject(body + tag).transform;
+            d.root.SetParent(transform, false);
+            Spawn(body, d.root);
+            if (move != Move.Pole)
+            {
+                string arm = move == Move.Ribbon ? "Parade_ArmRibbon" : "Parade_ArmUp";
+                d.armL = Spawn(arm, Shoulder(d.root, -1));
+                d.armR = Spawn(arm, Shoulder(d.root, 1));
+            }
+            if (move == Move.Arch)
+            {
+                d.arch = Spawn("Parade_FlowerArch", d.root);
+                d.arch.localPosition = new Vector3(0, ArchHeight, 0);
+            }
+            dancers.Add(d);
+        }
         for (int side = -1; side <= 1; side += 2)
             foreach (var s in Slots)
             {
                 string body = s.body;
                 if (side > 0 && body == "Parade_DancerF") body = "Parade_DancerF_Yellow";        // mix the skirts
                 else if (side > 0 && body == "Parade_DancerF_Yellow") body = "Parade_DancerF";
-                var d = new Dancer { slot = new Vector3(side * s.x, 0, s.z + (side > 0 ? 1.2f : 0)), move = s.move,
-                                     phase = k * 1.3f, spinEvery = 2.6f + (k % 3) * .7f };
-                k++;
-                d.root = new GameObject(body + (side < 0 ? "_L" : "_R")).transform;
-                d.root.SetParent(transform, false);
-                Spawn(body, d.root);
-                if (s.move != Move.Pole)
-                {
-                    string arm = s.move == Move.Ribbon ? "Parade_ArmRibbon" : "Parade_ArmUp";
-                    d.armL = Spawn(arm, Shoulder(d.root, -1));
-                    d.armR = Spawn(arm, Shoulder(d.root, 1));
-                }
-                if (s.move == Move.Arch)
-                {
-                    d.arch = Spawn("Parade_FlowerArch", d.root);
-                    d.arch.localPosition = new Vector3(0, ArchHeight, 0);
-                }
-                dancers.Add(d);
+                AddDancer(side * s.x, s.z + (side > 0 ? 1.2f : 0), body, s.move, side < 0 ? "_L" : "_R");
             }
+        foreach (var s in FrontSlots) AddDancer(s.x, s.z, s.body, s.move, s.x < 0 ? "_FL" : "_FR");
         BuildConfetti();
         Place(0);
     }
@@ -221,5 +249,12 @@ public class SingkabanParade : MonoBehaviour
                     break;
             }
         }
+    }
+
+    public static System.Collections.IEnumerator Prepare(PlayerController runner)
+    {
+        Begin(runner, 1);
+        yield return null;
+        Stop(true);
     }
 }

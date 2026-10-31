@@ -1,0 +1,170 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_PedroPaterno
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: pedro_paterno
+  setId: barasoain_three_piece_v1
+  title: Pedro Paterno
+  era: 1898-1899
+  stagePrefab: {fileID: 0}
+  stageResource: ReelModels/pedro_paterno/Reel_Main_13_Barasoain_Church
+  fitSize: 0
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 0
+  animatorController: {fileID: 0}
+  props: []
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.52, g: 0.62, b: 0.38, a: 1}
+  backdrop: {r: 0.55, g: 0.78, b: 0.95, a: 1}
+  bigGround: 1
+  actorsAlwaysVisible: 0
+  unlockRule: 1
+  unlockId: 
+  unlockHint: Complete the Barasoain set and quiz to unlock
+  shots:
+  - preset: DollyIn
+    duration: 4
+    camFrom: {x: 14, y: 2, z: 34}
+    camTo: {x: 14, y: 2, z: 26}
+    lookFrom: {x: 14, y: 2, z: 10}
+    lookTo: {x: 14, y: 2, z: 10}
+    fov: 44
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.4, b: 0.14, a: 0.22}
+    dateCard: 1897
+    caption: Pedro Paterno acted as go-between for Aguinaldo and the Spanish governor-general.
+  - preset: HeroOrbit
+    duration: 5
+    camFrom: {x: 14, y: 2.2, z: 21}
+    camTo: {x: 14, y: 2.2, z: 21}
+    lookFrom: {x: 14, y: 1.2, z: 14}
+    lookTo: {x: 14, y: 1.2, z: 14}
+    fov: 40
+    orbitDegrees: 120
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.55, g: 0.42, b: 0.22, a: 0.24}
+    dateCard: DECEMBER 1897
+    caption: The Pact of Biak-na-Bato was finalized.
+  - preset: DetailCloseUp
+    duration: 4.5
+    camFrom: {x: 16, y: 2.2, z: 19}
+    camTo: {x: 15, y: 1.9, z: 17.5}
+    lookFrom: {x: 14, y: 1.2, z: 12.5}
+    lookTo: {x: 14, y: 1.1, z: 12}
+    fov: 32
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.2, g: 0.28, b: 0.45, a: 0.22}
+    dateCard: SEPTEMBER 1898
+    caption: He became president of the Malolos Congress.
+  - preset: DollyIn
+    duration: 4.5
+    camFrom: {x: 14, y: 1.6, z: 26}
+    camTo: {x: 14, y: 1.5, z: 19}
+    lookFrom: {x: 14, y: 1.5, z: 14}
+    lookTo: {x: 14, y: 1.5, z: 14}
+    fov: 36
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
+    dateCard: JANUARY 23, 1899
+    caption: He administered the oath to President Aguinaldo.
+  - preset: Pullback
+    duration: 4.5
+    camFrom: {x: 14, y: 3, z: 24}
+    camTo: {x: 14, y: 12, z: 60}
+    lookFrom: {x: 14, y: 1.5, z: 12}
+    lookTo: {x: 8, y: 3, z: 0}
+    fov: 48
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.3, g: 0.2, b: 0.35, a: 0.24}
+    dateCard: 1899
+    caption: Later he served as prime minister of the Republic.
+  actors:
+  - label: Paterno_StandIn
+    pos: {x: 14, y: 0, z: 14}
+    yaw: 180
+    scale: 1.05
+    coat: {r: 0.2, g: 0.22, b: 0.3, a: 1}
+    accent: {r: 0.75, g: 0.6, b: 0.25, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Delegate_A
+    pos: {x: 10.5, y: 0, z: 15}
+    yaw: 160
+    scale: 1
+    coat: {r: 0.78, g: 0.74, b: 0.66, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Delegate_B
+    pos: {x: 17.5, y: 0, z: 15}
+    yaw: 200
+    scale: 1
+    coat: {r: 0.3, g: 0.26, b: 0.2, a: 1}
+    accent: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+  - label: Desk
+    pos: {x: 14, y: 0, z: 11.5}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 1
+    plate: 0
+  endTitle: PEDRO PATERNO
+  endCaption: 'Pedro Paterno: peace go-between in 1897, president of the Malolos
+    Congress, later prime minister.'
+  sourceNotes: 'STORY (28 Oct): A diplomat''s portrait. Biak-na-Bato mediator, pact
+    finalized Dec 1897 (sources say Dec 14 or 15, so the month only); Congress president
+    from Sept 1898; administered the oath Jan 23 1899. Prime-minister start differs
+    (May 7 vs 8), so only the year. Stand-in figure; no likeness. Captions are sourced
+    claims; scenes are labeled game models or stand-ins, with no invented dialogue.
+    NHCP / Official Gazette pages were not reachable by the fetch tool, so secondary
+    sources were used; verify before release.'
+  sourceUrls:
+  - https://en.wikipedia.org/wiki/Pedro_Paterno
+  - https://en.wikipedia.org/wiki/Malolos_Congress
+  - https://en.wikipedia.org/wiki/First_Philippine_Republic
+  sourceLine: 'Sources: Wikipedia (Pedro Paterno; Malolos Congress)'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

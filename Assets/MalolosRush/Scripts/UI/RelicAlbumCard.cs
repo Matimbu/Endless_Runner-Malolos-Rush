@@ -48,7 +48,17 @@ public sealed class RelicAlbumCard : MonoBehaviour
         if (Application.isPlaying) Destroy(gameObject); else DestroyImmediate(gameObject);
     }
 
-    private void Update() { if (Input.GetKeyDown(KeyCode.Escape)) Close(); }
+    private HeritageReelPlayer activeReel;
+
+    private void Update() { if (activeReel == null && Input.GetKeyDown(KeyCode.Escape)) Close(); }
+
+    // Heritage Reel: shown only when this set has a playable reel; watching changes no save, currency or run state.
+    private void WatchStory()
+    {
+        if (activeReel != null) return;
+        var reel = HeritageReelLibrary.ForSet(Definition.setId);
+        if (reel != null) activeReel = HeritageReelPlayer.Play(reel, () => activeReel = null);
+    }
 
     private void Build()
     {
@@ -56,7 +66,15 @@ public sealed class RelicAlbumCard : MonoBehaviour
         float top = Screen.height > 0 ? (Screen.height - Screen.safeArea.yMax) / Screen.height * height : 0;
         float bottom = Screen.height > 0 ? Screen.safeArea.yMin / Screen.height * height : 0;
         MenuNavigation.Back(design, top, Close);
-        Label(design, "MALOLOS ALBUM", 425, top + 59, 540, 62, 49, MalolosUI.TitleFont, Color.white, true);
+        bool hasReel = IsUnlocked && HeritageReelLibrary.ForSet(Definition.setId) != null;
+        Label(design, "MALOLOS ALBUM", hasReel ? 320 : 425, top + 59, hasReel ? 400 : 540, 62, 49, MalolosUI.TitleFont, Color.white, true);
+        if (hasReel)
+        {
+            var watch = MalolosUI.Chunky(design, "WatchStory", MalolosUI.Green, MalolosUI.GreenDark, out var wf, 6, 4, WatchStory, false);
+            MalolosUI.PlaceC(watch, 620, top + 56, 210, 64);
+            MalolosUI.Stretch(MalolosUI.Img(watch, "TapArea", null, new Color(0, 0, 0, 0), true).rectTransform, -10f);
+            Label(wf, "WATCH STORY", 105, 32, 200, 54, 28, MalolosUI.TitleFont, Color.white, true);
+        }
 
         // One scaled sheet keeps the paired images and complete story together on short phones.
         var sheet = MalolosUI.Card(design, "StorySheet", MalolosUI.Cream, out var paper);
@@ -64,7 +82,7 @@ public sealed class RelicAlbumCard : MonoBehaviour
         MalolosUI.PlaceC(sheet, 380, top + 128 + 530 * scale, 690, 1060);
         sheet.localScale = Vector3.one * scale;
         Label(paper, Definition.landmarkName.ToUpperInvariant(), 345, 58, 630, 65, 51, MalolosUI.TitleFont, MalolosUI.Ink);
-        Label(paper, IsUnlocked ? IsLegacyUnlock ? "STORY UNLOCKED  -  OLD ALBUM 9/9" : "STORY UNLOCKED  -  3/3 + QUIZ" : "COLLECT 3 PIECES + PASS THE QUIZ", 345, 115, 620, 42,
+        Label(paper, IsUnlocked ? IsLegacyUnlock ? "STORY UNLOCKED  -  OLD ALBUM 9/9" : "STORY UNLOCKED  -  3/3" : (QuizSettings.Enabled ? "COLLECT 3 PIECES + PASS THE QUIZ" : "COLLECT ALL 3 PIECES"), 345, 115, 620, 42,
             29, MalolosUI.TitleFont, IsUnlocked ? MalolosUI.GreenDark : MalolosUI.SkyDark);
 
         Photo(paper, "GameModel", Definition.albumGameRender != null ? Definition.albumGameRender : Definition.icon,
@@ -75,7 +93,7 @@ public sealed class RelicAlbumCard : MonoBehaviour
         if (!IsUnlocked)
         {
             Label(paper, "A STORY WAITING FOR YOU", 345, 515, 620, 70, 43, MalolosUI.TitleFont, MalolosUI.SkyDark);
-            Label(paper, "Collect all 3 pieces in one run, then pass the quiz.\nUnlock the real photo and story for your Album.",
+            Label(paper, (QuizSettings.Enabled ? "Collect all 3 pieces in one run, then pass the quiz.\nUnlock the real photo and story for your Album." : "Collect all 3 pieces in one run.\nUnlock the real photo and story for your Album."),
                 345, 655, 590, 230, 30, MalolosUI.BodyFont, MalolosUI.Ink);
             Label(paper, "Relic pieces reset when you start a new run.", 345, 860, 590, 85, 28, MalolosUI.BodyFont, MalolosUI.Slate);
             return;

@@ -28,4 +28,7 @@ public class HandPlacedRespawner : MonoBehaviour
     {
         if (instance == this) instance = null;
     }
+
+    public static void ResetPending() { if (instance != null) instance.pending.Clear(); }
+
 }

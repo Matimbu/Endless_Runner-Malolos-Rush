@@ -24,6 +24,10 @@ public class CoinSpin : MonoBehaviour
         // Record starting position each time this coin is reused from the pool,
         // so the bob effect doesn't drift after multiple reuses.
         startLocalPos = transform.localPosition;
+
+        // Spawned together, a whole trail would otherwise spin in step and turn edge-on at the same
+        // moment, which reads as a thin yellow streak. A random start angle keeps some coins face-on.
+        transform.Rotate(rotationAxis, Random.Range(0f, 360f), Space.Self);
     }
 
     private void Update()

@@ -11,10 +11,24 @@ public static class MenuPresentation
     {
         get { if (art == null) art = Resources.Load<MenuPresentationArt>("MenuRefresh_v01/MenuPresentationArt"); return art; }
     }
+    static string dpKey; static Sprite dpSprite;
+    /// <summary>Pre-rendered display photo (DP) of the equipped outfit, made by Tools > Malolos Rush > Generate Profile Photos.
+    /// A plain image: the ME page never builds a 3D model, so it opens instantly.</summary>
+    static Sprite EquippedDp()
+    {
+        string id = SkinShop.GetEquippedId();
+        if (string.IsNullOrEmpty(id)) return null;
+        string key = id + (WardrobeSelection.IsFemale(id) && HeadwearSelection.IsFlowersEquipped ? "_Flowers" : "");
+        if (key != dpKey) { dpSprite = Resources.Load<Sprite>("MenuRefresh_v01/DP/DP_" + key); dpKey = key; }
+        return dpSprite;
+    }
+
     public static Sprite CurrentPhoto
     {
         get
         {
+            var dp = EquippedDp();
+            if (dp != null) return dp;
             if (WardrobeSelection.IsFemale(SkinShop.GetEquippedId()))
             {
                 if (HeadwearSelection.IsFlowersEquipped)
@@ -25,6 +39,8 @@ public static class MenuPresentation
                 if (femalePhoto == null) femalePhoto = Resources.Load<Sprite>("MenuRefresh_v01/Photo_Female");
                 return femalePhoto;
             }
+            // 28 Oct: front-facing render of the real default student (the old side-view art is kept as Photo_Male).
+            if (malePhoto == null) malePhoto = Resources.Load<Sprite>("MenuRefresh_v01/Photo_Male_Front");
             if (malePhoto == null) malePhoto = Resources.Load<Sprite>("MenuRefresh_v01/Photo_Male");
             return malePhoto;
         }

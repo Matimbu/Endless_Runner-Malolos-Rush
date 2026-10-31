@@ -100,7 +100,7 @@ Related documents: [`DEVELOPMENT_LOG.md`](DEVELOPMENT_LOG.md) (technical record 
 | Date | Work completed |
 |---|---|
 | **Oct 13** | **Eight relic models** (one per landmark zone) and the three power-ups rebuilt in Style 03 |
-| **Oct 14** | **Brand-safe names** applied as required by the paper (e.g. *SKI College*, *Robinzons*, *Kalayaan*). **Energy drink (*Malo Rush*) and motorcycle power-ups**, including a full-size rideable motorcycle and a fitted riding pose for the school boy. **Katipunero player skin**. Relic icons improved for readability at small size. **15 shop frontages**, MacArthur left side (footbridge, *Lungsod ng Malolos* waiting shed, talisay trees, Catmon Bridge, flyover underside), maintenance-worker obstacles with idle animation, backdrop houses and trees |
+| **Oct 14** | **Brand-safe names** applied as required by the paper (e.g. *STI College*, *Robinzons*, *Kalayaan*). **Energy drink (*Malo Rush*) and motorcycle power-ups**, including a full-size rideable motorcycle and a fitted riding pose for the school boy. **Katipunero player skin**. Relic icons improved for readability at small size. **15 shop frontages**, MacArthur left side (footbridge, *Lungsod ng Malolos* waiting shed, talisay trees, Catmon Bridge, flyover underside), maintenance-worker obstacles with idle animation, backdrop houses and trees |
 | **Oct 15** | UI design drafts for the **gameplay HUD**, the **shop** and the **relic collection** screen (for review before building them in Unity) |
 
 ### Phase 8 — The real Malolos map (October 14 – 15, 2026)
@@ -177,7 +177,7 @@ All final assets follow **Rounded Style 03**, are modelled at real-world scale f
 
 | Category | Count | Items |
 |---|---|---|
-| Landmarks | 6 | SKI College, Robinzons Malolos, Barasoain Church, Casa Real Shrine, Malolos Cathedral, Bahay Paaralan ng Kababaihan |
+| Landmarks | 6 | STI College, Robinzons Malolos, Barasoain Church, Casa Real Shrine, Malolos Cathedral, Bahay Paaralan ng Kababaihan |
 | Vehicles | 13 | E-jeepneys, PTP bus, *Karatig*, green tricycle, silver and blue-roof jeepneys, Baliwag Transit, cement mixer, Malolos Diamond, Green Commuter, container hauler, rideable motorcycle |
 | Shops and frontages | 15 | Local-style storefronts (pharmacy, clinic, bakeries, restaurants, auto shops, mall strip, roadside stalls) |
 | Road kit | 30+ | Road tiles, bridge tiles, corner pieces for five angles, junction pads, plaza fountain |

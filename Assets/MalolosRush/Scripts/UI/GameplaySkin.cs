@@ -303,7 +303,7 @@ public class PauseCard : MonoBehaviour
         Slider("MUSIC", cf, 160f, music, v => { music = v; audio?.SetVolumes(music, sfx, muted); });
         Slider("SOUND FX", cf, 285f, sfx, v => { sfx = v; audio?.SetVolumes(music, sfx, muted); });
 
-        GameplaySkin.BigButton(cf, "RESUME", w / 2f, 430f, 460f, MalolosUI.Green, MalolosUI.GreenDark, () =>
+        GameplaySkin.BigButton(cf, "CONTINUE", w / 2f, 430f, 460f, MalolosUI.Green, MalolosUI.GreenDark, () =>
         {
             audio?.SaveSettings();
             if (gm != null) gm.OnResumeButtonPressed();
@@ -403,7 +403,7 @@ public class GameOverCard : MonoBehaviour
         var set = run != null ? run.Definition : previewSet;
         int pieces = run != null ? run.CollectedCount : previewPieces;
         bool passed = run != null ? run.QuizPassed : previewPassed;
-        distanceText.text = manager != null ? "Distance: " + manager.LastDistanceScore.ToString("N0") + " m  |  Laps: " + manager.LastLaps : "Distance: 500 m  |  Laps: 0";
+        distanceText.text = manager != null ? "Distance: " + manager.LastDistanceScore.ToString("N0") + " m" : "Distance: 500 m";
         summaryName.text = set != null && pieces > 0 ? set.landmarkName + "  " + pieces + "/3" : "No relics this run";
         summaryStatus.text = passed ? "QUIZ PASSED" : pieces == 3 ? "QUIZ NOT PASSED - RESETS"
             : pieces > 0 ? "INCOMPLETE - RESETS" : "FIND A SET NEXT RUN";

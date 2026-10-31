@@ -1,166 +1,268 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>
-/// Loads the gameplay scene in the background while the main menu is up, so tapping Start doesn't sit frozen
-/// while the whole city (one 15 MB scene, ~2,400 placed objects) loads. Tapping Start then only has to switch over.
-///
-/// If Start is tapped before the background load is done, a loading screen with a progress bar shows until it is.
-/// The same screen also covers the stutter of the new scene's first frames, then fades out.
-///
-/// Activating a preloaded scene replaces the previous scene completely. Unity owns unloading, so old players,
-/// HUDs and game-over state cannot be carried into a new run by the transition.
-///
-/// Lives on its own object that survives the scene change, so the loading screen stays up across the switch.
-/// </summary>
+/// <summary>Initialize the city once, retain both scenes, and explicitly reset only run state.</summary>
 public class SceneLoader : MonoBehaviour
 {
     static SceneLoader instance;
-    /// <summary>Test switch: skip the background preload (MenuLoadTest's old-load baseline).</summary>
     public static bool PreloadDisabled;
-
-    AsyncOperation op;
-    string opScene;
+    public static bool PreparingGameplay { get; private set; }
+    public static bool IsGameplaySuspended => PreparingGameplay || OpeningCutscene.Active || (instance != null && (!instance.gameplayRunning || instance.going));
+    public static bool IsRetainedScene(Scene scene) => instance != null && instance.gameplay.IsValid() && instance.gameplay == scene;
+    public static bool IsReady => instance != null && instance.ready && !instance.going;
+    Scene gameplay, menu;
+    RetainedRunState run;
+    bool going, ready, gameplayRunning;
     CanvasGroup overlay;
     RectTransform fill;
-    bool going;
-    string pendingPreload;
+    Camera loaderCamera;
+    readonly Dictionary<int, List<GameObject>> hidden = new();
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() { instance = null; PreparingGameplay = false; PreloadDisabled = false; menuPlayRequested = false; }
     static SceneLoader Instance
     {
         get
         {
             if (instance != null) return instance;
-            var go = new GameObject("SceneLoader");
-            DontDestroyOnLoad(go);
-            return instance = go.AddComponent<SceneLoader>();
+            return instance = new GameObject("SceneLoader").AddComponent<SceneLoader>();
         }
     }
-
-    /// <summary>Starts loading the scene in the background, held just before switching to it. Low priority, so the
-    /// menu keeps running smoothly; Go raises it.</summary>
+    void Awake()
+    {
+        if (instance != null && instance != this) { Destroy(gameObject); return; }
+        instance = this; DontDestroyOnLoad(gameObject);
+        SceneManager.sceneLoaded += SceneLoaded;
+    }
+    void OnDestroy() { SceneManager.sceneLoaded -= SceneLoaded; if (instance == this) instance = null; }
+    void SceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene == gameplay) SceneManager.SetActiveScene(scene); // before Start creates runtime UI/pools
+    }
+    public static void RegisterGameplay(GameManager manager)
+    {
+        var loader = Instance;
+        if (loader.gameplay.IsValid() && loader.gameplay != manager.gameObject.scene)
+        { Debug.LogError("A second gameplay scene was loaded outside SceneLoader."); return; }
+        loader.gameplay = manager.gameObject.scene;
+        loader.run = new RetainedRunState(loader.gameplay, manager);
+        loader.gameplayRunning = !PreparingGameplay;
+    }
+    static Scene FindScene(string name)
+    {
+        for (int i = 0; i < SceneManager.sceneCount; i++)
+        { var scene = SceneManager.GetSceneAt(i); if (string.Equals(scene.name, name, StringComparison.OrdinalIgnoreCase)) return scene; }
+        return default;
+    }
     public static void Preload(string scene)
     {
-        if (PreloadDisabled) return;
-        var l = Instance;
-        if (l.going) { l.pendingPreload = scene; return; }   // still fading out of the last switch: start it after
-        if (l.op != null) return;
-        Application.backgroundLoadingPriority = ThreadPriority.Low;
-        l.op = SceneManager.LoadSceneAsync(scene, LoadSceneMode.Single);
-        if (l.op == null) return;   // not in Build Settings - Go falls back to a normal load
-        l.op.allowSceneActivation = false;
-        l.opScene = scene;
+        var loader = Instance;
+        if (PreloadDisabled || loader.going || loader.ready || loader.gameplay.IsValid()) return;
+        loader.StartCoroutine(loader.PrepareAtStartup(scene));
     }
-
-    static bool startupDone;
-
-    /// <summary>The first time the app opens: show the loading screen right away and load the city at full speed
-    /// behind it, then reveal the menu. By the time Play can be tapped, only the scene switch itself is left.
-    /// Later visits to the menu (after a run) just preload in the background.</summary>
-    public static void PreloadOnFirstLaunch(string scene)
+    public static void PreloadOnFirstLaunch(string scene) => Preload(scene);
+    IEnumerator PrepareAtStartup(string scene)
     {
-        if (startupDone || PreloadDisabled) { Preload(scene); return; }
-        startupDone = true;
-        Preload(scene);
-        var l = Instance;
-        if (l.op == null) return;
-        Application.backgroundLoadingPriority = ThreadPriority.High;
-        l.StartCoroutine(l.StartupRoutine());
+        going = true; PreparingGameplay = true; gameplayRunning = false;
+        menu = SceneManager.GetActiveScene();
+        ShowLoading(); yield return null;
+        Hide(menu);
+        yield return LoadGameplay(scene);
+        if (!gameplay.IsValid() || run == null) { Show(menu); FinishLoading(); yield break; }
+        yield return PrepareRun(true);
+        yield return WarmOutfitPreviews();   // 28 Oct: load the outfit previews here, behind the loading screen, not when the player opens Outfits
+        Hide(gameplay); SceneManager.SetActiveScene(menu); Show(menu);
+        PreparingGameplay = false;
+        RefreshMenu();
+        yield return FadeLoading();
     }
-
-    IEnumerator StartupRoutine()
+    /// <summary>Loads and uploads the high-definition outfit preview models while the startup loading screen is still up.
+    /// Never waits longer than a few seconds, so a slow device cannot get stuck here.</summary>
+    IEnumerator WarmOutfitPreviews()
     {
-        ShowOverlay();
-        while (op != null && op.progress < 0.9f && !going)
-        {
-            SetProgress(op.progress / 0.9f);
-            yield return null;
-        }
-        if (going) yield break;   // Play was somehow tapped first: GoRoutine owns the screen now
-        SetProgress(1f);
-        Application.backgroundLoadingPriority = ThreadPriority.Normal;
-        yield return null;
-        for (float t = 0f; t < 0.25f; t += Time.unscaledDeltaTime)
-        {
-            if (going) yield break;
-            overlay.alpha = 1f - t / 0.25f;
-            yield return null;
-        }
-        Destroy(overlay.gameObject);
-        overlay = null;
+        List<SkinDefinition> skins = null;
+        foreach (var manager in FindObjectsByType<MainMenuManager>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { skins = manager.CatalogSkins; break; }
+        if (skins == null || skins.Count == 0) yield break;
+        SkinPreviewPreload.Begin(skins, true);
+        float waited = 0f;
+        while (!SkinPreviewPreload.Warm && waited < 8f) { waited += Time.unscaledDeltaTime; yield return null; }
     }
-
-    /// <summary>Switches to the scene: at once if the preload is done, otherwise behind the loading bar.</summary>
+    IEnumerator LoadGameplay(string scene)
+    {
+        Application.backgroundLoadingPriority = UnityEngine.ThreadPriority.Normal;
+        AsyncOperation op;
+#if UNITY_EDITOR
+        // Editor test hook (World Bend test): load a different gameplay scene by path, through the normal flow.
+        string overridePath = UnityEditor.SessionState.GetString("MR_GameplayScenePath", "");
+        op = string.IsNullOrEmpty(overridePath) ? SceneManager.LoadSceneAsync(scene, LoadSceneMode.Additive)
+            : UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(overridePath, new LoadSceneParameters(LoadSceneMode.Additive));
+#else
+        op = SceneManager.LoadSceneAsync(scene, LoadSceneMode.Additive);
+#endif
+        if (op == null) yield break;
+        // Allow full activation now: 0.9 is not a ready-to-play environment.
+        while (!op.isDone) { SetProgress(op.progress * .75f); yield return null; }
+        SceneManager.SetActiveScene(gameplay);
+        yield return null; // finish Start while player/spawner are gated and physics is frozen
+    }
+    IEnumerator PrepareRun(bool warm)
+    {
+        yield return run.Reset();
+        if (warm)
+        {
+            var spawner = run.Find<RoadSpawner>();
+            if (spawner != null) yield return spawner.WarmPools();
+            yield return SingkabanParade.Prepare(run.Find<PlayerController>());
+            // Render the starting view and prepare the runtime HUD/fonts behind the overlay.
+            var fonts = new HashSet<TMP_FontAsset>();
+            foreach (var text in run.All<TMP_Text>())
+            {
+                if (text.font != null && text.font.atlasPopulationMode == AtlasPopulationMode.Dynamic && fonts.Add(text.font))
+                    text.font.TryAddCharacters("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 /:!?.,'-+()ÁÉÍÓÚáéíóúÑñ", out string missing);
+                text.ForceMeshUpdate(true); yield return null;
+            }
+        }
+        ready = true; SetProgress(1);
+        for (int i = 0; i < 3; i++) yield return null;
+    }
+    static bool menuPlayRequested;
+    public static void PlayFromMenu(string scene) { if (Instance.going || OpeningCutscene.Active) return; menuPlayRequested = true; Go(scene); }
     public static void Go(string scene)
     {
-        var l = Instance;
-        if (l.going) return;
-        l.StartCoroutine(l.GoRoutine(scene));
+        var loader = Instance;
+        if (!loader.going && !OpeningCutscene.Active) loader.StartCoroutine(loader.Switch(scene));
     }
-
-    IEnumerator GoRoutine(string scene)
+    /// <summary>Replay Intro: plays the opening cutscene on the preloaded gameplay stage, then returns to the menu. Never starts a run.</summary>
+    public static void ReplayIntro(string gameplayScene)
     {
-        going = true;
-        Time.timeScale = 0f;   // the old scene stands still behind the loading screen
-        Application.backgroundLoadingPriority = ThreadPriority.High;
-        if (op == null || opScene != scene)
+        var loader = Instance;
+        if (loader.going || OpeningCutscene.Active || OpeningCutscene.Config == null) return;
+        loader.replayIntro = true;
+        loader.StartCoroutine(loader.Switch(gameplayScene));
+    }
+    bool replayIntro;
+    /// <summary>Builds the intro stage (behind the loading screen). Null = could not build; the caller falls back to the normal start.</summary>
+    OpeningCutscene PrepareIntro()
+    {
+        var follow = run.Find<CameraFollow>(); var player = run.Find<PlayerController>();
+        return OpeningCutscene.Create(transform, player, follow);
+    }
+    IEnumerator FinishIntro(OpeningCutscene cut, bool replay)
+    {
+        while (cut != null && !cut.Done) yield return null;
+        if (replay)
         {
-            op = SceneManager.LoadSceneAsync(scene, LoadSceneMode.Single);
-            if (op == null) { Time.timeScale = 1f; SceneManager.LoadScene(scene); going = false; yield break; }
-            op.allowSceneActivation = false;
-            opScene = scene;
+            // Back to the menu exactly like leaving a run, but no run was ever begun: nothing to record or reset beyond the camera.
+            Go(menu.IsValid() ? menu.name : "MainMenu");
         }
-
-        ShowOverlay();
-        overlay.alpha = 1f;   // the startup screen may have been part-way through fading out
-        // Unity reports 0.9 when a held load is ready to switch
-        while (op.progress < 0.9f)
+        else { gameplayRunning = true; run.Begin(); }   // same hand-off as a normal start; the camera is already on the follow pose
+    }
+    IEnumerator Switch(string scene)
+    {
+        going = true; PreparingGameplay = true;
+        bool toGame = string.Equals(scene, "GamePlay", StringComparison.OrdinalIgnoreCase)
+            || (gameplay.IsValid() && string.Equals(scene, gameplay.name, StringComparison.OrdinalIgnoreCase));
+        bool resetExisting = gameplayRunning;
+        if (gameplayRunning && run != null) run.Find<GameManager>()?.LeaveRetainedRun();
+        gameplayRunning = false;
+        ShowLoading(); yield return null;
+        if (toGame)
         {
-            SetProgress(op.progress / 0.9f * 0.9f);
-            yield return null;
+            if (!gameplay.IsValid())
+            {
+                menu = SceneManager.GetActiveScene(); Hide(menu);
+                yield return LoadGameplay(scene); yield return PrepareRun(true);
+            }
+            else
+            {
+                if (menu.IsValid()) Hide(menu);
+                Show(gameplay); SceneManager.SetActiveScene(gameplay);
+                if (!ready) yield return PrepareRun(true);
+                // A currently running scene (Retry) needs a fresh run. A returned scene is already reset.
+                else if (resetExisting) yield return PrepareRun(false);
+            }
+            bool replay = replayIntro; replayIntro = false;
+            OpeningCutscene intro = null;
+            bool playStory = menuPlayRequested; menuPlayRequested = false;
+            if (replay || (playStory && OpeningCutscene.AutoPlayDue)) intro = PrepareIntro();   // null on any failure -> plain start / back to menu
+            if (intro != null)
+            {
+                gameplayRunning = false; PreparingGameplay = false;   // the run starts only when the intro finishes (or is skipped)
+                yield return FadeLoading();
+                StartCoroutine(FinishIntro(intro, replay));
+                yield break;
+            }
+            if (replay)
+            {   // could not build the stage: leave straight back to the menu without starting anything
+                PreparingGameplay = false; gameplayRunning = false;
+                yield return FadeLoading();
+                Go(menu.IsValid() ? menu.name : "MainMenu");
+                yield break;
+            }
+            run.Begin(); gameplayRunning = true; PreparingGameplay = false;
         }
-        SetProgress(0.95f);
-        yield return null;   // let the near-full bar draw before the switch freezes the frame
-
-        // Keep a camera and the loading overlay alive while Unity replaces the entire outgoing scene.
-        // Single mode destroys all outgoing scene objects before the next scene's Awake/Start,
-        // including runtime characters and UI. Do not migrate old-scene roots into the fresh run.
-        var standIn = new GameObject("LoaderCamera", typeof(Camera)).GetComponent<Camera>();
-        standIn.transform.SetParent(transform, false);
-        standIn.clearFlags = CameraClearFlags.SolidColor;
-        standIn.backgroundColor = MalolosUI.SkyDark;
-        standIn.cullingMask = 0;
-        standIn.depth = -100;
-
-        op.allowSceneActivation = true;
-        while (!op.isDone) yield return null;
-        Time.timeScale = 1f;
-        SetProgress(1f);
-        Destroy(standIn.gameObject);
-        // the new scene's first frames are the slow ones (Start on every object, first draws)
-        for (int i = 0; i < 3; i++) yield return null;
-
-        op = null;
-        opScene = null;
-        Application.backgroundLoadingPriority = ThreadPriority.Normal;
-
-        for (float t = 0f; t < 0.25f; t += Time.unscaledDeltaTime)
+        else
         {
-            overlay.alpha = 1f - t / 0.25f;
-            yield return null;
+            // Reset the run before revealing the menu. No scene unload or new city preload follows.
+            if (gameplay.IsValid()) { Show(gameplay); yield return PrepareRun(!ready); Hide(gameplay); }
+            menu = FindScene(scene);
+            if (!menu.IsValid())
+            {
+                var op = SceneManager.LoadSceneAsync(scene, LoadSceneMode.Additive);
+                while (op != null && !op.isDone) yield return null;
+                menu = FindScene(scene);
+            }
+            SceneManager.SetActiveScene(menu); Show(menu); PreparingGameplay = false;
+            RefreshMenu();
         }
-        Destroy(overlay.gameObject);
-        overlay = null;
-        going = false;
-        if (pendingPreload != null)
-        {
-            string next = pendingPreload;
-            pendingPreload = null;
-            Preload(next);
-        }
+        yield return FadeLoading();
+    }
+    void RefreshMenu()
+    {
+        if (!menu.IsValid()) return;
+        foreach (var root in menu.GetRootGameObjects())
+            foreach (var manager in root.GetComponentsInChildren<MainMenuManager>(true)) manager.RefreshRetainedMenu();
+    }
+    void Hide(Scene scene)
+    {
+        if (!scene.IsValid() || hidden.ContainsKey(scene.handle)) return;
+        var enabled = new List<GameObject>();
+        foreach (var root in scene.GetRootGameObjects()) if (root.activeSelf) { enabled.Add(root); root.SetActive(false); }
+        hidden[scene.handle] = enabled;
+    }
+    void Show(Scene scene)
+    {
+        if (!scene.IsValid() || !hidden.TryGetValue(scene.handle, out var enabled)) return;
+        foreach (var root in enabled) if (root != null) root.SetActive(true);
+        hidden.Remove(scene.handle);
+    }
+    void ShowLoading()
+    {
+        ShowOverlay(); overlay.alpha = 1; Time.timeScale = 0;
+        var cameraObject = new GameObject("LoaderCamera", typeof(Camera));
+        cameraObject.transform.SetParent(transform, false);
+        loaderCamera = cameraObject.GetComponent<Camera>(); loaderCamera.cullingMask = 0; loaderCamera.depth = -100;
+        loaderCamera.clearFlags = CameraClearFlags.SolidColor; loaderCamera.backgroundColor = MalolosUI.SkyDark;
+    }
+    void LateUpdate() { if (going) Time.timeScale = 0; }
+    IEnumerator FadeLoading()
+    {
+        SetProgress(1);
+        for (float t = 0; t < .15f; t += Time.unscaledDeltaTime)
+        { overlay.alpha = 1 - t / .15f; yield return null; }
+        FinishLoading();
+    }
+    void FinishLoading()
+    {
+        if (loaderCamera != null) Destroy(loaderCamera.gameObject);
+        if (overlay != null) Destroy(overlay.gameObject);
+        overlay = null; loaderCamera = null; going = false; PreparingGameplay = false;
+        Time.timeScale = 1; Application.backgroundLoadingPriority = UnityEngine.ThreadPriority.Normal;
     }
 
     // ---------------------------------------------------------------- loading screen

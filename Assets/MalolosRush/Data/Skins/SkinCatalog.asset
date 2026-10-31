@@ -27,5 +27,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: cd98f66e789d3714783581d24df82d0e, type: 2}
   - {fileID: 11400000, guid: bac7cf06d7a762444ad3a3d6d457be65, type: 2}
   - {fileID: 11400000, guid: 4a2ab70567277b74aa714b7d8f08ae93, type: 2}
+  - {fileID: 11400000, guid: b855e98467731ca42894f9cefb7f4a5c, type: 2}
   singkabanFloralHeadwear: {fileID: 1325390892560094758, guid: d61210f3e89ca1d4d986af99c89c3809, type: 3}
   defaultAnimatorController: {fileID: 9100000, guid: d437839768748a846ae0dfb5a9ac180b, type: 2}
