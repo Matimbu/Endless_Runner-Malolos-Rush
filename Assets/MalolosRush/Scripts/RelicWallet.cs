@@ -10,6 +10,7 @@ public static class RelicWallet
     // GameManager calls only after the answer and Continue have been accepted.
     public static bool TryAwardQuiz(RelicRunProgress run)
     {
+        if (TestRun.Active) return false;   // test runs never award tokens
         if (run == null || Balance > int.MaxValue - TokensPerPassedSet
             || !run.TryMarkTokenRewarded()) return false;
         PlayerPrefs.SetInt(SaveKey, Balance + TokensPerPassedSet);

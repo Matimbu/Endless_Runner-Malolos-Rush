@@ -484,6 +484,9 @@ public class RoadSpawner : MonoBehaviour
             activeProfile = LandmarkZoneManager.Instance.GetProfile(LandmarkZoneManager.Instance.CurrentZoneIndex);
             RebuildBlockingItems();
         }
+        // TEST RUN when GamePlay starts on its own (the menu flow builds it in ResetForNewRun instead)
+        testRunActive = TestRun.Active;
+        if (testRunActive) BuildTestSegment();
     }
 
     /// <summary>Called by PlayerController.TurnAtCorner right when a corner fires - collapses any
@@ -573,6 +576,7 @@ public class RoadSpawner : MonoBehaviour
 
         DespawnBehindPlayer();
         UpdateLandmarkCollections();
+        UpdateTestSequence();
     }
 
     /// <summary>
@@ -1216,8 +1220,10 @@ public class RoadSpawner : MonoBehaviour
         return Physics.CheckSphere(pos, noSpawnCheckRadius, noSpawnLayer, QueryTriggerInteraction.Collide);
     }
 
-    private void SpawnItem(SpawnableItem item, LaneType lane, float segmentDist)
+    private void SpawnItem(SpawnableItem item, LaneType lane, float segmentDist, bool fromTest = false)
     {
+        // TEST RUN: power-ups come only from the test sequence
+        if (testRunActive && !fromTest && item.prefab != null && item.prefab.GetComponent<PowerUpPickup>() != null) return;
         Vector3 forward = playerController.ForwardDirection;
         Vector3 worldPos = GetSlotPosition(lane, segmentDist, item.heightOffset);
 
@@ -1596,6 +1602,7 @@ public class RoadSpawner : MonoBehaviour
 
     private void SpawnCoin(PlannedCoin c)
     {
+        if (testRunActive && Random.value > .08f) return;   // TEST RUN: only ~1 in 12 coins appear
         Vector3 forward = playerController.ForwardDirection;
         Vector3 pos = playerController.SegmentOrigin + forward * c.dist + playerController.RightDirection * c.x;
         pos.y = c.y;
@@ -1749,6 +1756,7 @@ public class RoadSpawner : MonoBehaviour
     }
     private void UpdateLandmarkCollections(int forcedLane = -1, float forcedAt = 0f)
     {
+        if (testRunActive && !testRelicPhase) return;   // TEST RUN: relics only after the five power-ups
         if (!randomLandmarkCollections || learningTemplates.Count == 0 || playerController == null || LandmarkZoneManager.Instance == null) { CollectionDebugStatus = "Missing active collection references"; return; }
         if (GameManager.Instance != null && (GameManager.Instance.IsPaused || GameManager.Instance.IsGameOver)) { CollectionDebugStatus = "Run paused or over"; return; }
         if (!BuildBudgetAvailable || freshInstancesThisFrame >= 1) return;
@@ -1856,6 +1864,159 @@ public class RoadSpawner : MonoBehaviour
         nextSpawnDistance = playerController.SegmentDistance + SpawnAhead; coinCursor = nextSpawnDistance;
         nextCollectionDistance = playerController.SegmentDistance + 12;
         RebuildBlockingItems();
+        testRunActive = TestRun.Active;
+        if (testRunActive) BuildTestSegment(); else TestReset();
+    }
+
+    // ================= TEST RUN (Developer Mode only; see TestRun.cs) =================
+    // One power-up at a time, in this order, each only after the previous one's effect is over; then the relic set.
+    private bool testRunActive;
+    private static readonly PowerUpType[] TestOrder =
+    {
+        PowerUpType.CrowdEvasion,        // Salakot Shield
+        PowerUpType.CobraEnergyDrink,    // Inipit Rush
+        PowerUpType.CoinMagnet,          // Ensaymada Magnet
+        PowerUpType.Ambulance,           // Singkaban Festival
+        PowerUpType.Motorcycle,          // Kalesa
+    };
+    private const float TestShieldWindow = 8f;   // the shield has no timer: move on 8 s after pickup, or when it blocks a hit
+    private readonly Dictionary<PowerUpType, SpawnableItem> testItems = new();
+    private int testStage;
+    private GameObject testPickup;
+    private bool testCollected, testSubscribed, testRelicPhase;
+    private float testCollectedAt, testNextRelicAt;
+    private int testRelicsSpawned;
+
+    /// <summary>What the test run is waiting for, shown at the bottom of the screen during a test run.</summary>
+    public string TestStatus
+    {
+        get
+        {
+            if (!testRunActive) return "";
+            if (testStage >= TestOrder.Length) return testRelicsSpawned < 3 ? "Relics: " + testRelicsSpawned + "/3 placed" : "Collect the 3 relic pieces";
+            string name = PowerUpUpgrades.DisplayName(TestOrder[testStage]);
+            return "Power-up " + (testStage + 1) + "/" + TestOrder.Length + ": " + name + (testCollected ? " (active - next when it ends)" : " (grab it)");
+        }
+    }
+
+    private LaneType TestLane(int n) => n % 3 == 0 ? LaneType.Incoming : n % 3 == 1 ? LaneType.Center : LaneType.SameDirection;
+
+    private void TestReset()
+    {
+        if (testSubscribed && PowerUpManager.Instance != null) PowerUpManager.Instance.PowerUpCollected -= OnTestPowerUp;
+        testSubscribed = false; testStage = 0; testPickup = null; testCollected = false; testRelicPhase = false; testRelicsSpawned = 0;
+    }
+
+    private void OnTestPowerUp(PowerUpType type)
+    {
+        if (!testRunActive || testStage >= TestOrder.Length || type != TestOrder[testStage]) return;
+        testCollected = true; testCollectedAt = Time.time;
+    }
+
+    /// <summary>Called when a test run begins: finds one pickup item per power-up type and resets the sequence. The first pickup is placed by UpdateTestSequence.</summary>
+    private void BuildTestSegment()
+    {
+        TestReset();
+        testItems.Clear();
+        void Collect(List<SpawnableItem> list)
+        {
+            if (list == null) return;
+            foreach (var item in list)
+            {
+                if (item == null || item.prefab == null) continue;
+                var pickup = item.prefab.GetComponent<PowerUpPickup>();
+                if (pickup != null && !testItems.ContainsKey(pickup.Type)) testItems[pickup.Type] = item;
+            }
+        }
+        Collect(PowerUpItems); Collect(powerUpItems);
+        var zones = LandmarkZoneManager.Instance;
+        if (zones != null) for (int i = 0; i < zones.ZoneCount; i++) Collect(zones.GetProfile(i)?.powerUpItems);
+    }
+
+    /// <summary>Removes spawned obstacles/vehicles and not-yet-built plans around a test pickup, so nothing sits on top of it.</summary>
+    private void ClearTestArea(Vector3 position, float segmentDist)
+    {
+        for (int n = activeObjects.Count - 1; n >= 0; n--)
+        {
+            var obj = activeObjects[n];
+            if (obj == null || obj.GetComponent<CoinCollectible>() != null || obj.GetComponentInChildren<PowerUpPickup>() != null || obj.GetComponentInChildren<RelicSetPiecePickup>() != null) continue;
+            if (Vector3.Distance(obj.transform.position, position) < 12f) { activeObjects.RemoveAt(n); ReturnToPool(obj); }
+        }
+        for (int n = plannedSpawns.Count; n > 0; n--)
+        {
+            var planned = plannedSpawns.Dequeue();
+            if (Mathf.Abs(planned.dist - segmentDist) >= 14f) plannedSpawns.Enqueue(planned);
+        }
+    }
+
+    private bool SpawnTestPickup(PowerUpType type)
+    {
+        if (!testItems.TryGetValue(type, out var item)) { Debug.LogWarning("[TestRun] No pickup prefab for " + type + " in any zone profile; skipping it."); testStage++; return false; }
+        float cornerLimit = PathTurnTrigger.NextCornerSegmentDistance(playerController) - cornerBuildMargin;
+        float at = playerController.SegmentDistance + 45f;
+        if (at > cornerLimit) return false;                                             // too close to a corner: try again a little later
+        var lane = TestLane(testStage);
+        SpawnItem(item, lane, at, true);
+        testPickup = activeObjects[activeObjects.Count - 1];
+        ClearTestArea(testPickup.transform.position, at);
+        return true;
+    }
+
+    private void SpawnTestRelic()
+    {
+        RelicRunProgress target = null;
+        var zones = LandmarkZoneManager.Instance;
+        foreach (var run in learningRuns)
+            if (zones != null && run.Definition != null && run.Definition.roadZoneIndex == zones.CurrentZoneIndex) { target = run; break; }
+        if (target == null && learningRuns.Count > 0) target = learningRuns[0];
+        if (target == null || learningTemplates.Count == 0) { testRelicsSpawned = 3; return; }
+        float cornerLimit = PathTurnTrigger.NextCornerSegmentDistance(playerController) - cornerBuildMargin;
+        float at = playerController.SegmentDistance + 45f;
+        if (at > cornerLimit) return;
+        int piece = testRelicsSpawned;
+        var obj = GetFromPool(learningTemplates[piece % learningTemplates.Count]);
+        var position = GetSlotPosition(TestLane(piece), at, 1.2f);
+        obj.transform.SetPositionAndRotation(position, Quaternion.LookRotation(playerController.ForwardDirection));
+        var pickup = obj.GetComponent<RelicSetPiecePickup>();
+        if (pickup != null) pickup.Configure(target, piece);
+        obj.SetActive(true); activeObjects.Add(obj);
+        ClearTestArea(position, at);
+        testRelicsSpawned++; testNextRelicAt = Time.time + 2.5f;
+    }
+
+    private void UpdateTestSequence()
+    {
+        if (!testRunActive || playerController == null || playerController.IsGameOver) return;
+        var manager = PowerUpManager.Instance;
+        if (manager != null && !testSubscribed) { manager.PowerUpCollected += OnTestPowerUp; testSubscribed = true; }
+        if (testStage >= TestOrder.Length)
+        {
+            // all five power-ups tested: now the relic set, one piece every few seconds
+            testRelicPhase = true;
+            if (testRelicsSpawned < 3 && Time.time >= testNextRelicAt) SpawnTestRelic();
+            return;
+        }
+        var type = TestOrder[testStage];
+        if (!testCollected)
+        {
+            if (testPickup == null) { SpawnTestPickup(type); return; }
+            // picked up is handled by the collected event; otherwise the pickup was missed or got removed
+            bool gone = !testPickup.activeInHierarchy;
+            bool passed = Vector3.Dot(testPickup.transform.position - playerController.transform.position, playerController.ForwardDirection) < -8f;
+            if (gone || passed)
+            {
+                if (!gone) { activeObjects.Remove(testPickup); ReturnToPool(testPickup); }
+                testPickup = null;                                                       // spawn the same power-up again ahead
+            }
+            return;
+        }
+        bool over = manager == null || !manager.IsActive(type);
+        if (type == PowerUpType.CrowdEvasion && Time.time - testCollectedAt >= TestShieldWindow) over = true;
+        if (over && Time.time - testCollectedAt >= .75f)
+        {
+            testStage++; testCollected = false; testPickup = null;
+            if (testStage >= TestOrder.Length) testNextRelicAt = Time.time + 1f;
+        }
     }
     public System.Collections.IEnumerator WarmPools()
     {

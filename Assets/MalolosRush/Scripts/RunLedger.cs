@@ -54,7 +54,7 @@ public static class RunLedger
         try { return JsonUtility.FromJson<Records>(PlayerPrefs.GetString(SaveKey, "{}")) ?? new Records(); }
         catch (ArgumentException) { return new Records(); }
     }
-    static void Save(Records records) { PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(records)); PlayerPrefs.Save(); }
+    static void Save(Records records) { if (TestRun.Active) return; PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(records)); PlayerPrefs.Save(); }
     // The multiplier is reserved for delicacies. It never changes money, tokens or the +500 quiz award.
     public static int DelicacyMultiplier => Mathf.Clamp(Load().correctStreak, 1, 3);
     public static void RecordQuiz(bool correct)

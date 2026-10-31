@@ -42,5 +42,12 @@ public sealed class DevFpsOverlay : MonoBehaviour
         // Just under the phone's status bar / notch area, clear of the HUD's top row.
         GUI.Label(new Rect((Screen.width - w) / 2f, Screen.height - Screen.safeArea.yMax + Screen.height * .004f, w, h),
             "FPS " + fps.ToString("0") + "  " + ms.ToString("0.0") + " ms" + worst, style);
+        if (TestRun.Active)
+        {
+            var testStyle = new GUIStyle(style) { fontSize = Mathf.Max(12, Screen.height / 70) };
+            testStyle.normal.textColor = new Color(1f, .82f, .2f);
+            GUI.Label(new Rect((Screen.width - w) / 2f, Screen.height - Screen.safeArea.yMin - h * .8f - Screen.height * .01f, w, h * .8f),   // bottom centre, clear of the top HUD
+                "TEST RUN (nothing is saved)" + (RoadSpawner.Instance != null && RoadSpawner.Instance.TestStatus.Length > 0 ? "  |  " + RoadSpawner.Instance.TestStatus : ""), testStyle);
+        }
     }
 }

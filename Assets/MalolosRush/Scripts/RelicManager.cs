@@ -40,8 +40,11 @@ public class RelicManager : MonoBehaviour
     {
         if (relic == null) return;
 
-        PlayerPrefs.SetInt(RELIC_SAVE_PREFIX + relic.relicId, 1);
-        PlayerPrefs.Save();
+        if (!TestRun.Active)
+        {
+            PlayerPrefs.SetInt(RELIC_SAVE_PREFIX + relic.relicId, 1);
+            PlayerPrefs.Save();
+        }
 
         AudioManager.Play(AudioManager.Sfx.RelicPickup);
 

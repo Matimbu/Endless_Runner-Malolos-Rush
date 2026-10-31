@@ -102,6 +102,7 @@ public static class ScoreDatabase
             PlayedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
             OwnerId = PlayerAccount.OwnerId,
         };
+        if (TestRun.Active) return e;   // test runs never reach the leaderboard
         try
         {
             Db.Insert(e);

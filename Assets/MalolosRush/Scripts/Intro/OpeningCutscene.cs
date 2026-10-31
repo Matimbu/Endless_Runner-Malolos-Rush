@@ -30,7 +30,7 @@ public sealed class OpeningCutscene : MonoBehaviour
     public static OpeningCutsceneConfig Config => config != null ? config : config = Resources.Load<OpeningCutsceneConfig>("OpeningCutsceneConfig");
     public static bool Seen { get => PlayerPrefs.GetInt(SeenKey, 0) == 1; set { PlayerPrefs.SetInt(SeenKey, value ? 1 : 0); PlayerPrefs.Save(); } }
     public static bool PlayOnMenuPlay { get => PlayerPrefs.GetInt("OpeningStoryOnPlay_v1", 1) == 1; set { PlayerPrefs.SetInt("OpeningStoryOnPlay_v1", value ? 1 : 0); PlayerPrefs.Save(); } }
-    public static bool AutoPlayDue => PlayOnMenuPlay && Config != null && Config.studentPrefab != null && Config.guardPrefab != null;
+    public static bool AutoPlayDue => !TestRun.Active && PlayOnMenuPlay && Config != null && Config.studentPrefab != null && Config.guardPrefab != null;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics() { Active = false; DebugHold = -1f; config = null; LastOutcome = ""; StartedCount = 0; }

@@ -81,7 +81,7 @@ public class GameManager : MonoBehaviour
     public int LastLaps { get; private set; }
     private void RecordRunLedger(int distance)
     {
-        if (ledgerRecorded || !HasRunStarted || !Application.isPlaying) return;
+        if (ledgerRecorded || !HasRunStarted || !Application.isPlaying || TestRun.Active) return;
         ledgerRecorded = true;
         int pieces = 0; bool complete = false; string sets = "";
         foreach (var run in FindObjectsByType<RelicRunProgress>(FindObjectsSortMode.None))
@@ -298,8 +298,11 @@ public class GameManager : MonoBehaviour
         int cost = ReviveCost;
         int bank = PlayerPrefs.GetInt(TOTAL_COINS_KEY, 0);
         int fromBank = Mathf.Min(bank, cost);
-        PlayerPrefs.SetInt(TOTAL_COINS_KEY, bank - fromBank);
-        PlayerPrefs.Save();
+        if (!TestRun.Active)   // test runs revive for free and never touch the saved coin bank
+        {
+            PlayerPrefs.SetInt(TOTAL_COINS_KEY, bank - fromBank);
+            PlayerPrefs.Save();
+        }
         coinsThisRun = Mathf.Max(0, coinsThisRun - (cost - fromBank));   // the rest comes out of this run's coins
         if (hudCoinText != null) hudCoinText.text = coinsThisRun.ToString("N0");
         revivesThisRun++;
@@ -391,7 +394,8 @@ public class GameManager : MonoBehaviour
         int finalScore = distanceScore + coinScore + guardBonus + powerUpBonusScore + quizBonus;
 
         int previousHighScore = PlayerPrefs.GetInt(PlayerAccount.BestScoreKey, 0);
-        bool isNewHighScore = finalScore > previousHighScore;
+        bool testRun = TestRun.Active;
+        bool isNewHighScore = !testRun && finalScore > previousHighScore;
 
         if (isNewHighScore)
         {
@@ -400,9 +404,12 @@ public class GameManager : MonoBehaviour
         }
 
         // Save total coins collected across all runs (coin economy total)
-        int totalCoins = PlayerPrefs.GetInt(TOTAL_COINS_KEY, 0) + coinsThisRun;
-        PlayerPrefs.SetInt(TOTAL_COINS_KEY, totalCoins);
-        PlayerPrefs.Save();
+        if (!testRun)
+        {
+            int totalCoins = PlayerPrefs.GetInt(TOTAL_COINS_KEY, 0) + coinsThisRun;
+            PlayerPrefs.SetInt(TOTAL_COINS_KEY, totalCoins);
+            PlayerPrefs.Save();
+        }
 
         if (Application.isPlaying) RunLedger.FinishRunReport(finalScore, isNewHighScore);
         int highScoreToShow = isNewHighScore ? finalScore : previousHighScore;
@@ -440,12 +447,13 @@ public class GameManager : MonoBehaviour
     {
         AudioManager.Play(AudioManager.Sfx.GameOver);
         // Persist once before optional presentation so a UI failure cannot lose or duplicate the run.
-        var savedScore = ScoreDatabase.Save(PlayerAccount.Username, lastFinalScore, coinsThisRun, lastDistanceScore);
-        OnlineAccounts.Instance.SyncNow();
+        bool testRun = TestRun.Active;
+        var savedScore = testRun ? null : ScoreDatabase.Save(PlayerAccount.Username, lastFinalScore, coinsThisRun, lastDistanceScore);
+        if (!testRun) OnlineAccounts.Instance.SyncNow();
         if (gameOverPanel != null)
             gameOverPanel.SetActive(true);
 
-        if (showLeaderboard && gameOverPanel != null)
+        if (showLeaderboard && !testRun && gameOverPanel != null)
         {
             var canvas = gameOverPanel.GetComponentInParent<Canvas>();
             if (canvas != null)
