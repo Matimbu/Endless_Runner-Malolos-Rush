@@ -48,7 +48,7 @@ public class SettingsScreen : MenuScreen
         rows.sizeDelta = Vector2.zero; rows.anchoredPosition = Vector2.zero;
         var layout = rows.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
         layout.padding = new RectOffset(16, 16, 20, 28);
-        layout.spacing = 18;
+        layout.spacing = 12;
         layout.childControlWidth = layout.childControlHeight = true;
         layout.childForceExpandWidth = true; layout.childForceExpandHeight = false;
         var fitter = rows.gameObject.AddComponent<UnityEngine.UI.ContentSizeFitter>();
@@ -69,15 +69,15 @@ public class SettingsScreen : MenuScreen
         ConnectSection();
         SliderRow("MUSIC", "M", music, v => { music = v; Apply(); });
         SliderRow("SOUND EFFECTS", "FX", sfx, v => { sfx = v; Apply(); });
-        ToggleRow("MUTE ALL", "Music and sound effects", "FX", muted, () => { muted = !muted; Apply(); Rebuild(); }, "MUTED", "SOUND ON");
-        ToggleRow("VIBRATION & HAPTICS", "Feedback on bumps and crashes", "!", GameHaptics.Enabled,
+        ToggleRow("MUTE ALL", "Music and sound effects", "ALL", muted, () => { muted = !muted; Apply(); Rebuild(); }, "MUTED", "SOUND ON");
+        ToggleRow("VIBRATION & HAPTICS", "Feedback on bumps and crashes", "HAPTICS", GameHaptics.Enabled,
             () => { GameHaptics.Enabled = !GameHaptics.Enabled; if (GameHaptics.Enabled) GameHaptics.Pulse(); Rebuild(); });
         Divider();
         FrameRateRow();
         GraphicsRow();
-        ToggleRow("SHADOWS", "Lighting detail", "", shadows, () => { shadows = !shadows; if (Application.isPlaying) LearningSettings.SetShadows(shadows); Rebuild(); }, icon: Art.sun);
-        ToggleRow("OPENING STORY", "Play story when you tap Play", "", OpeningCutscene.PlayOnMenuPlay,
-            () => { OpeningCutscene.PlayOnMenuPlay = !OpeningCutscene.PlayOnMenuPlay; Rebuild(); }, icon: Art.swipe);
+        ToggleRow("SHADOWS", "Show object shadows", "CUBE", shadows, () => { shadows = !shadows; if (Application.isPlaying) LearningSettings.SetShadows(shadows); Rebuild(); });
+        ToggleRow("OPENING STORY", "Play story when you tap Play", "BOOK", OpeningCutscene.PlayOnMenuPlay,
+            () => { OpeningCutscene.PlayOnMenuPlay = !OpeningCutscene.PlayOnMenuPlay; Rebuild(); });
         ToggleRow("PAUSE AT LANDMARKS", "Tap showcase to pause and read", "", pauseShowcase, () => { pauseShowcase = !pauseShowcase; if (Application.isPlaying) LearningSettings.SetPauseShowcase(pauseShowcase); Rebuild(); }, icon: Art.relic);
         Divider();
         bool admin = HeritageReelLibrary.AdminUnlockAll;
@@ -88,6 +88,9 @@ public class SettingsScreen : MenuScreen
                 if (HeritageReelLibrary.AdminUnlockAll) { HeritageReelLibrary.AdminUnlockAll = false; Rebuild(); }
                 else AdminPinPopup.Show(GetComponentInParent<Canvas>(), () => { HeritageReelLibrary.AdminUnlockAll = true; Rebuild(); });
             });
+        if (admin)
+            ToggleRow("TEST RUN", "All power-ups and relics, few coins, no saving", "TEST", TestRun.Enabled,
+                () => { TestRun.Enabled = !TestRun.Enabled; Rebuild(); });
         Divider();
         if (!string.IsNullOrEmpty(BugReport.Recipient))
         {
@@ -156,12 +159,18 @@ public class SettingsScreen : MenuScreen
         MalolosUI.PlaceC(well, 60, 60, 82, 82);
         if (icon != null)
             MalolosUI.PlaceC(MalolosUI.Img(face, "Icon", icon, Color.white).rectTransform, 41, 41, 62, 62);
-        else if (glyph == "M") MusicIcon(face);
-        else if (glyph == "FX") SpeakerIcon(face);
+        else if (glyph != "" && glyph != "FPS")
+        {
+            var rect = MalolosUI.Rect(face, "SettingsSymbol");
+            MalolosUI.PlaceC(rect, 41, 41, 66, 66);
+            var graphic = rect.gameObject.AddComponent<SettingsIconGraphic>();
+            graphic.symbol = glyph; graphic.color = Color.white; graphic.raycastTarget = false;
+        }
         else MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(face, glyph, 44, TitleFont, Color.white), .18f, .4f));
-        Label(row, title, 36, 280, 36, 316, 54, TextAlignmentOptions.Left);
+        Label(row, title, 32, 280, 36, 316, 50, TextAlignmentOptions.Left);
         if (!string.IsNullOrEmpty(hint))
-            Label(row, hint, 23, 280, 83, 316, 58, TextAlignmentOptions.TopLeft, body: true);
+            Label(row, hint, 22, title == "GRAPHICS" ? 238 : 280, 81,
+                title == "GRAPHICS" ? 232 : 316, 56, TextAlignmentOptions.TopLeft, body: true);
         return row;
     }
 
@@ -225,7 +234,7 @@ public class SettingsScreen : MenuScreen
 
     void FrameRateRow()
     {
-        var row = Row("FRAME RATE", "30 FPS saves battery", "60");
+        var row = Row("FRAME RATE", "30 FPS saves battery", "FPS");
         int[] options = { DisplaySettings.Fps30, DisplaySettings.Fps60 };
         for (int i = 0; i < options.Length; i++)
         {
@@ -238,11 +247,11 @@ public class SettingsScreen : MenuScreen
 
     void GraphicsRow()
     {
-        var row = Row("GRAPHICS", "Choose LOW if the game lags", "G");
+        var row = Row("GRAPHICS", "Choose your visual quality", "G");
         for (int i = 0; i < 3; i++)
         {
             int level = i; bool on = GraphicsQuality.Level == level;
-            ActionButton(row, "Gfx" + level, GraphicsQuality.Name(level), 458 + i * 92, 62, 80,
+            ActionButton(row, "Gfx" + level, GraphicsQuality.Name(level), 406 + i * 92, 62, 80,
                 on ? MalolosUI.Sky : Color.white, on ? MalolosUI.SkyDark : MalolosUI.Grey,
                 () => { GraphicsQuality.Level = level; Rebuild(); }, on ? Color.white : BlueText);
         }
@@ -278,27 +287,6 @@ public class SettingsScreen : MenuScreen
                 16 + i * 32, 8, 18, 4);
     }
 
-    // Small native UI icons keep the audio rows readable at phone size.
-    static RectTransform IconPart(Transform parent, float x, float y, float w, float h, float angle = 0)
-    {
-        var part = MalolosUI.Img(parent, "IconPart", MalolosUI.Rounded, Color.white).rectTransform;
-        MalolosUI.PlaceC(part, x, y, w, h);
-        part.localEulerAngles = new Vector3(0, 0, angle);
-        return part;
-    }
-    static void MusicIcon(Transform parent)
-    {
-        IconPart(parent, 33, 40, 7, 42); IconPart(parent, 59, 35, 7, 42);
-        IconPart(parent, 46, 19, 33, 10, 10);
-        IconPart(parent, 25, 61, 23, 17); IconPart(parent, 51, 56, 23, 17);
-    }
-    static void SpeakerIcon(Transform parent)
-    {
-        IconPart(parent, 22, 42, 14, 25); IconPart(parent, 34, 42, 12, 43);
-        IconPart(parent, 47, 34, 6, 16, 24); IconPart(parent, 47, 50, 6, 16, -24);
-        IconPart(parent, 60, 28, 6, 23, 22); IconPart(parent, 60, 56, 6, 23, -22);
-    }
-
     protected override void Update()
     {
         // Account editor owns Back while it is above Settings.
@@ -323,3 +311,4 @@ public class SettingsScreen : MenuScreen
         if (AudioManager.Instance != null) AudioManager.Instance.SaveSettings();
     }
 }
+
