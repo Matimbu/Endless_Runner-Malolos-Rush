@@ -67,11 +67,23 @@ To install: open the APK on an Android phone and allow installing from unknown s
 
 | Requirement | Version / Notes |
 |---|---|
-| **Unity** | `6000.3.21f1` — Unity 6 LTS |
+| **Unity** | `6000.3.27f2` — Unity 6 LTS (upgraded from `6000.3.21f1` on 31 Oct 2026, see below) |
 | **Git** | Required for cloning and contributing |
 | **GitHub** | Collaborator access required for pushing changes |
 
 > **Recommendation:** Use the project's Unity version, or something very close to it, to avoid unnecessary compatibility issues.
+
+### ⬆️ Unity upgrade (31 October 2026)
+
+The project was upgraded from Unity `6000.3.21f1` to **`6000.3.27f2`** as a security and maintenance update: it keeps the project on a patched release of the Unity 6.3 LTS line. The Unity packages (AI Navigation, Timeline, Collab Proxy, Rider integration) were updated to their latest compatible versions at the same time, and the unused XR module reference was removed.
+
+**What every teammate must do:**
+1. Install **Unity `6000.3.27f2`** (Android Build Support included) from Unity Hub, then open the project with that exact version.
+2. Let Unity re-import on the first open — it rebuilds `Library/` and updates package files. This is normal and can take several minutes.
+3. **Do not open the project with the older `6000.3.21f1` and do not downgrade.** Opening it with an older editor can revert `ProjectSettings/ProjectVersion.txt` and the package files, which causes noisy diffs and merge conflicts.
+4. If your editor reports "Unity version mismatch", choose the project's version rather than **Upgrade/Downgrade** against it.
+
+APK builds, the game code and the scenes were not changed by the upgrade. After upgrading, check that **Play Mode** and an **Android build** still work before pushing your work.
 
 ---
 

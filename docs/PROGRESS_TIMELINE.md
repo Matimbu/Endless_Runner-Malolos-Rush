@@ -224,7 +224,7 @@ Both are **development pre-releases**, not the finished game.
 
 ## Tools used
 
-- **Unity 6** (6000.3.21f1, Universal Render Pipeline) — game engine
+- **Unity 6** (6000.3.27f2, Universal Render Pipeline; upgraded from 6000.3.21f1 on 31 October 2026 as a security and maintenance update) — game engine
 - **Blender 5.1** — 3D modelling, using scripted builders so models can be regenerated consistently
 - **Mixamo** — character rigging and animations (run, jump, slide)
 - **Git and GitHub** — version control, releases and documentation
