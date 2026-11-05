@@ -6,7 +6,7 @@ public static class HeritageReelLibrary
 {
     static HeritageReelDefinition[] all;
 
-    static readonly string[] Order = { "barasoain", "malolos_congress_delegates", "pedro_paterno", "casa_real", "malolos_cathedral", "women_of_malolos", "heneral_luna", "presidential_outfit", "katipunero", "singkaban_outfit", "singkaban_powerup", "karatig", "kalesa", "inipit", "ensaymada", "old_malolos_house", "old_malolos_stone_house" };
+    static readonly string[] Order = { "barasoain", "malolos_congress_delegates", "pedro_paterno", "casa_real", "malolos_cathedral", "bautista_house", "women_of_malolos", "heneral_luna", "presidential_outfit", "katipunero", "singkaban_outfit", "singkaban_powerup", "karatig", "kalesa", "inipit", "ensaymada", "old_malolos_house", "old_malolos_stone_house" };
 
     /// <summary>Every playable reel, in Museum shelf order (unknown IDs follow alphabetically).</summary>
     public static List<HeritageReelDefinition> All()
@@ -41,11 +41,12 @@ public static class HeritageReelLibrary
         PlayerPrefs.Save();
     }
 
-    /// <summary>Derived from real progress. Nothing here spends currency or writes progress except the power-up flag above.</summary>
+    /// <summary>Derived from real progress or a Museum relic purchase. Nothing here spends currency or writes progress except the power-up flag above.</summary>
     public static bool IsUnlocked(HeritageReelDefinition reel)
     {
         if (reel == null) return false;
         if (AdminUnlockAll) return true;
+        if (HeritageMuseumCatalog.IsReelBought(reel.reelId)) return true;   // bought in the Museum with Heritage Relics
         switch (reel.unlockRule)
         {
             case HeritageReelDefinition.UnlockRule.Open: return true;

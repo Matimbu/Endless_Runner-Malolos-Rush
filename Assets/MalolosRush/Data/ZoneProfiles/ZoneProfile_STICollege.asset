@@ -15,6 +15,41 @@ MonoBehaviour:
   zoneLabel: MacArthur highway traffic - e-jeeps, buses, trucks, regular jeepneys;
     no Karatigs
   centerLaneObstacles:
+  - prefab: {fileID: 8165804085248327616, guid: acad6b67a856eba48b6a870ce9c0e0bd, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.15
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 6022288184272334564, guid: 7b9606a9164509b4c8bb53680956cd48, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.15
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 5783606012613997781, guid: 7eab75495c091d145b6fa93580014e8a, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.15
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 5721659718693343455, guid: 75b7dcd58a815ea4b9d57fbe46d368f8, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.1
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 5727394455775757822, guid: 3dee44fffe465f5499179ac5f71a673b, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
   - prefab: {fileID: 6731869154126739116, guid: 02cdd86391a82564a94b9cbcb215a01b, type: 3}
     category: 0
     allowedLane: 1
@@ -70,6 +105,27 @@ MonoBehaviour:
     weight: 0.6
     minDistanceToUnlock: 0
     baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 7719257094513257782, guid: 51dd5d9f3d5361e41b49f5657a11ede5, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 7550697684547677061, guid: 6c032c001c499ff448baa7bd68457f44, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 7872319973933603324, guid: 518db2df7f8ac354dab56a8965a15101, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 0
     heightOffset: 0
   incomingLaneVehicles:
   - prefab: {fileID: 8165804085248327616, guid: acad6b67a856eba48b6a870ce9c0e0bd, type: 3}

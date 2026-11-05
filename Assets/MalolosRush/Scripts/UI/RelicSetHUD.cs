@@ -116,7 +116,7 @@ public sealed class RelicSetHUD : MonoBehaviour
             var fill = MalolosUI.Img(ring, "Fill", MalolosUI.Rounded, MalolosUI.GreyDark); MalolosUI.Stretch(fill.rectTransform, 5); dots.Add(fill);
         }
         hint = Text(face, "", 432, 134, 470, 36, 26, Color.white);
-        collection = IconPill("CollectionPill", Resources.Load<Sprite>("AlbumRoute_v03/Map_Pin_Active"), 556, height - bottom - 52, 388, out _, 28);
+        collection = IconPill("CollectionPill", Resources.Load<Sprite>("AlbumRoute_v03/Map_Pin_Active"), 136, top + 204, 228, out _, 30);   // 3 Nov: icon + count under the coin pill, same size
         // Power-up rows stack upward from the bottom-left corner.
         foreach (PowerUpType type in new[] { PowerUpType.CobraEnergyDrink, PowerUpType.CoinMagnet, PowerUpType.Motorcycle, PowerUpType.CrowdEvasion, PowerUpType.Ambulance })
         {
@@ -188,9 +188,9 @@ public sealed class RelicSetHUD : MonoBehaviour
         design.parent.gameObject.SetActive(visible);
         if (!visible) return;
         streak.text = "KNOWLEDGE x" + RunLedger.DelicacyMultiplier;
-        var catalog = RelicAlbumCatalog.Load(); collection.text = "Collection: " + (catalog != null ? catalog.DiscoveredCount : 0) + "/7 landmarks";
-        // The "A moment in history" card takes the top area while it shows.
-        badge.gameObject.SetActive(LandmarkShowcaseManager.Instance == null || !LandmarkShowcaseManager.Instance.IsShowcasing);
+        var catalog = RelicAlbumCatalog.Load(); collection.text = (catalog != null ? catalog.DiscoveredCount : 0) + "/7";
+        // 3 Nov: DON removed the big goal card (distracting in the middle of the screen).
+        badge.gameObject.SetActive(false);
         int index = 0;
         foreach (var row in effects)
         {

@@ -14,6 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ZoneProfile
   zoneLabel: Old town, outer road and School Rd - Karatigs and tricycles only
   centerLaneObstacles:
+  - prefab: {fileID: 4436377270412523079, guid: 71922df542b42fa4ebc9f2e88a60208d, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.5
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 4416822935342680932, guid: d5c5ac3d2d2f122489a6f9761adf7529, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.5
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 4909540665717897109, guid: 1d6bfb8b539e9aa4f974b549672f0e1c, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.5
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
   - prefab: {fileID: 6731869154126739116, guid: 02cdd86391a82564a94b9cbcb215a01b, type: 3}
     category: 0
     allowedLane: 1
@@ -98,6 +119,20 @@ MonoBehaviour:
     minDistanceToUnlock: 0
     baseSpeed: 4
     heightOffset: 0
+  - prefab: {fileID: 4416822935342680932, guid: a66c4f2dc74bf9c4182e190f742d280c, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.5
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 4416822935342680932, guid: 9629ecfa74f0e3d419526c8db42122c4, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.5
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
   incomingLaneVehicles:
   - prefab: {fileID: 4436377270412523079, guid: 71922df542b42fa4ebc9f2e88a60208d, type: 3}
     category: 1
@@ -128,6 +163,20 @@ MonoBehaviour:
     baseSpeed: 8
     heightOffset: 0
   - prefab: {fileID: 4909540665717897109, guid: 1d6bfb8b539e9aa4f974b549672f0e1c, type: 3}
+    category: 1
+    allowedLane: 3
+    weight: 0.35
+    minDistanceToUnlock: 0
+    baseSpeed: 8
+    heightOffset: 0
+  - prefab: {fileID: 4416822935342680932, guid: a66c4f2dc74bf9c4182e190f742d280c, type: 3}
+    category: 1
+    allowedLane: 3
+    weight: 0.35
+    minDistanceToUnlock: 0
+    baseSpeed: 8
+    heightOffset: 0
+  - prefab: {fileID: 4416822935342680932, guid: 9629ecfa74f0e3d419526c8db42122c4, type: 3}
     category: 1
     allowedLane: 3
     weight: 0.35
@@ -758,8 +807,13 @@ MonoBehaviour:
   sequenceMaxRowGap: 0
   fallbackProfile: {fileID: 0}
   fallbackAfterLapDistance: 0
-  redirectProfile: {fileID: 11400000, guid: 085daca64484de243a96e5a2291af748, type: 2}
-  redirectFromLapDistance: 3010
+  redirectProfile: {fileID: 11400000, guid: 1bf1b6b7ba7d7f54c9dd095f9048b29b, type: 2}
+  redirectFromLapDistance: 2400
+  usePatternDirector: 1
+  patternDirectorSkipZones: 03000000
+  directorZoneOverride: -1
+  patternRestScale: 1
+  ignoredNoSpawnVolumes: []
   overrideDifficulty: 0
   baseObstacleRowChance: 0.18
   obstacleRowChanceRampPer100Units: 0.03

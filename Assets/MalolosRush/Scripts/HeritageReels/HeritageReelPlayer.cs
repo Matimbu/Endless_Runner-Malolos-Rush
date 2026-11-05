@@ -9,13 +9,20 @@ using UnityEngine.UI;
 /// RenderTexture shown on its own top canvas, and removes everything on exit. It never touches run state,
 /// Time.timeScale, saves or currencies, so it is safe to open from the Album.
 /// </summary>
-public sealed class HeritageReelPlayer : MonoBehaviour
+public sealed partial class HeritageReelPlayer : MonoBehaviour
 {
     static readonly Vector3 StageOrigin = new Vector3(6000f, -3000f, 6000f);
     const float FlashTime = .7f;
+    public const float PlaybackRate = .8f;
+    bool seekingCamera;
+    Vector3 endCameraPosition;
+    Quaternion endCameraRotation;
+    float endCameraTime;
 
     HeritageReelDefinition def;
     Action onClosed;
+    List<HeritageReelDefinition> chain;   // Myth vs Fact reels still to play after this one
+    string bumper;                         // title over the first shot of a chained reel
     bool closing, done, historic;
     float t, flash = -1f, flashShotApplied;
     int shotIndex = -1;
@@ -29,6 +36,7 @@ public sealed class HeritageReelPlayer : MonoBehaviour
     GameObject churchInstance;
 
     Image sepia, flashImg;
+    TMP_Text citeText;
     TMP_Text dateText, captionText, noticeText, endTitle, endCaption, endSources;
     RectTransform captionPill, skipButton, endPanel;
     CanvasGroup dateGroup, captionGroup;
@@ -47,7 +55,13 @@ public sealed class HeritageReelPlayer : MonoBehaviour
     readonly System.Collections.Generic.List<IdlePose> idles = new System.Collections.Generic.List<IdlePose>();
     float titleStart; Vector2 captionRest; bool captionRestSet;
 
-    sealed class Figure { public Transform root; public Vector3 start; public Vector3 walk; public float phase; public bool historicOnly; }
+    sealed class Figure
+    {
+        public Transform root; public Vector3 start; public Vector3 walk; public float phase; public bool historicOnly;
+        // v2 (HeritageReelPlayerV2.cs)
+        public HeritageReelDefinition.Actor actor; public string shots; public HeritageReelDefinition.ActorAction[] sortedActions;
+        public Rig rig; public Transform model; public float modelBaseY; public bool walking; public float walkDist;
+    }
 
     /// <summary>Validation only: renders the reel UI into TestTarget at TestSize (e.g. a portrait phone) instead of the screen.</summary>
     public static Vector2Int TestSize;
@@ -67,9 +81,11 @@ public sealed class HeritageReelPlayer : MonoBehaviour
 
     void Build()
     {
+        ComputeShotStarts();
         BuildStage();
         BuildCamera();
         BuildUI();
+        BuildReelMusic();
         Restart();
     }
 
@@ -122,6 +138,7 @@ public sealed class HeritageReelPlayer : MonoBehaviour
             inst.transform.localPosition = Vector3.zero;
             Prepare(inst);
             if (pr.fitSize > 0f) FitAndPlace(inst.transform, pr.fitSize, pr.pos); else inst.transform.localPosition = pr.pos;
+            if (!string.IsNullOrEmpty(pr.shots)) shotVisibility.Add(new KeyValuePair<GameObject, string>(inst, pr.shots));
             if (shader == null) foreach (var r in inst.GetComponentsInChildren<Renderer>(true)) if (r.sharedMaterial != null) { shader = r.sharedMaterial.shader; break; }
         }
         if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
@@ -133,11 +150,19 @@ public sealed class HeritageReelPlayer : MonoBehaviour
         foreach (var a in def.actors)
         {
             if (a == null) continue;
-            var f = new Figure { root = new GameObject(a.label).transform, start = a.pos, walk = a.walk, phase = UnityEngine.Random.value * 6f, historicOnly = !def.actorsAlwaysVisible };
+            var f = new Figure { root = new GameObject(a.label).transform, start = a.pos, walk = a.walk, phase = UnityEngine.Random.value * 6f, historicOnly = !def.actorsAlwaysVisible, actor = a, shots = a.shots };
+            if (a.actions != null && a.actions.Length > 0)
+            {
+                f.sortedActions = (HeritageReelDefinition.ActorAction[])a.actions.Clone();
+                Array.Sort(f.sortedActions, (x, y) => ActionStart(x).CompareTo(ActionStart(y)));
+            }
             f.root.SetParent(stage, false);
             f.root.localPosition = a.pos; f.root.localRotation = Quaternion.Euler(0, a.yaw, 0);
             f.root.localScale = Vector3.one * a.scale;
-            if (a.plate)
+            if (!string.IsNullOrEmpty(a.label) && !figureByLabel.ContainsKey(a.label)) figureByLabel[a.label] = f;
+            if (a.seated) BuildChair(f, shader);
+            if (BuildModelActor(f, a, shader)) { }
+            else if (a.plate)
             {
                 Prim(PrimitiveType.Cylinder, f.root, new Vector3(0, .015f, 0), new Vector3(.55f, .015f, .55f), MakeMat(shader, new Color(.95f, .93f, .88f), .4f));
                 f.historicOnly = false;
@@ -157,6 +182,7 @@ public sealed class HeritageReelPlayer : MonoBehaviour
             }
             figures.Add(f);
         }
+        BuildAmbient(shader);
 
         var lg = new GameObject("ReelFill");
         lg.transform.SetParent(stage, false);
@@ -177,7 +203,7 @@ public sealed class HeritageReelPlayer : MonoBehaviour
         cam = go.AddComponent<Camera>();
         cam.targetTexture = rt;
         cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.nearClipPlane = .3f; cam.farClipPlane = 600f;
+        cam.nearClipPlane = def.nearClip > 0f ? def.nearClip : .3f; cam.farClipPlane = 600f;
         cam.depth = -50;
     }
 
@@ -235,6 +261,7 @@ public sealed class HeritageReelPlayer : MonoBehaviour
         sepia = MalolosUI.Img(croot, "Sepia", null, new Color(.55f, .36f, .12f, 0f));
         MalolosUI.Stretch(sepia.rectTransform);
         sepia.raycastTarget = false;
+        BuildOverlays(croot);
 
         if (def.cinematic)
         {
@@ -279,7 +306,13 @@ public sealed class HeritageReelPlayer : MonoBehaviour
         MalolosUI.PlaceC(captionText.rectTransform, 345, 95, 640, 170);
         captionText.enableAutoSizing = true; captionText.fontSizeMin = 24; captionText.fontSizeMax = 31;
         captionText.textWrappingMode = TextWrappingModes.Normal;
+        // per-shot source credit along the bottom of the caption card ("SOURCE: Executive Order No. 173 (1965)")
+        citeText = MalolosUI.Text(pf, "", 19, MalolosUI.BodyFont, new Color(.35f, .3f, .25f, 1f));
+        MalolosUI.PlaceC(citeText.rectTransform, 345, 172, 640, 28);
+        citeText.enableAutoSizing = true; citeText.fontSizeMin = 13; citeText.fontSizeMax = 19;
+        citeText.fontStyle = FontStyles.Italic;
         captionGroup = captionPill.gameObject.AddComponent<CanvasGroup>();
+        BuildChipUI(design, top);
 
         endPanel = MalolosUI.Rect(design, "End");
         MalolosUI.Stretch(endPanel);
@@ -384,7 +417,9 @@ public sealed class HeritageReelPlayer : MonoBehaviour
     void Restart()
     {
         done = false; t = 0f; shotIndex = -1; flash = -1f;
+        ResetReelMusic();
         foreach (var f in figures) f.root.localPosition = f.start;
+        ResetTransitions();
         ApplyLook(false);
         endPanel.gameObject.SetActive(false);
         skipButton.gameObject.SetActive(true);
@@ -400,10 +435,18 @@ public sealed class HeritageReelPlayer : MonoBehaviour
     {
         if (done) Restart();
         t = Mathf.Clamp(time, 0f, def.TotalDuration - .01f);
+        seekingCamera = true;
         flash = -1f; Evaluate(t);
+        seekingCamera = false;
         var s = def.shots[Mathf.Max(0, shotIndex)];
         if (s.historic != historic) ApplyLook(s.historic);
         flash = -1f; flashImg.color = new Color(1f, .93f, .75f, 0f);   // a seek never shows the time-shift flash
+        ResetTransitions();
+        if (stampT >= 0f) stampT = 1f;   // a seek shows the stamp already landed
+        TickFigures(t);
+        TickAmbient(t);   // cooking pieces show their state at this time in the same frame
+        TickReelMusic(true);
+        TickStampSound(true);
     }
 
     void Skip()
@@ -415,21 +458,39 @@ public sealed class HeritageReelPlayer : MonoBehaviour
 
     void Finish()
     {
+        // landmark reel finished: its Myth vs Fact reel(s) play straight after, then their end card
+        var queue = new List<HeritageReelDefinition>(chain ?? new List<HeritageReelDefinition>());
+        if (chain == null && def.followUpReelIds != null)
+            foreach (var id in def.followUpReelIds) { var r = HeritageReelLibrary.ById(id); if (r != null && r.IsPlayable) queue.Add(r); }
+        if (queue.Count > 0 && TestTarget == null)
+        {
+            var next = queue[0]; queue.RemoveAt(0);
+            var p = Play(next, onClosed);
+            if (p != null) { p.chain = queue; p.bumper = "PLOT TWIST: MYTH vs FACT"; p.Restart(); }
+            closing = true;   // hand the close callback over to the next reel
+            Destroy(gameObject);
+            return;
+        }
         done = true;
+        endCameraPosition = cam.transform.position;
+        endCameraRotation = cam.transform.rotation;
+        endCameraTime = 0f;
         var last = def.shots[def.shots.Length - 1];
         ApplyLook(last.historic);
         endTitle.text = def.endTitle; endCaption.text = def.endCaption;
         endSources.text = string.IsNullOrEmpty(def.sourceLine) ? "" : def.sourceLine;
         endPanel.gameObject.SetActive(true);
         skipButton.gameObject.SetActive(false);
+        ShowStamp(HeritageReelDefinition.Shot.Stamp.None);
         captionGroup.alpha = 0; dateGroup.alpha = 0; noticeText.gameObject.SetActive(false);
+        if (chipCard != null) { chipCard.gameObject.SetActive(false); stepText.text = ""; }
     }
 
     void ApplyLook(bool h)
     {
         historic = h;
         cam.backgroundColor = h ? new Color(.78f, .66f, .46f) : def.backdrop;
-        foreach (var f in figures) f.root.gameObject.SetActive(h || !f.historicOnly);
+        UpdateVisibility(Mathf.Max(1, shotIndex + 1));
         sepia.color = new Color(.55f, .36f, .12f, h ? .20f : 0f);
         if (noticeText != null) noticeText.gameObject.SetActive(h || def.actorsAlwaysVisible);
     }
@@ -437,32 +498,36 @@ public sealed class HeritageReelPlayer : MonoBehaviour
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.Escape)) { Close(); return; }
-        float dt = Time.unscaledDeltaTime;
+        float dt = Mathf.Min(Time.unscaledDeltaTime, .1f);
         if (!done && !Paused)
         {
-            t += dt;
+            t += dt * PlaybackRate;
             if (t >= def.TotalDuration) { Evaluate(def.TotalDuration); Finish(); }
             else Evaluate(t);
         }
         if (flash >= 0f)
         {
-            flash += dt;
+            flash += dt * PlaybackRate;
             float a = 1f - Mathf.Abs(flash - FlashTime * .5f) / (FlashTime * .5f);
             flashImg.color = new Color(1f, .93f, .75f, Mathf.Clamp01(a));
             if (flash >= FlashTime * .5f && flashShotApplied < 0f) { flashShotApplied = 1f; ApplyLook(pendingHistoric); }
             if (flash >= FlashTime) { flash = -1f; flashImg.color = new Color(1f, .93f, .75f, 0f); }
         }
-        if (def.spinDegPerSec != 0f && churchInstance != null && !done) churchInstance.transform.RotateAround(stage.position + def.stageOffset + Vector3.up * .1f, Vector3.up, def.spinDegPerSec * dt);
-        float time = Time.unscaledTime;
+        if (def.spinDegPerSec != 0f && churchInstance != null && !done) churchInstance.transform.RotateAround(stage.position + def.stageOffset + Vector3.up * .1f, Vector3.up, def.spinDegPerSec * dt * PlaybackRate);
+        float time = t;
         for (int i = 0; i < idles.Count; i++) idles[i].Tick(time);
         AnimateTitle();
-        foreach (var f in figures)
+        TickFigures(t);
+        TickAmbient(t);
+        TickOverlays(dt * PlaybackRate);
+        if (done && !Paused)
         {
-            if (!f.root.gameObject.activeSelf) continue;
-            if (f.walk != Vector3.zero && !done) f.root.localPosition += f.walk * dt;
-            var p = f.root.localPosition; p.y = f.start.y + Mathf.Abs(Mathf.Sin(time * (f.walk != Vector3.zero ? 5f : 1.4f) + f.phase)) * (f.walk != Vector3.zero ? .05f : .015f);
-            f.root.localPosition = p;
+            endCameraTime += dt * PlaybackRate;
+            Vector3 drift = new Vector3(Mathf.Sin(endCameraTime * .4f) * .015f, Mathf.Sin(endCameraTime * .3f) * .008f, 0f);
+            cam.transform.SetPositionAndRotation(endCameraPosition + endCameraRotation * drift, endCameraRotation);
         }
+        TickReelMusic(false);
+        TickStampSound(false);
     }
 
     bool pendingHistoric;
@@ -477,33 +542,42 @@ public sealed class HeritageReelPlayer : MonoBehaviour
             acc += s.duration;
         }
         var shot = def.shots[idx];
-        float e = Ease(shot, local);
-        var look = StageOrigin + Vector3.Lerp(shot.lookFrom, shot.lookTo, e);
-        var pos = StageOrigin + Vector3.Lerp(shot.camFrom, shot.camTo, e);
+        // Retain a small path velocity at the ends instead of easing into a frozen frame.
+        float e = Mathf.Lerp(Ease(shot, local), local, .1f);
+        ShotCamera(shot, idx, e, time, out var pos, out var look, out float roll);
         if (Mathf.Abs(shot.orbitDegrees) > .01f) pos = look + Quaternion.Euler(0, shot.orbitDegrees * e, 0) * (pos - look);
         if (shot.sway > 0f)   // gentle handheld drift so the camera feels operated, not mechanical (fades out as the shot ends)
         {
-            float w = shot.sway * Mathf.Clamp01(Mathf.Min(local * 6f, (1f - local) * 6f) + .35f);
+            float w = shot.sway * .5f;
             float st = time * 1.1f;
             pos += new Vector3(Mathf.Sin(st * .9f), Mathf.Sin(st * 1.3f + 1f) * .6f, Mathf.Sin(st * .7f + 2f)) * w;
             look += new Vector3(Mathf.Sin(st * 1.1f + 3f), Mathf.Sin(st * .8f), 0f) * w * .5f;
         }
-        cam.transform.position = pos;
-        cam.transform.rotation = Quaternion.LookRotation(look - pos, Vector3.up);
+        var rotation = Quaternion.AngleAxis(WhipYaw(), Vector3.up) * Quaternion.LookRotation(look - pos, Vector3.up) * Quaternion.Euler(0, 0, roll);
+        bool smoothCamera = idx == shotIndex && !Paused && !seekingCamera;
+        float cameraBlend = smoothCamera ? 1f - Mathf.Exp(-Mathf.Min(Time.unscaledDeltaTime, .1f) / .14f) : 1f;
+        cam.transform.SetPositionAndRotation(Vector3.Lerp(cam.transform.position, pos, cameraBlend), Quaternion.Slerp(cam.transform.rotation, rotation, cameraBlend));
         float fov = shot.fovTo > 0f ? Mathf.Lerp(shot.fov, shot.fovTo, e) : AutoFov(shot, e);
         cam.fieldOfView = FitFov(fov);
 
         if (idx != shotIndex)
         {
+            bool first = shotIndex < 0;
             shotIndex = idx;
-            if (shot.historic != historic && flash < 0f) { pendingHistoric = shot.historic; flashShotApplied = -1f; flash = 0f; }
-            dateText.text = shot.dateCard ?? ""; captionText.text = shot.caption ?? "";
+            if (!StartTransition(shot, first) && shot.historic != historic && flash < 0f) { pendingHistoric = shot.historic; flashShotApplied = -1f; flash = 0f; }
+            UpdateVisibility(idx + 1);
+            dateText.text = idx == 0 && !string.IsNullOrEmpty(bumper) ? bumper : shot.dateCard ?? ""; captionText.text = shot.caption ?? "";
+            bool cited = !string.IsNullOrEmpty(shot.cite);
+            citeText.text = cited ? "SOURCE: " + shot.cite : "";
+            MalolosUI.PlaceC(captionText.rectTransform, 345, cited ? 82 : 95, 640, cited ? 140 : 170);   // make room for the credit line
             titleStart = Time.unscaledTime;
+            SetChip(shot);
         }
         UpdateCinematic(shot, time);
         float shotTime = local * shot.duration;
+        TickChip(shot, shotTime);
         float fade = Mathf.Clamp01(Mathf.Min(shotTime / .4f, (shot.duration - shotTime) / .4f));
-        dateGroup.alpha = string.IsNullOrEmpty(shot.dateCard) ? 0 : fade;
+        dateGroup.alpha = string.IsNullOrEmpty(dateText.text) ? 0 : fade;
         captionGroup.alpha = string.IsNullOrEmpty(shot.caption) ? 0 : fade;
     }
 
@@ -562,12 +636,18 @@ public sealed class HeritageReelPlayer : MonoBehaviour
 
     void OnDestroy()
     {
+        DestroyReelMusic();
         if (cam != null) cam.targetTexture = null;
         if (rt != null) { rt.Release(); Destroy(rt); }
         if (vignetteTex != null) Destroy(vignetteTex);
+        DestroyV2();
         foreach (var m in mats) if (m != null) Destroy(m);
         mats.Clear();
         Resources.UnloadUnusedAssets();   // release the reel-only models (they were loaded just for this reel)
         if (!closing) { closing = true; onClosed?.Invoke(); }
     }
 }
+
+
+
+

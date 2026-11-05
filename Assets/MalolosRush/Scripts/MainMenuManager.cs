@@ -20,44 +20,18 @@ using TMPro;
 public class MainMenuManager : MonoBehaviour
 {
     [Header("Panels")]
+    [Tooltip("The Home panel (MainMenuHome builds the real menu on it). Every other page is a runtime MenuScreen.")]
     [SerializeField] private GameObject mainMenuPanel;
-    [SerializeField] private GameObject settingsPanel;
-    [SerializeField] private GameObject highScorePanel;
-    [SerializeField] private GameObject exitConfirmPanel;
 
-    [Header("Settings UI")]
-    [Tooltip("Music volume.")]
-    [SerializeField] private Slider volumeSlider;
-    [Tooltip("Sound effects volume - jumps, coins, crashes, clicks.")]
-    [SerializeField] private Slider sfxVolumeSlider;
-    [SerializeField] private Toggle muteToggle;
-
-    [Header("High Score UI")]
-    [SerializeField] private TMP_Text highScoreText;
-
-    [Header("Achievements")]
-    [SerializeField] private GameObject achievementsPanel;
+    [Header("Relics")]
     [Tooltip("Every relic definition in the game, same assets referenced by RelicManager in the GamePlay scene.")]
     [SerializeField] private List<RelicDefinition> allRelics = new();
-    [Tooltip("One pre-placed AchievementEntryUI row per relic above, same order - " +
-             "duplicate the row object directly in the scene (Ctrl+D) rather than making a prefab.")]
-    [SerializeField] private List<AchievementEntryUI> achievementEntries = new();
-
-    [Header("Tutorial")]
-    [Tooltip("Static how-to-play panel. Content is authored in the scene rather than driven from " +
-             "here - it never changes at runtime.")]
-    [SerializeField] private GameObject tutorialPanel;
 
     [Header("Shop")]
-    [SerializeField] private GameObject shopPanel;
     [Tooltip("Every skin in the game, in the order they should appear in the shop.")]
     [SerializeField] private SkinCatalog skinCatalog;
     [SerializeField, HideInInspector] private List<SkinDefinition> allSkins = new();
     public List<SkinDefinition> CatalogSkins => skinCatalog != null ? skinCatalog.skins : allSkins;
-    [Tooltip("One pre-placed SkinEntryUI row per skin above, same order - duplicate the row object " +
-             "in the scene (Ctrl+D) rather than making a prefab, same as the achievement rows. " +
-             "Spare rows are hidden automatically.")]
-    [SerializeField] private List<SkinEntryUI> skinEntries = new();
 
     [Header("Power-Up Upgrades")]
     [Tooltip("The power-ups offered for upgrade, in shop order. Ambulance can be listed - it shows " +
@@ -68,31 +42,19 @@ public class MainMenuManager : MonoBehaviour
         PowerUpType.CoinMagnet, PowerUpType.CobraEnergyDrink,
         PowerUpType.Motorcycle, PowerUpType.CrowdEvasion, PowerUpType.Ambulance,
     };
-    [Tooltip("One pre-placed PowerUpEntryUI row per entry above, same order. Spares are hidden.")]
-    [SerializeField] private List<PowerUpEntryUI> powerUpEntries = new();
     [Tooltip("Base durations, read from the GamePlay scene's PowerUpManager. Kept here because the " +
              "menu has no PowerUpManager to ask - keep in step if those are retuned.")]
     [SerializeField]
     private List<float> powerUpBaseDurations = new() { 6f, 6f, 5f, 4f, 0.1f };
 
-    [Header("Coins")]
-    [Tooltip("Coin balance shown in the corner of the menu - the coins banked across all runs, " +
-             "which is what the shop spends.")]
-    [SerializeField] private TMP_Text coinBalanceText;
-
     [Header("Gameplay Scene")]
     [Tooltip("Exact name of your gameplay scene, must be added in Build Settings")]
     [SerializeField] private string gameplaySceneName = "Gameplay";
 
-    private const string VOLUME_KEY = "SavedVolume";
-    private const string MUTE_KEY = "SavedMute";
-    private const string HIGH_SCORE_KEY = "HighScore";
-
     private void Start()
     {
         SkinShop.ClaimEligibleCollections(CatalogSkins);
-        LoadSavedSettings();
-        RefreshCoinBalance();
+        SkinShop.RepairEquipped(CatalogSkins);
         ShowMainMenu();
 
         if (AudioManager.Instance != null) AudioManager.Instance.PlayMenuMusic();
@@ -109,82 +71,10 @@ public class MainMenuManager : MonoBehaviour
     // ---------------- TUTORIAL ----------------
     public void OnTutorialButtonPressed()
     {
-        if (NewUI(out var canvas))
-        {
-            MenuScreen.Open<HowToPlayScreen>(canvas, s => s.OnPlay = OnPlayButtonPressed, RefreshHome);
-            return;
-        }
-        SetActivePanel(tutorialPanel);
+        if (NewUI(out var canvas)) MenuScreen.Open<HowToPlayScreen>(canvas, s => s.OnPlay = OnPlayButtonPressed, RefreshHome);
     }
 
-    public void OnTutorialBackButtonPressed()
-    {
-        ShowMainMenu();
-    }
-
-    // ---------------- SHOP ----------------
-    public void OnShopButtonPressed()
-    {
-        if (NewUI(out var canvas))
-        {
-            MenuScreen.Open<ShopScreen>(canvas, s =>
-            {
-                s.Skins = CatalogSkins; s.PowerUps = upgradeablePowerUps; s.BaseDurations = ShopBaseDurations();
-            }, RefreshHome);
-            return;
-        }
-        PopulateShop();
-        SetActivePanel(shopPanel);
-    }
-
-    public void OnShopBackButtonPressed()
-    {
-        ShowMainMenu();
-    }
-
-    /// <summary>
-    /// Rebuilds every row from saved state. Called on opening the shop and again after any purchase
-    /// or equip, so one code path decides how a row looks and the list can't get out of step with
-    /// what's actually saved.
-    /// </summary>
-    private void PopulateShop()
-    {
-        for (int i = 0; i < skinEntries.Count; i++)
-        {
-            SkinEntryUI entry = skinEntries[i];
-            if (entry == null) continue;
-
-            // More rows than skins - hide the spares rather than leaving empty ones on screen.
-            if (i >= CatalogSkins.Count) { entry.gameObject.SetActive(false); continue; }
-
-            SkinDefinition skin = CatalogSkins[i];
-            entry.Setup(skin, () => OnSkinPressed(skin));
-        }
-
-        PopulatePowerUpUpgrades();
-        RefreshCoinBalance();
-    }
-
-    /// <summary>
-    /// Power-up upgrade rows, rebuilt from saved state the same way the skin rows are - one code
-    /// path decides how a row looks, so the list can't drift from what's actually saved.
-    /// </summary>
-    private void PopulatePowerUpUpgrades()
-    {
-        for (int i = 0; i < powerUpEntries.Count; i++)
-        {
-            PowerUpEntryUI entry = powerUpEntries[i];
-            if (entry == null) continue;
-
-            if (i >= upgradeablePowerUps.Count) { entry.gameObject.SetActive(false); continue; }
-            entry.gameObject.SetActive(true);
-
-            PowerUpType type = upgradeablePowerUps[i];
-            float baseDuration = ShopBaseDuration(i);
-            entry.Setup(type, baseDuration, () => OnPowerUpUpgradePressed(type));
-        }
-    }
-
+    // ---------------- SHOP (power-up upgrades; opened from the ME hub) ----------------
     // The serialized list predates the 10s Kalesa ride; only the ride entry is overridden.
     float ShopBaseDuration(int i)
     {
@@ -200,33 +90,10 @@ public class MainMenuManager : MonoBehaviour
         return list;
     }
 
-    private void OnPowerUpUpgradePressed(PowerUpType type)
-    {
-        PowerUpUpgrades.TryUpgrade(type);
-        PopulateShop();
-    }
-
-    /// <summary>One button per row, and what it does depends on whether the skin is owned yet.</summary>
-    private void OnSkinPressed(SkinDefinition skin)
-    {
-        if (skin == null) return;
-
-        if (SkinShop.IsOwned(skin)) SkinShop.TryEquip(skin);
-        else if (SkinShop.TryPurchase(skin)) SkinShop.TryEquip(skin); // wear it straight away
-
-        PopulateShop();
-    }
-
-    private void RefreshCoinBalance()
-    {
-        if (coinBalanceText != null)
-            coinBalanceText.text = SkinShop.GetCoins().ToString();
-    }
-
     // ---------------- MAIN MENU ----------------
     public void ShowMainMenu()
     {
-        SetActivePanel(mainMenuPanel);
+        if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
     }
 
     // ---------------- PLAY ----------------
@@ -240,99 +107,21 @@ public class MainMenuManager : MonoBehaviour
     // ---------------- SETTINGS ----------------
     public void OnSettingsButtonPressed()
     {
-        if (NewUI(out var canvas)) { MenuScreen.Open<SettingsScreen>(canvas, null, RefreshHome); return; }
-        SetActivePanel(settingsPanel);
+        if (NewUI(out var canvas)) MenuScreen.Open<SettingsScreen>(canvas, null, RefreshHome);
     }
 
-    // Sliders now show what AudioManager actually loaded, rather than reading PlayerPrefs
-    // separately - two places reading the same keys is how they drift apart.
-    private void LoadSavedSettings()
+    // ---------------- WIKI MALOLOS (replaces the old Album page) ----------------
+    public void OnWikiButtonPressed()
     {
-        var audio = AudioManager.Instance;
-
-        float music = audio != null ? audio.MusicVolume : PlayerPrefs.GetFloat(VOLUME_KEY, 1f);
-        float sfx = audio != null ? audio.SfxVolume : 1f;
-        bool muted = audio != null ? audio.IsMuted : PlayerPrefs.GetInt(MUTE_KEY, 0) == 1;
-
-        if (volumeSlider != null) volumeSlider.value = music;
-        if (sfxVolumeSlider != null) sfxVolumeSlider.value = sfx;
-        if (muteToggle != null) muteToggle.isOn = muted;
-
-        // The 30/60 FPS switch is deliberately not handled here - FrameRateToggleUI owns it, so the
-        // Settings panel and the in-game pause menu run the same code rather than two copies that
-        // can drift apart.
+        if (NewUI(out var canvas)) MenuScreen.Open<WikiMalolosScreen>(canvas, null, RefreshHome);
     }
 
-    /// <summary>Hook to both sliders' and the toggle's OnValueChanged. Previews live, doesn't save.</summary>
-    public void OnVolumeOrMuteChanged()
-    {
-        if (AudioManager.Instance == null) return;
-
-        AudioManager.Instance.SetVolumes(
-            volumeSlider != null ? volumeSlider.value : 1f,
-            sfxVolumeSlider != null ? sfxVolumeSlider.value : 1f,
-            muteToggle != null && muteToggle.isOn);
-    }
-
-    // "Save and Return to Main Menu"
-    public void OnSettingsSaveButtonPressed()
-    {
-        OnVolumeOrMuteChanged();          // make sure the manager has the latest slider values
-        if (AudioManager.Instance != null) AudioManager.Instance.SaveSettings();
-
-        ShowMainMenu();
-    }
-
-    // ---------------- HIGH SCORE ----------------
+    // ---------------- LEADERBOARD (ME hub) ----------------
     [Header("Leaderboard")]
     [Tooltip("Title font for the leaderboard card (Barlow Condensed)")]
     [SerializeField] private TMP_FontAsset leaderboardTitleFont;
     [Tooltip("Body font for the leaderboard card (Montserrat)")]
     [SerializeField] private TMP_FontAsset leaderboardBodyFont;
-
-    public void OnHighScoreButtonPressed()
-    {
-        // The Leaderboards page: Top 5 + Personal Best from the on-device SQLite database.
-        var canvas = mainMenuPanel != null ? mainMenuPanel.GetComponentInParent<Canvas>() : null;
-        if (canvas != null)
-        {
-            try
-            {
-                LeaderboardUI.ShowBoard(canvas.rootCanvas, leaderboardTitleFont, leaderboardBodyFont, RefreshHome);
-                return;
-            }
-            catch (System.Exception ex)
-            {
-                Debug.LogWarning("[MainMenu] Leaderboard unavailable, showing the simple high score: " + ex.Message);
-            }
-        }
-
-        int highScore = MenuProgress.BestScore();
-
-        if (highScoreText != null)
-            highScoreText.text = "High Score: " + highScore;
-
-        SetActivePanel(highScorePanel);
-    }
-
-    // "Back to Main Menu"
-    public void OnHighScoreBackButtonPressed()
-    {
-        ShowMainMenu();
-    }
-
-    // ---------------- ACHIEVEMENTS ----------------
-    public void OnAchievementsButtonPressed()
-    {
-        if (NewUI(out var canvas)) { MenuScreen.Open<RelicsScreen>(canvas, s => s.Relics = allRelics, RefreshHome); return; }
-        PopulateAchievements();
-        SetActivePanel(achievementsPanel);
-    }
-
-    public void OnAchievementsBackButtonPressed()
-    {
-        ShowMainMenu();
-    }
 
     public int RelicsTotal => allRelics.Count;
     public int RelicsFound
@@ -346,97 +135,61 @@ public class MainMenuManager : MonoBehaviour
         }
     }
 
-    private void PopulateAchievements()
-    {
-        int count = Mathf.Min(allRelics.Count, achievementEntries.Count);
-
-        for (int i = 0; i < count; i++)
-        {
-            RelicDefinition relic = allRelics[i];
-            AchievementEntryUI entry = achievementEntries[i];
-            if (relic == null || entry == null) continue;
-
-            bool unlocked = PlayerPrefs.GetInt(RelicManager.RELIC_SAVE_PREFIX + relic.relicId, 0) == 1;
-            entry.Setup(relic, unlocked);
-        }
-    }
-
     // ---------------- EXIT ----------------
     public void OnExitButtonPressed()
     {
         if (NewUI(out var canvas))
-        {
             ConfirmPopup.Show(canvas, "LEAVING ALREADY?", "Your coins, relics and scores are saved.\nThe guard will be waiting!",
                               "EXIT", "STAY", OnExitConfirmYesPressed, null);
-            return;
-        }
-        SetActivePanel(exitConfirmPanel);
     }
 
-    // ---------------- MISSIONS / PROFILE (Codex, 19 Oct 2026) ----------------
-    public void OnMissionsButtonPressed()
+    // ---------------- PAGES ----------------
+    // Standard Back: a page returns to the page that opened it. Home pages return to Home, ME pages to ME,
+    // and Relics opened from the Album returns to the Album.
+    private void OpenShopScreen(Canvas canvas, System.Action closed)
     {
-        if (NewUI(out var canvas)) MenuScreen.Open<MissionsScreen>(canvas, screen =>
+        MenuScreen.Open<ShopScreen>(canvas, s =>
         {
-            screen.BestScore = MenuProgress.BestScore();
-            screen.RelicsFound = RelicsFound; screen.RelicsTotal = RelicsTotal;
-            screen.OnRelics = OnAchievementsButtonPressed;
-        }, RefreshHome);
+            s.Skins = CatalogSkins; s.PowerUps = upgradeablePowerUps; s.BaseDurations = ShopBaseDurations();
+        }, closed);
     }
 
+    public void OnLedgerButtonPressed()
+    {
+        if (NewUI(out var canvas)) MenuScreen.Open<LedgerScreen>(canvas, screen => screen.ShowMuseumPass = true, RefreshHome);
+    }
+
+    public void OnMuseumButtonPressed()
+    {
+        if (NewUI(out var canvas)) MenuScreen.Open<HeritageReelsScreen>(canvas, null, RefreshHome);
+    }
+
+    // ME hub: Customize, Power-Ups and Leaderboards are the only things it opens.
     public void OnProfileButtonPressed()
     {
         if (NewUI(out var canvas)) MenuScreen.Open<PlayerProfileScreen>(canvas, screen =>
         {
             screen.Skins = CatalogSkins;
-                        screen.Catalog = skinCatalog;
-screen.RelicsFound = RelicsFound; screen.RelicsTotal = RelicsTotal;
+            screen.Catalog = skinCatalog;
+            screen.RelicsFound = RelicsFound; screen.RelicsTotal = RelicsTotal;
             screen.OnScores = OpenScoresFromMe;
             screen.OnShop = OpenPowerUpsFromMe;
-            screen.OnMissions = OpenMissionsFromMe;
-            screen.OnAlbum = OpenAlbumFromMe;
-              screen.OnReopen = OnProfileButtonPressed;
+            screen.OnReopen = OnProfileButtonPressed;
         }, RefreshHome);
     }
 
-    // ME hub tiles: each opens its page and returns to ME on Back.
     private void OpenPowerUpsFromMe()
     {
-        if (NewUI(out var canvas)) MenuScreen.Open<ShopScreen>(canvas, s =>
-        {
-            s.Skins = CatalogSkins; s.PowerUps = upgradeablePowerUps; s.BaseDurations = ShopBaseDurations();
-        }, OnProfileButtonPressed);
-    }
-
-    private void OpenMissionsFromMe()
-    {
-        if (NewUI(out var canvas)) MenuScreen.Open<MissionsScreen>(canvas, screen =>
-        {
-            screen.BestScore = MenuProgress.BestScore();
-            screen.RelicsFound = RelicsFound; screen.RelicsTotal = RelicsTotal;
-            screen.OnRelics = OnAchievementsButtonPressed;
-        }, OnProfileButtonPressed);
-    }
-
-    private void OpenAlbumFromMe()
-    {
-        if (NewUI(out var canvas))
-            AlbumRouteScreen.Open(canvas, allRelics, OnAchievementsButtonPressed, OnProfileButtonPressed);
+        if (NewUI(out var canvas)) OpenShopScreen(canvas, OnProfileButtonPressed);
     }
 
     private void OpenScoresFromMe()
     {
         var canvas = mainMenuPanel != null ? mainMenuPanel.GetComponentInParent<Canvas>() : null;
-        if (canvas == null) { OnHighScoreButtonPressed(); return; }
-        try { LeaderboardUI.ShowBoard(canvas.rootCanvas, leaderboardTitleFont, leaderboardBodyFont, OnProfileButtonPressed); }
-        catch (System.Exception ex) { Debug.LogWarning("[MainMenu] Leaderboard unavailable: " + ex.Message); OnHighScoreButtonPressed(); }
-    }
-
-    // Approved album route UI. Existing relic catalogue and save keys are retained.
-    public void OnAlbumButtonPressed()
-    {
-        if (NewUI(out var canvas))
-            AlbumRouteScreen.Open(canvas, allRelics, OnAchievementsButtonPressed, RefreshHome);
+        if (canvas == null) return;
+        // Popup over the ME profile (which stays open behind it); closing it just reveals ME again.
+        try { LeaderboardUI.ShowBoard(canvas.rootCanvas, leaderboardTitleFont, leaderboardBodyFont); }
+        catch (System.Exception ex) { Debug.LogWarning("[MainMenu] Leaderboard unavailable: " + ex.Message); }
     }
 
     // ---------------- NEW SCREENS ----------------
@@ -451,15 +204,9 @@ screen.RelicsFound = RelicsFound; screen.RelicsTotal = RelicsTotal;
     /// <summary>Coins, best score and relic count on the home screen may have changed.</summary>
     private void RefreshHome()
     {
-        if (Application.isPlaying) SkinShop.ClaimEligibleCollections(CatalogSkins);
+        if (Application.isPlaying) { SkinShop.ClaimEligibleCollections(CatalogSkins); SkinShop.RepairEquipped(CatalogSkins); }
         var home = mainMenuPanel != null ? mainMenuPanel.GetComponent<MainMenuHome>() : null;
         if (home != null) home.Refresh();
-    }
-
-    // "Confirm Exit? -> No"
-    public void OnExitConfirmNoPressed()
-    {
-        ShowMainMenu();
     }
 
     // "Confirm Exit? -> Yes -> Close Game"
@@ -475,28 +222,9 @@ screen.RelicsFound = RelicsFound; screen.RelicsTotal = RelicsTotal;
 #endif
     }
 
-    // ---------------- PANEL SWITCHING ----------------
-    private void SetActivePanel(GameObject panelToShow)
-    {
-        mainMenuPanel.SetActive(panelToShow == mainMenuPanel);
-        settingsPanel.SetActive(panelToShow == settingsPanel);
-        highScorePanel.SetActive(panelToShow == highScorePanel);
-        exitConfirmPanel.SetActive(panelToShow == exitConfirmPanel);
-
-        // Null-checked because existing scenes won't have these panels wired up yet.
-        if (achievementsPanel != null)
-            achievementsPanel.SetActive(panelToShow == achievementsPanel);
-
-        if (shopPanel != null)
-            shopPanel.SetActive(panelToShow == shopPanel);
-
-        if (tutorialPanel != null)
-            tutorialPanel.SetActive(panelToShow == tutorialPanel);
-    }
-
     public void RefreshRetainedMenu()
     {
-        RefreshCoinBalance(); ShowMainMenu();
+        ShowMainMenu();
         var home = GetComponent<MainMenuHome>(); if (home != null) home.Refresh();
         if (AudioManager.Instance != null) AudioManager.Instance.PlayMenuMusic();
     }

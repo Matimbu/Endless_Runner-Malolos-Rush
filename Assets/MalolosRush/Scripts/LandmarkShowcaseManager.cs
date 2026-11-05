@@ -32,6 +32,10 @@ public class LandmarkShowcaseManager : MonoBehaviour
     [SerializeField] private float easeInDuration = 0.4f;
     [SerializeField] private float holdDuration = 3f;
     [SerializeField] private float easeOutDuration = 0.6f;
+    [Tooltip("3 Nov (DON): seconds after the camera is back during which a hit can't end the run, so the road can be read first")]
+    [SerializeField] private float safeGraceAfter = 1.5f;
+    private PlayerController runner;
+    private PlayerController Runner => runner != null ? runner : (runner = FindFirstObjectByType<PlayerController>());
 
     public bool IsShowcasing { get; private set; }
 
@@ -86,7 +90,8 @@ public class LandmarkShowcaseManager : MonoBehaviour
         }
         else
         {
-            ReadingPaused=false; finishReading=true; readingAvailable=false;
+            // 3 Nov (DON): resuming moves on to the next angle; every shot can be paused again
+            ReadingPaused=false; finishReading=true;
             ShowcaseTimeScale=beforeReading;
             Time.timeScale=beforeReading;
             GameManager.Instance.PausePresentation.SetReading(false,false);
@@ -107,13 +112,24 @@ public class LandmarkShowcaseManager : MonoBehaviour
     /// <summary>Called by a LandmarkShowcaseTrigger when the player reaches that landmark.</summary>
     /// <param name="viewPoint">Optional fixed camera spot: the camera cuts there and watches the runner (and
     /// the guard) go past with the building in the background, then glides back. Null = the usual swing.</param>
-    public void Play(string landmarkName, string history, Transform focusTarget, float slowMoTimeScale, Transform viewPoint = null)
+    public bool Play(string landmarkName, string history, Transform focusTarget, float slowMoTimeScale, Transform viewPoint = null,
+                     LandmarkShowcaseTrigger.Shot[] shots = null)
     {
-        if (Over || Paused || ReadingPaused) return;
+        if (Over || Paused || ReadingPaused) return false;
+        // 3 Nov (DON): a showcase right after another felt endless - the trigger stays armed and fires further on
+        if (IsShowcasing || Time.realtimeSinceStartup - lastEndTime < minGapBetween) return false;
 
         if (routine != null) StopCoroutine(routine);
-        routine = StartCoroutine(ShowcaseRoutine(landmarkName, history, focusTarget, slowMoTimeScale, viewPoint));
+        routine = StartCoroutine(ShowcaseRoutine(landmarkName, history, focusTarget, slowMoTimeScale, viewPoint, shots));
+        return true;
     }
+
+    [Tooltip("3 Nov (DON): real seconds of plain running required between two showcases")]
+    [SerializeField] private float minGapBetween = 4f;
+    private float lastEndTime = -999f;
+    // 3 Nov (DON): a sneak peek of about 2 seconds in all - two angles; the pause button is for reading
+    private const float EaseIn = 0.15f, EaseOut = 0.1f, ShotHold = 0.8f;
+    private const int MaxShots = 2;
 
     /// <summary>The time scale the showcase is currently using - Resume restores this, so pausing mid-showcase
     /// continues the slow motion where it stopped instead of snapping back to full speed.</summary>
@@ -123,33 +139,53 @@ public class LandmarkShowcaseManager : MonoBehaviour
     private bool Paused => GameManager.Instance != null && GameManager.Instance.IsPaused;
     private bool Over => GameManager.Instance != null && GameManager.Instance.IsGameOver;
 
-    private IEnumerator ShowcaseRoutine(string landmarkName, string history, Transform focusTarget, float slowMoTimeScale, Transform viewPoint)
+    private IEnumerator ShowcaseRoutine(string landmarkName, string history, Transform focusTarget, float slowMoTimeScale, Transform viewPoint,
+                                        LandmarkShowcaseTrigger.Shot[] shots)
     {
+        // 3 Nov (DON): a short cinematic of several angles, one trivia line each, pausable on every angle.
+        // No shots authored = the old single angle.
+        int shotCount = shots != null ? Mathf.Min(shots.Length, MaxShots) : 0;
+        if (shotCount > 0 && shots[0].viewPoint != null) viewPoint = shots[0].viewPoint;
+        if (shotCount > 0 && !string.IsNullOrEmpty(shots[0].trivia)) history = shots[0].trivia;
         IsShowcasing = true;
         aborted = false;
+        if (Runner != null) Runner.SetShowcaseSafe(true);   // the camera is on the building, not the road
         ShowcaseTimeScale = 1f;
         ReadingPaused=false; finishReading=false; readingAvailable=false; tapArmed=false;
 
         AudioManager.Play(AudioManager.Sfx.LandmarkShowcase);
+        LandmarkNightMood.Begin(landmarkName);   // 3 Nov (DON): optional blue-hour look
 
         if (landmarkNameText != null) landmarkNameText.text = landmarkName;
         if (historyText != null) historyText.text = history;
         if (showcasePanel != null) showcasePanel.SetActive(true);
         if (cameraFollow != null) cameraFollow.SetFocus(focusTarget);
-        if (cameraFollow != null && viewPoint != null) cameraFollow.SetViewPoint(viewPoint);
+        if (cameraFollow != null && viewPoint != null)
+            cameraFollow.SetViewPoint(viewPoint, shotCount > 0 ? shots[0].followRunner : -1f);
 
         // Ease into slow motion. Real time throughout, so the beat lasts the same wall-clock
         // duration no matter how far timeScale drops. Pausing freezes the beat; game over ends it.
-        yield return RampTimeScale(1f, slowMoTimeScale, easeInDuration, true);
+        yield return RampTimeScale(1f, slowMoTimeScale, EaseIn, true);
         if (aborted) yield break;
 
-        readingAvailable=LearningSettings.PauseShowcase;
-        float held = 0f;
-        while (held < (readingAvailable ? Mathf.Max(5f,holdDuration) : holdDuration) && !finishReading)
+        for (int shot = 0; shot < Mathf.Max(1, shotCount); shot++)
         {
-            if (Over) { Abort(); yield break; }
-            if (!Paused && !ReadingPaused) held += Time.unscaledDeltaTime;
-            yield return null;
+            if (shot > 0)
+            {
+                var s = shots[shot];
+                if (cameraFollow != null && s.viewPoint != null) cameraFollow.SetViewPoint(s.viewPoint, s.followRunner);
+                if (historyText != null && !string.IsNullOrEmpty(s.trivia)) historyText.text = s.trivia;
+            }
+            finishReading = false;
+            readingAvailable = LearningSettings.PauseShowcase;
+            float shotHold = shotCount > 1 ? ShotHold : holdDuration;
+            float held = 0f;
+            while (held < shotHold && !finishReading)
+            {
+                if (Over) { Abort(); yield break; }
+                if (!Paused && !ReadingPaused) held += Time.unscaledDeltaTime;
+                yield return null;
+            }
         }
 
         readingAvailable=false;
@@ -157,10 +193,10 @@ public class LandmarkShowcaseManager : MonoBehaviour
 
         // Handing the camera back: the player was watching the building, not the road, so clear the road
         // ahead before they're back in control of reading it.
-        if (cameraFollow != null) cameraFollow.ClearViewPoint();
+        if (cameraFollow != null) { cameraFollow.ClearViewPoint(); cameraFollow.ClearFocus(); }   // cut straight back to the run camera
         if (RoadSpawner.Instance != null) RoadSpawner.Instance.ClearRunwayAfterShowcase();
 
-        yield return RampTimeScale(slowMoTimeScale, 1f, easeOutDuration, false);
+        yield return RampTimeScale(slowMoTimeScale, 1f, EaseOut, false);
         if (aborted) yield break;
 
         Cleanup();
@@ -194,8 +230,10 @@ public class LandmarkShowcaseManager : MonoBehaviour
         Cleanup();
     }
 
-    private void Cleanup()
+    private void Cleanup(bool grace = true)
     {
+        LandmarkNightMood.End();
+        if (Runner != null) Runner.SetShowcaseSafe(false, grace && !Over ? safeGraceAfter : 0f);
         ReadingPaused=false; readingAvailable=false; tapArmed=false;
         if(GameManager.Instance!=null) GameManager.Instance.PausePresentation.SetReading(false,false);
         // Only hand time back if nothing else has claimed it.
@@ -208,17 +246,20 @@ public class LandmarkShowcaseManager : MonoBehaviour
 
         IsShowcasing = false;
         routine = null;
+        lastEndTime = Time.realtimeSinceStartup;
     }
 
     private void OnDisable()
     {
         // Never leave the game stuck in slow motion because this object went away mid-beat.
         if (IsShowcasing && !Over && !Paused) Time.timeScale = 1f;
+        LandmarkNightMood.EndNow();
+        if (IsShowcasing && Runner != null) Runner.SetShowcaseSafe(false);
         ReadingPaused=false; readingAvailable=false;
         if(GameManager.Instance!=null) GameManager.Instance.PausePresentation.SetReading(false,false);
         IsShowcasing = false;
     }
 
-    public void ResetForNewRun() { StopAllCoroutines(); aborted = true; Cleanup(); }
+    public void ResetForNewRun() { StopAllCoroutines(); aborted = true; Cleanup(false); LandmarkNightMood.EndNow(); lastEndTime = -999f; }
 
 }

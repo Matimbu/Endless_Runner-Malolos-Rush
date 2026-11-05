@@ -90,7 +90,7 @@ public class SceneLoader : MonoBehaviour
         if (skins == null || skins.Count == 0) yield break;
         SkinPreviewPreload.Begin(skins, true);
         float waited = 0f;
-        while (!SkinPreviewPreload.Warm && waited < 8f) { waited += Time.unscaledDeltaTime; yield return null; }
+        while (!SkinPreviewPreload.Warm && waited < 45f) { waited += Time.unscaledDeltaTime; SetProgress(.75f + .2f * Mathf.Clamp01(waited / 20f)); yield return null; }   // 1 Nov: was 8 s - a slow phone gave up and the skins loaded on first open
     }
     IEnumerator LoadGameplay(string scene)
     {

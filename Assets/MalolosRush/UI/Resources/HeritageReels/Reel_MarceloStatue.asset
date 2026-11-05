@@ -1,0 +1,236 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_MarceloStatue
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: marcelo_statue
+  setId: 
+  title: The Figure at the School
+  era: A statue portrait
+  stagePrefab: {fileID: 0}
+  stageResource: ReelModels/marcelo_statue/School_Monument_Reel
+  stageShots: 1,6
+  musicCues:
+  - shot: 1
+    at: 0
+    clipOffset: 0
+    duration: 0
+    oneShot: 0
+    resource: ReelMusic/Marcelo
+  separateStampSound: 0
+  musicVolume: 0.16
+  fitSize: 0
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 0
+  animatorController: {fileID: 0}
+  props:
+  - prefab: {fileID: 0}
+    resource: ReelModels/marcelo_statue/Portrait_Set
+    pos: {x: 0, y: 0, z: -100}
+    yaw: 0
+    fitSize: 0
+    shots: 2-5
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.04, g: 0.045, b: 0.05, a: 1}
+  backdrop: {r: 0.025, g: 0.03, b: 0.045, a: 1}
+  bigGround: 1
+  actorsAlwaysVisible: 0
+  ambient: []
+  filmGrain: 0
+  nearClip: 0.03
+  followUpReelIds: []
+  unlockRule: 2
+  unlockId: SK_DelPilar_M
+  unlockHint: Unlock the Del Pilar outfit
+  shots:
+  - preset: WideEstablish
+    duration: 4
+    camFrom: {x: 5, y: 3, z: 15}
+    camTo: {x: 1.1, y: 3.7, z: 6}
+    lookFrom: {x: 0, y: 3.8, z: 0}
+    lookTo: {x: 0, y: 3.8, z: 0}
+    fov: 43
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.006
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: Look closer.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 1
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 4
+    camFrom: {x: -2, y: 1.7, z: -94.5}
+    camTo: {x: -0.8, y: 2, z: -95.5}
+    lookFrom: {x: 0, y: 2.35, z: -100}
+    lookTo: {x: 0, y: 2.35, z: -100}
+    fov: 38
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.006
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: 
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 4
+    camFrom: {x: 0.8, y: 2.15, z: -97.8}
+    camTo: {x: 0.55, y: 2.2, z: -98.6}
+    lookFrom: {x: 0.42, y: 2.1, z: -99.95}
+    lookTo: {x: 0.42, y: 2.1, z: -99.95}
+    fov: 28
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.006
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: The scroll.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 6
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 4
+    camFrom: {x: -0.4, y: 2.9, z: -98.2}
+    camTo: {x: 0.2, y: 3.35, z: -98.7}
+    lookFrom: {x: 0, y: 3.28, z: -100}
+    lookTo: {x: 0, y: 3.28, z: -100}
+    fov: 28
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.006
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: The face.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 1
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 5
+    camFrom: {x: 2, y: 2.2, z: -95}
+    camTo: {x: -2, y: 2.7, z: -95}
+    lookFrom: {x: 0, y: 2.5, z: -100}
+    lookTo: {x: 0, y: 2.5, z: -100}
+    fov: 40
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.006
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: MARCELO H. DEL PILAR
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 1
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 4
+    camFrom: {x: -2, y: 4.5, z: 7}
+    camTo: {x: -5, y: 3.5, z: 14}
+    lookFrom: {x: 0, y: 3.5, z: 0}
+    lookTo: {x: 0, y: 3.5, z: 0}
+    fov: 45
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.006
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: Back at the school.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  actors: []
+  endTitle: Look closer.
+  endCaption: A monument portrait
+  sourceNotes: Visual reconstruction directed from DON's school screenshot and monument
+    photograph, 4 Nov 2026. References only; not shipped. Stylized Meshy scroll-holding
+    character used as a static statue at DON's request. No biographical claims. Preview
+    only; verify likeness and composition before catalog integration.
+  sourceUrls: []
+  sourceLine: Stylized visual reconstruction
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

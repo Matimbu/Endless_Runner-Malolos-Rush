@@ -159,7 +159,17 @@ public class PlayerController : MonoBehaviour
     private Coroutine flickerRoutine;
 
     private float reviveProtectedUntil = -1;
-    public bool IsInvincible => isInvincible || Time.time < reviveProtectedUntil;
+    public bool IsInvincible => isInvincible || Time.time < reviveProtectedUntil || showcaseSafe || Time.unscaledTime < showcaseSafeUntil;
+
+    // 3 Nov (DON: "I must not die when the camera comes back"): while a landmark showcase has the camera, and for a short
+    // grace after it hands the road back, nothing the runner couldn't see can end the run. Real time, so slow motion doesn't stretch it.
+    private bool showcaseSafe;
+    private float showcaseSafeUntil = -1f;
+    public void SetShowcaseSafe(bool on, float graceAfter = 0f)
+    {
+        showcaseSafe = on;
+        if (!on) showcaseSafeUntil = Time.unscaledTime + Mathf.Max(0f, graceAfter);
+    }
     public bool IsMotorcycleRiding { get; private set; }
     public float ActiveSpeedMultiplier => speedMultiplier;
     public Animator CharacterAnimator => animator;
@@ -393,7 +403,7 @@ public class PlayerController : MonoBehaviour
     [Header("Run feel")]
     [Tooltip("Squash and stretch on the runner's body while jumping and landing. Volume is kept (wider when squashed). 0 turns it off.")]
     [SerializeField, Range(0f, 2f)] private float squashStretchAmount = 1f;
-    private bool fxWasGrounded = true; private float fxAirVy, fxLandT = 1f, fxLandPower; private Transform fxModel; private Vector3 fxModelBase;
+    private bool fxWasGrounded = true; private float fxAirVy, fxLandT = 1f, fxLandPower, fxY = 1f; private Transform fxModel; private Vector3 fxModelBase;
     private void UpdateSquashStretch()
     {
         if (squashStretchAmount <= 0f || animator == null || IsMotorcycleRiding || isGameOver) { RestoreSquash(); return; }
@@ -417,10 +427,13 @@ public class PlayerController : MonoBehaviour
             // squash first (about 10%), then a small stretch back up, then rest - no snapping
             y = 1f - .10f * squashStretchAmount * fxLandPower * Mathf.Sin(fxLandT * Mathf.PI * 2f) * (1f - fxLandT);
         }
+        // 3 Nov: the air stretch switched on/off in one frame at take-off and touch-down (a 6% pop DON saw as a hitch); ease it
+        fxY = Mathf.Lerp(fxY, y, 1f - Mathf.Exp(-30f * Time.deltaTime));
+        y = fxY;
         float xz = 1f / Mathf.Sqrt(Mathf.Max(.5f, y));   // keep volume: shorter = wider
         fxModel.localScale = new Vector3(fxModelBase.x * xz, fxModelBase.y * y, fxModelBase.z * xz);
     }
-    private void RestoreSquash() { if (fxModel != null) { fxModel.localScale = fxModelBase; fxModel = null; } }
+    private void RestoreSquash() { fxY = 1f; if (fxModel != null) { fxModel.localScale = fxModelBase; fxModel = null; } }
 
     // ---------------- GROUND CHECK ----------------
     private void CheckGrounded()
@@ -1216,7 +1229,7 @@ public class PlayerController : MonoBehaviour
         if (renderers != null) foreach (var r in renderers) if (r != null) r.enabled = true;
         StopSlide(); slideTimer = verticalVelocity = stumbleTimer = bumpCooldown = laneLockTimer = 0;
         slideOnLanding = isGameOver = isSliding = cornerPending = cornerSettle = false;
-        pendingOnTurn = null; isInvincible = false; reviveProtectedUntil = -1; speedMultiplier = 1;
+        pendingOnTurn = null; isInvincible = false; reviveProtectedUntil = -1; showcaseSafe = false; showcaseSafeUntil = -1f; speedMultiplier = 1;
         IsMotorcycleRiding = false; currentForwardSpeed = speedBeforeStop = initialForwardSpeed;
         laneMoveT = 1; laneMoveFrom = laneMoveTarget = 0; laneBeforeChange = 1;
         TeleportToPathStart(position, facing * Vector3.forward, 0);

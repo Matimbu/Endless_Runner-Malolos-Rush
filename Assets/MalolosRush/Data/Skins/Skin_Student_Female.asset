@@ -18,7 +18,7 @@ MonoBehaviour:
   price: 0
   icon: {fileID: 21300000, guid: 4549510a13d0af441a9427a27f2bc19d, type: 3}
   previewColor: {r: 0.28, g: 0.38, b: 0.68, a: 1}
-  ownedByDefault: 0
+  ownedByDefault: 1
   visualPrefab: {fileID: 3566135065982774847, guid: 0e83653be5c9322489cfb386c6a24286, type: 3}
   runningScaleMultiplier: 1.0001
   runningGroundOffset: 0.024

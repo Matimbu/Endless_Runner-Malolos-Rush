@@ -46,14 +46,17 @@ public abstract class MenuScreen : MonoBehaviour
     protected virtual string Subtitle => null;
     // Opt-in compact chrome for the ME dressing room; other screens keep their existing frame.
     protected virtual bool CompactFrame => false;
+    protected virtual bool HangingSignHeader => false;
     protected virtual bool ShowCoins => true;
     protected virtual bool FullHeightContent => false;
     protected virtual bool BackToProfile => false;
+    /// <summary>Shortest design height before the 760 column is fitted to the height instead, with space at the sides.</summary>
+    protected virtual float MinDesignH => MalolosUI.MinDesignHeight;
     protected abstract void BuildContent();
 
     void BuildFrame()
     {
-        Design = MalolosUI.DesignRoot((RectTransform)transform, "Screen", out H);
+        Design = MalolosUI.DesignRoot((RectTransform)transform, "Screen", out H, MinDesignH);
         Top = Screen.height > 0 ? (Screen.height - Screen.safeArea.yMax) / Screen.height * H : 0f;
         Bottom = Screen.height > 0 ? Screen.safeArea.yMin / Screen.height * H : 0f;
 
@@ -76,16 +79,18 @@ public abstract class MenuScreen : MonoBehaviour
         if (ShowCoins) CoinsText = CoinPill(Design, 465f, Top + 54f);
 
         // title
+        if (HangingSignHeader) BuildSign(barH);
         var title = MalolosUI.Text(Design, Title, CompactFrame ? 58 : 96, TitleFont, Color.white);
         MalolosUI.Outlined(MalolosUI.Gradient(title, Color.white, new Color(.85f, .93f, 1f)), .3f, 1.4f);
-        if (CompactFrame)
+        if (HangingSignHeader) title.gameObject.SetActive(false);
+        else if (CompactFrame)
         {
             MalolosUI.PlaceC(title.rectTransform, ShowCoins ? 283f : 380f, Top + 54f, ShowCoins ? 324f : 400f, 78f);
             title.enableAutoSizing = true; title.fontSizeMin = 36; title.fontSizeMax = 58;
         }
         else MalolosUI.PlaceC(title.rectTransform, 380f, Top + 190f, 720f, 110f);
-        float contentTop = Top + (CompactFrame ? (ShowCoins ? 124f : 132f) : 250f);
-        if (!string.IsNullOrEmpty(Subtitle))
+        float contentTop = Top + (HangingSignHeader ? 330f : CompactFrame ? (ShowCoins ? 124f : 132f) : 250f);
+        if (!string.IsNullOrEmpty(Subtitle) && !HangingSignHeader)
         {
             var sub = MalolosUI.Text(Design, Subtitle, 28, BodyFont, Color.white);
             MalolosUI.Outlined(sub, .18f, 0f);
@@ -122,6 +127,37 @@ public abstract class MenuScreen : MonoBehaviour
         RefreshCoins();
     }
 
+    /// <summary>Dark-blue sign hanging from the top bar on two straps, with rivets, the title and a gold subtitle.</summary>
+    void BuildSign(float barH)
+    {
+        float cy = Top + 226f, w = 620f, h = 150f;
+        foreach (float sx in new[] { -1f, 1f })
+        {
+            var edge = MalolosUI.Img(Design, "StrapEdge", MalolosUI.Rounded, MalolosUI.Ink).rectTransform;
+            MalolosUI.PlaceC(edge, 380f + sx * 230f, (barH + cy - h / 2f) / 2f + 4f, 26f, cy - h / 2f - barH + 24f);
+            MalolosUI.Stretch(MalolosUI.Img(edge, "Strap", MalolosUI.Rounded, new Color(.36f, .45f, .6f)).rectTransform, 4f);
+        }
+        var shadow = MalolosUI.Img(Design, "SignShadow", MalolosUI.Rounded, new Color(0f, 0f, .1f, .35f)).rectTransform;
+        MalolosUI.PlaceC(shadow, 380f, cy + 12f, w, h);
+        var sign = MalolosUI.Chunky(Design, "HangingSign", new Color(.15f, .3f, .52f), new Color(.07f, .14f, .3f), out var face, 8f, 5f, null, false);
+        MalolosUI.PlaceC(sign, 380f, cy, w, h);
+        foreach (float sx in new[] { 0f, 1f })
+        {
+            var rivet = MalolosUI.Img(face, "Rivet", MalolosUI.Rounded, new Color(.75f, .8f, .88f)).rectTransform;
+            rivet.anchorMin = rivet.anchorMax = new Vector2(sx, 1f); rivet.sizeDelta = new Vector2(18f, 18f);
+            rivet.anchoredPosition = new Vector2(sx < .5f ? 22f : -22f, -22f);
+        }
+        var t = MalolosUI.Text(face, Title, 84, TitleFont, Color.white);
+        MalolosUI.Outlined(t, .25f, 1.2f);
+        MalolosUI.PlaceC(t.rectTransform, w / 2f - 8f, 62f, w - 60f, 90f);
+        t.enableAutoSizing = true; t.fontSizeMin = 44; t.fontSizeMax = 84;
+        if (!string.IsNullOrEmpty(Subtitle))
+        {
+            var s = MalolosUI.Text(face, Subtitle, 26, BodyFont, MalolosUI.Yellow);
+            MalolosUI.PlaceC(s.rectTransform, w / 2f - 8f, 116f, w - 60f, 32f);
+        }
+    }
+
     /// <summary>Coin pill like the home screen's (icon, amount, green plus that opens the shop).</summary>
     protected TMP_Text CoinPill(Transform parent, float x, float y)
     {
@@ -141,6 +177,26 @@ public abstract class MenuScreen : MonoBehaviour
         if (CoinsText != null) CoinsText.text = SkinShop.GetCoins().ToString("N0");
     }
 
+    /// <summary>False while a page, card or popup opened after this one is still showing, so Escape/Back only
+    /// ever closes the top layer (a popup on a page must not also close the page, or jump to the menu behind it).</summary>
+    protected bool IsTopmost()
+    {
+        var parent = transform.parent;
+        if (parent == null) return true;
+        for (int i = transform.GetSiblingIndex() + 1; i < parent.childCount; i++)
+        {
+            var sibling = parent.GetChild(i);
+            if (!sibling.gameObject.activeInHierarchy) continue;
+            foreach (var b in sibling.GetComponents<MonoBehaviour>())
+            {
+                if (b == null) continue;
+                string n = b.GetType().Name;
+                if (b is MenuScreen || n.EndsWith("Popup") || n.EndsWith("Card") || n.EndsWith("Screen") || n == "LeaderboardUI") return false;
+            }
+        }
+        return true;
+    }
+
     public void Close()
     {
         OnClosed?.Invoke();
@@ -149,7 +205,7 @@ public abstract class MenuScreen : MonoBehaviour
 
     protected virtual void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape)) { Close(); return; }
+        if (Input.GetKeyDown(KeyCode.Escape) && IsTopmost()) { Close(); return; }
         // content slides up into place
         shown += Mathf.Min(Time.unscaledDeltaTime, .05f);
         if (animated != null)

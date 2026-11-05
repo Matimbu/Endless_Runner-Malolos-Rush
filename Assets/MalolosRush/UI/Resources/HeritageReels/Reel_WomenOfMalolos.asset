@@ -14,10 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
   reelId: women_of_malolos
   setId: women_malolos_three_piece_v1
-  title: Women of Malolos
-  era: Late 1880s
+  title: Twenty Women Said Yes
+  era: Malolos, 1888-1889
   stagePrefab: {fileID: 0}
   stageResource: ReelModels/women_of_malolos/Reel_Main_16_Bahay_Paaralan_Kababaihan
+  stageShots: 
+  musicCues:
+  - shot: 1
+    at: 0
+    clipOffset: 0
+    duration: 0
+    oneShot: 0
+    resource: ReelMusic/Shared_Epic
+  musicVolume: 0.16
   fitSize: 30
   stageOffset: {x: 0, y: 0, z: 0}
   stripScripts: 0
@@ -30,205 +39,744 @@ MonoBehaviour:
   backdrop: {r: 0.55, g: 0.78, b: 0.95, a: 1}
   bigGround: 1
   actorsAlwaysVisible: 0
+  ambient:
+  - kind: 4
+    pos: {x: 6, y: 0, z: 16}
+    to: {x: 0, y: 0, z: 0}
+    size: 6
+    count: 4
+    resource: ReelModels/_cast/Reel_SK_Street_M_Player_Street_M,ReelModels/_cast/Reel_SK_Farmer_M_SK_Farmer_Mixamo_RideSkin
+      1
+    shots: 1,8,9
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 2
+    pos: {x: 3, y: 0, z: 0.8}
+    to: {x: 0, y: 0, z: 0}
+    size: 6
+    count: 6
+    resource: 
+    shots: 1,5,8,9
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 6
+    pos: {x: 2.7, y: 1, z: 3.6}
+    to: {x: 0, y: 0, z: 0}
+    size: 3
+    count: 12
+    resource: 
+    shots: 6
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 6
+    pos: {x: 4.1, y: 1, z: 4.2000003}
+    to: {x: 0, y: 0, z: 0}
+    size: 3
+    count: 12
+    resource: 
+    shots: 6
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 3
+    pos: {x: 3, y: 0, z: 3.8}
+    to: {x: 0, y: 0, z: 0}
+    size: 2.5
+    count: 20
+    resource: 
+    shots: 6
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  filmGrain: 1
+  nearClip: 0
+  followUpReelIds: []
   unlockRule: 1
   unlockId: 
   unlockHint: Complete this landmark's set and quiz to unlock
   shots:
   - preset: WideEstablish
-    duration: 5
-    camFrom: {x: 8, y: 3.6, z: 46}
-    camTo: {x: 3, y: 4.2, z: 36}
-    lookFrom: {x: 0, y: 3, z: 10}
-    lookTo: {x: 0, y: 3, z: 14}
+    duration: 3
+    camFrom: {x: 7, y: 1.8, z: 16.5}
+    camTo: {x: 6.5, y: 1.8, z: 16}
+    lookFrom: {x: 6, y: 14, z: 9.5}
+    lookTo: {x: 3, y: 3, z: 0.8}
     fov: 50
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: TODAY - MALOLOS
+    caption: 'In 1888, about 20 young women of Malolos asked for something women
+      were not given: a school at night.'
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DollyIn
+    duration: 2.5
+    camFrom: {x: 4.5, y: 1.6, z: 9.3}
+    camTo: {x: 3.8, y: 1.6, z: 5.8}
+    lookFrom: {x: 3, y: 1.4, z: 3.3}
+    lookTo: {x: 3, y: 1.4, z: 3.3}
+    fov: 46
     orbitDegrees: 0
     historic: 1
     ease: 0
     fovTo: 0
     sway: 0.03
-    tint: {r: 0.95, g: 0.6, b: 0.2, a: 0.24}
-    dateCard: DECEMBER 1888
-    caption: Women of Malolos petitioned Governor-General Weyler for a night school
-      to study Spanish.
+    tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
+    dateCard: DEC 12, 1888
+    caption: They wrote a petition to the Governor-General himself, Valeriano Weyler.
+    cite: 'Wikipedia: Alberta Uitangcoy-Santos'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 5
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
   - preset: SideTracking
-    duration: 4.5
-    camFrom: {x: -9, y: 1.6, z: 30}
-    camTo: {x: 7, y: 1.6, z: 30}
-    lookFrom: {x: -4, y: 1.5, z: 17}
-    lookTo: {x: 4, y: 1.5, z: 17}
+    duration: 3.5
+    camFrom: {x: 8.5, y: 1.5, z: 10.7}
+    camTo: {x: 8.8, y: 1.45, z: 10.9}
+    lookFrom: {x: 3, y: 1.3, z: 3.8}
+    lookTo: {x: 6.8, y: 1.3, z: 9.9}
+    fov: 46
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
+    dateCard: 
+    caption: 'The plan: learn Spanish at night, with Teodoro Sandiko as their teacher.'
+    cite: 'Wikipedia: Alberta Uitangcoy-Santos'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 1
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DollyIn
+    duration: 3.5
+    camFrom: {x: 13, y: 1.6, z: 18}
+    camTo: {x: 12, y: 1.5, z: 16.7}
+    lookFrom: {x: 9.4, y: 1.3, z: 12.3}
+    lookTo: {x: 9.4, y: 1.3, z: 12.3}
     fov: 44
     orbitDegrees: 0
     historic: 1
     ease: 0
     fovTo: 0
     sway: 0.03
-    tint: {r: 0.55, g: 0.42, b: 0.22, a: 0.24}
+    tint: {r: 0.35, g: 0.38, b: 0.45, a: 0.35}
     dateCard: 
-    caption: Alberta Uitangcoy and Basilia Tantoco were among their leaders.
-  - preset: OverShoulder
-    duration: 4.5
-    camFrom: {x: 3, y: 2.2, z: 27}
-    camTo: {x: 1.5, y: 1.8, z: 20}
-    lookFrom: {x: 0, y: 1.4, z: 12}
-    lookTo: {x: 0, y: 1.3, z: 11}
-    fov: 38
-    orbitDegrees: 0
+    caption: The parish priest opposed it. Their petition was turned down.
+    cite: 'Wikipedia: Alberta Uitangcoy-Santos'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: -7
+    follow: 
+    transition: 3
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: HeroOrbit
+    duration: 3.5
+    camFrom: {x: 6.5, y: 1.2, z: 10}
+    camTo: {x: 6.5, y: 1.2, z: 10}
+    lookFrom: {x: 2, y: 1.3, z: 6}
+    lookTo: {x: 2, y: 1.5, z: 6}
+    fov: 48
+    orbitDegrees: 45
     historic: 1
     ease: 0
     fovTo: 0
     sway: 0.03
-    tint: {r: 0.95, g: 0.6, b: 0.2, a: 0.24}
+    tint: {r: 0.95, g: 0.75, b: 0.35, a: 0.2}
     dateCard: 1889
-    caption: 'Permission came with conditions: they paid for it, and classes were
-      held in the daytime.'
+    caption: They didn't give up. In 1889 they won permission to open their school.
+    cite: 'Wikipedia: Alberta Uitangcoy-Santos'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 2
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
   - preset: DetailCloseUp
-    duration: 4.5
-    camFrom: {x: -3.5, y: 2, z: 17}
-    camTo: {x: 3.5, y: 2, z: 17}
-    lookFrom: {x: 0, y: 1.2, z: 11.5}
-    lookTo: {x: 0, y: 1.2, z: 11.5}
-    fov: 34
+    duration: 3.5
+    camFrom: {x: 6.4, y: 1.4, z: 3.8}
+    camTo: {x: 5.8, y: 1.3, z: 4}
+    lookFrom: {x: 3.5, y: 1, z: 4.3}
+    lookTo: {x: 3.5, y: 1.1, z: 4.3}
+    fov: 42
     orbitDegrees: 0
     historic: 1
     ease: 0
     fovTo: 0
     sway: 0.03
-    tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.22}
-    dateCard: FEBRUARY 1889
-    caption: Jose Rizal wrote a letter praising their courage.
-  - preset: Pullback
-    duration: 4.5
-    camFrom: {x: 0, y: 3.6, z: 24}
-    camTo: {x: 0, y: 10.5, z: 57}
-    lookFrom: {x: 0, y: 4.5, z: 0}
-    lookTo: {x: 0, y: 4.5, z: 0}
+    tint: {r: 0.35, g: 0.2, b: 0.1, a: 0.4}
+    dateCard: FEB 22, 1889
+    caption: 'From Europe, Jose Rizal wrote them a famous letter: ''To the Young
+      Women of Malolos''.'
+    cite: Jose Rizal, letter of 22 Feb 1889
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 6
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: HeroOrbit
+    duration: 3
+    camFrom: {x: 5, y: 1.55, z: 5.4}
+    camTo: {x: 5, y: 1.55, z: 5.4}
+    lookFrom: {x: 4.2, y: 1.45, z: 3.8}
+    lookTo: {x: 4.2, y: 1.5, z: 3.8}
+    fov: 38
+    orbitDegrees: -30
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
+    dateCard: 
+    caption: One of their leaders, Alberta Uitangcoy-Santos. Her house still stands
+      in Malolos.
+    cite: 'Wikipedia: Uitangcoy-Santos House'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 3
+    camFrom: {x: 12, y: 1.4, z: 18.5}
+    camTo: {x: 6, y: 4, z: 21.5}
+    lookFrom: {x: 7, y: 1.5, z: 11.5}
+    lookTo: {x: 3, y: 3, z: 0.8}
     fov: 50
     orbitDegrees: 0
-    historic: 1
+    historic: 0
     ease: 0
     fovTo: 0
     sway: 0.03
-    tint: {r: 0.3, g: 0.2, b: 0.35, a: 0.24}
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: TODAY
+    caption: The site of their school is on Sto. Nino Street, Malolos. You can walk
+      there today.
+    cite: City Government of Malolos
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 5
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: Pullback
+    duration: 2.5
+    camFrom: {x: 2, y: 3, z: 7.5}
+    camTo: {x: 2, y: 22, z: 9}
+    lookFrom: {x: 2, y: 0, z: 6}
+    lookTo: {x: 2, y: 0, z: 5}
+    fov: 48
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: The school reportedly ran for only about three months.
+    caption: Malolos remembers them as the Women of Malolos.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 1
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
   actors:
-  - label: Woman_StandIn_0
-    pos: {x: -4, y: 0, z: 22}
-    yaw: 180
-    scale: 0.96
-    coat: {r: 0.92, g: 0.9, b: 0.84, a: 1}
-    accent: {r: 0.55, g: 0.15, b: 0.2, a: 1}
+  - label: ALBERTA
+    pos: {x: 2.5, y: 0, z: 3.3999999}
+    yaw: 20
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
     skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
-    walk: {x: 0, y: 0, z: -1.1}
+    walk: {x: 0, y: 0, z: 0}
     desk: 0
     plate: 0
-  - label: Woman_StandIn_1
-    pos: {x: -3.4, y: 0, z: 24.2}
-    yaw: 180
-    scale: 0.96
-    coat: {r: 0.92, g: 0.9, b: 0.84, a: 1}
-    accent: {r: 0.2, g: 0.3, b: 0.5, a: 1}
+    modelResource: ReelModels/_cast/Mixamo_20261104/female/Reel_female
+    shots: 2-3
+    seated: 0
+    idleClip: ReelClips/Cast/female
+    walkClip: ReelClips/Cast/female
+    upperBodyOnly: 1
+    actions:
+    - kind: 6
+      shot: 2
+      at: 0.2
+      duration: 2.2
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: WOMAN 1
+    pos: {x: 3.6, y: 0, z: 3}
+    yaw: -30
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
     skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
-    walk: {x: 0, y: 0, z: -1.1}
+    walk: {x: 0, y: 0, z: 0}
     desk: 0
     plate: 0
-  - label: Woman_StandIn_2
-    pos: {x: -2.8, y: 0, z: 26.4}
-    yaw: 180
-    scale: 0.96
-    coat: {r: 0.92, g: 0.9, b: 0.84, a: 1}
-    accent: {r: 0.35, g: 0.45, b: 0.25, a: 1}
+    modelResource: ReelModels/_cast/Mixamo_20261104/female/Reel_female
+    shots: 2-3
+    seated: 0
+    idleClip: ReelClips/Cast/female
+    walkClip: ReelClips/Cast/female
+    upperBodyOnly: 1
+    actions:
+    - kind: 3
+      shot: 2
+      at: 0.8
+      duration: 1.3
+      target: {x: 2.5, y: 1, z: 3.3999999}
+      left: 0
+      clip: 
+  - label: WOMAN 2
+    pos: {x: 1.6, y: 0, z: 2.7}
+    yaw: 50
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
     skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
-    walk: {x: 0, y: 0, z: -1.1}
+    walk: {x: 0, y: 0, z: 0}
     desk: 0
     plate: 0
-  - label: Woman_StandIn_3
-    pos: {x: -0.79999995, y: 0, z: 22}
-    yaw: 180
-    scale: 0.96
-    coat: {r: 0.92, g: 0.9, b: 0.84, a: 1}
-    accent: {r: 0.5, g: 0.35, b: 0.55, a: 1}
+    modelResource: ReelModels/_cast/Mixamo_20261104/female/Reel_female
+    shots: 2-3
+    seated: 0
+    idleClip: ReelClips/Cast/female
+    walkClip: ReelClips/Cast/female
+    upperBodyOnly: 1
+    actions: []
+  - label: WOMAN 3
+    pos: {x: 4.5, y: 0, z: 3.8999999}
+    yaw: -60
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
     skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
-    walk: {x: 0, y: 0, z: -1.1}
+    walk: {x: 0, y: 0, z: 0}
     desk: 0
     plate: 0
-  - label: Woman_StandIn_4
-    pos: {x: -0.19999993, y: 0, z: 24.2}
-    yaw: 180
-    scale: 0.96
-    coat: {r: 0.92, g: 0.9, b: 0.84, a: 1}
-    accent: {r: 0.6, g: 0.4, b: 0.15, a: 1}
+    modelResource: ReelModels/_cast/Mixamo_20261104/female/Reel_female
+    shots: 2-3
+    seated: 0
+    idleClip: ReelClips/Cast/female
+    walkClip: ReelClips/Cast/female
+    upperBodyOnly: 1
+    actions:
+    - kind: 8
+      shot: 2
+      at: 1
+      duration: 1.2
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: 'ALBERTA '
+    pos: {x: 9.2, y: 0, z: 12.3}
+    yaw: 45
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
     skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
-    walk: {x: 0, y: 0, z: -1.1}
+    walk: {x: 0, y: 0, z: 0}
     desk: 0
     plate: 0
-  - label: Woman_StandIn_5
-    pos: {x: 0.4000001, y: 0, z: 26.4}
-    yaw: 180
-    scale: 0.96
-    coat: {r: 0.92, g: 0.9, b: 0.84, a: 1}
-    accent: {r: 0.55, g: 0.15, b: 0.2, a: 1}
+    modelResource: ReelModels/_cast/Mixamo_20261104/female/Reel_female
+    shots: 4
+    seated: 0
+    idleClip: ReelClips/Cast/female
+    walkClip: ReelClips/Cast/female
+    upperBodyOnly: 1
+    actions:
+    - kind: 1
+      shot: 4
+      at: 1.2
+      duration: 0.8
+      target: {x: 3, y: 0, z: 0.8}
+      left: 0
+      clip: 
+  - label: 'WOMAN 1 '
+    pos: {x: 8.4, y: 0, z: 11.7}
+    yaw: 40
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
     skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
-    walk: {x: 0, y: 0, z: -1.1}
+    walk: {x: 0, y: 0, z: 0}
     desk: 0
     plate: 0
-  - label: Woman_StandIn_6
-    pos: {x: 2.4, y: 0, z: 22}
-    yaw: 180
-    scale: 0.96
-    coat: {r: 0.92, g: 0.9, b: 0.84, a: 1}
-    accent: {r: 0.2, g: 0.3, b: 0.5, a: 1}
+    modelResource: ReelModels/_cast/Mixamo_20261104/female/Reel_female
+    shots: 4
+    seated: 0
+    idleClip: ReelClips/Cast/female
+    walkClip: ReelClips/Cast/female
+    upperBodyOnly: 1
+    actions:
+    - kind: 1
+      shot: 4
+      at: 1.6
+      duration: 0.8
+      target: {x: 3, y: 0, z: 0.8}
+      left: 0
+      clip: 
+  - label: 'WOMAN 2 '
+    pos: {x: 7.6, y: 0, z: 11.1}
+    yaw: 50
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
     skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
-    walk: {x: 0, y: 0, z: -1.1}
+    walk: {x: 0, y: 0, z: 0}
     desk: 0
     plate: 0
-  - label: Woman_StandIn_7
-    pos: {x: 3, y: 0, z: 24.2}
-    yaw: 180
-    scale: 0.96
-    coat: {r: 0.92, g: 0.9, b: 0.84, a: 1}
-    accent: {r: 0.35, g: 0.45, b: 0.25, a: 1}
+    modelResource: ReelModels/_cast/Mixamo_20261104/female/Reel_female
+    shots: 4
+    seated: 0
+    idleClip: ReelClips/Cast/female
+    walkClip: ReelClips/Cast/female
+    upperBodyOnly: 1
+    actions:
+    - kind: 5
+      shot: 4
+      at: 1
+      duration: 2
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: 'WOMAN 3 '
+    pos: {x: 9, y: 0, z: 10.5}
+    yaw: 30
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
     skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
-    walk: {x: 0, y: 0, z: -1.1}
+    walk: {x: 0, y: 0, z: 0}
     desk: 0
     plate: 0
-  - label: Woman_StandIn_8
-    pos: {x: 3.6000001, y: 0, z: 26.4}
-    yaw: 180
-    scale: 0.96
-    coat: {r: 0.92, g: 0.9, b: 0.84, a: 1}
-    accent: {r: 0.5, g: 0.35, b: 0.55, a: 1}
+    modelResource: ReelModels/_cast/Mixamo_20261104/female/Reel_female
+    shots: 4
+    seated: 0
+    idleClip: ReelClips/Cast/female
+    walkClip: ReelClips/Cast/female
+    upperBodyOnly: 1
+    actions:
+    - kind: 1
+      shot: 4
+      at: 2
+      duration: 0.7
+      target: {x: 3, y: 0, z: 0.8}
+      left: 0
+      clip: 
+  - label: 'ALBERTA  '
+    pos: {x: 3.6, y: 0, z: 7}
+    yaw: -120
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
     skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
-    walk: {x: 0, y: 0, z: -1.1}
+    walk: {x: 0, y: 0, z: 0}
     desk: 0
     plate: 0
-  - label: Petition_Table
-    pos: {x: 0, y: 0, z: 11}
+    modelResource: ReelModels/_cast/Mixamo_20261104/female/Reel_female
+    shots: 5
+    seated: 0
+    idleClip: ReelClips/Cast/female
+    walkClip: ReelClips/Cast/female
+    upperBodyOnly: 1
+    actions:
+    - kind: 4
+      shot: 5
+      at: 0.4
+      duration: 2.8
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: 'WOMAN 1  '
+    pos: {x: 0.5, y: 0, z: 7.2}
+    yaw: 120
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/female/Reel_female
+    shots: 5
+    seated: 0
+    idleClip: ReelClips/Cast/female
+    walkClip: ReelClips/Cast/female
+    upperBodyOnly: 1
+    actions:
+    - kind: 8
+      shot: 5
+      at: 0.3
+      duration: 3
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: 'WOMAN 2  '
+    pos: {x: 2.2, y: 0, z: 8.1}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/female/Reel_female
+    shots: 5
+    seated: 0
+    idleClip: ReelClips/Cast/female
+    walkClip: ReelClips/Cast/female
+    upperBodyOnly: 1
+    actions:
+    - kind: 4
+      shot: 5
+      at: 0.8
+      duration: 2.5
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: 'WOMAN 3  '
+    pos: {x: 3.9, y: 0, z: 4.9}
+    yaw: -60
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/female/Reel_female
+    shots: 5
+    seated: 0
+    idleClip: ReelClips/Cast/female
+    walkClip: ReelClips/Cast/female
+    upperBodyOnly: 1
+    actions:
+    - kind: 8
+      shot: 5
+      at: 0.6
+      duration: 2.6
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: READER
+    pos: {x: 3.5, y: 0, z: 3.1}
     yaw: 0
     scale: 1
     coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
     accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
     skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
     walk: {x: 0, y: 0, z: 0}
-    desk: 1
+    desk: 0
     plate: 0
-  endTitle: WOMEN OF MALOLOS
-  endCaption: In 1888 the women of Malolos asked to open a night school to learn
-    Spanish; Rizal praised them in a letter in 1889.
-  sourceNotes: 'STORY (28 Oct): Quiet defiance. Petition Dec 1888 (one source says
-    Dec 20), permission early 1889 with conditions, Rizal letter Feb 17 1889, school
-    reportedly 3 months. Petitioner count and Rizal''s writing place (Barcelona vs
-    London) conflict, so neither is stated. Sources are blogs and community pages
-    - HIGH priority to verify against NHCP. Captions are sourced claims; scenes are
-    labeled game models or stand-ins, with no invented dialogue. NHCP / Official
-    Gazette pages were not reachable by the fetch tool, so secondary sources were
-    used; verify before release.'
+    modelResource: ReelModels/_cast/Mixamo_20261104/female/Reel_female
+    shots: 6
+    seated: 0
+    idleClip: ReelClips/Cast/female
+    walkClip: ReelClips/Cast/female
+    upperBodyOnly: 1
+    actions:
+    - kind: 6
+      shot: 6
+      at: 0.2
+      duration: 3.2
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: LISTENER
+    pos: {x: 2.5, y: 0, z: 5.1000004}
+    yaw: 160
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/female/Reel_female
+    shots: 6
+    seated: 1
+    idleClip: ReelClips/Cast/female
+    walkClip: ReelClips/Cast/female
+    upperBodyOnly: 1
+    actions: []
+  - label: LISTENER 2
+    pos: {x: 3.5, y: 0, z: 5.4}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/female/Reel_female
+    shots: 6
+    seated: 1
+    idleClip: ReelClips/Cast/female
+    walkClip: ReelClips/Cast/female
+    upperBodyOnly: 1
+    actions: []
+  - label: LISTENER 3
+    pos: {x: 4.5, y: 0, z: 5.1000004}
+    yaw: 200
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/female/Reel_female
+    shots: 6
+    seated: 1
+    idleClip: ReelClips/Cast/female
+    walkClip: ReelClips/Cast/female
+    upperBodyOnly: 1
+    actions: []
+  - label: 'ALBERTA   '
+    pos: {x: 4.2, y: 0, z: 3.8}
+    yaw: 15
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/female/Reel_female
+    shots: 7
+    seated: 0
+    idleClip: ReelClips/Cast/female
+    walkClip: ReelClips/Cast/female
+    upperBodyOnly: 1
+    actions:
+    - kind: 6
+      shot: 7
+      at: 0.4
+      duration: 2.2
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  endTitle: THE WOMEN OF MALOLOS
+  endCaption: About 20 young women who asked for a school in 1888 and would not take
+    no for an answer.
+  sourceNotes: 'STORY v2 (2 Nov 2026); v1 (28 Oct) backed up in _Backups/2026-11-02_WomenOfMalolos_reel_v1.
+    Facts: 12 Dec 1888 petition of about 20 young women to Gov.-Gen. Valeriano Weyler
+    for a night school to study Spanish under Teodoro Sandiko (several sources);
+    the parish priest opposed and the petition was first turned down (several sources);
+    permission came in 1889 (several sources; the conditions and the exact date 20
+    Feb 1889 are single-source, left out); Rizal''s letter ''To the Young Women of
+    Malolos'', 22 Feb 1889, via Marcelo H. del Pilar (several sources); Alberta Uitangcoy-Santos
+    a leader, her house still stands (Wikipedia); school site (Instituto de Mujeres)
+    on Sto. Nino St. near Calle Pariancillo (City Government of Malolos). Count said
+    as ''about 20'' (sources say 20 or 21). Stand-ins: the women use the Singkaban
+    gown skin (its crown is part of the mesh) until a baro''t saya skin exists; the
+    priest is not shown because no fitting costume exists.'
   sourceUrls:
+  - https://maloloscity.gov.ph/aboutus/
   - https://en.wikipedia.org/wiki/Alberta_Uitangcoy-Santos
-  - https://fma.ph/today-herstory-women-malolos
-  - https://news2.abs-cbn.com/ancx/culture/spotlight/03/29/21/why-rizals-letter-to-the-women-of-malolos-remains-relevant-to-filipino-feminists-of-today
-  sourceLine: 'Sources: Wikipedia; Filipinas Heritage Library; community history
-    pages'
+  - https://en.wikipedia.org/wiki/Uitangcoy-Santos_House
+  - https://en.wikipedia.org/wiki/Malolos_Historic_Town_Center
+  sourceLine: 'Sources: City Government of Malolos; Wikipedia (Alberta Uitangcoy-Santos,
+    Uitangcoy-Santos House); Rizal''s letter (22 Feb 1889)'
   cinematic: 1
   historicalReviewRequired: 1
-  reconstructionNotice: GAME MODEL OF THE LANDMARK
+  reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

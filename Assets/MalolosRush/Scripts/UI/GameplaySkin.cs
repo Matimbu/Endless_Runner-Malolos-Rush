@@ -55,6 +55,7 @@ public class GameplaySkin : MonoBehaviour
 
         Pill(scoreText, Art.star, 40f, top + 56f, 270f, Color.white);
         Pill(coinText, Art.coin, 40f, top + 136f, 220f, MalolosUI.Yellow);
+        HeritageRelicPill();
         PauseButton();
         Zone();
         bool goalHud = GetComponent<RelicSetHUD>() != null;
@@ -95,6 +96,21 @@ public class GameplaySkin : MonoBehaviour
         rt.localScale = Vector3.one;
         Restyle(text, 46, numberColor, .24f, .8f);
         text.alignment = TextAlignmentOptions.Left;
+    }
+
+    /// <summary>3 Nov relic economy: Heritage Keys picked up this run, top right (under the Knowledge pill when the quiz is on), same
+    /// glass pill as the coins. HeritageRelicHUD keeps the number, the "+1" and its visibility.</summary>
+    void HeritageRelicPill()
+    {
+        if (coinText == null) return;
+        var text = MalolosUI.Text(design, "0", 46, TitleFont, MalolosUI.Yellow);
+        text.name = "HeritageRelicCount";
+        text.raycastTarget = false;
+        const float w = 180f;
+        float y = QuizSettings.Enabled ? top + 204f : top + 136f;
+        Pill(text, HeritageRelicArt.Icon != null ? HeritageRelicArt.Icon : Art.relic, 632f - w, y, w, MalolosUI.Yellow);   // ends left of the pause button
+        text.transform.SetAsLastSibling();   // the number was made before its pill, so bring it in front of the glass
+        design.gameObject.AddComponent<HeritageRelicHUD>().Init(gameManager, text, coinText);
     }
 
     static void Restyle(TMP_Text t, float size, Color color, float outline, float shadow)
@@ -340,7 +356,7 @@ public class PauseCard : MonoBehaviour
 public class GameOverCard : MonoBehaviour
 {
     GameManager manager;
-    TMP_Text scoreText, coinsText, bestText, distanceText, summaryName, summaryStatus;
+    TMP_Text scoreText, coinsText, bestText, distanceText, summaryName, summaryStatus, heritageText;
     Button retryButton, menuButton;
     bool initialized, built;
     RectTransform card;
@@ -372,7 +388,7 @@ public class GameOverCard : MonoBehaviour
     {
         built = true;
         var root = GameplaySkin.PanelDesign(gameObject, out float H);
-        const float w = 650, h = 1120;
+        const float w = 650, h = 1123;
         card = MalolosUI.Card(root, "GameOver", Color.white, out var cf);
         MalolosUI.PlaceC(card, 380, H / 2, w, h);
         float safeHeight = Screen.height > 0 ? Screen.safeArea.height / Screen.height * H : H;
@@ -382,19 +398,24 @@ public class GameOverCard : MonoBehaviour
         Text(cf, "SCORE", 325, 150, 300, 40, 34, MalolosUI.TitleFont, MalolosUI.SkyDark);
         Reuse(scoreText, cf, 325, 214, 560, 110, 100, MalolosUI.YellowLight, MalolosUI.Orange, true);
         distanceText = Text(cf, "", 325, 285, 560, 38, 28, MalolosUI.BodyFont, MalolosUI.Slate);
-        Row(cf, coinsText, MalolosUI.Art.coin, 355, w);
-        Row(cf, bestText, MalolosUI.Art.trophy, 450, w);
+        // 3 Nov relic economy: a third row for the Heritage Keys banked this run; the rows and the landmark card moved down to fit.
+        Row(cf, coinsText, MalolosUI.Art.coin, 340, w);
+        Row(cf, bestText, MalolosUI.Art.trophy, 428, w);
+        heritageText = MalolosUI.Text(cf, "HERITAGE RELICS +0", 38, MalolosUI.TitleFont, MalolosUI.Ink);
+        heritageText.name = "HeritageRelics";
+        Row(cf, heritageText, HeritageRelicArt.Icon != null ? HeritageRelicArt.Icon : MalolosUI.Art.relic, 516, w);
+        heritageText.fontSize = 40; heritageText.enableAutoSizing = true; heritageText.fontSizeMin = 26; heritageText.fontSizeMax = 40;
 
         var summary = MalolosUI.Card(cf, "RunRelicSummary", MalolosUI.Cream, out var sf);
-        MalolosUI.PlaceC(summary, 325, 620, 566, 188);
-        Text(sf, "THIS RUN'S RELICS", 283, 31, 530, 40, 32, MalolosUI.TitleFont, MalolosUI.SkyDark);
-        summaryName = Text(sf, "", 283, 87, 530, 48, 34, MalolosUI.TitleFont, MalolosUI.Ink);
-        summaryStatus = Text(sf, "", 283, 145, 530, 38, 28, MalolosUI.TitleFont, MalolosUI.GreyDark);
+        MalolosUI.PlaceC(summary, 325, 651, 566, 170);
+        Text(sf, "LANDMARK PIECES", 283, 28, 530, 40, 32, MalolosUI.TitleFont, MalolosUI.SkyDark);
+        summaryName = Text(sf, "", 283, 80, 530, 48, 34, MalolosUI.TitleFont, MalolosUI.Ink);
+        summaryStatus = Text(sf, "", 283, 132, 530, 38, 28, MalolosUI.TitleFont, MalolosUI.GreyDark);
         Restyle(retryButton, "RUN AGAIN", cf, 325, 795, 520, MalolosUI.Green, MalolosUI.GreenDark);
-        // DON 25 Oct: Game Over shows the Ledger (the run's mission log); the Album stays on the Main Menu.
-        var ledger = GameplaySkin.BigButton(cf, "LEDGER", 325, 909, 520, MalolosUI.Yellow, MalolosUI.YellowDark, OpenLedger);
-        ledger.name = "Ledger";
-        Restyle(menuButton, "MENU", cf, 325, 1021, 520, MalolosUI.Sky, MalolosUI.SkyDark);
+        // 4 Nov: LEADERBOARDS opens the online board popup (it no longer appears by itself after a run).
+        var board = GameplaySkin.BigButton(cf, "LEADERBOARDS", 325, 909, 520, MalolosUI.Orange, MalolosUI.OrangeDark, OpenLeaderboard);
+        board.name = "Leaderboards";
+        Restyle(menuButton, "MENU", cf, 325, 1023, 520, MalolosUI.Sky, MalolosUI.SkyDark);
     }
 
     void RefreshSummary()
@@ -404,6 +425,7 @@ public class GameOverCard : MonoBehaviour
         int pieces = run != null ? run.CollectedCount : previewPieces;
         bool passed = run != null ? run.QuizPassed : previewPassed;
         distanceText.text = manager != null ? "Distance: " + manager.LastDistanceScore.ToString("N0") + " m" : "Distance: 500 m";
+        if (heritageText != null) heritageText.text = "HERITAGE RELICS +" + (manager != null ? manager.LastRunRelics : 5);
         summaryName.text = set != null && pieces > 0 ? set.landmarkName + "  " + pieces + "/3" : "No relics this run";
         summaryStatus.text = passed ? "QUIZ PASSED" : pieces == 3 ? "QUIZ NOT PASSED - RESETS"
             : pieces > 0 ? "INCOMPLETE - RESETS" : "FIND A SET NEXT RUN";
@@ -420,13 +442,9 @@ public class GameOverCard : MonoBehaviour
         }
     }
 
-    void OpenLedger()
+    void OpenLeaderboard()
     {
-        if (manager != null) { manager.OnLedgerButtonPressed(); return; }
-#if UNITY_EDITOR
-        // Temporary preview Canvas only; the Ledger is read-only.
-        MenuScreen.Open<LedgerScreen>(GetComponentInParent<Canvas>());
-#endif
+        if (manager != null) manager.OnLeaderboardButtonPressed();
     }
 
     static TMP_Text Text(Transform parent, string value, float x, float y, float w, float h,

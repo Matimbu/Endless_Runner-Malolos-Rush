@@ -1,0 +1,341 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_Myth_HeritageSafe
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: myth_heritage_safe
+  setId: 
+  title: 'Myth vs Fact: Are Old Buildings Always Safe?'
+  era: MYTH vs FACT
+  stagePrefab: {fileID: 0}
+  stageResource: ReelModels/casa_real/Reel_Main_15_Casa_Real_Shrine
+  stageShots: 1-3,5,6
+  musicCues:
+  - shot: 1
+    at: 0
+    clipOffset: 0
+    duration: 8
+    oneShot: 1
+    resource: ReelMusic/Myth_Courage
+  - shot: 4
+    at: 0
+    clipOffset: 0
+    duration: 8
+    oneShot: 1
+    resource: ReelMusic/Fact_Royal
+  separateStampSound: 1
+  musicVolume: 0.16
+  fitSize: 40
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 0
+  animatorController: {fileID: 0}
+  props:
+  - prefab: {fileID: 0}
+    resource: ReelModels/casa_real_extra/CR_Rubble/Prefabs/CR_Rubble
+    pos: {x: 4.9, y: 0, z: -0.7}
+    yaw: 0
+    fitSize: 20
+    shots: 4
+  - prefab: {fileID: 0}
+    resource: ReelModels/casa_real_extra/CR_GasStation1965/Prefabs/CR_GasStation1965
+    pos: {x: 8.5, y: 0, z: 5}
+    yaw: 0
+    fitSize: 0
+    shots: 4
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.52, g: 0.62, b: 0.38, a: 1}
+  backdrop: {r: 0.55, g: 0.78, b: 0.95, a: 1}
+  bigGround: 1
+  actorsAlwaysVisible: 0
+  ambient:
+  - kind: 3
+    pos: {x: 5, y: 0, z: 1}
+    to: {x: 0, y: 0, z: 0}
+    size: 7
+    count: 30
+    resource: 
+    shots: 4
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  filmGrain: 1
+  nearClip: 0
+  followUpReelIds: []
+  unlockRule: 0
+  unlockId: 
+  unlockHint: 
+  shots:
+  - preset: WideEstablish
+    duration: 2.48
+    camFrom: {x: 4.9, y: 2.2, z: 44.8}
+    camTo: {x: 4.9, y: 2.4, z: 42.8}
+    lookFrom: {x: 4.9, y: 4, z: 6.8}
+    lookTo: {x: 4.9, y: 4.2, z: 6.8}
+    fov: 18
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 22
+    sway: 0.03
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: 'People think: historic buildings like Casa Real are always protected.'
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DollyIn
+    duration: 1.9200001
+    camFrom: {x: 4.9, y: 3.5, z: 14.3}
+    camTo: {x: 4.9, y: 3.5, z: 14.1}
+    lookFrom: {x: 4.9, y: 4.6, z: 6.9}
+    lookTo: {x: 4.9, y: 4.6, z: 6.9}
+    fov: 45
+    orbitDegrees: 0
+    historic: 0
+    ease: 2
+    fovTo: 16
+    sway: 0.03
+    tint: {r: 0.3, g: 0.35, b: 0.45, a: 0.25}
+    dateCard: 
+    caption: Wait... is that true?
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 7
+    stamp: 1
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 2
+    camFrom: {x: 4.9, y: 2.4, z: 42.8}
+    camTo: {x: 4.9, y: 2.2, z: 44.8}
+    lookFrom: {x: 4.9, y: 4.2, z: 6.8}
+    lookTo: {x: 4.9, y: 4, z: 6.8}
+    fov: 18
+    orbitDegrees: 0
+    historic: 0
+    ease: 4
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.45, g: 0.45, b: 0.5, a: 0.3}
+    dateCard: << REWIND
+    caption: 
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 3
+    rollTo: -3
+    follow: 
+    transition: 1
+    stamp: 0
+    rewindOf: 1
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: Pullback
+    duration: 2.1200001
+    camFrom: {x: 4.9, y: 30, z: 7}
+    camTo: {x: 4.9, y: 24, z: 5}
+    lookFrom: {x: 4.9, y: 0, z: -0.7}
+    lookTo: {x: 4.9, y: 0, z: -0.5}
+    fov: 50
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.25, g: 0.5, b: 0.55, a: 0.22}
+    dateCard: 1965
+    caption: In 1965, most of Casa Real was demolished, to make room for a gas station.
+    cite: NHCP; Akyat-Bahay Gangster heritage blog (2016)
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 7
+    stamp: 2
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DollyIn
+    duration: 2
+    camFrom: {x: 4.9, y: 3, z: 28.8}
+    camTo: {x: 4.9, y: 3, z: 16.8}
+    lookFrom: {x: 4.9, y: 3.5, z: 6.8}
+    lookTo: {x: 4.9, y: 3.5, z: 6.8}
+    fov: 24
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 52
+    sway: 0.03
+    tint: {r: 0.6, g: 0.5, b: 0.3, a: 0.18}
+    dateCard: 1980
+    caption: Citizens went to court. It became a National Shrine that same year,
+      and was reconstructed in 1980.
+    cite: Executive Order No. 173 (1965); NHCP; Akyat-Bahay Gangster heritage blog
+      (2016)
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 2
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: LowAngleTableau
+    duration: 2.28
+    camFrom: {x: 6.5, y: 0.5, z: 10.5}
+    camTo: {x: 5.5, y: 0.6, z: 10}
+    lookFrom: {x: 4.9, y: 6.5, z: 6.8}
+    lookTo: {x: 4.9, y: 6.8, z: 6.8}
+    fov: 52
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: TODAY
+    caption: Heritage survives when people protect it. Casa Real, Malolos.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 5
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  actors:
+  - label: CITIZEN
+    pos: {x: -0.6, y: 0, z: 11}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista
+    shots: 5
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 3
+      shot: 5
+      at: 0.17142859
+      duration: 1.3714287
+      target: {x: 4.9, y: 2, z: 6.8}
+      left: 0
+      clip: 
+  - label: CITIZEN 2
+    pos: {x: 0.9, y: 0, z: 10.6}
+    yaw: 170
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista
+    shots: 5
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 4
+      shot: 5
+      at: 0.4571429
+      duration: 1.2571429
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: CITIZEN 3
+    pos: {x: 2.3, y: 0, z: 11.2}
+    yaw: 200
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/female/Reel_female
+    shots: 5
+    seated: 0
+    idleClip: ReelClips/Cast/female
+    walkClip: ReelClips/Cast/female
+    upperBodyOnly: 1
+    actions:
+    - kind: 8
+      shot: 5
+      at: 0.2857143
+      duration: 1.4857143
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  endTitle: MYTH vs FACT
+  endCaption: Casa Real was demolished in 1965, declared a shrine that same year,
+    and rebuilt in 1980.
+  sourceNotes: 'Myth vs Fact M5 (2 Nov 2026, source audit). Demolished 1965 and reconstructed
+    1980: NHCP / Museo ng Kasaysayang Pampulitika ng Pilipinas post ''Today in Philippine
+    Political History, 04 October 1965''. Declared a National Shrine by EO 173, 4
+    Oct 1965 (signed by President Diosdado Macapagal). The gas-station and court-case
+    stories were removed: no concrete source.'
+  sourceUrls:
+  - https://www.lawphil.net/executive/execord/eo1965/eo_173_1965.html
+  - https://en.wikipedia.org/wiki/Museum_of_Philippine_Political_History
+  sourceLine: 'Sources: Executive Order No. 173 (1965); NHCP / Museo ng Kasaysayang
+    Pampulitika ng Pilipinas'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

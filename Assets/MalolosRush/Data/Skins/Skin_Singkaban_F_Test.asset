@@ -17,11 +17,20 @@ MonoBehaviour:
   description: A linen-and-caramel Singkaban festival outfit. Test version; fitting
     in progress.
   price: 0
-  icon: {fileID: 21300000, guid: 34d5b19cf88f2bc4cb7ac2c529b95817, type: 3}
+  icon: {fileID: 21300000, guid: 59b18a2e218797a46acc8bdbe1175234, type: 3}
   previewColor: {r: 0.55, g: 0.31, b: 0.16, a: 1}
-  ownedByDefault: 1
-  visualPrefab: {fileID: 5710493144370963288, guid: 19c3447fefaa40828ad5430c5865558d, type: 3}
-  runningScaleMultiplier: 1.0254
-  runningGroundOffset: 0.025
+  ownedByDefault: 0
+  gender: 0
+  setId: 
+  unlockLandmarkId: 
+  unlockLandmarkName: 
+  needsRiderRefit: 0
+  unlockMethod: 0
+  relicTokenCost: 0
+  unlockRequirements: {fileID: 0}
+  visualPrefab: {fileID: 5824768800271002369, guid: 71041f825cd09d54a92568885390a915, type: 3}
+  runningScaleMultiplier: 1
+  runningGroundOffset: 0.02
+  previewResourcePath: 
   motorcycleFit: {fileID: 11400000, guid: e4687902a8c0fe04ebbb1fb97e4a1744, type: 2}
-  animatorController: {fileID: 0}
+  animatorController: {fileID: 22100000, guid: 3e25dd38435104f4692de9529c1bd78d, type: 2}

@@ -1,0 +1,608 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_BautistaHouse
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: bautista_house
+  setId: 
+  title: Rizal Was Here
+  era: Bautista House, Kamestisuhan - 1877 to today
+  stagePrefab: {fileID: 0}
+  stageResource: ReelModels/bautista_house/BautistaHouse/Prefabs/BautistaHouse
+  stageShots: 
+  musicCues:
+  - shot: 1
+    at: 0
+    clipOffset: 0
+    duration: 0
+    oneShot: 0
+    resource: ReelMusic/Rizal_1
+  - shot: 5
+    at: 0
+    clipOffset: 0
+    duration: 0
+    oneShot: 0
+    resource: ReelMusic/Rizal_2
+  separateStampSound: 0
+  musicVolume: 0.16
+  fitSize: 0
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 0
+  animatorController: {fileID: 0}
+  props:
+  - prefab: {fileID: 0}
+    resource: ReelModels/bautista_house/BautistaPlumeria/Prefabs/BautistaPlumeria
+    pos: {x: 9.3, y: 0, z: 1.3}
+    yaw: 0
+    fitSize: 7.5
+    shots: 
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.7, g: 0.7, b: 0.68, a: 1}
+  backdrop: {r: 0.6, g: 0.8, b: 0.95, a: 1}
+  bigGround: 0
+  actorsAlwaysVisible: 0
+  ambient:
+  - kind: 0
+    pos: {x: -12, y: 6.2, z: 5}
+    to: {x: 12, y: 6.6, z: 6}
+    size: 5
+    count: 26
+    resource: 
+    shots: 1-2,9
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 0
+    pos: {x: -12, y: 5.4, z: 8}
+    to: {x: 12, y: 5.8, z: 7.5}
+    size: 5
+    count: 26
+    resource: 
+    shots: 1-2,9
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 2
+    pos: {x: 0, y: 0, z: 3}
+    to: {x: 0, y: 0, z: 0}
+    size: 14
+    count: 6
+    resource: 
+    shots: 1-3,9
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 4
+    pos: {x: 0, y: 0, z: 8.5}
+    to: {x: 0, y: 0, z: 0}
+    size: 9
+    count: 5
+    resource: ReelModels/_cast/Reel_SK_Street_M_Player_Street_M,ReelModels/_cast/Reel_SK_Farmer_M_SK_Farmer_Mixamo_RideSkin
+      1
+    shots: 1,9
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 4
+    pos: {x: 0, y: 0, z: 9}
+    to: {x: 0, y: 0, z: 0}
+    size: 9
+    count: 6
+    resource: ReelModels/_cast/Reel_SK_Farmer_M_SK_Farmer_Mixamo_RideSkin 1,ReelModels/_cast/Reel_BaroSaya_F_v01,ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M,ReelModels/_cast/Reel_BaroSaya_F_v01
+    shots: 3,8
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 6
+    pos: {x: -2.6, y: 2, z: 0.45}
+    to: {x: 0, y: 0, z: 0}
+    size: 4
+    count: 12
+    resource: 
+    shots: 5-6
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 6
+    pos: {x: 2.6, y: 2, z: 0.45}
+    to: {x: 0, y: 0, z: 0}
+    size: 4
+    count: 12
+    resource: 
+    shots: 5-6
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 6
+    pos: {x: 0.2, y: 1.1, z: 1.4}
+    to: {x: 0, y: 0, z: 0}
+    size: 3
+    count: 12
+    resource: 
+    shots: 6
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 5
+    pos: {x: 18, y: 0, z: 5.4}
+    to: {x: 5.6, y: 0, z: 5.4}
+    size: 4.2
+    count: 12
+    resource: ReelModels/kalesa/Reel_Main_Kalesa_Visual_v01
+    shots: 5
+    travelTime: 1.3
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  filmGrain: 1
+  nearClip: 0
+  followUpReelIds: []
+  unlockRule: 0
+  unlockId: 
+  unlockHint: 
+  shots:
+  - preset: WideEstablish
+    duration: 3
+    camFrom: {x: -7, y: 1.1, z: 15}
+    camTo: {x: -1, y: 4.2, z: 13}
+    lookFrom: {x: -2, y: 2.2, z: 0}
+    lookTo: {x: 0, y: 4.6, z: 0}
+    fov: 50
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: TODAY - MALOLOS
+    caption: You've probably walked past this house.
+    cite: 
+    curved: 1
+    camMid: {x: -3, y: 2.2, z: 12.5}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DetailCloseUp
+    duration: 3
+    camFrom: {x: -2.65, y: 2, z: 6}
+    camTo: {x: -2.65, y: 3.2, z: 5}
+    lookFrom: {x: -2.65, y: 4.2, z: 0.9}
+    lookTo: {x: -2.65, y: 5.9, z: 0.9}
+    fov: 40
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 34
+    sway: 0.03
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: Look up. Those women are holding up the roof.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 1
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DollyIn
+    duration: 3
+    camFrom: {x: 0, y: 2, z: 18}
+    camTo: {x: 0, y: 3, z: 11}
+    lookFrom: {x: 0, y: 5, z: 0}
+    lookTo: {x: 0, y: 5, z: 0}
+    fov: 48
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.25}
+    dateCard: 1877
+    caption: They're called caryatids. Very rare on a Filipino colonial house.
+    cite: 'Bluprint; Wikipedia: Malolos Historic Town Center'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: -6
+    rollTo: 0
+    follow: 
+    transition: 5
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DetailCloseUp
+    duration: 3
+    camFrom: {x: -4.2, y: 1.3, z: 4.5}
+    camTo: {x: -3.6, y: 1.6, z: 3.8}
+    lookFrom: {x: -3.6, y: 2.6, z: 0.2}
+    lookTo: {x: -3.6, y: 2.6, z: 0.2}
+    fov: 40
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.25}
+    dateCard: 
+    caption: 'Plot twist: the stone walls don''t hold the house up. Hardwood posts
+      do.'
+    cite: Bluprint; Inquirer
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 3
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DollyIn
+    duration: 3
+    camFrom: {x: -1.8, y: 1.7, z: 9.5}
+    camTo: {x: -1.2, y: 1.7, z: 8.6}
+    lookFrom: {x: 3.6, y: 1.3, z: 4.4}
+    lookTo: {x: 3.2, y: 1.3, z: 4.2}
+    fov: 46
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.1, g: 0.18, b: 0.45, a: 0.45}
+    dateCard: JUNE 1892
+    caption: In June 1892, a guest arrived.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: RIZAL
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: HeroOrbit
+    duration: 4
+    camFrom: {x: 3, y: 1.8, z: 5.5}
+    camTo: {x: 3, y: 1.8, z: 5.5}
+    lookFrom: {x: 0, y: 1.4, z: 1.4}
+    lookTo: {x: 0, y: 1.4, z: 1.4}
+    fov: 44
+    orbitDegrees: 25
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 1, g: 0.6, b: 0.2, a: 0.3}
+    dateCard: 
+    caption: Jose Rizal. He came to talk about his new group, La Liga Filipina.
+    cite: Bluprint; Traveler on Foot (2011)
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 1
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DetailCloseUp
+    duration: 2.5
+    camFrom: {x: -7.35, y: 6, z: 3}
+    camTo: {x: -7.6499996, y: 6.1, z: 2.2}
+    lookFrom: {x: -7.95, y: 6.25, z: 0.9}
+    lookTo: {x: -7.95, y: 6.25, z: 0.9}
+    fov: 36
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.6, g: 0.05, b: 0.05, a: 0.5}
+    dateCard: JULY 1892
+    caption: Days later, Rizal was arrested and exiled to Dapitan.
+    cite: 'Wikipedia: La Liga Filipina'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 8
+    rollTo: 14
+    follow: 
+    transition: 2
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 2.5
+    camFrom: {x: 6, y: 0.9, z: 9}
+    camTo: {x: -2, y: 1.6, z: 9}
+    lookFrom: {x: 1.5, y: 1.8, z: 1}
+    lookTo: {x: -0.5, y: 2.6, z: 0}
+    fov: 50
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.2}
+    dateCard: 1898 - 1899
+    caption: 'Then the Republic ran a whole department from here: the Secretaria
+      de Fomento.'
+    cite: City of Malolos historical marker 'Secretaria de Fomento' (2014)
+    curved: 1
+    camMid: {x: 2, y: 1.2, z: 7.5}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 6
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: Pullback
+    duration: 3
+    camFrom: {x: 10.8, y: 1.6, z: 3.2}
+    camTo: {x: -2, y: 4, z: 20}
+    lookFrom: {x: 10.8, y: 1.6, z: 0.75}
+    lookTo: {x: 0, y: 4, z: 0}
+    fov: 40
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 50
+    sway: 0.03
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: TODAY
+    caption: It's still here. Kamestisuhan, Malolos. Read the marker.
+    cite: 
+    curved: 1
+    camMid: {x: 7, y: 3.5, z: 10}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 5
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  actors:
+  - label: RIZAL
+    pos: {x: 4.4, y: 0, z: 4.4}
+    yaw: -120
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/rizal/Reel_rizal
+    shots: 5-6
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/rizal
+    upperBodyOnly: 0
+    actions:
+    - kind: 0
+      shot: 5
+      at: 1.2
+      duration: 1.6
+      target: {x: 0.7, y: 0, z: 1.9}
+      left: 0
+      clip: 
+    - kind: 1
+      shot: 5
+      at: 2.75
+      duration: 0.25
+      target: {x: -0.5, y: 0, z: 1}
+      left: 0
+      clip: 
+    - kind: 6
+      shot: 6
+      at: 0.2
+      duration: 3.6
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DON JOSE BAUTISTA
+    pos: {x: -0.5, y: 0, z: 1}
+    yaw: 40
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista
+    shots: 5-6
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/bautista
+    upperBodyOnly: 0
+    actions:
+    - kind: 5
+      shot: 5
+      at: 2.3
+      duration: 0.7
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 3
+      shot: 6
+      at: 1.6
+      duration: 1.6
+      target: {x: 0, y: 2, z: -0.5}
+      left: 1
+      clip: 
+  - label: BULAKENO
+    pos: {x: -1.4, y: 0, z: 1.7}
+    yaw: 70
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Farmer_M_SK_Farmer_Mixamo_RideSkin 1
+    shots: 5-6
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions:
+    - kind: 1
+      shot: 6
+      at: 0.5
+      duration: 0.8
+      target: {x: 0.7, y: 0, z: 1.9}
+      left: 0
+      clip: 
+  - label: CLERK
+    pos: {x: 4.5, y: 0, z: 3.2}
+    yaw: -90
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 8
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 0
+      shot: 8
+      at: 0
+      duration: 2.4
+      target: {x: 0.3, y: 0, z: 0.7}
+      left: 0
+      clip: 
+  - label: CLERK 2
+    pos: {x: -0.4, y: 0, z: 0.8}
+    yaw: -120
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 8
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 0
+      shot: 8
+      at: 0.2
+      duration: 2.2
+      target: {x: -3.6, y: 0, z: 3.8}
+      left: 0
+      clip: 
+  endTitle: RIZAL WAS HERE
+  endCaption: Don Jose Bautista House, Kamestisuhan, Malolos. Still standing, with
+    the city's marker in front.
+  sourceNotes: 'STORY (2 Nov 2026): docs/REELS_STORYBOARDS.md + REELS_LANDMARK_RESEARCH.md.
+    Primary source: City of Malolos marker ''Secretaria de Fomento'' (unveiled 14
+    Sep 2014): Fomento here under Felipe Buencamino Sr. (1898) and Gracio Gonzaga
+    (1899); Antonio S. Bautista, Aguinaldo''s aide-de-camp, born here. Caryatids
+    added 1877 (several sources). Rizal''s June 1892 La Liga meeting here (painting
+    in the caida; Bluprint, Traveler on Foot). Rizal arrested 6-7 July 1892. Kept
+    out on purpose (CHECK only): ''only house in PH with caryatids'', exact day 27
+    June, ''talked to the 21 women here''. Shot 4 needs the cutaway model (posts
+    visible) - for now it shows the ground floor. Stand-in figures are shown in every
+    historic shot.'
+  sourceUrls:
+  - https://bluprint-onemega.com/bautista-santos-ancestral-houses-malolos/
+  - https://traveleronfoot.wordpress.com/2011/10/19/jose-bautista-house-of-malolos/
+  - https://lifestyle.inquirer.net/?p=230187
+  - https://en.wikipedia.org/wiki/Malolos_Historic_Town_Center
+  sourceLine: 'Sources: City of Malolos marker ''Secretaria de Fomento'' (2014);
+    Bluprint (Bautista & Santos houses); Inquirer Lifestyle.'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

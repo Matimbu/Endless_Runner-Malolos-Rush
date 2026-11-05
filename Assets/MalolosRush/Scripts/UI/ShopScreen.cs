@@ -21,7 +21,16 @@ public class ShopScreen : MenuScreen
     RectTransform page;
 
     protected override string Title => "POWER-UPS";
-    protected override string Subtitle => "Spend coins to upgrade.";
+    protected override bool HangingSignHeader => true;
+    protected override bool FullHeightContent => true;
+    protected override string Subtitle
+    {
+        get
+        {
+            foreach (var t in PowerUps) if (PowerUpUpgrades.IsUpgradeable(t) && !PowerUpUpgrades.IsMaxLevel(t)) return "Upgrade your run helpers";
+            return "★ All upgrades maxed! ★";
+        }
+    }
 
     static readonly Dictionary<PowerUpType, string> Blurb = new()
     {
@@ -60,7 +69,7 @@ public class ShopScreen : MenuScreen
 
     void BuildRunners()
     {
-        float avail = ContentH - 100f;
+        float avail = ContentH - 20f;
         var items = ScrollArea(page, 0f, avail);
         float heroH = 400f;
 
@@ -90,7 +99,7 @@ public class ShopScreen : MenuScreen
             requirement.enableAutoSizing = true; requirement.fontSizeMin = 17; requirement.fontSizeMax = 20;
         }
         ActionButton(hf, 520f, heroH - 44f);
-        var wallet = MalolosUI.Text(items, $"RELIC TOKENS: {RelicWallet.Balance}", 26, TitleFont, MalolosUI.Yellow);
+        var wallet = MalolosUI.Text(items, $"HERITAGE RELICS: {RelicWallet.Balance}", 26, TitleFont, MalolosUI.Yellow);
         MalolosUI.PlaceC(wallet.rectTransform, 350, heroH + 44, 680, 42);
 
         // grid
@@ -197,79 +206,127 @@ public class ShopScreen : MenuScreen
 
     void BuildPowerUps()
     {
-        float avail = ContentH - 100f;
-        var items = ScrollArea(page, 0f, avail);
-        float rh = 150f, gap = 26f;
+        // Header and TIP stay put; only the list between them scrolls. Scroll object = "Scroll" (ScrollRect + RectMask2D
+        // viewport), content = "Items" (VerticalLayoutGroup + ContentSizeFitter), one wrapper per card.
+        float pageH = ContentH - 20f, tipH = 80f;
+        var items = ScrollArea(page, 0f, pageH - tipH - 16f);
+        const float rh = 168f;
+        var vlg = items.gameObject.AddComponent<VerticalLayoutGroup>();
+        vlg.spacing = 20f; vlg.padding = new RectOffset(0, 0, 6, 16);
+        vlg.childControlWidth = vlg.childControlHeight = true; vlg.childForceExpandWidth = true; vlg.childForceExpandHeight = false;
+        items.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         for (int i = 0; i < PowerUps.Count; i++)
         {
             var type = PowerUps[i];
             float baseDur = i < BaseDurations.Count ? BaseDurations[i] : 5f;
-            PowerRow(items, type, baseDur, 20f + i * (rh + gap) + rh / 2f, rh);
+            var slot = MalolosUI.Rect(items, "Slot_" + type);
+            var le = slot.gameObject.AddComponent<LayoutElement>(); le.preferredHeight = le.minHeight = rh;
+            PowerRow(slot, type, baseDur, rh / 2f, rh);
         }
-        SetScrollHeight(items, 20f + PowerUps.Count * (rh + gap) + 10f);
+        var tipEdge = MalolosUI.Img(page, "TipEdge", MalolosUI.Rounded, MalolosUI.Ink).rectTransform;
+        MalolosUI.PlaceC(tipEdge, 350f, pageH - tipH / 2f - 4f, 700f, tipH);
+        var tip = MalolosUI.Img(tipEdge, "Tip", MalolosUI.Rounded, new Color(.1f, .2f, .4f, 1f)).rectTransform;
+        MalolosUI.Stretch(tip, 4f);
+        var tipText = Body(tip, "<color=#FFD54A><b>TIP:</b></color> Keep a Salakot Shield ready - it saves your run from one crash.", 24, Color.white, TextAlignmentOptions.Left);
+        MalolosUI.PlaceC(tipText.rectTransform, 350f, 36f, 640f, 66f);
+        tipText.enableAutoSizing = true; tipText.fontSizeMin = 18; tipText.fontSizeMax = 24; tipText.textWrappingMode = TextWrappingModes.Normal;
+        tipText.raycastTarget = false;
+        // Content height comes from the cards; scroll only when it exceeds the viewport.
+        Canvas.ForceUpdateCanvases();
+        LayoutRebuilder.ForceRebuildLayoutImmediate(items);
+        var sr = items.parent.GetComponent<ScrollRect>();
+        bool overflow = items.rect.height > sr.viewport.rect.height + 1f;
+        sr.vertical = overflow; sr.inertia = true; sr.decelerationRate = .135f;
+        if (!overflow) sr.verticalNormalizedPosition = 1f;
     }
+
+    // Card columns (700 wide): icon ~22%, info ~51%, action ~27%.
+    const float InfoX = 184f, InfoW = 316f, BtnX = 610f, BtnW = 146f;
 
     void PowerRow(Transform parent, PowerUpType type, float baseDur, float cy, float h)
     {
+        // soft bottom shadow, then the white card
+        var shadow = MalolosUI.Img(parent, "Shadow_" + type, MalolosUI.Rounded, new Color(.04f, .1f, .25f, .35f)).rectTransform;
+        MalolosUI.PlaceC(shadow, 350f, cy + 8f, 700f, h);
         var row = MalolosUI.Card(parent, "Row_" + type, Color.white, out var rf);
         MalolosUI.PlaceC(row, 350f, cy, 700f, h);
 
-        var tile = MalolosUI.Chunky(rf, "Tile", new Color(.86f, .94f, 1f), new Color(.6f, .74f, .9f), out var tf, 5f, 4f);
-        MalolosUI.PlaceC(tile, 72f, h / 2f, 116f, 116f);
-        MalolosUI.Stretch(MalolosUI.Img(tf, "Icon", Art.PowerUp(type), Color.white).rectTransform, 4f);
+        // square icon container: navy outline, light-blue fill
+        var tile = MalolosUI.Chunky(rf, "Tile", new Color(.86f, .94f, 1f), new Color(.6f, .74f, .9f), out var tf, 5f, 4f, null, false);
+        MalolosUI.PlaceC(tile, 88f, h / 2f, 132f, 132f);
+        var icon = MalolosUI.Img(tf, "Icon", Art.PowerUp(type), Color.white); icon.preserveAspect = true;
+        MalolosUI.Stretch(icon.rectTransform, 10f);
 
-        var name = MalolosUI.Text(rf, PowerUpUpgrades.DisplayName(type).ToUpper(), 40, TitleFont, MalolosUI.Ink, TextAlignmentOptions.Left);
-        MalolosUI.PlaceC(name.rectTransform, 300f, 32f, 330f, 46f);
-        name.enableAutoSizing = true; name.fontSizeMin = 28; name.fontSizeMax = 40;
-        var blurb = Body(rf, Blurb.TryGetValue(type, out var b) ? b : "", 21, new Color(.3f, .35f, .48f));
-        MalolosUI.PlaceC(blurb.rectTransform, 300f, 70f, 330f, 30f);
+        var name = MalolosUI.Text(rf, PowerUpUpgrades.DisplayName(type).ToUpper(), 38, TitleFont, MalolosUI.Ink, TextAlignmentOptions.Left);
+        MalolosUI.PlaceC(name.rectTransform, InfoX + InfoW / 2f, 34f, InfoW, 42f);
+        name.enableAutoSizing = true; name.fontSizeMin = 26; name.fontSizeMax = 38;
+        var blurb = Body(rf, Blurb.TryGetValue(type, out var b) ? b : "", 20, new Color(.3f, .35f, .48f));
+        MalolosUI.PlaceC(blurb.rectTransform, InfoX + InfoW / 2f, 86f, InfoW, 50f);
+        blurb.enableAutoSizing = true; blurb.fontSizeMin = 16; blurb.fontSizeMax = 20; blurb.raycastTarget = false;
 
+        float infoY = h - 28f;
         bool upgradeable = PowerUpUpgrades.IsUpgradeable(type);
         if (upgradeable)
         {
-            int level = PowerUpUpgrades.GetLevel(type);
-            for (int p = 0; p < PowerUpUpgrades.MaxLevel; p++)
+            // four small orange ovals, then LV and duration right beside them
+            int level = PowerUpUpgrades.GetLevel(type), max = PowerUpUpgrades.MaxLevel;
+            for (int p = 0; p < max; p++)
             {
-                var pip = MalolosUI.Img(rf, "Pip", MalolosUI.Rounded, p < level ? MalolosUI.Orange : new Color(.82f, .85f, .9f)).rectTransform;
-                MalolosUI.PlaceC(pip, 160f + p * 58f, 112f, 50f, 20f);
-                var pipOutline = MalolosUI.Img(rf, "PipOutline", MalolosUI.Rounded, MalolosUI.Ink).rectTransform;
-                MalolosUI.PlaceC(pipOutline, 160f + p * 58f, 112f, 56f, 26f); pipOutline.SetSiblingIndex(pip.GetSiblingIndex());
+                float x = InfoX + 20f + p * 40f;
+                var outline = MalolosUI.Img(rf, "OvalOutline", MalolosUI.Rounded, MalolosUI.Ink).rectTransform;
+                MalolosUI.PlaceC(outline, x, infoY, 36f, 24f);
+                MalolosUI.Stretch(MalolosUI.Img(outline, "Oval", MalolosUI.Rounded, p < level ? MalolosUI.Orange : new Color(.82f, .85f, .9f)).rectTransform, 3f);
             }
-            float dur = baseDur * PowerUpUpgrades.GetDurationMultiplier(type);
-            var d = MalolosUI.Text(rf, $"{dur:0.0}s", 30, TitleFont, MalolosUI.Ink, TextAlignmentOptions.Left);
-            MalolosUI.PlaceC(d.rectTransform, 430f, 112f, 100f, 34f);
+            float after = InfoX + 20f + (max - 1) * 40f + 26f;
+            var lv = MalolosUI.Text(rf, "LV " + level + "/" + max, 20, TitleFont, MalolosUI.Ink, TextAlignmentOptions.Left);
+            MalolosUI.PlaceC(lv.rectTransform, after + 36f, infoY, 72f, 28f);
+            Chip(rf, $"{baseDur * PowerUpUpgrades.GetDurationMultiplier(type):0.0}s", after + 72f + 36f, infoY, 72f);
         }
         else
         {
-            var d = MalolosUI.Text(rf, type == PowerUpType.CrowdEvasion ? "1 HIT - LASTS UNTIL USED"
-                : type == PowerUpType.Ambulance ? Mathf.RoundToInt(PowerUpManager.SingkabanBaseDuration) + "s FESTIVAL - NO UPGRADE NEEDED" : "INSTANT - NO UPGRADE NEEDED", 26, TitleFont, MalolosUI.GreyDark, TextAlignmentOptions.Left);
-            MalolosUI.PlaceC(d.rectTransform, 300f, 112f, 330f, 34f);
+            Chip(rf, type == PowerUpType.CrowdEvasion ? "1 HIT" : Mathf.RoundToInt(PowerUpManager.SingkabanBaseDuration) + "s", InfoX + 36f, infoY, 72f);
+            var d = MalolosUI.Text(rf, type == PowerUpType.CrowdEvasion ? "LASTS UNTIL USED" : "NO UPGRADE NEEDED", 18, TitleFont, MalolosUI.GreyDark, TextAlignmentOptions.Left);
+            MalolosUI.PlaceC(d.rectTransform, InfoX + 72f + 12f + 110f, infoY, 220f, 28f);
         }
 
-        // upgrade button
-        if (!upgradeable) return;
-        bool max = PowerUpUpgrades.IsMaxLevel(type);
+        // action button, tilted like the reference
+        if (!upgradeable)
+        {
+            // Shield and Singkaban are picked up in runs, not bought here.
+            var found = MalolosUI.Chunky(rf, "FoundInRuns", new Color(.6f, .38f, .9f), new Color(.38f, .22f, .66f), out var ff, 8f, 5f, null, false);
+            MalolosUI.PlaceC(found, BtnX, h / 2f, BtnW, 96f); found.localEulerAngles = new Vector3(0, 0, -6f);
+            var ft = MalolosUI.Text(ff, "FOUND\nIN RUNS", 26, TitleFont, Color.white); MalolosUI.Outlined(ft, .22f, 0f); MalolosUI.Fill(ft);
+            return;
+        }
+        bool maxed = PowerUpUpgrades.IsMaxLevel(type);
         int cost = PowerUpUpgrades.GetUpgradeCost(type);
         bool afford = PowerUpUpgrades.CanAfford(type);
-        Color face = max ? MalolosUI.Grey : afford ? MalolosUI.Green : MalolosUI.Grey;
-        Color edge = max ? MalolosUI.GreyDark : afford ? MalolosUI.GreenDark : MalolosUI.GreyDark;
-        var btn = MalolosUI.Chunky(rf, "Upgrade", face, edge, out var bf, 8f, 5f, () =>
+        Color face = maxed ? MalolosUI.Yellow : afford ? MalolosUI.Green : MalolosUI.Grey;
+        Color edge = maxed ? MalolosUI.YellowDark : afford ? MalolosUI.GreenDark : MalolosUI.GreyDark;
+        var btn = MalolosUI.Chunky(rf, "Upgrade", face, edge, out var bf, 8f, 5f, maxed ? (System.Action)null : () =>
         {
             if (PowerUpUpgrades.TryUpgrade(type)) Rebuild(); else Nudge(row);
-        });
-        MalolosUI.PlaceC(btn, 610f, h / 2f, 140f, 96f);
-        if (max)
-            MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(bf, "MAX", 44, TitleFont, Color.white), .24f, .8f));
+        }, false);
+        MalolosUI.PlaceC(btn, BtnX, h / 2f, BtnW, 112f); btn.localEulerAngles = new Vector3(0, 0, -6f);
+        if (maxed)
+            MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(bf, "MAX", 48, TitleFont, Color.white), .24f, .8f));
         else
         {
             var up = MalolosUI.Text(bf, "UPGRADE", 26, TitleFont, Color.white);
             MalolosUI.Outlined(up, .22f, 0f);
-            MalolosUI.PlaceC(up.rectTransform, 70f, 26f, 140f, 30f);
-            MalolosUI.PlaceC(MalolosUI.Img(bf, "Coin", Art.coin, Color.white).rectTransform, 34f, 64f, 40f, 40f);
-            var c = MalolosUI.Text(bf, cost.ToString("N0"), 34, TitleFont, Color.white, TextAlignmentOptions.Left);
+            MalolosUI.PlaceC(up.rectTransform, BtnW / 2f - 8f, 30f, 140f, 30f);
+            MalolosUI.PlaceC(MalolosUI.Img(bf, "Coin", Art.coin, Color.white).rectTransform, 38f, 70f, 40f, 40f);
+            var c = MalolosUI.Text(bf, cost.ToString("N0"), 32, TitleFont, Color.white, TextAlignmentOptions.Left);
             MalolosUI.Outlined(c, .22f, 0f);
-            MalolosUI.PlaceC(c.rectTransform, 92f, 64f, 90f, 36f);
+            MalolosUI.PlaceC(c.rectTransform, 112f, 70f, 80f, 36f);
         }
+    }
+
+    static void Chip(Transform parent, string text, float cx, float cy, float w)
+    {
+        var chip = MalolosUI.Img(parent, "Chip", MalolosUI.Rounded, new Color(.86f, .91f, .97f)).rectTransform;
+        MalolosUI.PlaceC(chip, cx, cy, w, 32f);
+        var t = MalolosUI.Text(chip, text, 22, TitleFont, MalolosUI.Ink); MalolosUI.Fill(t);
     }
 
     /// <summary>Little shake when the player can't afford something.</summary>

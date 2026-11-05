@@ -214,7 +214,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: aaa3879362a1e644db0b8fc53e96ba25, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 29fef7d2ac87f144ebe9a68feaee3ca0, type: 2}
+      objectReference: {fileID: 2100000, guid: 1d86b77491b03484ca79241afda23589, type: 2}
     - target: {fileID: 919132149155446097, guid: aaa3879362a1e644db0b8fc53e96ba25, type: 3}
       propertyPath: m_Name
       value: Kalesa_Rounded_Mobile_v01

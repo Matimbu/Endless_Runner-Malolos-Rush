@@ -38,6 +38,22 @@ public class LandmarkShowcaseTrigger : MonoBehaviour
              "back to the run. Leave empty for the usual swing onto the building.")]
     [SerializeField] private Transform viewPoint;
 
+    [System.Serializable]
+    public class Shot
+    {
+        [Tooltip("Camera spot and facing for this angle (a slow push-in runs along its forward)")]
+        public Transform viewPoint;
+        [Tooltip("One short trivia line, not the full history")]
+        [TextArea(1, 3)] public string trivia;
+        [Tooltip("0 = holds the authored framing (building), 1 = locks onto the runner")]
+        [Range(0f, 1f)] public float followRunner = 0.15f;
+    }
+
+    [Header("Cinematic angles")]
+    [Tooltip("3 Nov (DON): several short angles in order (gate, plaza, facade, detail). Each shows its own trivia " +
+             "line and can be paused. Empty = the single view point above.")]
+    [SerializeField] private Shot[] shots;
+
     [Header("Slow Motion")]
     [Tooltip("How far time slows. 1 = no slow motion, 0.35 = about a third of normal speed.")]
     [Range(0.1f, 1f)]
@@ -75,8 +91,9 @@ public class LandmarkShowcaseTrigger : MonoBehaviour
             return;
         }
 
-        hasFired = true;
-        LandmarkShowcaseManager.Instance.Play(landmarkName, history, focusTarget, slowMoTimeScale, viewPoint);
+        // refused (too soon after another showcase) = stays armed; the next trigger hit tries again
+        hasFired = LandmarkShowcaseManager.Instance.Play(landmarkName, history, focusTarget, slowMoTimeScale, viewPoint, shots);
+        if (!hasFired) return;
 
         if (logTriggerHits)
             Debug.Log($"[LandmarkShowcaseTrigger] {name} fired for '{landmarkName}'.");

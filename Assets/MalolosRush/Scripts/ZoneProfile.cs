@@ -64,6 +64,14 @@ public class ZoneProfile : ScriptableObject
     [Header("Pattern Director (28 Oct)")]
     [Tooltip("ON = obstacle rows in this zone come from the authored pattern library (PatternLibrary), validated for fairness, with tier progression and breathers. OFF = the older random row picker and wave sets.")]
     public bool usePatternDirector = false;
+    [Tooltip("3 Nov: zone indexes that share this profile but keep the older row picker (DON: Barasoain, zone 3, stays as it is).")]
+    public int[] patternDirectorSkipZones = new int[0];
+    [Tooltip("3 Nov (Public Market): when 0 or more, the director picks patterns for this virtual zone id instead of the real zone index, so a themed street inside a zone can have its own pattern set (the market is 8).")]
+    public int directorZoneOverride = -1;
+    [Tooltip("3 Nov: scales the rest between pattern encounters (1 = as before, 0.5 = twice as busy). Every gap is still widened until the validator proves it is passable.")]
+    [Range(.3f, 1.5f)] public float patternRestScale = 1f;
+    [Tooltip("3 Nov (Public Market): NoSpawn volumes (by object name) this profile does not respect. The market's NoSpawn keeps Karatigs and buses out; the market's own obstacles come from this profile's list, which holds no vehicles.")]
+    public string[] ignoredNoSpawnVolumes = new string[0];
 
     [Header("Difficulty")]
     [Tooltip("Turn ON to let this zone override RoadSpawner's pacing numbers below. " +

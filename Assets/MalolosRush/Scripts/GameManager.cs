@@ -64,6 +64,25 @@ public class GameManager : MonoBehaviour
     private int powerUpBonusScore;
 
     public int CoinsThisRun => coinsThisRun;
+
+    // ---- Heritage Relics (3 Nov 2026 relic economy) ----
+    // Keys picked up this run are counted here and banked once at Game Over (RelicWallet.TryAwardRun with this run's ID).
+    private int relicsThisRun;
+    private string runId = System.Guid.NewGuid().ToString("N");
+    public int RelicsThisRun => relicsThisRun;
+    /// <summary>Relics banked by the run that just ended (shown on the Run Over card).</summary>
+    public int LastRunRelics { get; private set; }
+    /// <summary>Run count changed (HUD counter and "+1").</summary>
+    public event System.Action<int> RelicsThisRunChanged;
+
+    /// <summary>Called once per Heritage Key pickup. Ignored after Game Over, so a late trigger cannot add to a banked run.</summary>
+    public bool AddHeritageRelic()
+    {
+        if (isGameOver || HasFinalizedScore) return false;
+        relicsThisRun++;
+        RelicsThisRunChanged?.Invoke(relicsThisRun);
+        return true;
+    }
     public int CurrentGuardBonus => guardEnabled ? Mathf.RoundToInt(guardBonusAccumulator) : 0;
     public int CurrentPowerUpBonus => powerUpBonusScore;
     public int CurrentCoinScore => coinsThisRun * pointsPerCoin;
@@ -327,6 +346,7 @@ public class GameManager : MonoBehaviour
     {
         if (isGameOver) return;
         isGameOver = true;
+        if (AudioManager.Instance != null) AudioManager.Instance.FadeOutMusic();
         StartCoroutine(ResolveGameOver(distanceScore, skipDelay));
     }
 
@@ -354,8 +374,8 @@ public class GameManager : MonoBehaviour
                 if (progress.TryRecordQuizResult(true))
                 {
                     quizBonus += QuizCorrectBonus;
-                    RelicAlbumProgress.TryUnlock(progress);
-                    RelicWallet.TryAwardQuiz(progress);
+                    // A landmark's quiz relic is a one-time reward: only the pass that first unlocks its story pays it.
+                    if (RelicAlbumProgress.TryUnlock(progress)) RelicWallet.TryAwardQuiz(progress);
                 }
                 continue;
             }
@@ -370,8 +390,8 @@ public class GameManager : MonoBehaviour
                 if (correct)
                 {
                     quizBonus += QuizCorrectBonus;
-                    RelicAlbumProgress.TryUnlock(progress);
-                    RelicWallet.TryAwardQuiz(progress);
+                    // A landmark's quiz relic is a one-time reward: only the pass that first unlocks its story pays it.
+                    if (RelicAlbumProgress.TryUnlock(progress)) RelicWallet.TryAwardQuiz(progress);
                 }
             }
             ActiveQuiz.gameObject.SetActive(false);
@@ -402,6 +422,10 @@ public class GameManager : MonoBehaviour
             PlayerPrefs.SetInt(PlayerAccount.BestScoreKey, finalScore);
             PlayerPrefs.Save();
         }
+
+        // Heritage Relics: bank this run's keys once (the run ID makes a repeat call add nothing).
+        LastRunRelics = relicsThisRun;
+        if (!testRun) RelicWallet.TryAwardRun(runId, relicsThisRun);
 
         // Save total coins collected across all runs (coin economy total)
         if (!testRun)
@@ -453,22 +477,8 @@ public class GameManager : MonoBehaviour
         if (gameOverPanel != null)
             gameOverPanel.SetActive(true);
 
-        if (showLeaderboard && !testRun && gameOverPanel != null)
-        {
-            var canvas = gameOverPanel.GetComponentInParent<Canvas>();
-            if (canvas != null)
-            {
-                try
-                {
-                    LeaderboardUI.ShowAfterRun(canvas.rootCanvas, lastFinalScore, coinsThisRun, lastDistanceScore,
-                                               finalScoreText != null ? finalScoreText.font : null, leaderboardBodyFont, savedEntry: savedScore);
-                }
-                catch (System.Exception ex)
-                {
-                    Debug.LogWarning("[GameManager] Leaderboard unavailable: " + ex.Message);   // never block Game Over
-                }
-            }
-        }
+        // 4 Nov: the leaderboard no longer pops up on its own; the Game Over card's LEADERBOARDS button opens it.
+        // The score is already saved and synced above.
 
         HideRunHud();
 
@@ -564,11 +574,17 @@ public class GameManager : MonoBehaviour
         var canvas = gameOverPanel.GetComponentInParent<Canvas>();
         if (canvas == null) return;
         var relics = RelicManager.Instance != null ? RelicManager.Instance.AllRelics : null;
-        activeRunAlbum = AlbumRouteScreen.Open(canvas.rootCanvas, relics,
-            () => MenuScreen.Open<RelicsScreen>(canvas.rootCanvas, screen =>
+        OpenRunAlbum(canvas.rootCanvas, relics);
+    }
+
+    // Relics opened from the Album comes back to the Album on Back, not straight to the results card.
+    private void OpenRunAlbum(Canvas root, System.Collections.Generic.IReadOnlyList<RelicDefinition> relics)
+    {
+        activeRunAlbum = AlbumRouteScreen.Open(root, relics,
+            () => MenuScreen.Open<RelicsScreen>(root, screen =>
             {
                 if (relics != null) screen.Relics = new System.Collections.Generic.List<RelicDefinition>(relics);
-            }), () => activeRunAlbum = null);
+            }, () => OpenRunAlbum(root, relics)), () => activeRunAlbum = null);
     }
 
     private LedgerScreen activeRunLedger;
@@ -579,6 +595,19 @@ public class GameManager : MonoBehaviour
         var canvas = gameOverPanel.GetComponentInParent<Canvas>();
         if (canvas == null) return;
         activeRunLedger = MenuScreen.Open<LedgerScreen>(canvas.rootCanvas, null, () => activeRunLedger = null);
+    }
+
+    /// <summary>Game Over card's LEADERBOARDS button: the online board as a popup over the results (it no longer opens by itself).</summary>
+    public void OnLeaderboardButtonPressed()
+    {
+        if (!HasFinalizedScore || gameOverPanel == null) return;
+        var canvas = gameOverPanel.GetComponentInParent<Canvas>();
+        if (canvas == null) return;
+        try
+        {
+            LeaderboardUI.ShowBoard(canvas.rootCanvas, finalScoreText != null ? finalScoreText.font : null, leaderboardBodyFont, null, lastFinalScore);
+        }
+        catch (System.Exception ex) { Debug.LogWarning("[GameManager] Leaderboard unavailable: " + ex.Message); }
     }
 
     // Wire this to the Game Over panel's "Retry" button OnClick()
@@ -622,6 +651,8 @@ public class GameManager : MonoBehaviour
         ledgerRecorded = false; LastLaps = 0; LastQuizBonus = 0; lastFinalScore = lastDistanceScore = 0;
         isGameOver = false; isPaused = false; offeringRevive = false; revivesThisRun = 0;
         pendingDistanceScore = coinsThisRun = powerUpBonusScore = 0; guardBonusAccumulator = 0;
+        relicsThisRun = 0; LastRunRelics = 0; runId = System.Guid.NewGuid().ToString("N");
+        RelicsThisRunChanged?.Invoke(0);
         if (gameOverPanel != null) gameOverPanel.SetActive(false);
         if (pausePanel != null) pausePanel.SetActive(false);
         if (hudScoreText != null) hudScoreText.SetActive(true);

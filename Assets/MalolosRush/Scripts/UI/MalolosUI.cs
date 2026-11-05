@@ -69,7 +69,7 @@ public static class MalolosUI
 
     /// <summary>A full-size child whose "design" area is 760 wide and as tall as the screen allows,
     /// scaled to the real width. Children are placed in design units.</summary>
-    public static RectTransform DesignRoot(RectTransform parent, string name, out float designHeight)
+    public static RectTransform DesignRoot(RectTransform parent, string name, out float designHeight, float minHeight = MinDesignHeight)
     {
         var holder = Rect(parent, name);
         Stretch(holder);
@@ -79,7 +79,7 @@ public static class MalolosUI
         float scale = w / DesignWidth;
         // Short or wide screens (tablets, 16:10): fit the height instead and centre the 760 column,
         // so cards never crowd together. Phones 16:9 and taller keep width-fit.
-        if (h / scale < MinDesignHeight) scale = h / MinDesignHeight;
+        if (h / scale < minHeight) scale = h / minHeight;
         designHeight = h / scale;
         var design = Rect(holder, "Design");
         design.anchorMin = design.anchorMax = design.pivot = new Vector2(.5f, .5f);
@@ -202,7 +202,7 @@ public static class MalolosUI
             var b = root.gameObject.AddComponent<Button>();
             b.transition = Selectable.Transition.None;
             b.targetGraphic = hit;
-            b.onClick.AddListener(() => { AudioManager.Play(AudioManager.Sfx.ButtonConfirm); onClick(); });
+            b.onClick.AddListener(() => { AudioManager.Play(UIClickSound.ForAction(name)); onClick(); });
             root.gameObject.AddComponent<PressPop>();        }
         return root;
     }
@@ -294,7 +294,7 @@ public static class MalolosUI
         var b = g.gameObject.AddComponent<Button>();
         b.transition = Selectable.Transition.None;
         b.targetGraphic = g;
-        b.onClick.AddListener(() => { AudioManager.Play(AudioManager.Sfx.ButtonConfirm); onClick(); });
+        b.onClick.AddListener(() => { AudioManager.Play(UIClickSound.ForAction(g.gameObject.name)); onClick(); });
         g.gameObject.AddComponent<PressPop>();
         return b;
     }

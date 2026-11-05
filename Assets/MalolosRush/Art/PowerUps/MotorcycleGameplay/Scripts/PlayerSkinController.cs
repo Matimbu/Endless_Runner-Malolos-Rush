@@ -54,6 +54,7 @@ public class PlayerSkinController : MonoBehaviour
 
     void Start()
     {
+        SkinShop.RepairEquipped(CatalogSkins);
         string selectedId = SkinShop.GetEquippedId();
         if (CatalogSkins == null) { ApplyHeadwear(); return; }
         foreach (var skin in CatalogSkins)

@@ -30,6 +30,89 @@ public sealed class HeritageReelDefinition : ScriptableObject
         public Color tint = new Color(0, 0, 0, 0);
         public string dateCard;
         [TextArea] public string caption;
+        [Tooltip("Small 'SOURCE:' credit under the caption, e.g. \"Executive Order No. 173 (1965)\". Empty = none.")]
+        public string cite;
+
+        [Header("v2 camera and cut (all optional)")]
+        [Tooltip("Bend the camera path through Cam Mid (crane arcs, swoops, curved tracking).")]
+        public bool curved;
+        public Vector3 camMid;
+        [Tooltip("Dutch tilt in degrees at the start / end of the shot.")]
+        public float rollFrom, rollTo;
+        [Tooltip("Actor label: camera and look point move along with this actor (tracking shot).")]
+        public string follow;
+        public enum Cut { Auto, Hard, Flash, Whip, Dissolve, TimeShift, InkWipe, Glitch }
+        [Tooltip("How this shot starts. Auto = the old behaviour (flash only when the era changes).")]
+        public Cut transition = Cut.Auto;
+
+        public enum Stamp { None, Myth, Fact }
+        [Header("Myth vs Fact (optional)")]
+        [Tooltip("Slams a MYTH? or FACT stamp onto the screen early in the shot.")]
+        public Stamp stamp;
+        [Tooltip("1-based shot number to play backwards during this shot (the people rewind; set the camera path yourself). 0 = off.")]
+        public int rewindOf;
+
+        [Header("Cooking / trivia (optional, engine v3)")]
+        [Tooltip("Trivia card that slides in beside the action during this shot.")]
+        [TextArea] public string chip;
+        [Tooltip("Source line under the trivia card.")]
+        public string chipCite;
+        [Tooltip("Seconds into the shot before the trivia card slides in.")]
+        public float chipAt = .5f;
+        [Tooltip("Corner step counter, e.g. \"STEP 3/6\". Empty = hidden.")]
+        public string step;
+    }
+
+    [Serializable]
+    public class ActorAction
+    {
+        public enum Kind { Walk, Turn, RaiseHand, Point, Cheer, Bow, Talk, Sit, Clap }
+        public Kind kind;
+        [Tooltip("1-based shot number the action belongs to.")]
+        public int shot = 1;
+        [Tooltip("Seconds after that shot starts.")]
+        public float at;
+        public float duration = 1f;
+        [Tooltip("Walk: destination. Turn / Point: point to face (stage space).")]
+        public Vector3 target;
+        [Tooltip("RaiseHand / Point: use the left hand.")]
+        public bool left;
+        [Tooltip("Optional Resources path of a humanoid clip for this action. Empty: Talk / Cheer / Clap use ReelClips defaults, the rest are posed by code.")]
+        public string clip;
+    }
+
+    [Serializable]
+    public class Ambient
+    {
+        // v3 cooking kinds: PopIn (model scales in), Knead (dough ball), RollOut (sheet + pin, then a log),
+        // Coil (spiral bun drawn live, then rises and browns), Sprinkle (cheese / sugar falls), Drop (salted egg slices fall)
+        public enum Kind { Banderitas, Flag, Birds, Dust, Crowd, PassingProp, Candle, Fire, PopIn, Knead, RollOut, Coil, Sprinkle, Drop }
+        public Kind kind;
+        [Tooltip("Banderitas: start of the string. Flag: pole foot. Birds / Dust / Crowd: area centre. PassingProp: start. Candle: flame.")]
+        public Vector3 pos;
+        [Tooltip("Banderitas: end of the string. PassingProp: end of the path.")]
+        public Vector3 to;
+        [Tooltip("Flag: pole height. Birds / Dust / Crowd: area radius. PassingProp: size in metres.")]
+        public float size = 5f;
+        public int count = 12;
+        [Tooltip("PassingProp: Resources path of the moving model (e.g. the kalesa).")]
+        public string resource;
+        [Tooltip("Shots where this is visible, e.g. \"1-2,9\". Empty = every shot.")]
+        public string shots;
+        [Tooltip("PassingProp: seconds to travel the path (loops).")]
+        public float travelTime = 8f;
+        public Color color = new Color(.95f, .3f, .3f);
+
+        [Header("Cooking (v3)")]
+        [Tooltip("Seconds after the first of its shots starts before it begins.")]
+        public float delay;
+        [Tooltip("Coil / RollOut: colour it turns into (baked, buttered). Sprinkle / Drop: unused.")]
+        public Color color2 = new Color(.86f, .55f, .22f);
+        [Tooltip("Coil / Knead: extra height when it rises (0.3 = 30%). Sprinkle / Drop: dome height of the bun they land on.")]
+        public float rise;
+        [Tooltip("Coil / RollOut: seconds for the colour change and rise, after the draw / flatten.")]
+        public float riseTime = 1f;
+        public float yaw;
     }
 
     [Serializable]
@@ -46,6 +129,18 @@ public sealed class HeritageReelDefinition : ScriptableObject
         public Vector3 walk;
         public bool desk;
         public bool plate;
+
+        [Header("v2 (optional)")]
+        [Tooltip("Resources path of a reel-only character model (a runner skin copy under ReelModels/_cast). Empty = capsule stand-in.")]
+        public string modelResource;
+        [Tooltip("Shots this person is in, e.g. \"3-6,8\". Empty = every historic shot (old behaviour).")]
+        public string shots;
+        [Tooltip("Sits on a chair (e.g. Mabini).")]
+        public bool seated;
+        [Tooltip("Optional Resources paths of humanoid clips (Mixamo). Empty = procedural pose.")]
+        public string idleClip, walkClip;
+        public bool upperBodyOnly;
+        public ActorAction[] actions = new ActorAction[0];
     }
 
     [Tooltip("Stable reel ID. Matches the skin/set/landmark ID it belongs to (e.g. skin setId heneral_luna).")]
@@ -58,6 +153,23 @@ public sealed class HeritageReelDefinition : ScriptableObject
     public GameObject stagePrefab;
     [Tooltip("Resources path (no extension) of the REEL-ONLY model under Art/Reels/Resources. Loaded only while a reel plays and released afterwards, so it never costs memory in a run. Swap this for a higher-quality model freely - the in-game asset is untouched.")]
     public string stageResource;
+    [Tooltip("v2: shots where the main model is shown, e.g. \"1-4,7-9\" (hide it while it is demolished). Empty = every shot.")]
+    public string stageShots;
+    [Serializable]
+    public class MusicCue
+    {
+        [Min(1)] public int shot = 1;
+        [Min(0)] public float at;
+        [Min(0)] public float clipOffset;
+        [Min(0)] public float duration;
+        [Tooltip("Play once, then resume the previous looping cue at its interrupted position.")]
+        public bool oneShot;
+        [Tooltip("Resources path of the music clip; begins at this shot and loops until the next cue.")]
+        public string resource;
+    }
+    public MusicCue[] musicCues = new MusicCue[0];
+    public bool separateStampSound;
+    [Range(0f, 1f)] public float musicVolume = .16f;
     [Tooltip("If > 0 the prefab is scaled so its largest dimension is this many metres, then stood on the ground.")]
     public float fitSize;
     public Vector3 stageOffset;
@@ -85,6 +197,35 @@ public sealed class HeritageReelDefinition : ScriptableObject
         public float yaw;
         [Tooltip("If > 0 the largest dimension is scaled to this many metres.")]
         public float fitSize;
+        [Tooltip("Shots where this prop is visible, e.g. \"1,9\" for today-only cars. Empty = every shot.")]
+        public string shots;
+    }
+
+    [Tooltip("v2: banderitas, flags, birds, dust, crowd, passing kalesa, candles.")]
+    public Ambient[] ambient = new Ambient[0];
+    [Tooltip("v2: film grain and scratches over historic shots.")]
+    public bool filmGrain;
+    [Tooltip("Camera near clip in metres. 0 = default 0.3; macro food shots need about 0.02.")]
+    public float nearClip;
+    [Tooltip("Myth vs Fact reels (reelIds) that play straight after this one, behind a 'PLOT TWIST' title.")]
+    public string[] followUpReelIds = new string[0];
+
+    /// <summary>Parses "3-6,8" into a test for 1-based shot numbers. Empty = always true.</summary>
+    public static bool InShots(string spec, int shotNumber)
+    {
+        if (string.IsNullOrEmpty(spec)) return true;
+        foreach (var part in spec.Split(','))
+        {
+            var p = part.Trim();
+            if (p.Length == 0) continue;
+            int dash = p.IndexOf('-');
+            if (dash > 0)
+            {
+                if (int.TryParse(p.Substring(0, dash), out int a) && int.TryParse(p.Substring(dash + 1), out int b) && shotNumber >= a && shotNumber <= b) return true;
+            }
+            else if (int.TryParse(p, out int n) && n == shotNumber) return true;
+        }
+        return false;
     }
 
     public enum UnlockRule { Open, AlbumStory, SkinOwned, PowerUpCollected, StopVisited }
@@ -112,3 +253,8 @@ public sealed class HeritageReelDefinition : ScriptableObject
     public float TotalDuration { get { float t = 0; foreach (var s in shots) if (s != null) t += s.duration; return t; } }
     public bool IsPlayable => (stagePrefab != null || !string.IsNullOrEmpty(stageResource) || (props != null && props.Length > 0) || (actors != null && actors.Length > 0)) && shots != null && shots.Length > 0 && TotalDuration <= MaxDuration + .01f;
 }
+
+
+
+
+

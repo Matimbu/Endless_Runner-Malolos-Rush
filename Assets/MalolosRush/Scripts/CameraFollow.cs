@@ -74,10 +74,23 @@ public class CameraFollow : MonoBehaviour
     private Transform viewPoint;
     private bool viewPointJustCut;
 
-    public void SetViewPoint(Transform point) { viewPoint = point; viewPointJustCut = true; }
+    [Tooltip("3 Nov (DON): slow push-in along the authored facing while holding a showcase angle, metres per second")]
+    public float viewPointDrift = 0.8f;
+    private float viewPointFollowOverride = -1f, viewPointDriftTime;
+
+    public void SetViewPoint(Transform point, float followRunner = -1f)
+    {
+        viewPoint = point; viewPointJustCut = true;
+        viewPointFollowOverride = followRunner; viewPointDriftTime = 0f;
+    }
 
     /// <summary>Back to following. The normal follow lerp glides the camera from the view point to the runner.</summary>
-    public void ClearViewPoint() => viewPoint = null;
+    public void ClearViewPoint() { if (viewPoint != null) snapBack = true; viewPoint = null; }
+
+    // 3 Nov (DON): leaving a showcase cuts straight back to the run camera - no glide
+    private bool snapBack;
+    [Tooltip("Most the slow push-in may travel from the authored spot, metres (it used to walk into the walls)")]
+    public float viewPointDriftMax = 1.0f;
 
     // ---------------- JOLT (potholes) ----------------
     private float joltTimeLeft;
@@ -188,6 +201,16 @@ public class CameraFollow : MonoBehaviour
 
         Quaternion desiredRotation = Quaternion.LookRotation(lookTarget - transform.position);
 
+        if (snapBack)
+        {
+            snapBack = false; focusWeight = 0f; focusTarget = null;
+            transform.position = desiredPosition;
+            lookTarget = player.position + forward * (lookAheadDistance * duckScale);
+            lookTarget.y += lookHeight * duckScale;
+            desiredRotation = Quaternion.LookRotation(lookTarget - transform.position);
+            transform.rotation = desiredRotation;
+        }
+
         // Smoothly rotate the camera toward that look direction
         transform.rotation = Quaternion.Slerp(
             transform.rotation,
@@ -206,10 +229,12 @@ public class CameraFollow : MonoBehaviour
     /// </summary>
     private void WatchFromViewPoint()
     {
-        transform.position = viewPoint.position;
+        viewPointDriftTime += Time.unscaledDeltaTime;
+        transform.position = viewPoint.position + viewPoint.forward * Mathf.Min(viewPointDriftMax, viewPointDrift * viewPointDriftTime);
+        float follow = viewPointFollowOverride >= 0f ? viewPointFollowOverride : viewPointFollowRunner;
         Vector3 toRunner = (player.position + Vector3.up * 1.2f) - transform.position;
         Vector3 dir = toRunner.sqrMagnitude > 0.01f
-            ? Vector3.Slerp(viewPoint.forward, toRunner.normalized, viewPointFollowRunner)
+            ? Vector3.Slerp(viewPoint.forward, toRunner.normalized, follow)
             : viewPoint.forward;
         Quaternion want = Quaternion.LookRotation(dir, Vector3.up);
         transform.rotation = viewPointJustCut ? want : Quaternion.Slerp(transform.rotation, want, viewPointPanSpeed * Time.unscaledDeltaTime);
@@ -271,7 +296,7 @@ public class CameraFollow : MonoBehaviour
 
     public void ResetForNewRun()
     {
-        focusTarget = viewPoint = null; focusWeight = 0; viewPointJustCut = false;
+        focusTarget = viewPoint = null; focusWeight = 0; viewPointJustCut = false; snapBack = false;
         duckScale = 1; duckVelocity = joltTimeLeft = appliedJolt = shakeTimeLeft = 0;
         if (player == null) return;
         playerController = player.GetComponent<PlayerController>();

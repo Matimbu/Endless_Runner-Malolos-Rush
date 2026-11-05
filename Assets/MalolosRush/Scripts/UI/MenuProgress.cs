@@ -15,7 +15,7 @@ public static class MenuProgress
     public static SkinDefinition Equipped(IReadOnlyList<SkinDefinition> skins)
     {
         if (skins == null) return null;
-        foreach (var skin in skins) if (skin != null && SkinShop.IsEquipped(skin)) return skin;
+        foreach (var skin in skins) if (skin != null && SkinShop.IsEquipped(skin) && SkinShop.IsOwned(skin)) return skin;
         foreach (var skin in skins) if (skin != null && skin.ownedByDefault) return skin;
         return null;
     }

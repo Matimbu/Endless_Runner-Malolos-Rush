@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 567bb1063bb54da092fd28a697f27d48, type: 3}
+  m_Name: HeritageRelicPrices
+  m_EditorClassIdentifier: 
+  outfits:
+  - id: SK_Street_M
+    relics: 15
+  - id: SK_PE_Mixamo_M
+    relics: 15
+  - id: SK_Farmer_M
+    relics: 20
+  - id: Skin_Katipunero
+    relics: 25
+  - id: SK_Barong_M
+    relics: 30
+  - id: SK_Officer1899_M
+    relics: 35
+  - id: SK_DelPilar_M
+    relics: 40
+  - id: SK_Festival_M
+    relics: 45
+  - id: SK_Presidential_M
+    relics: 55
+  - id: SK_HeneralLuna_M
+    relics: 65
+  - id: Skin_Singkaban_F_Test
+    relics: 85
+  museum:
+  - id: casa_real
+    relics: 15
+  - id: barasoain_church
+    relics: 20
+  - id: malolos_cathedral
+    relics: 20
+  - id: bautista_house
+    relics: 25
+  - id: bahay_na_bato
+    relics: 20
+  - id: heritage_house
+    relics: 20
+  - id: silver_karatig
+    relics: 15
+  - id: ensaymada
+    relics: 15
+  - id: kalesa
+    relics: 15

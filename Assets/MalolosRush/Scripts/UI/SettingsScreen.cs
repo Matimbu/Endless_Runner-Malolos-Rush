@@ -10,7 +10,7 @@ public class SettingsScreen : MenuScreen
     protected override bool CompactFrame => true;
 
     static readonly Color Sheet = new Color32(218, 231, 249, 255);
-    static readonly Color BlueText = new Color32(49, 81, 143, 255);
+    static readonly Color BlueText = new Color32(22, 33, 64, 255);
     float music = 1f, sfx = 1f;
     bool muted, shadows, pauseShowcase, refreshAccount;
     RectTransform rows;
@@ -18,6 +18,7 @@ public class SettingsScreen : MenuScreen
     OnlineAccounts accounts;
     TMP_Text accountStatus;
     UnityEngine.UI.Button googleButton;
+    UnityEngine.UI.Image syncedTick;
     string renderedIdentity;
 
     protected override void BuildContent()
@@ -67,21 +68,22 @@ public class SettingsScreen : MenuScreen
         foreach (Transform child in rows) child.gameObject.SetActive(false);
         ClearChildren(rows);
         ConnectSection();
+        Heading("AUDIO & HAPTICS", false);
         SliderRow("MUSIC", "M", music, v => { music = v; Apply(); });
         SliderRow("SOUND EFFECTS", "FX", sfx, v => { sfx = v; Apply(); });
-        ToggleRow("MUTE ALL", "Music and sound effects", "ALL", muted, () => { muted = !muted; Apply(); Rebuild(); }, "MUTED", "SOUND ON");
+        ToggleRow("MUTE ALL", "Music and sound effects", "ALL", !muted, () => { muted = !muted; Apply(); Rebuild(); }, "SOUND ON", "OFF", onColor: MalolosUI.Green, offColor: MalolosUI.Red);
         ToggleRow("VIBRATION & HAPTICS", "Feedback on bumps and crashes", "HAPTICS", GameHaptics.Enabled,
-            () => { GameHaptics.Enabled = !GameHaptics.Enabled; if (GameHaptics.Enabled) GameHaptics.Pulse(); Rebuild(); });
-        Divider();
+            () => { GameHaptics.Enabled = !GameHaptics.Enabled; if (GameHaptics.Enabled) GameHaptics.Pulse(); Rebuild(); }, onColor: MalolosUI.Green);
+        Heading("PERFORMANCE", true);
         FrameRateRow();
         GraphicsRow();
-        ToggleRow("SHADOWS", "Show object shadows", "CUBE", shadows, () => { shadows = !shadows; if (Application.isPlaying) LearningSettings.SetShadows(shadows); Rebuild(); });
+        ToggleRow("SHADOWS", null, "CUBE", shadows, () => { shadows = !shadows; if (Application.isPlaying) LearningSettings.SetShadows(shadows); Rebuild(); });
         ToggleRow("OPENING STORY", "Play story when you tap Play", "BOOK", OpeningCutscene.PlayOnMenuPlay,
             () => { OpeningCutscene.PlayOnMenuPlay = !OpeningCutscene.PlayOnMenuPlay; Rebuild(); });
         ToggleRow("PAUSE AT LANDMARKS", "Tap showcase to pause and read", "", pauseShowcase, () => { pauseShowcase = !pauseShowcase; if (Application.isPlaying) LearningSettings.SetPauseShowcase(pauseShowcase); Rebuild(); }, icon: Art.relic);
         Divider();
         bool admin = HeritageReelLibrary.AdminUnlockAll;
-        var adminRow = Row("DEVELOPER MODE", admin ? "All reels unlocked for testing" : "Enter code to unlock all reels", "", Art.lockIcon);
+        var adminRow = Row("DEVELOPER MODE", admin ? "FPS shown, everything unlocked" : "Enter code: FPS and unlock everything", "", Art.lockIcon);
         ActionButton(adminRow, "AdminToggle", admin ? "ON" : "UNLOCK", 550, 62, 160,
             admin ? MalolosUI.Orange : MalolosUI.Sky, admin ? MalolosUI.OrangeDark : MalolosUI.SkyDark, () =>
             {
@@ -89,8 +91,8 @@ public class SettingsScreen : MenuScreen
                 else AdminPinPopup.Show(GetComponentInParent<Canvas>(), () => { HeritageReelLibrary.AdminUnlockAll = true; Rebuild(); });
             });
         if (admin)
-            ToggleRow("TEST RUN", "All power-ups and relics, few coins, no saving", "TEST", TestRun.Enabled,
-                () => { TestRun.Enabled = !TestRun.Enabled; Rebuild(); });
+            ToggleRow("DEV HUD", "FPS counter and test status bar", "FPS", !DevFpsOverlay.Hidden,
+                () => { DevFpsOverlay.Hidden = !DevFpsOverlay.Hidden; Rebuild(); }, onColor: MalolosUI.Green);
         Divider();
         if (!string.IsNullOrEmpty(BugReport.Recipient))
         {
@@ -118,28 +120,51 @@ public class SettingsScreen : MenuScreen
     {
         bool guest = PlayerAccount.IsGuest;
         renderedIdentity = PlayerAccount.OwnerId + ":" + PlayerAccount.Username;
-        var section = Section("Connect", guest ? 330 : 430);
+        var section = Section("Connect", guest ? 350 : 326);
         var card = MalolosUI.Img(section, "ConnectionCard", MalolosUI.Rounded, new Color(1, 1, 1, .48f));
         MalolosUI.Stretch(card.rectTransform);
-        Label(section, "CONNECT", 48, 326, 38, 600, 58);
-        Label(section, "Connect with Google for online high scores.", 24, 326, 87, 610, 50, body: true);
-        // Google's approved artwork includes the full-colour mark and Google Sans typography.
-        // Keep its native aspect ratio instead of stretching the logo or substituting the game font.
-        var artwork = Resources.Load<Texture2D>("GoogleIdentity/SignInWithGoogle");
-        var button = MalolosUI.Rect(section, "GoogleSignIn");
-        // Same 76 px height as the other action buttons; width follows the artwork's native aspect.
-        MalolosUI.PlaceC(button, 326, 180, 76f * artwork.width / artwork.height, 76);
-        var image = button.gameObject.AddComponent<UnityEngine.UI.RawImage>();
-        image.texture = artwork; image.raycastTarget = true;
-        googleButton = button.gameObject.AddComponent<UnityEngine.UI.Button>();
-        googleButton.targetGraphic = image;
-        googleButton.onClick.AddListener(() => { if (accounts != null) accounts.SignInWithGoogle(); });
-        if (!guest)
-            ActionButton(section, "ManageAccount", "ACCOUNT / USERNAME", 326, 306, 588, MalolosUI.Sky, MalolosUI.SkyDark,
-                () => AccountGate.Show(() => { refreshAccount = true; }));
-        accountStatus = Label(section, "", 23, 326, guest ? 286 : 390, 600, 64, body: true);
+        Label(section, "CONNECT", 54, 326, 40, 600, 62);
+        Label(section, "Connect with Google for online high scores.", 26, 326, 90, 620, 50, body: true);
+        // DON's 1 Nov design: white icon block + SIGN IN WITH GOOGLE; once linked, tapping the green account pill offers sign-out.
+        var button = MalolosUI.Chunky(section, guest ? "GoogleSignIn" : "Connected", MalolosUI.Green, MalolosUI.GreenDark, out var face, 8, 4,
+            guest ? (System.Action)(() => { if (accounts != null) accounts.SignInWithGoogle(); }) : ConfirmSignOut, false);
+        MalolosUI.PlaceC(button, 326, 186, 620, 96);
+        if (guest)
+        {
+            googleButton = button.GetComponent<UnityEngine.UI.Button>();
+            MalolosUI.PlaceC(MalolosUI.Img(face, "IconBlock", MalolosUI.Rounded, Color.white).rectTransform, 60, 48, 120, 96);
+            MalolosUI.PlaceC(MalolosUI.Img(face, "IconBlockEdge", null, Color.white).rectTransform, 90, 48, 60, 96);
+        }
+        var pad = MalolosUI.Img(face, "Gamepad", SignOutPopup.Icon("Gamepad"), guest ? MalolosUI.Green : Color.white);
+        pad.preserveAspect = true;
+        MalolosUI.PlaceC(pad.rectTransform, 60, 48, 76, 76);
+        var caption = MalolosUI.Text(face, guest ? "SIGN IN WITH GOOGLE" : "CONNECTED AS " + PlayerAccount.Username.ToUpperInvariant(), 46, TitleFont, Color.white);
+        caption.enableAutoSizing = true; caption.fontSizeMin = 26; caption.fontSizeMax = 46;
+        MalolosUI.Outlined(caption, .2f, .5f);
+        MalolosUI.PlaceC(caption.rectTransform, 372, 48, 470, 70);
+        if (guest)
+        {
+            var globe = MalolosUI.Img(section, "Globe", SignOutPopup.Icon("Globe"), new Color(.45f, .52f, .64f));
+            MalolosUI.PlaceC(globe.rectTransform, 62, 286, 36, 36);
+            accountStatus = Label(section, "", 25, 346, 286, 520, 64, TextAlignmentOptions.MidlineLeft, body: true);
+        }
+        else
+        {
+            accountStatus = Label(section, "", 25, 326, 274, 600, 64, body: true);
+            syncedTick = MalolosUI.Img(section, "SyncedTick", SignOutPopup.Icon("Tick"), MalolosUI.GreenDark);
+            MalolosUI.PlaceC(syncedTick.rectTransform, 326, 274, 30, 30);
+        }
         accountStatus.richText = false;
         RefreshAccountStatus();
+    }
+
+    void ConfirmSignOut()
+    {
+        SignOutPopup.Show(GetComponentInParent<Canvas>(), PlayerAccount.Username, () =>
+        {
+            if (accounts != null) accounts.PlayGuest(PlayerAccount.Username);
+            refreshAccount = true;
+        });
     }
 
     void AccountChanged() { refreshAccount = true; }
@@ -148,7 +173,13 @@ public class SettingsScreen : MenuScreen
         if (googleButton != null) googleButton.interactable = accounts == null || !accounts.Busy;
         if (accountStatus == null) return;
         accountStatus.text = accounts != null && (accounts.Busy || accounts.Status != "Play offline, or sign in to sync your best score.")
-            ? accounts.Status : PlayerAccount.IsGuest ? "Playing as guest. Sign-in is optional." : "Connected as " + PlayerAccount.Username;
+            ? accounts.Status : PlayerAccount.IsGuest ? "Sign in to join the online leaderboards." : "High scores sync automatically.";
+        if (syncedTick == null) return;
+        // The tick only appears after a real sync.
+        bool synced = accountStatus.text.StartsWith("High scores synced");
+        if (synced) accountStatus.text = "High scores synced";
+        syncedTick.gameObject.SetActive(synced);
+        if (synced) syncedTick.rectTransform.anchoredPosition = new Vector2(326 + accountStatus.GetPreferredValues(accountStatus.text).x * .5f + 26, -274);
     }
 
     RectTransform Row(string title, string hint, string glyph, Sprite icon = null, float height = 124)
@@ -167,10 +198,14 @@ public class SettingsScreen : MenuScreen
             graphic.symbol = glyph; graphic.color = Color.white; graphic.raycastTarget = false;
         }
         else MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(face, glyph, 44, TitleFont, Color.white), .18f, .4f));
-        Label(row, title, 32, 280, 36, 316, 50, TextAlignmentOptions.Left);
+        // A row with only a title centres it on the icon; slider rows keep the title above their slider.
+        // Keep labels out of the controls' hit areas (graphics starts at x=366,
+        // switches at x=430). Long labels wrap inside their own column.
+        bool graphics = title == "GRAPHICS";
+        Label(row, title, 36, graphics ? 234 : 268, string.IsNullOrEmpty(hint) && height == 124 ? 60 : 36, graphics ? 224 : 292, 50, TextAlignmentOptions.Left);
         if (!string.IsNullOrEmpty(hint))
-            Label(row, hint, 22, title == "GRAPHICS" ? 238 : 280, 81,
-                title == "GRAPHICS" ? 232 : 316, 56, TextAlignmentOptions.TopLeft, body: true);
+            Label(row, hint, 22, graphics ? 234 : 268, 81,
+                graphics ? 224 : 292, 56, TextAlignmentOptions.TopLeft, body: true);
         return row;
     }
 
@@ -225,29 +260,44 @@ public class SettingsScreen : MenuScreen
     }
 
     void ToggleRow(string title, string hint, string glyph, bool value, System.Action action,
-        string on = "ON", string off = "OFF", Sprite icon = null)
+        string on = "ON", string off = "OFF", Sprite icon = null, Color? onColor = null, Color? offColor = null)
     {
         var row = Row(title, hint, glyph, icon);
-        ActionButton(row, "Toggle", value ? on : off, 550, 62, 160,
-            value ? MalolosUI.Green : MalolosUI.Sky, value ? MalolosUI.GreenDark : MalolosUI.SkyDark, action);
+        Switch(row, value, on, off, onColor ?? MalolosUI.Sky, offColor ?? MalolosUI.GreyDark, action);
     }
+
+    /// <summary>Paired beveled state buttons, matching the FPS and graphics controls.</summary>
+    void Switch(RectTransform row, bool value, string on, string off, Color onColor, Color offColor, System.Action action)
+    {
+        float onWidth = on.Length > 3 ? 132 : 96;
+        float offWidth = on.Length > 3 ? 64 : 96;
+        var inactiveText = new Color(.34f, .38f, .47f);
+        ActionButton(row, "ToggleOn", on, 430 + onWidth / 2, 62, onWidth,
+            value ? onColor : MalolosUI.Grey, value ? DarkEdge(onColor) : MalolosUI.GreyDark,
+            () => { if (!value) action(); }, value ? Color.white : inactiveText);
+        ActionButton(row, "ToggleOff", off, 430 + onWidth + 12 + offWidth / 2, 62, offWidth,
+            !value ? offColor : MalolosUI.Grey, !value ? DarkEdge(offColor) : MalolosUI.GreyDark,
+            () => { if (value) action(); }, !value ? Color.white : inactiveText);
+    }
+
+    static Color DarkEdge(Color color) => new Color(color.r * .7f, color.g * .7f, color.b * .7f, color.a);
 
     void FrameRateRow()
     {
-        var row = Row("FRAME RATE", "30 FPS saves battery", "FPS");
+        var row = Row("FRAME RATE", null, "FPS");
         int[] options = { DisplaySettings.Fps30, DisplaySettings.Fps60 };
         for (int i = 0; i < options.Length; i++)
         {
             int fps = options[i]; bool on = DisplaySettings.TargetFrameRate == fps;
             ActionButton(row, "Fps" + fps, fps.ToString(), 500 + i * 92, 62, 80,
-                on ? MalolosUI.Sky : Color.white, on ? MalolosUI.SkyDark : MalolosUI.Grey,
-                () => { DisplaySettings.SetTargetFrameRate(fps); Rebuild(); }, on ? Color.white : BlueText);
+                on ? MalolosUI.Green : MalolosUI.Grey, on ? MalolosUI.GreenDark : MalolosUI.GreyDark,
+                () => { DisplaySettings.SetTargetFrameRate(fps); Rebuild(); }, on ? Color.white : new Color(.34f, .38f, .47f));
         }
     }
 
     void GraphicsRow()
     {
-        var row = Row("GRAPHICS", "Choose your visual quality", "G");
+        var row = Row("GRAPHICS", null, "G");
         for (int i = 0; i < 3; i++)
         {
             int level = i; bool on = GraphicsQuality.Level == level;
@@ -279,6 +329,17 @@ public class SettingsScreen : MenuScreen
         return t;
     }
 
+    void Heading(string title, bool dashes)
+    {
+        var section = Section(title + "Heading", 62);
+        Label(section, title, 44, 326, 31, 400, 56, color: MalolosUI.Ink);
+        if (!dashes) return;
+        for (int i = 0; i < 4; i++)
+            foreach (float start in new[] { 12f, 500f })
+                MalolosUI.PlaceC(MalolosUI.Img(section, "Dash", MalolosUI.Rounded, new Color(.36f, .52f, .78f, .6f)).rectTransform,
+                    start + i * 36 + 9, 31, 22, 4);
+    }
+
     void Divider()
     {
         var section = Section("Divider", 16);
@@ -290,7 +351,7 @@ public class SettingsScreen : MenuScreen
     protected override void Update()
     {
         // Account editor owns Back while it is above Settings.
-        if (AccountGate.IsOpen) return;
+        if (AccountGate.IsOpen || SignOutPopup.IsOpen) return;
         base.Update();
         if (!refreshAccount) return;
         refreshAccount = false;

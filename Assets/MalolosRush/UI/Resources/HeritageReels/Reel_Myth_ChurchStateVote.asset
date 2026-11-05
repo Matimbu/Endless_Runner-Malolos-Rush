@@ -1,0 +1,724 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_Myth_ChurchStateVote
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: myth_church_state_vote
+  setId: 
+  title: 'Myth vs Fact: Did Everyone Agree?'
+  era: MYTH vs FACT
+  stagePrefab: {fileID: 0}
+  stageResource: ReelModels/barasoain/Reel_Main_13_Barasoain_Church
+  stageShots: 
+  musicCues:
+  - shot: 1
+    at: 0
+    clipOffset: 0
+    duration: 8
+    oneShot: 1
+    resource: ReelMusic/Myth_Courage
+  - shot: 4
+    at: 0
+    clipOffset: 0
+    duration: 8
+    oneShot: 1
+    resource: ReelMusic/Fact_Royal
+  separateStampSound: 1
+  musicVolume: 0.16
+  fitSize: 0
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 0
+  animatorController: {fileID: 0}
+  props:
+  - prefab: {fileID: 0}
+    resource: ReelModels/barasoain_interior/BarasoainInterior1898/Prefabs/BarasoainInterior1898
+    pos: {x: 0, y: 0, z: -150}
+    yaw: 0
+    fitSize: 0
+    shots: 1-5
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.52, g: 0.62, b: 0.38, a: 1}
+  backdrop: {r: 0.55, g: 0.78, b: 0.95, a: 1}
+  bigGround: 1
+  actorsAlwaysVisible: 0
+  ambient:
+  - kind: 3
+    pos: {x: 0, y: 0, z: -168}
+    to: {x: 0, y: 0, z: 0}
+    size: 6
+    count: 40
+    resource: 
+    shots: 1-5
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  filmGrain: 1
+  nearClip: 0
+  followUpReelIds: []
+  unlockRule: 0
+  unlockId: 
+  unlockHint: 
+  shots:
+  - preset: OverShoulder
+    duration: 2.48
+    camFrom: {x: 0.7, y: 2, z: -181.8}
+    camTo: {x: 0.5, y: 2.1, z: -181.4}
+    lookFrom: {x: 0, y: 1.2, z: -171}
+    lookTo: {x: 0, y: 1.3, z: -171.5}
+    fov: 44
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
+    dateCard: 1898
+    caption: 'People think: the Malolos Congress all agreed to separate church and
+      state.'
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DetailCloseUp
+    duration: 1.9200001
+    camFrom: {x: 0, y: 0.35, z: -170}
+    camTo: {x: 0, y: 0.4, z: -170.6}
+    lookFrom: {x: -0.9, y: 1.2, z: -173}
+    lookTo: {x: -0.9, y: 1.3, z: -173}
+    fov: 50
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.3, g: 0.35, b: 0.45, a: 0.25}
+    dateCard: 
+    caption: Wait... is that true?
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 7
+    stamp: 1
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: OverShoulder
+    duration: 2
+    camFrom: {x: 0.5, y: 2.1, z: -181.4}
+    camTo: {x: 0.7, y: 2, z: -181.8}
+    lookFrom: {x: 0, y: 1.3, z: -171.5}
+    lookTo: {x: 0, y: 1.2, z: -171}
+    fov: 44
+    orbitDegrees: 0
+    historic: 1
+    ease: 4
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.45, g: 0.45, b: 0.5, a: 0.3}
+    dateCard: << REWIND
+    caption: 
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 3
+    rollTo: -3
+    follow: 
+    transition: 1
+    stamp: 0
+    rewindOf: 1
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: Pullback
+    duration: 2.1200001
+    camFrom: {x: 0, y: 8.2, z: -171.4}
+    camTo: {x: 0, y: 7.4, z: -171.6}
+    lookFrom: {x: 0, y: 0, z: -171}
+    lookTo: {x: 0, y: 0, z: -171.1}
+    fov: 52
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.6, g: 0.08, b: 0.06, a: 0.3}
+    dateCard: 
+    caption: The first vote was a TIE.
+    cite: Aguilar (2015), Southeast Asian Studies, Kyoto Univ.
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 7
+    stamp: 2
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: SideTracking
+    duration: 2
+    camFrom: {x: -4.2, y: 1.3, z: -169.5}
+    camTo: {x: -4.2, y: 1.3, z: -173}
+    lookFrom: {x: -0.9, y: 1.4, z: -169.5}
+    lookTo: {x: -0.9, y: 1.6, z: -173}
+    fov: 42
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 1, g: 0.82, b: 0.35, a: 0.25}
+    dateCard: 
+    caption: They voted again. Separation won by just ONE vote.
+    cite: Aguilar (2015), Southeast Asian Studies, Kyoto Univ.
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 2
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: Pullback
+    duration: 2.28
+    camFrom: {x: 19, y: 16, z: 4}
+    camTo: {x: 17, y: 15, z: 9}
+    lookFrom: {x: 7, y: 2, z: 14}
+    lookTo: {x: 6, y: 1, z: 18}
+    fov: 48
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: TODAY
+    caption: One vote, inside Barasoain Church, Malolos.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 5
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  actors:
+  - label: DELEGATE 1
+    pos: {x: 1.9, y: 0, z: -169}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista
+    shots: 1-5
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 1
+      at: 0.6613333
+      duration: 1.6533333
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 4
+      at: 0.3634286
+      duration: 0.84800005
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 5
+      at: 0.085714296
+      duration: 1.8285716
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 2
+    pos: {x: 0.9, y: 0, z: -169}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista
+    shots: 1-5
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 1
+      at: 0.6613333
+      duration: 1.6533333
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 4
+      at: 0.3634286
+      duration: 0.84800005
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 5
+      at: 0.085714296
+      duration: 1.8285716
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 3
+    pos: {x: -0.9, y: 0, z: -169}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista
+    shots: 1-5
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 1
+      at: 0.6613333
+      duration: 1.6533333
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 4
+      at: 1.1508572
+      duration: 0.84800005
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 4
+    pos: {x: -1.9, y: 0, z: -169}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista
+    shots: 1-5
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 1
+      at: 0.6613333
+      duration: 1.6533333
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 4
+      at: 1.1508572
+      duration: 0.84800005
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 5
+      at: 0.085714296
+      duration: 1.8285716
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 5
+    pos: {x: 1.9, y: 0, z: -171}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista
+    shots: 1-5
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 1
+      at: 0.6613333
+      duration: 1.6533333
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 4
+      at: 0.3634286
+      duration: 0.84800005
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 5
+      at: 0.085714296
+      duration: 1.8285716
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 6
+    pos: {x: 0.9, y: 0, z: -171}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista
+    shots: 1-5
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 1
+      at: 0.6613333
+      duration: 1.6533333
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 4
+      at: 0.3634286
+      duration: 0.84800005
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 5
+      at: 0.085714296
+      duration: 1.8285716
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 7
+    pos: {x: -0.9, y: 0, z: -171}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista
+    shots: 1-5
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 1
+      at: 0.6613333
+      duration: 1.6533333
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 4
+      at: 1.1508572
+      duration: 0.84800005
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 5
+      at: 0.085714296
+      duration: 1.8285716
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 8
+    pos: {x: -1.9, y: 0, z: -171}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista
+    shots: 1-5
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 1
+      at: 0.6613333
+      duration: 1.6533333
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 4
+      at: 1.1508572
+      duration: 0.84800005
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 9
+    pos: {x: 1.9, y: 0, z: -173}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista
+    shots: 1-5
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 1
+      at: 0.6613333
+      duration: 1.6533333
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 4
+      at: 0.3634286
+      duration: 0.84800005
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 5
+      at: 0.085714296
+      duration: 1.8285716
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 10
+    pos: {x: 0.9, y: 0, z: -173}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista
+    shots: 1-5
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 1
+      at: 0.6613333
+      duration: 1.6533333
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 4
+      at: 0.3634286
+      duration: 0.84800005
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 5
+      at: 0.085714296
+      duration: 1.8285716
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: LAST VOTE
+    pos: {x: -0.9, y: 0, z: -173}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista
+    shots: 1-5
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 1
+      at: 0.6613333
+      duration: 1.6533333
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 4
+      at: 1.1508572
+      duration: 0.84800005
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 5
+      at: 0.68571436
+      duration: 1.2571429
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 11
+    pos: {x: -1.9, y: 0, z: -173}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista
+    shots: 1-5
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 1
+      at: 0.6613333
+      duration: 1.6533333
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 4
+      at: 1.1508572
+      duration: 0.84800005
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: PATERNO
+    pos: {x: 0, y: 0.45, z: -180.95}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/pedro/Reel_pedro
+    shots: 1-5
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions:
+    - kind: 6
+      shot: 1
+      at: 0
+      duration: 2.48
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 6
+      shot: 4
+      at: 0
+      duration: 2.1200001
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  endTitle: MYTH vs FACT
+  endCaption: Church and state were separated by a single vote.
+  sourceNotes: Myth vs Fact M4 (2 Nov 2026). Tie on the first vote, then separation
+    passed by one vote (Aguilar 2015). Exact count (e.g. 26-25) left out. 1898 session-hall
+    set.
+  sourceUrls:
+  - https://englishkyoto-seas.org/2015/08/vol-4-no-2-aguilar
+  - https://en.wikipedia.org/wiki/Malolos_Congress
+  sourceLine: 'Sources: Aguilar (2015) Southeast Asian Studies, Kyoto Univ.'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

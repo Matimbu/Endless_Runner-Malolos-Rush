@@ -8,7 +8,15 @@
 
 # Malolos Rush: read before any change
 
-Before editing anything for Malolos Rush, read `C:/Users/DON/Endless_Runner/docs/NEXT_SESSION.md` in full. It holds the current state, the next steps, the project rules and how DON works. Follow it.
+**Claude Code: use the matching skill first, without being asked:**
+- Roads, layout, buildings, props or world screenshots: `malolos-map`
+- Menus, screens, HUD, popups or UI mockups: `malolos-ui-screen`
+- Saving progress, handoffs or updating docs: `malolos-handoff`
+- Lag, freezes, slow loading, FPS or memory: `malolos-performance`
+- Characters, outfits, rigging, Mixamo or runner animations: `malolos-skin`
+- Heritage Reels, Myth vs Fact, reel stories, captions/sources, reel cameras or reel models: `malolos-reels`
+
+When a skill matches, follow what it says to read instead of reading all of `NEXT_SESSION.md`. For any other edit to Malolos Rush (and always for Codex), read `C:/Users/DON/Endless_Runner/docs/NEXT_SESSION.md` in full. It holds the current state, the next steps, the project rules and how DON works. Follow it.
 
 Short version:
 - DON's red marks on screenshots are the spec. Change only what is marked.
@@ -17,3 +25,6 @@ Short version:
 - Match his real Malolos photos, with fictional brand names. Busy, never slum-like.
 - Never move the Cathedral. Never touch 09_Cement_Mixer or the original Robinzons logo.
 - No git commit or push unless DON asks.
+- DON's newest direction replaces older notes. Each new phase needs its own go.
+- Keep versions and backups. Protect saves, and preserve Codex's unrelated work.
+- Report what was and wasn't tested. Reply in short, mostly English.

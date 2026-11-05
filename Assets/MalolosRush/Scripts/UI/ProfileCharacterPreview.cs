@@ -27,6 +27,8 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
     public bool PreviewFlowers { get; private set; }
     /// <summary>Set before Initialize for the tighter Details framing.</summary>
     public bool CloseUp;
+    /// <summary>Set before Initialize to hang the head near the top of the frame and show this fraction of the body height.</summary>
+    public float FrameFraction;
 
     public void Initialize(SkinDefinition skin, SkinCatalog catalog, bool showFlowers = false, float initialYaw = 0)
     {
@@ -123,6 +125,11 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
             // Details window: knees up, so the outfit reads big; turning may clip the widest sleeves.
             cam.orthographicSize = bounds.size.y * .4f;
             groundCenter = bounds.size.y * .6f;
+        }
+        if (FrameFraction > 0)
+        {
+            cam.orthographicSize = bounds.size.y * FrameFraction * .5f;
+            groundCenter = bounds.size.y * 1.04f - cam.orthographicSize;
         }
         cam.transform.localPosition = new Vector3(0, groundCenter, 4);
         cam.nearClipPlane = .01f; cam.farClipPlane = 20;

@@ -1,0 +1,9 @@
+Interface sound selection — 2026-11-04
+Source: D:/Downloads/interface.mp3 (copied to Audio/InterfaceSources/interface.mp3).
+Replaces the previous whoosh/chime mixes at the existing Resources paths.
+Tap / enter: click at 2.69 s, peak 0.22.
+Back / return / cancel: click at 9.47 s, peak 0.22.
+Confirm / OK: click at 6.53 s, peak 0.26.
+Settings toggle / legacy interface: click at 10.54 s, peak 0.20.
+Natural source pitch, mono PCM, silence trimmed with 1 ms attack / 8 ms tail fades.
+Existing AudioManager SFX slider and mute still control playback.

@@ -1,118 +1,85 @@
-using TMPro;
 using UnityEngine;
 
-/// <summary>The runner's mission log: what the last run added, how much of Malolos has been explored,
-/// then the lifetime records. Read-only, separate from the coin bank.</summary>
-public sealed class LedgerScreen : MenuScreen
+/// <summary>Latest run and lifetime distance records, displayed on a museum ledger sheet.</summary>
+public sealed partial class LedgerScreen : MenuScreen
 {
+    public bool ShowMuseumPass;
     protected override string Title => "MY LEDGER";
-    protected override string Subtitle => "Your mission: explore all of Malolos.";
+    protected override string Subtitle => null;
+    protected override bool CompactFrame => true;
+    protected override bool FullHeightContent => true;
+    protected override bool ShowCoins => false;
     protected override void BuildContent()
     {
-        var r = RunLedger.Load();
-        var items = ScrollArea(Content, 0, ContentH);
-        float y = 10;
-        y = RunReport(items, r.lastRun, y);
-        y = ExplorationMap(items, r, y + 20);
-        y += 20;
-
-        string accuracy = r.quizAttempts > 0 ? (100f * r.quizCorrect / r.quizAttempts).ToString("0") + "% (" + r.quizCorrect + "/" + r.quizAttempts + ")" : "No quizzes yet";
-        string[] labels = { "RUNS", "TOTAL DISTANCE", "AVERAGE RUN", "BEST DISTANCE", "QUIZ ACCURACY", "KNOWLEDGE STREAK", "BEST RELIC RUN", "DELICACIES" };
-        string[] values = { r.runs.ToString("N0"), r.distance.ToString("N0") + " m", (r.runs > 0 ? r.distance / r.runs : 0f).ToString("N0") + " m", r.bestDistance.ToString("N0") + " m", accuracy,
-            r.correctStreak + " correct | best " + r.bestStreak, r.bestRelicRun + " pieces", "Coming later" };
-        var header = MalolosUI.Text(items, "LIFETIME RECORDS", 32, TitleFont, Color.white);
-        MalolosUI.PlaceC(header.rectTransform, 350, y + 22, 650, 44);
-        y += 56;
-        for (int i = 0; i < labels.Length; i++)
-        {
-            var card = MalolosUI.Card(items, "Record" + i, Color.white, out var face);
-            MalolosUI.PlaceC(card, 350, y + 61 + i * 140, 690, 122);
-            var title = MalolosUI.Text(face, labels[i], 32, TitleFont, MalolosUI.SkyDark);
-            MalolosUI.PlaceC(title.rectTransform, 345, 30, 650, 40);
-            var value = Body(face, values[i], 30, MalolosUI.Ink);
-            MalolosUI.PlaceC(value.rectTransform, 345, 80, 650, 50);
-        }
-        y += labels.Length * 140;
-        var note = Body(items, "Records begin with this update. Old 9/9 Album completion is preserved; it does not invent quiz attempts or streaks.", 24, Color.white);
-        MalolosUI.PlaceC(note.rectTransform, 350, y + 50, 650, 100);
-        SetScrollHeight(items, y + 110);
+        var wallet = MalolosUI.Img(Design, "RelicBalance", MalolosUI.Rounded, MalolosUI.Glass).rectTransform;
+        MalolosUI.PlaceC(wallet, 595, Top + 54, 260, 62);
+        var icon = MalolosUI.Img(wallet, "RelicIcon", HeritageRelicArt.Icon != null ? HeritageRelicArt.Icon : Art.relic, Color.white);
+        MalolosUI.PlaceC(icon.rectTransform, 35, 31, 64, 64);
+        var amount = MalolosUI.Text(wallet, RelicWallet.Balance.ToString("N0"), 40, TitleFont, MalolosUI.Yellow);
+        amount.enableAutoSizing = true; amount.fontSizeMin = 24; amount.fontSizeMax = 40;
+        MalolosUI.PlaceC(amount.rectTransform, 157, 31, 170, 52);
+        // The shared compact frame centers its title when coins are hidden.
+        // Leave room for the ledger's relic wallet on the right.
+        var title = Design.GetComponentsInChildren<TMPro.TMP_Text>();
+        foreach (var text in title)
+            if (text.transform.parent == Design && text.text == Title)
+                MalolosUI.PlaceC(text.rectTransform, 283, Top + 54, 324, 78);
+        if (ShowMuseumPass) { BuildMuseumLedger(); return; }
+        BuildRecords(Content, 0, ContentH);
     }
 
-    /// <summary>"THIS RUN" card: every line is something the run added.</summary>
-    float RunReport(Transform parent, RunLedger.LastRun run, float top)
+    void BuildRecords(Transform parent, float top, float height)
     {
-        var lines = new System.Collections.Generic.List<string>();
-        if (run == null || !run.valid) lines.Add("Play a run to see your report here.");
+        var records = RunLedger.Load();
+        var items = ScrollArea(parent, top, height);
+        float paperH = Mathf.Max(960, height - 24);
+        var shadow = MalolosUI.Img(items, "RecordsShadow", MalolosUI.Rounded, PassInk).rectTransform;
+        MalolosUI.PlaceC(shadow, 350, paperH / 2 + 18, 690, paperH);
+        var rim = MalolosUI.Img(items, "RecordsOutline", MalolosUI.Rounded, PassInk).rectTransform;
+        MalolosUI.PlaceC(rim, 350, paperH / 2 + 10, 690, paperH);
+        var paper = MalolosUI.Img(rim, "RecordsPaper", MalolosUI.Rounded, PassPaper).rectTransform;
+        MalolosUI.Stretch(paper, 5);
+        for (float y = 75; y < paperH - 25; y += 49)
+            Rule(paper, 340, y, 640, new Color(.58f, .7f, .55f, .1f));
+        PassText(paper, "RUN RECORDS", 44, 340, 48, 624, 60, PassInk, true);
+        PassText(paper, "MALOLOS RUSH / PERSONAL RUN LEDGER", 21, 340, 92, 624, 36, PassTeal, true);
+        RecordHeading(paper, "LATEST RUN", 159);
+        var run = records.lastRun;
+        float lifetimeTop;
+        if (run == null || !run.valid)
+        {
+            PassText(paper, "Play a run to see your latest report here.", 28, 340, 239, 600, 90, PassTeal, false, false);
+            lifetimeTop = 335;
+        }
         else
         {
-            lines.Add("<b>" + run.distance.ToString("N0") + " m</b> run" 
-                + (run.newBestDistance ? "  <color=#E0A800><b>NEW BEST!</b></color>" : ""));
-            if (run.score > 0) lines.Add("Score <b>" + run.score.ToString("N0") + "</b>" + (run.newHighScore ? "  <color=#E0A800><b>NEW HIGH SCORE!</b></color>" : ""));
-            lines.Add(run.newStops > 0 ? "<color=#1E8C4E><b>+" + run.newStops + " new " + (run.newStops == 1 ? "stop" : "stops") + " explored!</b></color>"
-                : "Reached " + run.stopsReached + (run.stopsReached == 1 ? " stop" : " stops") + " - no new ones");
-            lines.Add(run.pieces > 0 ? "Relics: " + run.sets : "No relic pieces this run");
-            if (run.quizzesTaken > 0)
-                lines.Add("Quizzes passed " + run.quizzesPassed + "/" + run.quizzesTaken
-                    + (run.quizzesPassed > 0 ? "  |  +" + run.quizzesPassed + (run.quizzesPassed == 1 ? " Relic Token" : " Relic Tokens") : ""));
+            RecordLine(paper, "DISTANCE", run.distance.ToString("N0") + " m", 232);
+            RecordLine(paper, "SCORE", run.score.ToString("N0"), 311);
+            string best = run.newBestDistance && run.newHighScore ? "NEW BEST DISTANCE & HIGH SCORE!"
+                : run.newBestDistance ? "NEW BEST DISTANCE!" : run.newHighScore ? "NEW HIGH SCORE!" : "YOUR MOST RECENT RUN";
+            PassText(paper, best, 23, 340, 376, 610, 42, run.newBestDistance || run.newHighScore ? MalolosUI.GreenDark : PassTeal);
+            lifetimeTop = 448;
         }
-        float h = 84 + lines.Count * 40;
-        var card = MalolosUI.Card(parent, "RunReport", MalolosUI.YellowLight, out var face);
-        MalolosUI.PlaceC(card, 350, top + h * .5f, 690, h);
-        var title = MalolosUI.Text(face, "THIS RUN", 38, TitleFont, MalolosUI.Ink);
-        MalolosUI.PlaceC(title.rectTransform, 345, 38, 650, 48);
-        var body = Body(face, string.Join("\n", lines), 28, MalolosUI.Ink);
-        body.richText = true; body.lineSpacing = 12;
-        MalolosUI.PlaceC(body.rectTransform, 345, 70 + lines.Count * 20, 630, lines.Count * 40 + 10);
-        return top + h;
+        RecordHeading(paper, "LIFETIME RECORDS", lifetimeTop);
+        string[] labels = { "TOTAL RUNS", "TOTAL DISTANCE", "AVERAGE RUN", "BEST DISTANCE" };
+        string[] values = { records.runs.ToString("N0"), records.distance.ToString("N0") + " m",
+            (records.runs > 0 ? records.distance / records.runs : 0f).ToString("N0") + " m", records.bestDistance.ToString("N0") + " m" };
+        for (int i = 0; i < labels.Length; i++) RecordLine(paper, labels[i], values[i], lifetimeTop + 73 + i * 86);
+        SetScrollHeight(items, paperH + 30);
     }
 
-    /// <summary>Route trail: reached stops lit with their names, the rest still in fog.</summary>
-    float ExplorationMap(Transform parent, RunLedger.Records r, float top)
+    static void RecordHeading(Transform parent, string title, float y)
     {
-        var stops = r.routeStops ?? new string[0];
-        int explored = RunLedger.ExploredCount(r);
-        float rowH = 66, h = 110 + Mathf.Max(1, stops.Length) * rowH;
-        // plain rounded panel: the Card's gloss band reads as a grey stripe on this dark colour
-        var face = MalolosUI.Img(parent, "ExplorationMap", MalolosUI.Rounded, new Color32(9, 39, 79, 255)).rectTransform;
-        MalolosUI.PlaceC(face, 350, top + h * .5f, 690, h);
-        var title = MalolosUI.Text(face, "EXPLORE MALOLOS", 36, TitleFont, MalolosUI.Yellow);
-        title.alignment = TextAlignmentOptions.Left;
-        MalolosUI.PlaceC(title.rectTransform, 250, 40, 440, 48);
-        var count = MalolosUI.Text(face, stops.Length > 0 ? explored + "/" + stops.Length + " STOPS" : "", 30, TitleFont, Color.white);
-        count.alignment = TextAlignmentOptions.Right;
-        MalolosUI.PlaceC(count.rectTransform, 520, 40, 280, 48);
-        if (stops.Length == 0)
-        {
-            var hint = Body(face, "Start running to put stops on your map.", 26, Color.white);
-            MalolosUI.PlaceC(hint.rectTransform, 345, 130, 620, 50);
-            return top + h;
-        }
-        for (int i = 0; i < stops.Length; i++)
-        {
-            bool lit = (r.exploredMask & (1 << i)) != 0;
-            float cy = 100 + i * rowH + rowH * .5f;
-            if (i < stops.Length - 1)
-            {
-                bool nextLit = (r.exploredMask & (1 << (i + 1))) != 0;
-                var line = MalolosUI.Img(face, "Trail" + i, null, lit && nextLit ? MalolosUI.Yellow : new Color(1, 1, 1, .18f));
-                MalolosUI.PlaceC(line.rectTransform, 70, cy + rowH * .5f, 8, rowH);
-            }
-            var dot = MalolosUI.Img(face, "Stop" + i, MalolosUI.Rounded, lit ? MalolosUI.Yellow : new Color(.35f, .42f, .55f, 1));
-            MalolosUI.PlaceC(dot.rectTransform, 70, cy, 38, 38);
-            var num = MalolosUI.Text(dot.transform, (i + 1).ToString(), 22, TitleFont, lit ? MalolosUI.Ink : Color.white);
-            MalolosUI.Fill(num);
-            var name = MalolosUI.Text(face, lit ? ShortName(stops[i]) : "???  (keep running)", 28, lit ? TitleFont : BodyFont,
-                lit ? Color.white : new Color(1, 1, 1, .45f));
-            name.alignment = TextAlignmentOptions.Left; name.enableAutoSizing = true; name.fontSizeMin = 20; name.fontSizeMax = 28;
-            MalolosUI.PlaceC(name.rectTransform, 375, cy, 560, rowH - 6);
-        }
-        return top + h;
+        var band = MalolosUI.Img(parent, title, MalolosUI.Rounded, new Color32(177, 216, 222, 255)).rectTransform;
+        MalolosUI.PlaceC(band, 340, y, 624, 54);
+        PassText(band, title, 29, 312, 27, 590, 42, PassInk);
     }
 
-    static string ShortName(string zone)
+    static void RecordLine(Transform parent, string label, string value, float y)
     {
-        if (string.IsNullOrEmpty(zone)) return "?";
-        int cut = zone.IndexOf(" / ");
-        return (cut > 0 ? zone.Substring(0, cut) : zone).ToUpperInvariant();
+        PassText(parent, label, 27, 220, y, 370, 56, PassTeal, true);
+        var number = PassText(parent, value, 38, 513, y, 240, 56, PassInk);
+        number.alignment = TMPro.TextAlignmentOptions.MidlineRight;
+        Rule(parent, 340, y + 37, 610, PassRule);
     }
 }

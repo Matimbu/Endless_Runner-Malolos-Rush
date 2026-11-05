@@ -15,6 +15,13 @@ using UnityEngine;
 public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance { get; private set; }
+    private int reelMusicUsers;
+    // Reference counted because a landmark can hand playback directly to its follow-up reel.
+    public void SetReelMusicActive(bool active)
+    {
+        reelMusicUsers = Mathf.Max(0, reelMusicUsers + (active ? 1 : -1));
+        if (musicSource != null) musicSource.mute = reelMusicUsers > 0;
+    }
 
     /// <summary>Every sound effect the game can ask for. Add a case here and a slot below.</summary>
     public enum Sfx
@@ -45,7 +52,10 @@ public class AudioManager : MonoBehaviour
 
     [Header("Music")]
     [SerializeField] private AudioClip menuMusic;
+    [Tooltip("Run loop. Empty = Resources/Music/padyak_gameplay_loop (Padyak sa Malolos, 71.55 s seamless edit).")]
     [SerializeField] private AudioClip gameplayMusic;
+    [Tooltip("Music sits under the Music slider at this level so pickups and warnings stay clear.")]
+    [Range(0f, 1f)][SerializeField] private float musicTrim = 0.18f;
 
     [Header("Sound Effects")]
     [Tooltip("Ordinary navigation - a Kenney Interface Sounds 'click_00X' works well here.")]
@@ -162,7 +172,7 @@ public class AudioManager : MonoBehaviour
 
     private void ApplyVolumes()
     {
-        if (musicSource != null) musicSource.volume = (IsMuted || MusicMuted) ? 0f : MusicVolume;
+        if (musicSource != null && musicFade == null) musicSource.volume = MusicLevel;
 
         // AudioListener stays at 1 deliberately. Muting it would also silence anything not routed
         // through here, which makes a half-working mute harder to debug than a missing one.
@@ -172,24 +182,75 @@ public class AudioManager : MonoBehaviour
     // ---------------- MUSIC ----------------
 
     public void PlayMenuMusic() => PlayMusic(menuMusic);
-    public void PlayGameplayMusic() => PlayMusic(gameplayMusic);
+    public void PlayGameplayMusic()
+    {
+        if (gameplayMusic == null) gameplayMusic = Resources.Load<AudioClip>("Music/padyak_gameplay_loop");
+        PlayMusic(gameplayMusic);
+    }
+
+    private float MusicLevel => (IsMuted || MusicMuted) ? 0f : MusicVolume * musicTrim;
+    private bool pausedByFreeze;
+    private Coroutine musicFade;
 
     private void PlayMusic(AudioClip clip)
     {
         if (musicSource == null) return;
+        CancelMusicFade();
 
         // Already playing this track - don't restart it just because a scene reloaded.
-        if (clip == null) { musicSource.Stop(); return; }
+        if (clip == null) { StopMusic(); return; }
         if (musicSource.clip == clip && musicSource.isPlaying) return;
 
+        pausedByFreeze = false;
         musicSource.clip = clip;
-        musicSource.volume = (IsMuted || MusicMuted) ? 0f : MusicVolume;
+        musicSource.loop = true;
+        musicSource.spatialBlend = 0f;
+        musicSource.volume = MusicLevel;
         musicSource.Play();
     }
 
     public void StopMusic()
     {
-        if (musicSource != null) musicSource.Stop();
+        CancelMusicFade();
+        pausedByFreeze = false;
+        if (musicSource != null) { musicSource.Stop(); musicSource.volume = MusicLevel; }
+    }
+
+    /// <summary>Game Over: let the run loop trail off instead of cutting. Uses real time, since the game is frozen.</summary>
+    public void FadeOutMusic(float seconds = 0.8f)
+    {
+        if (musicSource == null || !musicSource.isPlaying) { StopMusic(); return; }
+        CancelMusicFade();
+        musicFade = StartCoroutine(FadeOutRoutine(seconds));
+    }
+
+    private System.Collections.IEnumerator FadeOutRoutine(float seconds)
+    {
+        float from = musicSource.volume;
+        for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+        {
+            musicSource.volume = Mathf.Lerp(from, 0f, t / seconds);
+            yield return null;
+        }
+        musicFade = null;
+        StopMusic();
+    }
+
+    private void CancelMusicFade()
+    {
+        if (musicFade == null) return;
+        StopCoroutine(musicFade);
+        musicFade = null;
+    }
+
+    // Time.timeScale = 0 doesn't pause an AudioSource. The run loop pauses with the game (Pause menu,
+    // Revive offer, quiz cards, resume countdown, loading) and picks up where it left off.
+    private void Update()
+    {
+        if (musicSource == null || musicFade != null || musicSource.clip == null || musicSource.clip != gameplayMusic) return;
+        bool frozen = Time.timeScale == 0f;
+        if (frozen && musicSource.isPlaying) { musicSource.Pause(); pausedByFreeze = true; }
+        else if (!frozen && pausedByFreeze) { musicSource.UnPause(); pausedByFreeze = false; }
     }
 
     // ---------------- SOUND EFFECTS ----------------
@@ -206,7 +267,23 @@ public class AudioManager : MonoBehaviour
         AudioClip clip = ClipFor(which);
         if (clip == null) return;
 
-        sfxSource.PlayOneShot(clip, SfxVolume * sfxTrim);
+        sfxSource.PlayOneShot(clip, SfxVolume * sfxTrim * EffectLevel(which));
+    }
+
+    // Movement is a faint texture; relics are a gentle cue even with SFX at 100%.
+    // Apply here so assigned clips and Resources defaults share the same balance.
+    private static float EffectLevel(Sfx which)
+    {
+        switch (which)
+        {
+            case Sfx.Slide:       return 0.08f;
+            case Sfx.LaneSwitch:  return 0.07f;
+            case Sfx.RelicPickup:
+            case Sfx.RelicPiece1:
+            case Sfx.RelicPiece2:
+            case Sfx.RelicPiece3: return 0.22f;
+            default:             return 1f;
+        }
     }
 
     private AudioClip ClipFor(Sfx which)
@@ -215,34 +292,34 @@ public class AudioManager : MonoBehaviour
         {
             // Both fall back to the plain click, so assigning only buttonClick still gives every
             // button a sound - the extra two are an upgrade, not a requirement.
-            case Sfx.ButtonClick:      return Slot(ref buttonClick, "ui_tap");
-            case Sfx.ButtonConfirm:    return buttonConfirm != null ? buttonConfirm : Slot(ref buttonClick, "ui_tap");
-            case Sfx.ButtonBack:       return buttonBack != null ? buttonBack : Slot(ref buttonClick, "ui_tap");
+            case Sfx.ButtonClick:      return Slot(ref buttonClick, "ui_enter");
+            case Sfx.ButtonConfirm:    return Slot(ref buttonConfirm, "ui_confirm");
+            case Sfx.ButtonBack:       return Slot(ref buttonBack, "ui_back");
             case Sfx.Coin:             return Slot(ref coin, "coin");
             case Sfx.Jump:             return jump;
-            case Sfx.Slide:            return slide;
+            case Sfx.Slide:            return Slot(ref slide, "slide");
             case Sfx.Crash:            return crash;
             case Sfx.PowerUp:          return Slot(ref powerUp, "power_up");
-            case Sfx.RelicPickup:      return relicPickup;   // legacy single-relic unlock: silent unless a clip is assigned
-            case Sfx.RelicPiece1:      return Slot(ref relicPiece1, "relic_1");
-            case Sfx.RelicPiece2:      return Slot(ref relicPiece2, "relic_2");
-            case Sfx.RelicPiece3:      return Slot(ref relicPiece3, "relic_3");
+            case Sfx.RelicPickup:      return Slot(ref relicPickup, "relic_pickup");
+            case Sfx.RelicPiece1:      return Slot(ref relicPiece1, "relic_pickup");
+            case Sfx.RelicPiece2:      return Slot(ref relicPiece2, "relic_pickup");
+            case Sfx.RelicPiece3:      return Slot(ref relicPiece3, "relic_pickup");
             // Corner turns and zone changes fire this. DON removed the jingle (30 Oct): silent unless a clip is assigned.
             case Sfx.ZoneTransition:   return zoneTransition;
             case Sfx.LandmarkShowcase: return landmarkShowcase;
             case Sfx.GuardClose:       return guardClose;
             case Sfx.LaneSwitch:       return Slot(ref laneSwitch, "lane_swap");
-            case Sfx.Toggle:           return Slot(ref toggle, "ui_toggle");
+            case Sfx.Toggle:           return Slot(ref toggle, "ui_interface");
             case Sfx.GameOver:         return Slot(ref gameOver, "game_over");
             default:                   return null;
         }
     }
 
-    [Tooltip("Settings switch on or off. Empty = Resources/Sfx/ui_toggle.")]
+    [Tooltip("Settings switch on or off. Empty = Resources/Sfx/ui_interface.")]
     [SerializeField] private AudioClip toggle;
     [Tooltip("The run ends. Empty = Resources/Sfx/game_over.")]
     [SerializeField] private AudioClip gameOver;
-    [Tooltip("Relic pieces collected in the HUD (1st, 2nd, 3rd). Empty = Resources/Sfx/relic_1, relic_2, relic_3.")]
+    [Tooltip("Relic pieces collected in the HUD (1st, 2nd, 3rd). Empty = Resources/Sfx/relic_pickup.")]
     [SerializeField] private AudioClip relicPiece1, relicPiece2, relicPiece3;
 
     /// <summary>Plays the sound for the Nth relic piece of the current landmark (1 to 3), as the HUD dots fill.</summary>
@@ -288,3 +365,4 @@ public class AudioManager : MonoBehaviour
         if (Instance != null) Instance.PlaySfx(which);
     }
 }
+

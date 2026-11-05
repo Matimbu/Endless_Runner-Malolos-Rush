@@ -44,7 +44,7 @@ public class RoadSpawner : MonoBehaviour
 
         RebuildBlockingItems();
         // Rows still waiting to build belong to the previous zone. Never leak a Karatig onto a highway.
-        plannedSpawns.Clear(); plannedCoins.Clear(); coinBlocks.Clear(); laneHazards.Clear();
+        plannedSpawns.Clear(); plannedCoins.Clear(); coinBlocks.Clear(); laneHazards.Clear(); jamLane = -1; lastSideFill = -9999f; columnFront[0] = columnFront[1] = columnFront[2] = float.NaN;
         if (playerController != null)
         {
             nextSpawnDistance = playerController.SegmentDistance + clearRunwayAfterTurn;
@@ -55,7 +55,7 @@ public class RoadSpawner : MonoBehaviour
         for (int i = activeObjects.Count - 1; i >= 0; i--)
         {
             var obj = activeObjects[i];
-            if (obj == null || obj.GetComponent<VehicleMover>() == null) continue;
+            if (obj == null || !obj.TryGetComponent(out VehicleMover zoneMover) || zoneMover.IsParked) continue;   // a parked jeep already in view stays
             var pooled = obj.GetComponent<PooledObject>();
             bool allowed = false;
             foreach (var item in IncomingLaneVehicles) if (pooled != null && item.prefab == pooled.sourcePrefab) allowed = true;
@@ -143,9 +143,21 @@ public class RoadSpawner : MonoBehaviour
         var handPlaced = obj.GetComponentInParent<HandPlacedItem>();
         if (handPlaced != null) { handPlaced.Consume(); return; }
 
+        // 1 Nov: scenery placed in the scene by hand (parked buses) has no pool tag. Destroying it made it vanish for the rest of
+        // the session, so it is only hidden and switched back on at the next run.
+        var pooledTag = obj.GetComponent<PooledObject>();
+        if (pooledTag == null || pooledTag.sourcePrefab == null)
+        {
+            obj.SetActive(false);
+            if (!hiddenSceneObjects.Contains(obj)) hiddenSceneObjects.Add(obj);
+            return;
+        }
+
         activeObjects.Remove(obj); // no-op safely if it wasn't tracked (e.g. hand-placed)
         ReturnToPool(obj);
     }
+
+    private readonly List<GameObject> hiddenSceneObjects = new List<GameObject>();
 
     public enum LaneType { Incoming, Center, SameDirection, Any }
     public enum SpawnCategory { Obstacle, Vehicle, Coin, PowerUp }
@@ -341,6 +353,8 @@ public class RoadSpawner : MonoBehaviour
              "looking at a building, not the road, so nothing may be waiting right in front of them. Coins and " +
              "power-ups are kept.")]
     [SerializeField] private float clearRunwayAfterShowcase = 45f;
+    [Tooltip("3 Nov: after a showcase the cleared road is at least this many seconds of running at the current speed")]
+    [SerializeField, Min(1f)] private float showcaseClearSeconds = 2.2f;
 
     [Header("No-Spawn Zones")]
     [Tooltip("Layer used by NoSpawnZone volumes. Any lane+row slot inside one is left empty, so " +
@@ -384,6 +398,16 @@ public class RoadSpawner : MonoBehaviour
     [SerializeField] private bool jumpArcs = false;
     [Tooltip("Obstacles lower than this (cones, low barriers, potholes) get a jump arc of coins over them")]
     [SerializeField] private float jumpableMaxHeight = 1.25f;
+    [Header("Classic lane-runner coin lines (3 Nov)")]
+    [Tooltip("Coin line jumps over standing barriers (taller than Arc Min Height), even with Jump Arcs off. Flat potholes " +
+             "still steer the line out of the lane so coins never hide them.")]
+    [SerializeField] private bool arcsOverBarriers = true;
+    [SerializeField] private float arcMinBarrierHeight = .4f;
+    [Tooltip("Coin line runs low under a barrier you slide under, instead of leaving the lane.")]
+    [SerializeField] private bool coinsUnderSlideBarriers = true;
+    [SerializeField] private float slideCoinHeight = .45f;
+    [Tooltip("A line changes lane on its own at most once (one clean diagonal), like a classic lane runner. Off = old snake.")]
+    [SerializeField] private bool straightCoinLines = true;
     [Tooltip("No coin in an obstacle's lane this far in front of it. From the run camera (4.4 m up, 5.8 m back) a " +
              "coin hides a flat obstacle up to ~15 m behind it, so this keeps every obstacle in clear view.")]
     [SerializeField] private float coinClearSightBeforeObstacle = 18f;
@@ -426,13 +450,16 @@ public class RoadSpawner : MonoBehaviour
     private float nextSpawnDistance;
     private readonly Dictionary<LaneType, SpawnableItem> lastUsedPerLane = new();
     private readonly Dictionary<GameObject, Queue<GameObject>> pools = new();
+    // 3 Nov: what is sitting in a pool right now. A smash that hit two colliders returned the same obstacle twice, so two
+    // later rows got the same object and the first one vanished as the runner came close (it jumped ahead to the second row).
+    private readonly HashSet<GameObject> inPool = new();
     private readonly List<GameObject> activeObjects = new();
     private List<SpawnableItem> allBlockingItems;
     // ---- planning: rows are decided planLeadDistance before they are built (cleared at every corner)
     private struct PlannedSpawn { public SpawnableItem item; public LaneType lane; public float dist; public int zone, lap; }
     private struct PlannedCoin { public SpawnableItem item; public float dist, x, y; }
     // what the coin trail must steer round, in segment distance: [from, to] in one lane
-    private struct CoinBlock { public int lane; public float from, to, at; public bool jumpable, skipOnly; }
+    private struct CoinBlock { public int lane; public float from, to, at; public bool jumpable, slide, skipOnly; }
     private readonly Queue<PlannedSpawn> plannedSpawns = new();
     private readonly Queue<PlannedCoin> plannedCoins = new();
     private readonly List<CoinBlock> coinBlocks = new();
@@ -485,7 +512,7 @@ public class RoadSpawner : MonoBehaviour
             RebuildBlockingItems();
         }
         // TEST RUN when GamePlay starts on its own (the menu flow builds it in ResetForNewRun instead)
-        testRunActive = TestRun.Active;
+        testRunActive = AdminMode.UnlockAll;   // Developer Mode: the power-up sequence runs; coins and saving stay normal
         if (testRunActive) BuildTestSegment();
     }
 
@@ -505,7 +532,7 @@ public class RoadSpawner : MonoBehaviour
         activeSequence = null;             // a set piece never wraps round a corner
         director?.AbortEncounter(); patternCoins.Clear();   // nor does a pattern
         // plans were made in the old leg's frame - start the new leg fresh
-        plannedSpawns.Clear();
+        plannedSpawns.Clear(); jamLane = -1; lastSideFill = -9999f; columnFront[0] = columnFront[1] = columnFront[2] = float.NaN;
         plannedCoins.Clear();
         coinBlocks.Clear();
         laneHazards.Clear();
@@ -535,6 +562,7 @@ public class RoadSpawner : MonoBehaviour
     private void Update()
     {
         if (SceneLoader.IsGameplaySuspended) return;
+        HeritageRelicFallback();
         freshInstancesThisFrame = 0;
         buildStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         // Keep generating rows while we're within the look-ahead window
@@ -597,7 +625,7 @@ public class RoadSpawner : MonoBehaviour
             float a = Vector3.Dot(offset, forward);
             if (a < -8f || a > ahead) continue;
             if (Mathf.Abs(Vector3.Dot(offset, playerController.RightDirection)) > 8f) continue;
-            if (obj.GetComponent<CoinCollectible>() != null || obj.GetComponentInChildren<RelicSetPiecePickup>() != null) continue;
+            if (obj.GetComponent<CoinCollectible>() != null || obj.GetComponentInChildren<RelicSetPiecePickup>() != null || obj.GetComponent<HeritageKeyPickup>() != null) continue;
             activeObjects.RemoveAt(i);
             ReturnToPool(obj);
         }
@@ -610,12 +638,18 @@ public class RoadSpawner : MonoBehaviour
     {
         if (playerController == null) return;
 
-        float limit = playerController.SegmentDistance + clearRunwayAfterShowcase;
+        // 3 Nov (DON crashed right after a showcase): the runway is at least showcaseClearSeconds of running at today's speed,
+        // oncoming vehicles are cleared further out because they close the gap themselves, and hand-placed obstacles in it step aside too.
+        float speed = Mathf.Max(8f, playerController.CurrentForwardSpeed * playerController.ActiveSpeedMultiplier);
+        float runway = Mathf.Max(clearRunwayAfterShowcase, speed * showcaseClearSeconds);
+        float oncomingRunway = runway + showcaseClearSeconds * 12f;
+        float limit = playerController.SegmentDistance + runway;
         int dropped = 0;
         for (int n = plannedSpawns.Count; n > 0; n--)
         {
             var p = plannedSpawns.Dequeue();
-            if (p.dist < limit) { dropped++; continue; }
+            bool oncoming = p.item.category == SpawnCategory.Vehicle && p.lane == LaneType.Incoming;
+            if (p.dist < (oncoming ? playerController.SegmentDistance + oncomingRunway : limit)) { dropped++; continue; }
             plannedSpawns.Enqueue(p);   // queue stays in distance order: only the near end is removed
         }
 
@@ -625,13 +659,27 @@ public class RoadSpawner : MonoBehaviour
         for (int i = activeObjects.Count - 1; i >= 0; i--)
         {
             var obj = activeObjects[i];
-            if (obj.GetComponentInChildren<CoinCollectible>() != null || obj.GetComponentInChildren<PowerUpPickup>() != null || obj.GetComponentInChildren<RelicSetPiecePickup>() != null) continue;
+            if (obj.GetComponentInChildren<CoinCollectible>() != null || obj.GetComponentInChildren<PowerUpPickup>() != null || obj.GetComponentInChildren<RelicSetPiecePickup>() != null || obj.GetComponent<HeritageKeyPickup>() != null) continue;
             Vector3 offset = obj.transform.position - playerPos;
             float ahead = Vector3.Dot(offset, forward);
-            if (ahead < -2f || ahead > clearRunwayAfterShowcase) continue;
+            var mover = obj.GetComponent<VehicleMover>();
+            float reach = mover != null && mover.FacesPlayer && !mover.IsParked ? oncomingRunway : runway;
+            if (ahead < -2f || ahead > reach) continue;
             if (Mathf.Abs(Vector3.Dot(offset, playerController.RightDirection)) > 8f) continue;
             activeObjects.RemoveAt(i);
             ReturnToPool(obj);
+            cleared++;
+        }
+
+        // hand-placed obstacles (old-town sets, fixed runs) in the runway: hidden now, back for the next lap
+        foreach (var item in FindObjectsByType<HandPlacedItem>(FindObjectsSortMode.None))
+        {
+            // only what stands in the three lanes: parked buses and other roadside scenery stay where DON put them
+            if (item.GetComponentInChildren<CoinCollectible>() != null || item.GetComponentInChildren<VehicleMover>() != null) continue;
+            Vector3 offset = item.transform.position - playerPos;
+            float ahead = Vector3.Dot(offset, forward);
+            if (ahead < -2f || ahead > runway || Mathf.Abs(Vector3.Dot(offset, playerController.RightDirection)) > 4.2f) continue;
+            item.Consume();
             cleared++;
         }
 
@@ -679,21 +727,37 @@ public class RoadSpawner : MonoBehaviour
         // rows are planned ahead of the player: judge by the row's own distance, not the player's
         float rowLap = zm.LapDistance + Mathf.Max(0f, segmentDist - playerController.SegmentDistance);
         ZoneProfile want = zoneProfile;
-        if (zoneProfile.redirectProfile != null && rowLap >= zoneProfile.redirectFromLapDistance) want = zoneProfile.redirectProfile;
+        if (zoneProfile.redirectProfile != null && rowLap >= zoneProfile.redirectFromLapDistance)
+        {
+            want = zoneProfile.redirectProfile;
+            // 3 Nov: a redirect may hand on again (old-town street -> Public Market -> Old Malolos); at most three hops
+            for (int hop = 0; hop < 3 && want.redirectProfile != null && rowLap >= want.redirectFromLapDistance; hop++) want = want.redirectProfile;
+        }
         else if (zoneProfile.fallbackProfile != null && rowLap >= zoneProfile.fallbackAfterLapDistance) want = zoneProfile.fallbackProfile;
         if (want == activeProfile) return;
         activeProfile = want;
         RebuildBlockingItems();
     }
 
+    // 4 Nov (DON: "we already got permanent obstacles here, no need to spawn randomly"): these zones are dressed by hand, so no random obstacle, vehicle or parked-jam rows
+    // are planned in them. Coins, relic pieces and power-ups still come.
+    [Tooltip("Landmark zone indices with hand-placed obstacles only (4 = Casa Real, 5 = Cathedral): no random obstacle or vehicle rows there")]
+    [SerializeField] private int[] handPlacedOnlyZones = { 4, 5 };
+
     private void SpawnRow(float segmentDist)
     {
         ApplyProfileFallback(segmentDist);
         debugRowsGenerated++;
+        if (LandmarkZoneManager.Instance != null && System.Array.IndexOf(handPlacedOnlyZones, LandmarkZoneManager.Instance.CurrentZoneIndex) >= 0)
+        {
+            PowerUpStep(segmentDist, playerController.CurrentDistance, new HashSet<LaneType>());
+            return;
+        }
         if (DirectorActive)
         {
             var directedLanes = new HashSet<LaneType>();
             SpawnDirectedRow(segmentDist, directedLanes);
+            SideJamFill(segmentDist, directedLanes);
             PowerUpStep(segmentDist, playerController.CurrentDistance, directedLanes);
             return;
         }
@@ -708,6 +772,7 @@ public class RoadSpawner : MonoBehaviour
         if (forceClear || (activeSequence == null && Random.value < ClearRowChance))
         {
             debugClearRows++;
+            SideJamFill(segmentDist, new HashSet<LaneType>());
             return;
         }
 
@@ -735,7 +800,7 @@ public class RoadSpawner : MonoBehaviour
         {
             var step = activeSequence.rows[sequenceRow++];
             bool last = sequenceRow >= activeSequence.rows.Length;
-            if (step.HasAuthoredItems || IsRowReachable(step, segmentDist)) pattern = step;   // authored rows are trusted
+            if (IsRowReachable(step, segmentDist)) pattern = step;   // 3 Nov: authored rows are checked too (DON: unfair rows in a set piece)
             else last = true;                                  // unfair from here: cut the set piece short
             if (last)
             {
@@ -758,16 +823,21 @@ public class RoadSpawner : MonoBehaviour
             {
                 bool spawnedAny = false;
                 var placedBlocked = new bool[3]; var placedJump = new bool[3]; var placedSlide = new bool[3];
+                var rowPicks = new List<KeyValuePair<LaneType, SpawnableItem>>();
                 foreach (LaneType lane in pattern.blockedLanes)
                 {
                     if (IsBlockedByNoSpawnZone(lane, segmentDist)) continue;
 
                     var authored = pattern.AuthoredItemFor(lane);
-                    var item = authored != null ? AuthoredItem(authored)
+                    var pick = authored != null ? AuthoredItem(authored)
                                                 : PickWeightedItem(allBlockingItems, lastUsedPerLane.GetValueOrDefault(lane), distance, lane);
-                    if (item == null) continue;
-
-                    Plan(item, lane, segmentDist);
+                    if (pick != null) rowPicks.Add(new KeyValuePair<LaneType, SpawnableItem>(lane, pick));
+                }
+                DropJumpSlideBesideWall(rowPicks);
+                foreach (var rp in rowPicks)
+                {
+                    LaneType lane = rp.Key; var item = rp.Value;
+                    if (!Plan(item, lane, segmentDist)) continue;
                     lastUsedPerLane[lane] = item;
                     occupiedLanes.Add(lane);
                     spawnedAny = true;
@@ -863,7 +933,9 @@ public class RoadSpawner : MonoBehaviour
     public string DirectorCurrentPattern => director != null ? director.CurrentPattern : null;
     public PatternDirector DirectorInstance => director;
 
-    private bool DirectorActive => activeProfile != null && activeProfile.usePatternDirector && playerController != null;
+    private bool DirectorActive => activeProfile != null && activeProfile.usePatternDirector && playerController != null
+        && !(activeProfile.patternDirectorSkipZones != null && LandmarkZoneManager.Instance != null
+             && System.Array.IndexOf(activeProfile.patternDirectorSkipZones, LandmarkZoneManager.Instance.CurrentZoneIndex) >= 0);
 
     private PatternValidator.Timings PatternTimings() => new PatternValidator.Timings
     {
@@ -906,6 +978,24 @@ public class RoadSpawner : MonoBehaviour
 
     private static LaneType LaneOf(int i) => i == 0 ? LaneType.Incoming : i == 2 ? LaneType.SameDirection : LaneType.Center;
 
+    // 1 Nov: a wall (bus, roller, any vehicle) never shares a row with a jump-over or slide-under item. Next to a wall the other lanes are
+    // either plain walls too (one lane stays open) or empty, so the runner just changes lane - never a forced jump or slide beside a wall.
+    private bool IsWallItem(SpawnableItem it)
+    {
+        if (it.category == SpawnCategory.Vehicle) return true;
+        if (it.category != SpawnCategory.Obstacle || it.prefab == null) return false;
+        return TopHeight(it.prefab) > jumpableMaxHeight && SlideUnderClearance(it.prefab) < slideClearanceNeeded && !IsStumbleHazard(it);
+    }
+
+    private void DropJumpSlideBesideWall(List<KeyValuePair<LaneType, SpawnableItem>> picks)
+    {
+        bool anyWall = false;
+        foreach (var p in picks) if (IsWallItem(p.Value)) { anyWall = true; break; }
+        if (!anyWall) return;
+        picks.RemoveAll(p => !IsWallItem(p.Value));
+        if (picks.Count >= 3) picks.RemoveAt(Random.Range(0, picks.Count));   // 3 Nov: a row of three walls has no way through - one lane stays open
+    }
+
     private SpawnableItem PickDirectedItem(PCell cell, int laneIdx, bool moving, SpawnableItem lastWall)
     {
         switch (cell)
@@ -923,6 +1013,10 @@ public class RoadSpawner : MonoBehaviour
                 return PickFrom(palWall, lastWall);
             }
             case PCell.High: return PickFrom(palHigh);
+            // 3 Nov: moving traffic by lane - the left lane is always oncoming, the right lane always same-way; never the centre
+            case PCell.Traffic:
+                return laneIdx == 0 && IncomingLaneVehicles.Count > 0 ? PickFrom(IncomingLaneVehicles)
+                     : laneIdx == 2 && SameDirectionVehicles.Count > 0 ? PickFrom(SameDirectionVehicles) : null;
             case PCell.Pit:
             {
                 var it = PickFrom(palPit);
@@ -945,26 +1039,41 @@ public class RoadSpawner : MonoBehaviour
         if (director == null) director = new PatternDirector(Random.Range(1, int.MaxValue), PatternTimings());
         float speed = Mathf.Max(8f, playerController.CurrentForwardSpeed * playerController.ActiveSpeedMultiplier);
         int zone = LandmarkZoneManager.Instance != null ? LandmarkZoneManager.Instance.CurrentZoneIndex : 0;
+        if (activeProfile.directorZoneOverride >= 0) zone = activeProfile.directorZoneOverride;   // the Public Market has its own pattern set
         var pal = new PatternDirector.Palette
         {
             low = palLow.Count > 0, high = palHigh.Count > 0, wall = palWall.Count > 0, pit = palPit.Count > 0, band = palBand.Count > 0,
             vehicles = IncomingLaneVehicles.Count > 0 && SameDirectionVehicles.Count > 0,
+            parked = HasParkedVehicles(),
         };
+        director.RestScale = activeProfile != null ? activeProfile.patternRestScale : 1f;
         var row = director.Next(playerController.CurrentDistance, speed, zone, pal);
         directorGapMeters = Mathf.Max(5f, row.gapAfterSec * speed * 1.04f);
+        bool hasNext = director.PeekNext(out var nextRow);
+        // the validator already proved this row: no random jam extension and no jam lane rule on top of it
+        planningJam = true;
 
         var placedBlocked = new bool[3]; var placedJump = new bool[3]; var placedSlide = new bool[3];
         bool any = false;
         SpawnableItem lastWall = null;
+        bool rowHasWall = false;
+        for (int w = 0; w < 3; w++) if (row.cells[w] == PCell.Wall || row.cells[w] == PCell.Band) rowHasWall = true;
         for (int i = 0; i < 3; i++)
         {
             PCell cell = row.cells[i];
             if (cell == PCell.Open || cell == PCell.Cover) continue;
             LaneType lane = LaneOf(i);
+            if (cell == PCell.Column)
+            {
+                if (PlaceColumnRow(i, segmentDist, hasNext && nextRow.cells[i] == PCell.Column ? segmentDist + directorGapMeters : segmentDist))
+                { occupied.Add(lane); placedBlocked[i] = true; any = true; }
+                continue;
+            }
             if (IsBlockedByNoSpawnZone(lane, segmentDist)) continue;
             var item = PickDirectedItem(cell, i, row.moving, lastWall);
             if (item == null) continue;
             if (cell == PCell.Wall && item.category == SpawnCategory.Obstacle) lastWall = item;
+            if (rowHasWall && !IsWallItem(item) && cell != PCell.Band) continue;   // nothing to jump or slide beside a wall
             if (!Plan(item, lane, segmentDist)) continue;
             lastUsedPerLane[lane] = item;
             occupied.Add(lane);
@@ -982,29 +1091,77 @@ public class RoadSpawner : MonoBehaviour
             for (int k = 0; k < 3; k++) { lastRowBlocked[k] = placedBlocked[k]; lastRowJump[k] = placedJump[k]; lastRowSlide[k] = placedSlide[k]; }
             debugObstacleRows++;
         }
+        planningJam = false;
+        for (int i = 0; i < 3; i++) if (row.cells[i] != PCell.Column) columnFront[i] = float.NaN;   // a column ends where its lane stops saying Column
 
-        if (row.cells.coinLane >= 0) AddPatternCoins(row.cells.coinLane, segmentDist, directorGapMeters, row.cells[row.cells.coinLane], row.cells.coinArc, speed, row.last);
+        if (row.cells.coinLane >= 0) AddPatternCoins(row.cells.coinLane, segmentDist, directorGapMeters, row.cells[row.cells.coinLane], row.cells.coinArc, speed, row.last,
+            hasNext ? nextRow.cells.coinLane : -1);
         if (row.relicPrize) PlaceRelicPrize(row.cells.coinLane >= 0 ? row.cells.coinLane : 1, segmentDist + 9f);
 
         if (recordDirectorLog && DirectorLog.Count < 800)
             DirectorLog.Add(new DirectedRowLog { dist = segmentDist, speed = speed, gapAfterMeters = directorGapMeters, cells = row.cells, pattern = row.pattern, zone = zone, moving = row.moving });
     }
 
-    private void AddPatternCoins(int laneIdx, float at, float gapMeters, PCell cell, bool arc, float speed, bool lastRow)
+    // ---- 3 Nov: authored jam columns (PCell.Column). columnFront = far bumper of the column still running in that lane (NaN = none).
+    private readonly float[] columnFront = { float.NaN, float.NaN, float.NaN };
+
+    private bool HasParkedVehicles()
+    {
+        foreach (var it in CenterLaneObstacles) if (IsParkedVehicle(it)) return true;
+        return false;
+    }
+
+    /// <summary>Stopped vehicles in lane i from this row up to `end` (the next row when it is also Column), random gaps between them.
+    /// True when the lane is blocked here (newly placed, or an earlier row's column already reaches it).</summary>
+    private bool PlaceColumnRow(int i, float at, float end)
+    {
+        LaneType lane = LaneOf(i);
+        var parked = new List<SpawnableItem>();
+        foreach (var it in CenterLaneObstacles)
+            if (IsParkedVehicle(it) && (it.allowedLane == LaneType.Any || it.allowedLane == lane)) parked.Add(it);
+        if (parked.Count == 0) return false;
+        float cursor = columnFront[i];
+        bool continuing = !float.IsNaN(cursor) && cursor > at - 15f, placed = false;
+        if (!continuing) cursor = float.NaN;
+        for (int n = 0; n < 10; n++)
+        {
+            var it = PickFrom(parked);
+            if (it == null) break;
+            float half = VehicleLength(it.prefab) * .5f;
+            float centre = float.IsNaN(cursor) ? at : cursor + Random.Range(jamGapMin, Mathf.Max(jamGapMin, jamGapMax)) + half;
+            if (!float.IsNaN(cursor) && centre - half > end) break;   // this stretch is covered
+            if (IsBlockedByNoSpawnZone(lane, centre)) break;
+            if (!Plan(it, lane, centre)) break;
+            placed = true; cursor = centre + half;
+        }
+        columnFront[i] = cursor;
+        return placed || continuing;
+    }
+
+    private void AddPatternCoins(int laneIdx, float at, float gapMeters, PCell cell, bool arc, float speed, bool lastRow, int nextLane = -1)
     {
         var coin = CoinItems != null && CoinItems.Count > 0 ? CoinItems[0] : null;
         if (coin == null || coin.prefab == null) return;
         float half = Mathf.Max(3f, playerController.JumpAirTime * speed * .5f);       // half the ground the runner covers in a jump
         bool over = arc && (cell == PCell.Low || cell == PCell.Pit);
+        bool under = arc && cell == PCell.High;                                        // 3 Nov: coins at sliding height under a slide-under
         float from = over ? at - half * 1.1f : at - 2f;
         float to = lastRow ? at + (over ? half * 1.1f : 6f) : at + gapMeters - (arc ? half * 1.1f : 2f);
         if (to <= from) return;
         float x = GetLaneX(LaneOf(laneIdx));
+        // 3 Nov: when the next row's coins are in another lane, the line bends into it over a real swipe's length instead of jumping across
+        bool bend = !lastRow && nextLane >= 0 && nextLane != laneIdx;
+        float nextX = bend ? GetLaneX(LaneOf(nextLane)) : x;
+        float curve = CurveLength, bendFrom = Mathf.Max(over ? at + half * 1.1f : from, to - curve);
         for (float d = from; d <= to; d += coinSpacing)
         {
             float y = .9f;
             if (over) { float dx = Mathf.Abs(d - at); if (dx < half * 1.1f) y = .9f + Mathf.Cos(Mathf.PI * .5f * Mathf.Min(1f, dx / (half * 1.1f))) * Mathf.Min(1.5f, playerController.JumpHeight * .8f); }
-            patternCoins.Enqueue(new PlannedCoin { item = coin, dist = d, x = x, y = y });
+            if (under && Mathf.Abs(d - at) < 3f) y = Mathf.Min(y, slideCoinHeight);
+            float cx = x;
+            if (bend && d > bendFrom) { float k = Mathf.Clamp01((d - bendFrom) / Mathf.Max(1f, to - bendFrom)); cx = Mathf.Lerp(x, nextX, 1f - Mathf.Pow(1f - k, 3f)); }
+            if (IsNoSpawnAt(d, cx)) continue;   // 3 Nov (DON): never in a no-spawn box (his parked buses, landmark strips)
+            patternCoins.Enqueue(new PlannedCoin { item = coin, dist = d, x = cx, y = y });
         }
         coinBlocks.Add(new CoinBlock { lane = laneIdx, at = at, from = from - 1f, to = to + 1f, skipOnly = true });
     }
@@ -1016,7 +1173,7 @@ public class RoadSpawner : MonoBehaviour
         if (coin != null && coin.prefab != null)
         {
             float x = GetLaneX(LaneOf(laneIdx));
-            for (int k = -3; k <= 3; k++) patternCoins.Enqueue(new PlannedCoin { item = coin, dist = at + 4f + k * 1.4f, x = x + (k % 2 == 0 ? 0f : .45f), y = 1.3f });
+            for (int k = -3; k <= 3; k++) if (!IsNoSpawnAt(at + 4f + k * 1.4f, x)) patternCoins.Enqueue(new PlannedCoin { item = coin, dist = at + 4f + k * 1.4f, x = x + (k % 2 == 0 ? 0f : .45f), y = 1.3f });
         }
         UpdateLandmarkCollections(laneIdx, at - 3f);
     }
@@ -1217,7 +1374,18 @@ public class RoadSpawner : MonoBehaviour
         if (noSpawnLayer.value == 0) return false; // no layer configured - feature simply off
 
         Vector3 pos = GetSlotPosition(lane, segmentDist, 0.5f);
-        return Physics.CheckSphere(pos, noSpawnCheckRadius, noSpawnLayer, QueryTriggerInteraction.Collide);
+        return NoSpawnHit(pos, noSpawnCheckRadius);
+    }
+
+    private readonly Collider[] noSpawnHits = new Collider[8];
+    // 3 Nov: a profile may ignore named NoSpawn volumes (the Public Market's own obstacles still spawn inside the volume that keeps Karatigs out)
+    private bool NoSpawnHit(Vector3 pos, float radius)
+    {
+        var ignored = activeProfile != null ? activeProfile.ignoredNoSpawnVolumes : null;
+        if (ignored == null || ignored.Length == 0) return Physics.CheckSphere(pos, radius, noSpawnLayer, QueryTriggerInteraction.Collide);
+        int n = Physics.OverlapSphereNonAlloc(pos, radius, noSpawnHits, noSpawnLayer, QueryTriggerInteraction.Collide);
+        for (int i = 0; i < n; i++) if (System.Array.IndexOf(ignored, noSpawnHits[i].name) < 0) return true;
+        return false;
     }
 
     private void SpawnItem(SpawnableItem item, LaneType lane, float segmentDist, bool fromTest = false)
@@ -1259,6 +1427,15 @@ public class RoadSpawner : MonoBehaviour
             );
             mover.SetSpeed(item.baseSpeed * multiplier);
         }
+        // 3 Nov (DON): a vehicle listed as an Obstacle is a stopped jeep in the lane, hazard lights on
+        else if (item.category == SpawnCategory.Obstacle && obj.TryGetComponent(out VehicleMover parkedMover))
+        {
+            // DON: the left (incoming) lane faces the runner, the other lanes face away, whichever way the model was made
+            bool wantFacing = lane == LaneType.Incoming;
+            if (parkedMover.FacesPlayer != wantFacing)
+                obj.transform.rotation = pathRotation * Quaternion.Euler(0f, 180f, 0f) * item.prefab.transform.rotation;
+            parkedMover.Park(forward);
+        }
     }
 
     // ================= PLANNING =================
@@ -1270,7 +1447,7 @@ public class RoadSpawner : MonoBehaviour
 
     // 29 Oct: a Karatig (or any moving vehicle) must never drive through a static obstacle in its own lane. Every planned vehicle and
     // obstacle is remembered per lane; a pairing that would overlap is refused (the vehicle - or the obstacle behind a slow car - is left out).
-    private struct LaneHazard { public int lane; public float dist; public bool vehicle, incoming; }
+    private struct LaneHazard { public int lane; public float dist; public bool vehicle, incoming, uturn; }
     private readonly List<LaneHazard> laneHazards = new List<LaneHazard>();
     [Tooltip("A same-direction vehicle drives away at a crawl; a static obstacle this close ahead of it in its lane would be driven through (m)")]
     [SerializeField] private float vehicleObstacleClearAhead = 50f;
@@ -1288,6 +1465,35 @@ public class RoadSpawner : MonoBehaviour
         return false;
     }
 
+    // 3 Nov (DON: the U-turn Karatig crashed through other obstacles). A U-turn jeep starts in its lane, swings across the middle lane and drives
+    // away, so it claims its lane AND the middle lane from just behind it to uTurnClearAhead in front of it. Nothing else may be planned in that box,
+    // and it is not planned where something already is.
+    [Tooltip("Metres ahead of a U-turn jeep (in its lane and the middle lane) kept free of other obstacles")]
+    [SerializeField] private float uTurnClearAhead = 60f;
+    private readonly Dictionary<GameObject, bool> uTurnCache = new Dictionary<GameObject, bool>();
+    private bool IsUTurnItem(SpawnableItem item)
+    {
+        if (item == null || item.prefab == null) return false;
+        if (!uTurnCache.TryGetValue(item.prefab, out bool u)) { u = item.prefab.GetComponentInChildren<UTurnJeep>(true) != null; uTurnCache[item.prefab] = u; }
+        return u;
+    }
+
+    private bool UTurnConflict(SpawnableItem item, LaneType lane, float dist)
+    {
+        bool uturn = IsUTurnItem(item);
+        int a = LaneIndex(lane);
+        foreach (var h in laneHazards)
+        {
+            if (uturn)
+            {
+                if ((h.lane == a || h.lane == 1) && h.dist > dist - 10f && h.dist < dist + uTurnClearAhead) return true;   // something already in its swing
+                if (h.uturn && Mathf.Abs(h.dist - dist) < uTurnClearAhead) return true;                                   // two U-turn jeeps never overlap
+            }
+            else if (h.uturn && h.lane == a && dist > h.dist - 10f && dist < h.dist + uTurnClearAhead) return true;       // an obstacle inside a jeep's swing
+        }
+        return false;
+    }
+
     private bool ObstacleWouldBeHitByVehicle(LaneType lane, float dist)
     {
         int li = LaneIndex(lane);
@@ -1296,19 +1502,205 @@ public class RoadSpawner : MonoBehaviour
         return false;
     }
 
+    // ---- 3 Nov (DON): jam columns - the lane-runner "train". A stopped bus/jeepney is sometimes followed by more
+    // stopped vehicles bumper to bumper in the same lane, a long wall to run beside. Rows beside it keep one lane open.
+    [Header("Jam columns (3 Nov)")]
+    [Tooltip("Chance a stopped vehicle (a vehicle prefab in Center Lane Obstacles) gets more stopped vehicles queued behind it")]
+    [SerializeField, Range(0f, 1f)] private float jamColumnChance = .55f;
+    [SerializeField, Min(1)] private int jamMinExtra = 1;
+    [SerializeField, Min(1)] private int jamMaxExtra = 3;
+    [Tooltip("Gap between vehicles in a jam column (metres), random for each pair so a column never looks stamped out (DON 3 Nov)")]
+    [SerializeField, Min(.5f)] private float jamGapMin = 2.5f;
+    [SerializeField, Min(.5f)] private float jamGapMax = 7f;
+    private int jamLane = -1;
+    private float jamFrom, jamTo;
+    private bool planningJam;
+    private readonly Dictionary<GameObject, float> prefabLength = new();
+
+    private static bool IsParkedVehicle(SpawnableItem item) =>
+        item != null && item.category == SpawnCategory.Obstacle && item.prefab != null && item.prefab.GetComponent<VehicleMover>() != null;
+
+    /// <summary>Length of the prefab along the road as spawned (cached).</summary>
+    private float VehicleLength(GameObject prefab)
+    {
+        if (prefab == null) return 6f;
+        if (prefabLength.TryGetValue(prefab, out float len)) return len;
+        Matrix4x4 toRoot = Matrix4x4.TRS(Vector3.zero, prefab.transform.rotation, prefab.transform.lossyScale) * prefab.transform.worldToLocalMatrix;
+        float min = float.MaxValue, max = float.MinValue;
+        foreach (var mf in prefab.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if (mf.sharedMesh == null) continue;
+            Matrix4x4 m = toRoot * mf.transform.localToWorldMatrix;
+            Bounds b = mf.sharedMesh.bounds;
+            for (int i = 0; i < 8; i++)
+            {
+                float z = m.MultiplyPoint3x4(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1))).z;
+                min = Mathf.Min(min, z); max = Mathf.Max(max, z);
+            }
+        }
+        len = max > min ? Mathf.Clamp(max - min, 2f, 16f) : 6f;
+        prefabLength[prefab] = len;
+        return len;
+    }
+
+    /// <summary>plannedSpawns must stay in distance order (it is built from the near end); a jam column plans ahead of the cursor.</summary>
+    private void InsertPlanned(PlannedSpawn p)
+    {
+        bool inOrder = true;
+        foreach (var q in plannedSpawns) if (q.dist > p.dist) { inOrder = false; break; }
+        if (inOrder) { plannedSpawns.Enqueue(p); return; }
+        var list = new List<PlannedSpawn>(plannedSpawns) { p };
+        list.Sort((a, b) => a.dist.CompareTo(b.dist));
+        plannedSpawns.Clear();
+        foreach (var q in list) plannedSpawns.Enqueue(q);
+    }
+
+    /// <summary>True if this hazard would close the last open lane beside a jam column, or sit inside the column itself.</summary>
+    private bool BlockedByJam(LaneType lane, float dist)
+    {
+        if (planningJam || jamLane < 0 || dist < jamFrom - 8f || dist > jamTo + 8f) return false;
+        int li = LaneIndex(lane);
+        if (li == jamLane) return true;
+        foreach (var h in laneHazards)
+            if (h.lane != jamLane && h.lane != li && Mathf.Abs(h.dist - dist) < 6f) return true;
+        return false;
+    }
+
+    [Tooltip("Chance an empty row gets a stopped vehicle (often a jam column) in a side lane, so open road isn't bare")]
+    [SerializeField, Range(0f, 1f)] private float sideJamFillChance = .8f;
+    [Tooltip("At least this much road between two fills (metres)")]
+    [SerializeField, Min(10f)] private float sideJamFillSpacing = 22f;
+    [Tooltip("3 Nov (DON: too much empty road): share of fills that are cones, barriers or slide-under obstacles instead of a stopped vehicle")]
+    [SerializeField, Range(0f, 1f)] private float obstacleFillShare = .55f;
+    private float lastSideFill = -9999f;
+
+    /// <summary>An empty row may get a stopped vehicle in a side lane (left or right), or a jump/slide obstacle
+    /// (cones, low barriers, slide-under barriers) in one or two lanes. Every lane stays passable.</summary>
+    private void SideJamFill(float dist, HashSet<LaneType> occupied)
+    {
+        // MacArthur's authored patterns (pattern director) lay their own queues and obstacles, validated: no random fill on top of them
+        if (sideJamFillChance <= 0f || testRunActive || occupied.Count > 0 || DirectorActive) return;
+        if (dist - lastSideFill < sideJamFillSpacing || (jamLane >= 0 && dist < jamTo + sideJamFillSpacing * .5f && dist > jamFrom - 8f && Random.value < .5f)) return;
+        foreach (var h in laneHazards) if (Mathf.Abs(h.dist - dist) < 8f) return;   // the row isn't empty
+        if (Random.value > sideJamFillChance) return;
+        if (Random.value < obstacleFillShare && ObstacleFill(dist, occupied)) { lastSideFill = dist; return; }
+        bool leftFirst = Random.value < .5f;
+        for (int tryLane = 0; tryLane < 2; tryLane++)
+        {
+            // traffic already planned in one side lane often refuses it: then try the other side
+            LaneType lane = (tryLane == 0) == leftFirst ? LaneType.Incoming : LaneType.SameDirection;
+            var parked = new List<SpawnableItem>();
+            foreach (var it in CenterLaneObstacles)
+                if (IsParkedVehicle(it) && (it.allowedLane == LaneType.Any || it.allowedLane == lane)) parked.Add(it);
+            if (parked.Count == 0 || IsBlockedByNoSpawnZone(lane, dist)) continue;
+            var item = PickFrom(parked);
+            if (item == null || !Plan(item, lane, dist)) continue;
+            occupied.Add(lane);
+            lastSideFill = dist;
+            return;
+        }
+        if (ObstacleFill(dist, occupied)) lastSideFill = dist;   // no room for a vehicle: a small obstacle instead
+    }
+
+    /// <summary>One jumpable or slide-under obstacle in a lane, sometimes a second (also jumpable/slidable) in another lane.</summary>
+    private bool ObstacleFill(float dist, HashSet<LaneType> occupied)
+    {
+        BuildPalette();
+        if (palLow.Count == 0 && palHigh.Count == 0) return false;
+        int first = Random.Range(0, 3), placed = 0, want = Random.value < .35f ? 2 : 1;
+        for (int n = 0; n < 3 && placed < want; n++)
+        {
+            LaneType lane = LaneOf((first + n) % 3);
+            if (occupied.Contains(lane) || IsBlockedByNoSpawnZone(lane, dist)) continue;
+            bool slide = palHigh.Count > 0 && (palLow.Count == 0 || Random.value < .45f);
+            var item = PickFrom(slide ? palHigh : palLow);
+            if (item == null || !Plan(item, lane, dist)) continue;
+            occupied.Add(lane); placed++;
+        }
+        return placed > 0;
+    }
+
+    private void PlanJamColumn(SpawnableItem first, LaneType lane, float dist)
+    {
+        var parked = new List<SpawnableItem>();
+        foreach (var it in CenterLaneObstacles)
+            if (IsParkedVehicle(it) && (it.allowedLane == LaneType.Any || it.allowedLane == lane)) parked.Add(it);
+        if (parked.Count == 0) return;
+        int extra = Random.Range(jamMinExtra, jamMaxExtra + 1);
+        float front = dist + VehicleLength(first.prefab) * .5f;   // far bumper of the vehicle before
+        float end = dist;
+        planningJam = true;
+        for (int n = 0; n < extra; n++)
+        {
+            var next = PickFrom(parked);
+            if (next == null) break;
+            float half = VehicleLength(next.prefab) * .5f;
+            float at = front + Random.Range(jamGapMin, Mathf.Max(jamGapMin, jamGapMax)) + half;
+            if (IsBlockedByNoSpawnZone(lane, at)) break;
+            if (!Plan(next, lane, at)) break;
+            front = at + half; end = at;
+        }
+        planningJam = false;
+        if (end > dist) { jamLane = LaneIndex(lane); jamFrom = dist; jamTo = end; }
+    }
+
+    // 3 Nov (DON: spawned obstacles stacked on his permanent Cathedral sets, and a Karatig drove through a permanent arch). Anything placed by hand in the scene
+    // (no PooledObject: cone barriers, arches, stalls, parked Karatigs and buses) counts as a permanent hazard. Spawned obstacles keep clear of it all across the road,
+    // and a moving vehicle keeps its whole path clear of it. Coins skip it too.
+    [Tooltip("Metres a spawned obstacle keeps clear of a hand-placed obstacle, before and after it")]
+    [SerializeField, Min(0f)] private float permanentClear = 14f;
+    private readonly Collider[] permanentHits = new Collider[32];
+    private bool PermanentHazardIn(Vector3 centre, Vector3 half)
+    {
+        if (playerController == null) return false;
+        int n = Physics.OverlapBoxNonAlloc(centre, half, permanentHits, Quaternion.LookRotation(playerController.ForwardDirection, Vector3.up), ~noSpawnLayer.value, QueryTriggerInteraction.Collide);
+        for (int i = 0; i < n; i++)
+        {
+            var c = permanentHits[i];
+            if (c == null || c.GetComponentInParent<PooledObject>() != null) continue;
+            if (c.CompareTag("Obstacle") || c.GetComponentInParent<VehicleMover>() != null) return true;
+        }
+        return false;
+    }
+
+    private bool NearPermanentHazard(SpawnableItem item, LaneType lane, float dist)
+    {
+        if (playerController == null) return false;
+        bool veh = item.category == SpawnCategory.Vehicle;
+        if (!veh && item.category != SpawnCategory.Obstacle) return false;
+        float from, to, halfX;
+        if (veh)
+        {
+            bool incoming = lane == LaneType.Incoming;                   // incoming drives toward the player, the others away
+            from = incoming ? dist - vehicleObstacleClearAhead : dist - 6f; to = incoming ? dist + 6f : dist + vehicleObstacleClearAhead;
+            halfX = IsUTurnItem(item) ? 9f : 1.8f;
+        }
+        else { from = dist - permanentClear; to = dist + permanentClear; halfX = 9f; }
+        var centre = GetSlotPosition(veh && !IsUTurnItem(item) ? lane : LaneType.Center, (from + to) * .5f, 1.2f);
+        return PermanentHazardIn(centre, new Vector3(halfX, 1.2f, (to - from) * .5f));
+    }
+
     private bool Plan(SpawnableItem item, LaneType lane, float dist)
     {
+        if (NearPermanentHazard(item, lane, dist)) return false;
+        if ((item.category == SpawnCategory.Obstacle || item.category == SpawnCategory.Vehicle) && BlockedByJam(lane, dist))
+            return false;
         bool isVehicle = item.category == SpawnCategory.Vehicle;
+        bool uturnItem = IsUTurnItem(item);
+        if ((item.category == SpawnCategory.Obstacle || isVehicle) && UTurnConflict(item, lane, dist)) return false;
         if (isVehicle ? VehicleWouldHitObstacle(item, lane, dist) : (item.category == SpawnCategory.Obstacle && ObstacleWouldBeHitByVehicle(lane, dist)))
         {
             if (showDebugInfo) Debug.Log("[RoadSpawner] left out " + (item.prefab != null ? item.prefab.name : "?") + " (a vehicle and an obstacle would overlap in this lane)");
             return false;
         }
         if (isVehicle || item.category == SpawnCategory.Obstacle)
-            laneHazards.Add(new LaneHazard { lane = LaneIndex(lane), dist = dist, vehicle = isVehicle, incoming = lane == LaneType.Incoming });
+        {
+            laneHazards.Add(new LaneHazard { lane = LaneIndex(lane), dist = dist, vehicle = isVehicle, incoming = lane == LaneType.Incoming, uturn = uturnItem });
+            if (uturnItem) laneHazards.Add(new LaneHazard { lane = 1, dist = dist, vehicle = false, incoming = false, uturn = true });   // it also sweeps the middle lane
+        }
         if (IsStumbleHazard(item))
             lastStumbleDistance = playerController.CurrentDistance;   // same measure PickWeightedItem compares against
-        plannedSpawns.Enqueue(new PlannedSpawn { item = item, lane = lane, dist = dist, zone = LandmarkZoneManager.Instance != null ? LandmarkZoneManager.Instance.CurrentZoneIndex : 0, lap = LandmarkZoneManager.Instance != null ? LandmarkZoneManager.Instance.CurrentLap : 1 });
+        InsertPlanned(new PlannedSpawn { item = item, lane = lane, dist = dist, zone = LandmarkZoneManager.Instance != null ? LandmarkZoneManager.Instance.CurrentZoneIndex : 0, lap = LandmarkZoneManager.Instance != null ? LandmarkZoneManager.Instance.CurrentLap : 1 });
         var block = new CoinBlock { lane = LaneIndex(lane), at = dist };
         if (item.category == SpawnCategory.Vehicle && lane == LaneType.Incoming)
         {
@@ -1320,10 +1712,15 @@ public class RoadSpawner : MonoBehaviour
             // drives away slowly - and may stop and queue at the next corner - so keep coins out of its lane well ahead
             block.from = dist - coinClearBeforeBlocker; block.to = dist + coinClearBehindBlocker + 60f;
         }
-        else if (jumpArcs && item.category == SpawnCategory.Obstacle && TopHeight(item.prefab) <= jumpableMaxHeight)
+        else if (item.category == SpawnCategory.Obstacle && TopHeight(item.prefab) <= jumpableMaxHeight
+                 && (jumpArcs || (arcsOverBarriers && !IsStumbleHazard(item) && TopHeight(item.prefab) >= arcMinBarrierHeight)))
         {
             float half = ArcHalf;
             block.jumpable = true; block.from = dist - half; block.to = dist + half;
+        }
+        else if (coinsUnderSlideBarriers && item.category == SpawnCategory.Obstacle && SlideUnderClearance(item.prefab) >= slideClearanceNeeded)
+        {
+            block.slide = true; block.from = dist - 3f; block.to = dist + 3f;   // the line dips under it: slide here
         }
         else if (item.category == SpawnCategory.Obstacle)
         {
@@ -1334,6 +1731,7 @@ public class RoadSpawner : MonoBehaviour
             block.skipOnly = true; block.from = dist - 3f; block.to = dist + 3f;   // power-up: leave its spot to it
         }
         coinBlocks.Add(block);
+        if (!planningJam && IsParkedVehicle(item) && Random.value < jamColumnChance) PlanJamColumn(item, lane, dist);
         return true;
     }
 
@@ -1437,7 +1835,7 @@ public class RoadSpawner : MonoBehaviour
     private bool HardBlocked(int i, float a, float b)
     {
         foreach (var k in coinBlocks)
-            if (k.lane == i && !k.jumpable && !k.skipOnly && k.from <= b && k.to >= a) return true;
+            if (k.lane == i && !k.jumpable && !k.slide && !k.skipOnly && k.from <= b && k.to >= a) return true;
         return false;
     }
 
@@ -1447,7 +1845,7 @@ public class RoadSpawner : MonoBehaviour
         float free = max;
         foreach (var k in coinBlocks)
         {
-            if (k.lane != i || k.jumpable || k.skipOnly || k.to < s) continue;
+            if (k.lane != i || k.jumpable || k.slide || k.skipOnly || k.to < s) continue;
             if (k.from <= s) return 0f;
             free = Mathf.Min(free, k.from - s);
         }
@@ -1470,6 +1868,16 @@ public class RoadSpawner : MonoBehaviour
 
     private void PlanCoinsUpTo(float horizon)
     {
+        // 3 Nov (DON: "the coins look too messy"): on pattern zones every pattern lays its own coin line. This free trail
+        // drew a second line on top (crossing diagonals, two lines side by side), so it stays off there.
+        if (DirectorActive)
+        {
+            coinCursor = Mathf.Max(coinCursor, horizon); trailCoinsLeft = 0; trailSwitching = false; trailGapEnd = coinCursor;
+            float passed = playerController.SegmentDistance - 30f;   // still forget what the runner is long past
+            coinBlocks.RemoveAll(k => k.to < passed);
+            laneHazards.RemoveAll(h => h.dist < passed);
+            return;
+        }
         float curve = CurveLength;
         while (coinCursor < horizon)
         {
@@ -1519,6 +1927,7 @@ public class RoadSpawner : MonoBehaviour
                         switchFromX = LaneXByIndex(trailLane);
                         trailLane = target;
                         nextSnakeAt = s + curve + Random.Range(10f, 16f);
+                        if (snakeNow && straightCoinLines) trailSnake = false;   // one diagonal per line, then straight again
                     }
                 }
             }
@@ -1541,10 +1950,11 @@ public class RoadSpawner : MonoBehaviour
 
             if (IsNoSpawnAt(s, x)) { EndTrail(s); continue; }
 
-            bool skip = false; float lift = 0f;
+            bool skip = false, under = false; float lift = 0f;
             foreach (var kb in coinBlocks)
             {
                 if (kb.lane != nearLane || s < kb.from || s > kb.to) continue;
+                if (kb.slide) { under = true; continue; }
                 if (kb.jumpable)
                 {
                     float u = (s - kb.at) / Mathf.Max(kb.to - kb.at, .1f);       // -1..1 across the jump
@@ -1558,7 +1968,8 @@ public class RoadSpawner : MonoBehaviour
 
             var item = PickWeightedItem(CoinItems, null, distance, LaneType.Center);
             if (item == null) continue;
-            plannedCoins.Enqueue(new PlannedCoin { item = item, dist = s, x = x, y = item.heightOffset + lift });
+            float y = under && lift <= 0f ? Mathf.Min(item.heightOffset, slideCoinHeight) : item.heightOffset + lift;
+            plannedCoins.Enqueue(new PlannedCoin { item = item, dist = s, x = x, y = y });
             debugCoinRows++;
         }
 
@@ -1597,12 +2008,91 @@ public class RoadSpawner : MonoBehaviour
         Vector3 pos = playerController.SegmentOrigin + playerController.ForwardDirection * segmentDist
                       + playerController.RightDirection * x;
         pos.y = 0.5f;
-        return Physics.CheckSphere(pos, 1f, noSpawnLayer, QueryTriggerInteraction.Collide);
+        if (NoSpawnHit(pos, 1f)) return true;
+        return PermanentHazardIn(pos, new Vector3(1.1f, .9f, 1.3f));   // 3 Nov: no coin inside a hand-placed obstacle
+    }
+
+    [Header("Heritage Relics (3 Nov 2026)")]
+    [Tooltip("Place Heritage Keys (the spendable relic currency). Off = no keys on the road.")]
+    [SerializeField] private bool heritageRelics = true;
+    [Tooltip("Metres of running between Heritage Keys. Target about 4-6 in a casual run; bigger = rarer.")]
+    [SerializeField, Min(60f)] private float heritageRelicSpacingMin = 280f, heritageRelicSpacingMax = 420f;
+    [Tooltip("Metres before the first key of a run (random between these).")]
+    [SerializeField, Min(20f)] private float heritageRelicFirstMin = 140f, heritageRelicFirstMax = 240f;
+    private float nextHeritageRelicAt = -1f;
+    [Tooltip("When a key is this many metres overdue (streets with few spawned coins, e.g. the old town's hand-placed coin trails), " +
+             "one hand-placed ground coin ahead is swapped for the key instead.")]
+    [SerializeField, Min(10f)] private float heritageRelicFallbackOverdue = 60f;
+    private readonly List<GameObject> handPlacedCoins = new();
+    private bool handPlacedCoinsListed;
+    private float nextFallbackCheck;
+
+    /// <summary>3 Nov fallback: the old town's no-spawn streets have DON's hand-placed coin trails but few spawner coins, so keys
+    /// came about one per 950 m there. Once overdue, the nearest hand-placed ground coin 30-80 m ahead is hidden (it comes back
+    /// like a collected one) and a key takes its spot, which is already a reachable, hazard-free place.</summary>
+    private void HeritageRelicFallback()
+    {
+        if (!heritageRelics || nextHeritageRelicAt < 0f || playerController == null || Time.time < nextFallbackCheck) return;
+        nextFallbackCheck = Time.time + .25f;
+        float runDist = playerController.CurrentDistance;
+        if (runDist < nextHeritageRelicAt + heritageRelicFallbackOverdue) return;
+        if (!handPlacedCoinsListed)
+        {
+            handPlacedCoinsListed = true;
+            foreach (var coin in FindObjectsByType<CoinCollectible>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (coin.gameObject.scene == gameObject.scene && coin.GetComponentInParent<HandPlacedItem>() != null) handPlacedCoins.Add(coin.gameObject);
+        }
+        Vector3 origin = playerController.transform.position, forward = playerController.ForwardDirection, right = playerController.RightDirection;
+        GameObject best = null; float bestAhead = float.MaxValue;
+        foreach (var coin in handPlacedCoins)
+        {
+            if (coin == null || !coin.activeInHierarchy) continue;
+            Vector3 off = coin.transform.position - origin;
+            float ahead = Vector3.Dot(off, forward), side = Vector3.Dot(off, right), up = off.y;
+            if (ahead < 30f || ahead > 80f || Mathf.Abs(side) > 4.5f || up < .6f || up > 1.35f) continue;   // ground-height coins on the road ahead only
+            if (ahead < bestAhead) { bestAhead = ahead; best = coin; }
+        }
+        if (best == null) return;
+        var template = HeritageRelicArt.Template;
+        if (template == null) { heritageRelics = false; return; }
+        Vector3 pos = best.transform.position + Vector3.up * .15f;
+        CollectObject(best);   // hidden like a collected coin; HandPlacedItem brings it back later
+        nextHeritageRelicAt = runDist + bestAhead + Random.Range(heritageRelicSpacingMin, Mathf.Max(heritageRelicSpacingMin, heritageRelicSpacingMax));
+        GameObject obj = GetFromPool(template);
+        obj.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(forward, Vector3.up));
+        obj.SetActive(true);
+        activeObjects.Add(obj);
+    }
+
+    /// <summary>A key takes the place of one ordinary coin in a coin line, so it is always on a reachable, already-checked spot.
+    /// Only coins at normal height are used (never slide-under or jump-arc coins).</summary>
+    private bool TrySpawnHeritageRelic(PlannedCoin c)
+    {
+        if (!heritageRelics || playerController == null || c.item == null || c.item.prefab == null) return false;
+        // Ground-run coins only: free trails sit at the item height (1 m), pattern lines at .9 m; slide (.45 m) and jump-arc coins are skipped.
+        if (c.y < .8f || c.y > Mathf.Max(.9f, c.item.heightOffset) + .05f) return false;
+        float laneOff = Mathf.Min(Mathf.Abs(c.x - GetLaneX(LaneType.Incoming)), Mathf.Min(Mathf.Abs(c.x - GetLaneX(LaneType.Center)), Mathf.Abs(c.x - GetLaneX(LaneType.SameDirection))));
+        if (laneOff > .3f) return false;   // not mid-swipe on a bending coin line
+        float runDist = playerController.CurrentDistance + (c.dist - playerController.SegmentDistance);
+        if (nextHeritageRelicAt < 0f) nextHeritageRelicAt = Random.Range(heritageRelicFirstMin, heritageRelicFirstMax);
+        if (runDist < nextHeritageRelicAt) return false;
+        var template = HeritageRelicArt.Template;
+        if (template == null) { heritageRelics = false; return false; }   // model not imported: run on without keys
+        nextHeritageRelicAt = runDist + Random.Range(heritageRelicSpacingMin, Mathf.Max(heritageRelicSpacingMin, heritageRelicSpacingMax));
+
+        Vector3 forward = playerController.ForwardDirection;
+        Vector3 pos = playerController.SegmentOrigin + forward * c.dist + playerController.RightDirection * c.x;
+        pos.y = c.y + .15f;
+        GameObject obj = GetFromPool(template);
+        obj.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(forward, Vector3.up));
+        obj.SetActive(true);
+        activeObjects.Add(obj);
+        return true;
     }
 
     private void SpawnCoin(PlannedCoin c)
     {
-        if (testRunActive && Random.value > .08f) return;   // TEST RUN: only ~1 in 12 coins appear
+        if (TrySpawnHeritageRelic(c)) return;
         Vector3 forward = playerController.ForwardDirection;
         Vector3 pos = playerController.SegmentOrigin + forward * c.dist + playerController.RightDirection * c.x;
         pos.y = c.y;
@@ -1617,13 +2107,14 @@ public class RoadSpawner : MonoBehaviour
         if (!pools.ContainsKey(prefab)) pools[prefab] = new Queue<GameObject>();
 
         var queue = pools[prefab];
-        GameObject obj;
+        GameObject obj = null;
 
-        if (queue.Count > 0)
+        while (queue.Count > 0 && obj == null)
         {
             obj = queue.Dequeue();
+            if (obj != null && !inPool.Remove(obj)) obj = null;   // a stale duplicate entry: already handed out
         }
-        else
+        if (obj == null)
         {
             freshInstancesThisFrame++;
             obj = Instantiate(prefab);
@@ -1654,6 +2145,7 @@ public class RoadSpawner : MonoBehaviour
         }
 
         obj.SetActive(false);
+        if (!inPool.Add(obj)) return;   // already returned once (double hit / double collect)
         if (!pools.ContainsKey(tag.sourcePrefab)) pools[tag.sourcePrefab] = new Queue<GameObject>();
         pools[tag.sourcePrefab].Enqueue(obj);
     }
@@ -1669,6 +2161,7 @@ public class RoadSpawner : MonoBehaviour
         for (int i = activeObjects.Count - 1; i >= 0; i--)
         {
             var obj = activeObjects[i];
+            if (obj == null) { activeObjects.RemoveAt(i); continue; }   // destroyed outside the pool (scene teardown)
             float distanceAhead = Vector3.Dot(obj.transform.position - playerPos, forward);
             if (distanceAhead < -despawnBehindDistance)
             {
@@ -1853,8 +2346,10 @@ public class RoadSpawner : MonoBehaviour
 
     public void ResetForNewRun()
     {
+        foreach (var obj in hiddenSceneObjects) if (obj != null) obj.SetActive(true);
+        hiddenSceneObjects.Clear();
         foreach (var obj in activeObjects) if (obj != null) ReturnToPool(obj);
-        activeObjects.Clear(); plannedSpawns.Clear(); plannedCoins.Clear(); coinBlocks.Clear(); laneHazards.Clear(); lastUsedPerLane.Clear();
+        activeObjects.Clear(); plannedSpawns.Clear(); jamLane = -1; nextHeritageRelicAt = -1f; lastSideFill = -9999f; columnFront[0] = columnFront[1] = columnFront[2] = float.NaN; plannedCoins.Clear(); coinBlocks.Clear(); laneHazards.Clear(); lastUsedPerLane.Clear();
         activeSequence = null; sequenceRow = breathingRoomRowsRemaining = 0; activeCoinPattern = null;
         director = null; patternCoins.Clear(); DirectorLog.Clear();
         coinPatternRowIndex = coinPatternRowsRemaining = 0; trailCoinsLeft = 0; trailLane = 1;
@@ -1864,7 +2359,7 @@ public class RoadSpawner : MonoBehaviour
         nextSpawnDistance = playerController.SegmentDistance + SpawnAhead; coinCursor = nextSpawnDistance;
         nextCollectionDistance = playerController.SegmentDistance + 12;
         RebuildBlockingItems();
-        testRunActive = TestRun.Active;
+        testRunActive = AdminMode.UnlockAll;
         if (testRunActive) BuildTestSegment(); else TestReset();
     }
 
@@ -1939,7 +2434,7 @@ public class RoadSpawner : MonoBehaviour
         for (int n = activeObjects.Count - 1; n >= 0; n--)
         {
             var obj = activeObjects[n];
-            if (obj == null || obj.GetComponent<CoinCollectible>() != null || obj.GetComponentInChildren<PowerUpPickup>() != null || obj.GetComponentInChildren<RelicSetPiecePickup>() != null) continue;
+            if (obj == null || obj.GetComponent<CoinCollectible>() != null || obj.GetComponentInChildren<PowerUpPickup>() != null || obj.GetComponentInChildren<RelicSetPiecePickup>() != null || obj.GetComponent<HeritageKeyPickup>() != null) continue;
             if (Vector3.Distance(obj.transform.position, position) < 12f) { activeObjects.RemoveAt(n); ReturnToPool(obj); }
         }
         for (int n = plannedSpawns.Count; n > 0; n--)
@@ -2050,7 +2545,7 @@ public class RoadSpawner : MonoBehaviour
                 var tag = obj.GetComponent<PooledObject>(); if (tag == null) tag = obj.AddComponent<PooledObject>(); tag.sourcePrefab = pair.Key;
                 // Awake prepares themed visuals on active prefabs. Inactive collection templates need activation once.
                 obj.SetActive(true); yield return null;
-                obj.SetActive(false); queue.Enqueue(obj);
+                obj.SetActive(false); queue.Enqueue(obj); inPool.Add(obj);
             }
         }
     }

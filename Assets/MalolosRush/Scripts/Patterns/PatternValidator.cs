@@ -45,7 +45,7 @@ public static class PatternValidator
             for (int ri = 0; ri < rows.Length; ri++)
             {
                 float t = ri == 0 ? entryGapSec : rows[ri].gapSec;
-                if (rows[ri].l == PCell.Wall || rows[ri].l == PCell.Band) t *= closure;
+                if (rows[ri].l == PCell.Wall || rows[ri].l == PCell.Band || rows[ri].l == PCell.Traffic) t *= closure;
                 var next = new float[3];
                 for (int i = 0; i < 3; i++) next[i] = float.NegativeInfinity;
                 for (int b = 0; b < 3; b++)

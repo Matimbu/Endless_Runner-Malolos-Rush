@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: GameplayRunner_Royal
+  m_Controller: {fileID: 9100000, guid: a05d05185ccb494f87f1d501a4f1987d, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: -203655887218126122, guid: cc15ba04e3b5cab47982f9cf2f77d16a, type: 3}
+    m_OverrideClip: {fileID: -6946618795298129170, guid: 2fdacb3b3a9180744a19a6ac9bb03676, type: 3}
+  - m_OriginalClip: {fileID: -203655887218126122, guid: a0fc3a0256185384ab73ff248bfab19d, type: 3}
+    m_OverrideClip: {fileID: -4871479015634488641, guid: 2fdacb3b3a9180744a19a6ac9bb03676, type: 3}
+  - m_OriginalClip: {fileID: -203655887218126122, guid: 75dbdfefeba670c40b704dfeebfb37f7, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 0cf37c957613f0a40b64b03309abdd9d, type: 2}

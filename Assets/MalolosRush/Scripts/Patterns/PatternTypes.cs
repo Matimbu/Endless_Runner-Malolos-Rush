@@ -14,6 +14,9 @@ public enum PCell : byte
     Pit,    // a marked trip hazard (pothole tile, barricade): jump it. Hit = stumble, not a crash
     Band,   // the two-lane marching band: spawned in this side lane, its body also covers the centre lane
     Cover,  // blocked by a neighbouring Band; nothing is spawned here
+    // 3 Nov 2026 (MacArthur Phase 1)
+    Column, // stopped vehicles in this lane. Consecutive Column rows in one lane are one jam column (random gaps) reaching from the first to the last
+    Traffic,// a moving vehicle: oncoming in the left lane (always the incoming lane), same-way in the right. Never authored in the centre
 }
 
 [Serializable]

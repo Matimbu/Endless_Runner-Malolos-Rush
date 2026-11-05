@@ -1,0 +1,330 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_Myth_BarasNgSuwail
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: myth_baras_ng_suwail
+  setId: 
+  title: 'Myth vs Fact: Where Does ''Barasoain'' Come From?'
+  era: MYTH vs FACT
+  stagePrefab: {fileID: 0}
+  stageResource: ReelModels/barasoain/Reel_Main_13_Barasoain_Church
+  stageShots: 
+  musicCues:
+  - shot: 1
+    at: 0
+    clipOffset: 0
+    duration: 8
+    oneShot: 1
+    resource: ReelMusic/Myth_Courage
+  - shot: 4
+    at: 0
+    clipOffset: 0
+    duration: 8
+    oneShot: 1
+    resource: ReelMusic/Fact_Royal
+  separateStampSound: 1
+  musicVolume: 0.16
+  fitSize: 0
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 0
+  animatorController: {fileID: 0}
+  props: []
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.52, g: 0.62, b: 0.38, a: 1}
+  backdrop: {r: 0.55, g: 0.78, b: 0.95, a: 1}
+  bigGround: 1
+  actorsAlwaysVisible: 0
+  ambient:
+  - kind: 2
+    pos: {x: 21.5, y: 0, z: -1}
+    to: {x: 0, y: 0, z: 0}
+    size: 5
+    count: 8
+    resource: 
+    shots: 5,6
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  filmGrain: 1
+  nearClip: 0
+  followUpReelIds: []
+  unlockRule: 0
+  unlockId: 
+  unlockHint: 
+  shots:
+  - preset: LowAngleTableau
+    duration: 2.48
+    camFrom: {x: 7, y: 0.3, z: 7}
+    camTo: {x: 7.6, y: 0.35, z: 7.5}
+    lookFrom: {x: 7, y: 1.7, z: 10.5}
+    lookTo: {x: 7.3, y: 1.9, z: 10.5}
+    fov: 52
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
+    dateCard: 
+    caption: Some people say 'Barasoain' comes from 'baras ng suwail', the dungeon
+      of the defiant.
+    cite: Barasoain Church parish history
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: Pullback
+    duration: 1.9200001
+    camFrom: {x: 7, y: 3, z: 10.5}
+    camTo: {x: 7, y: 3, z: 22.5}
+    lookFrom: {x: 7, y: 4.5, z: 2.5}
+    lookTo: {x: 7, y: 4.5, z: 2.5}
+    fov: 58
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 22
+    sway: 0.03
+    tint: {r: 0.3, g: 0.35, b: 0.45, a: 0.25}
+    dateCard: 
+    caption: Wait... is that true?
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 7
+    stamp: 1
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: LowAngleTableau
+    duration: 2
+    camFrom: {x: 7.6, y: 0.35, z: 7.5}
+    camTo: {x: 7, y: 0.3, z: 7}
+    lookFrom: {x: 7.3, y: 1.9, z: 10.5}
+    lookTo: {x: 7, y: 1.7, z: 10.5}
+    fov: 52
+    orbitDegrees: 0
+    historic: 1
+    ease: 4
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.45, g: 0.45, b: 0.5, a: 0.3}
+    dateCard: << REWIND
+    caption: 
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 3
+    rollTo: -3
+    follow: 
+    transition: 1
+    stamp: 0
+    rewindOf: 1
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: Pullback
+    duration: 2.1200001
+    camFrom: {x: 12, y: 2, z: 15}
+    camTo: {x: 12, y: 15, z: 15}
+    lookFrom: {x: 21.5, y: 4, z: -1}
+    lookTo: {x: 21.5, y: 17, z: -1}
+    fov: 46
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
+    dateCard: 
+    caption: The name comes from Barasoain, a town in Navarre, Spain.
+    cite: Barasoain Church parish history (J. P. W. Tantoco); Wikipedia
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 7
+    stamp: 2
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 2
+    camFrom: {x: -30, y: 10, z: 60}
+    camTo: {x: -28, y: 10.5, z: 58}
+    lookFrom: {x: 21.5, y: 18.5, z: -1}
+    lookTo: {x: 21.5, y: 19.5, z: -1}
+    fov: 12
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
+    dateCard: 
+    caption: 'Bulacan historian Jose P. W. Tantoco: the missionaries named it after
+      a town of the same name back home.'
+    cite: Barasoain Church parish history
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 6
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DollyIn
+    duration: 2.28
+    camFrom: {x: -7, y: 1.6, z: 9}
+    camTo: {x: -4.5, y: 1.7, z: 8}
+    lookFrom: {x: 7, y: 4, z: 2.5}
+    lookTo: {x: 7, y: 4.5, z: 2.5}
+    fov: 46
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: TODAY
+    caption: A Spanish town's name, on the most famous church in Malolos.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 5
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  actors:
+  - label: REBEL
+    pos: {x: 5.8, y: 0, z: 9.5}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_Skin_Katipunero_SK_Katipunero_Mixamo_RideSkin
+      1
+    shots: 1,3
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions:
+    - kind: 4
+      shot: 1
+      at: 0.33066666
+      duration: 1.9840001
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: REBEL 2
+    pos: {x: 7.4, y: 0, z: 10}
+    yaw: 10
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_Skin_Katipunero_SK_Katipunero_Mixamo_RideSkin
+      1
+    shots: 1,3
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 1
+      at: 0.16533333
+      duration: 2.1493332
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: REBEL 3
+    pos: {x: 8.8, y: 0, z: 9.5}
+    yaw: -10
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/pedro/Reel_pedro
+    shots: 1,3
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions:
+    - kind: 4
+      shot: 1
+      at: 0.5786666
+      duration: 1.736
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  endTitle: MYTH vs FACT
+  endCaption: Barasoain is named after a town in Navarre, Spain - not 'baras ng suwail'.
+  sourceNotes: 'Myth vs Fact M3 (2 Nov 2026, source audit). The parish history page
+    records both readings: some link the name to ''Baras ng Suwail'' (dungeon of
+    the defiant); Jose P. W. Tantoco, former president of Bulacan Historical, Inc.,
+    says the missionaries named it after Barasoain in Navarre, Spain. Wikipedia agrees
+    with Navarre. Aranguren hometown detail removed (Wikipedia only).'
+  sourceUrls:
+  - https://en.wikipedia.org/wiki/Barasoain_Church
+  - https://barasoainchurch.org/about-us/history
+  sourceLine: 'Sources: Barasoain Church parish history (J. P. W. Tantoco); Wikipedia
+    (Barasoain Church)'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

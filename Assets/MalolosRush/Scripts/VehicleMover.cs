@@ -80,8 +80,74 @@ public class VehicleMover : MonoBehaviour
         SetBrakeLights(false);
     }
 
+    // 3 Nov (DON): a stopped jeep in the lane as an obstacle - it doesn't move and blinks its hazard lights.
+    private bool parked;
+    private Transform[] hazardLights;
+    public bool IsParked => parked;
+    /// <summary>True when the model, as authored, faces the runner (oncoming traffic).</summary>
+    public bool FacesPlayer => behavior == MovementBehavior.Incoming;
+
+    /// <summary>Called by RoadSpawner (after placing it) for a vehicle used as a static obstacle. Not SetPathDirection: a vehicle
+    /// turned round to face the runner would build its tail lights on its nose and keep them there when reused as traffic.</summary>
+    public void Park(Vector3 roadForward)
+    {
+        roadForward.y = 0f;
+        if (roadForward.sqrMagnitude > .001f) pathForward = roadForward.normalized;
+        parked = true;
+        speed = 0f; cruiseSpeed = 0f;
+        BuildHazardLights();   // re-placed every time: a pooled vehicle may come back turned the other way
+    }
+
+    private void BuildHazardLights()
+    {
+        if (hazardLights != null) foreach (var l in hazardLights) if (l != null) Destroy(l.gameObject);
+        hazardLights = null;
+        var rs = GetComponentsInChildren<Renderer>();
+        Bounds b = default; bool any = false;
+        foreach (var r in rs)
+        {
+            if (r is ParticleSystemRenderer || r.name.StartsWith("BrakeLight") || r.name.StartsWith("Hazard")) continue;
+            if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+        }
+        if (!any) return;
+        if (brakeGlow == null) brakeGlow = Resources.Load<Material>("M_BrakeGlow");
+        if (brakeGlow == null) return;
+        // the end facing the runner (they come from behind along pathForward)
+        Vector3 side = Vector3.Cross(Vector3.up, pathForward).normalized;
+        float half = Mathf.Abs(Vector3.Dot(b.extents, new Vector3(Mathf.Abs(pathForward.x), 0f, Mathf.Abs(pathForward.z))));
+        float halfWidth = Mathf.Abs(Vector3.Dot(b.extents, new Vector3(Mathf.Abs(side.x), 0f, Mathf.Abs(side.z))));
+        hazardLights = new Transform[2];
+        var mpb = new MaterialPropertyBlock();
+        mpb.SetColor(BaseColor, new Color(1f, .55f, .05f, 1f));
+        for (int i = 0; i < 2; i++)
+        {
+            var g = new GameObject("HazardLight" + i);
+            g.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+            var mr = g.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = brakeGlow;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.SetPropertyBlock(mpb);
+            g.transform.SetParent(transform, true);
+            g.transform.position = b.center - pathForward * (half + .06f) + side * (i == 0 ? -1f : 1f) * halfWidth * .8f
+                                   + Vector3.up * (b.min.y + b.size.y * .35f - b.center.y);
+            g.transform.rotation = Quaternion.LookRotation(pathForward);
+            float s = Mathf.Clamp(halfWidth * .45f, .4f, .9f);
+            g.transform.localScale = Vector3.one;
+            g.transform.localScale = new Vector3(s / transform.lossyScale.x, s / transform.lossyScale.y, 1f / transform.lossyScale.z);
+            hazardLights[i] = g.transform;
+        }
+    }
+
+    private void SetHazardLights(bool on)
+    {
+        if (hazardLights == null) return;
+        foreach (var l in hazardLights) if (l != null && l.gameObject.activeSelf != on) l.gameObject.SetActive(on);
+    }
+
     private void OnEnable()
     {
+        parked = false;    // pooled: the same prefab may come back as moving traffic
+        SetHazardLights(false);
         braking = false;   // pooled: drive again when reused
         cruiseSpeed = -1f;
         active.Add(this);
@@ -229,6 +295,7 @@ public class VehicleMover : MonoBehaviour
 
     private void Update()
     {
+        if (parked) { SetHazardLights(Mathf.Repeat(Time.time, .8f) < .4f); return; }   // blink, never move
         if (braking) speed = Mathf.MoveTowards(speed, 0f, brakeDeceleration * Time.deltaTime);
         else if (behavior == MovementBehavior.SameDirection) StopForJunctionsAndQueues();
         SetBrakeLights(braking || (cruiseSpeed > 0f && speed < cruiseSpeed - .5f));
@@ -259,7 +326,7 @@ public class VehicleMover : MonoBehaviour
 
     public void ResetForNewRun()
     {
-        StopAllCoroutines(); braking = false; speed = authoredSpeed; cruiseSpeed = -1; pathForward = Vector3.forward;
+        StopAllCoroutines(); braking = false; parked = false; SetHazardLights(false); speed = authoredSpeed; cruiseSpeed = -1; pathForward = Vector3.forward;
         SetBrakeLights(false);
     }
 

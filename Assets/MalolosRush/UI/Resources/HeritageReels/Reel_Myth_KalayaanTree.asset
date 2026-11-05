@@ -1,0 +1,345 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_Myth_KalayaanTree
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: myth_kalayaan_tree
+  setId: 
+  title: 'Myth vs Fact: Who Planted the Kalayaan Tree?'
+  era: MYTH vs FACT
+  stagePrefab: {fileID: 0}
+  stageResource: ReelModels/malolos_cathedral/Reel_Main_14_Malolos_Cathedral
+  stageShots: 
+  musicCues:
+  - shot: 1
+    at: 0
+    clipOffset: 0
+    duration: 8
+    oneShot: 1
+    resource: ReelMusic/Myth_Courage
+  - shot: 4
+    at: 0
+    clipOffset: 0
+    duration: 8
+    oneShot: 1
+    resource: ReelMusic/Fact_Royal
+  separateStampSound: 1
+  musicVolume: 0.16
+  fitSize: 40
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 0
+  animatorController: {fileID: 0}
+  props:
+  - prefab: {fileID: 0}
+    resource: ReelModels/malolos_cathedral_extra/KalayaanTree/Prefabs/KalayaanTree
+    pos: {x: -5.5, y: 0, z: 5.5}
+    yaw: 0
+    fitSize: 8
+    shots: 
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.52, g: 0.62, b: 0.38, a: 1}
+  backdrop: {r: 0.55, g: 0.78, b: 0.95, a: 1}
+  bigGround: 1
+  actorsAlwaysVisible: 0
+  ambient: []
+  filmGrain: 1
+  nearClip: 0
+  followUpReelIds: []
+  unlockRule: 0
+  unlockId: 
+  unlockHint: 
+  shots:
+  - preset: OverShoulder
+    duration: 2.48
+    camFrom: {x: -3.2, y: 1.7, z: 7.9}
+    camTo: {x: -3.5, y: 1.6, z: 7.6}
+    lookFrom: {x: -5.5, y: 1, z: 5.5}
+    lookTo: {x: -5.5, y: 0.9, z: 5.5}
+    fov: 42
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
+    dateCard: 
+    caption: 'People say: General Aguinaldo planted the Kalayaan Tree himself.'
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DetailCloseUp
+    duration: 1.9200001
+    camFrom: {x: -4.3, y: 1.3, z: 7.1}
+    camTo: {x: -2, y: 1.3, z: 10.1}
+    lookFrom: {x: -5.5, y: 1.4, z: 5.5}
+    lookTo: {x: -5.5, y: 1.4, z: 5.5}
+    fov: 60
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 26
+    sway: 0.03
+    tint: {r: 0.3, g: 0.35, b: 0.45, a: 0.25}
+    dateCard: 
+    caption: Wait... is that true?
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 7
+    stamp: 1
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: OverShoulder
+    duration: 2
+    camFrom: {x: -3.5, y: 1.6, z: 7.6}
+    camTo: {x: -3.2, y: 1.7, z: 7.9}
+    lookFrom: {x: -5.5, y: 0.9, z: 5.5}
+    lookTo: {x: -5.5, y: 1, z: 5.5}
+    fov: 42
+    orbitDegrees: 0
+    historic: 1
+    ease: 4
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.45, g: 0.45, b: 0.5, a: 0.3}
+    dateCard: << REWIND
+    caption: 
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 3
+    rollTo: -3
+    follow: 
+    transition: 1
+    stamp: 0
+    rewindOf: 1
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: Pullback
+    duration: 2.1200001
+    camFrom: {x: -5.5, y: 22, z: 8.5}
+    camTo: {x: -5.5, y: 17, z: 7}
+    lookFrom: {x: -5.5, y: 0, z: 5.5}
+    lookTo: {x: -5.5, y: 0, z: 5}
+    fov: 48
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.55, g: 0.5, b: 0.4, a: 0.3}
+    dateCard: SEPT 1898
+    caption: Old photos of the cathedral patio from 1898 already show the tree standing
+      there.
+    cite: Bulakenyo.ph (2020), citing old photos
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 7
+    stamp: 2
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DollyIn
+    duration: 2
+    camFrom: {x: -7.3, y: 1.3, z: 2.9}
+    camTo: {x: -6.8, y: 1.3, z: 3.6}
+    lookFrom: {x: -5.2, y: 1.4, z: 7}
+    lookTo: {x: -5.1, y: 1.4, z: 7.1}
+    fov: 44
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
+    dateCard: 
+    caption: 'But this part is true: Aguinaldo and his officials held meetings under
+      it.'
+    cite: City Government of Malolos
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 6
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 2.28
+    camFrom: {x: 10, y: 1.5, z: 19}
+    camTo: {x: 9.4, y: 1.5, z: 18.4}
+    lookFrom: {x: -5.5, y: 3, z: 5.5}
+    lookTo: {x: -5.5, y: 3.4, z: 5.5}
+    fov: 24
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: TODAY
+    caption: The Kalayaan Tree is still alive in the Malolos Cathedral yard. Go see
+      it.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 5
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  actors:
+  - label: AGUINALDO
+    pos: {x: -4.6, y: 0, z: 6.5}
+    yaw: -135
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Presidential_M_Player_Presidential_M
+    shots: 1,3
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions:
+    - kind: 5
+      shot: 1
+      at: 0.41333333
+      duration: 1.9013332
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: 'AGUINALDO '
+    pos: {x: -4.3, y: 0, z: 6.5}
+    yaw: -130
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Presidential_M_Player_Presidential_M
+    shots: 5
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions:
+    - kind: 6
+      shot: 5
+      at: 0.11428572
+      duration: 1.8285716
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: OFFICIAL
+    pos: {x: -6.6, y: 0, z: 6.8}
+    yaw: 120
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista
+    shots: 5
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 3
+      shot: 5
+      at: 0.68571436
+      duration: 0.8
+      target: {x: -4.3, y: 1.5, z: 6.5}
+      left: 0
+      clip: 
+  - label: OFFICIAL 2
+    pos: {x: -5.4, y: 0, z: 7.8}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista
+    shots: 5
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 6
+      shot: 5
+      at: 0.51428574
+      duration: 1.4285715
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  endTitle: MYTH vs FACT
+  endCaption: Aguinaldo didn't plant the Kalayaan Tree, but he held meetings under
+    it.
+  sourceNotes: 'Myth vs Fact M2 (2 Nov 2026). ''Aguinaldo planted it'' called a misconception;
+    old 1898 patio photos show the tree (Bulakenyo.ph - supporting source, REVIEW:
+    find the photo itself). Meetings under the tree: City Government of Malolos.'
+  sourceUrls:
+  - https://maloloscity.gov.ph/aboutus/
+  - https://www.bulakenyo.ph/kalayaan-tree-of-malolos-the-legendary-tree/
+  - https://newsinfo.inquirer.net/?p=228607
+  sourceLine: 'Sources: City Government of Malolos; Bulakenyo.ph (2020, old photos);
+    Inquirer'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

@@ -10,6 +10,14 @@ public sealed class DevFpsOverlay : MonoBehaviour
     GUIStyle style;
     Texture2D back;
 
+    const string HiddenKey = "DevHudHidden";
+    /// <summary>Developer Mode's switch for the FPS counter and the bottom DEV status bar (saved).</summary>
+    public static bool Hidden
+    {
+        get => PlayerPrefs.GetInt(HiddenKey, 0) == 1;
+        set { PlayerPrefs.SetInt(HiddenKey, value ? 1 : 0); PlayerPrefs.Save(); }
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Create()
     {
@@ -19,7 +27,7 @@ public sealed class DevFpsOverlay : MonoBehaviour
 
     void Update()
     {
-        if (Time.unscaledTime >= nextCheck) { nextCheck = Time.unscaledTime + .5f; visible = AdminMode.UnlockAll; }
+        if (Time.unscaledTime >= nextCheck) { nextCheck = Time.unscaledTime + .5f; visible = AdminMode.UnlockAll && !Hidden; }
         if (!visible) return;
         float dt = Time.unscaledDeltaTime;
         timer += dt; frames++; worstNow = Mathf.Max(worstNow, dt); worstTimer += dt;
@@ -42,12 +50,12 @@ public sealed class DevFpsOverlay : MonoBehaviour
         // Just under the phone's status bar / notch area, clear of the HUD's top row.
         GUI.Label(new Rect((Screen.width - w) / 2f, Screen.height - Screen.safeArea.yMax + Screen.height * .004f, w, h),
             "FPS " + fps.ToString("0") + "  " + ms.ToString("0.0") + " ms" + worst, style);
-        if (TestRun.Active)
+        if (RoadSpawner.Instance != null && RoadSpawner.Instance.TestStatus.Length > 0)
         {
             var testStyle = new GUIStyle(style) { fontSize = Mathf.Max(12, Screen.height / 70) };
             testStyle.normal.textColor = new Color(1f, .82f, .2f);
             GUI.Label(new Rect((Screen.width - w) / 2f, Screen.height - Screen.safeArea.yMin - h * .8f - Screen.height * .01f, w, h * .8f),   // bottom centre, clear of the top HUD
-                "TEST RUN (nothing is saved)" + (RoadSpawner.Instance != null && RoadSpawner.Instance.TestStatus.Length > 0 ? "  |  " + RoadSpawner.Instance.TestStatus : ""), testStyle);
+                "DEV  |  " + RoadSpawner.Instance.TestStatus, testStyle);
         }
     }
 }

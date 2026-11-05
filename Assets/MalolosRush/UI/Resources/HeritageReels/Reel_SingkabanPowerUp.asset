@@ -18,6 +18,15 @@ MonoBehaviour:
   era: Bulacan festival
   stagePrefab: {fileID: 0}
   stageResource: 
+  stageShots: 
+  musicCues:
+  - shot: 1
+    at: 0
+    clipOffset: 0
+    duration: 0
+    oneShot: 0
+    resource: ReelMusic/Shared_Epic
+  musicVolume: 0.16
   fitSize: 0
   stageOffset: {x: 0, y: 0, z: 0}
   stripScripts: 1
@@ -28,16 +37,19 @@ MonoBehaviour:
     pos: {x: 0, y: 0, z: 0}
     yaw: 0
     fitSize: 5
+    shots: 
   - prefab: {fileID: 0}
     resource: ReelModels/singkaban_powerup/Reel_Prop1_Parade_DancerM
     pos: {x: -1.4, y: 0, z: 2.2}
     yaw: 20
     fitSize: 1.9
+    shots: 
   - prefab: {fileID: 0}
     resource: ReelModels/singkaban_powerup/Reel_Prop2_Parade_DancerF
     pos: {x: 1.4, y: 0, z: 2.2}
     yaw: -20
     fitSize: 1.9
+    shots: 
   stageYaw: 0
   stageTilt: 0
   spinDegPerSec: 0
@@ -45,6 +57,10 @@ MonoBehaviour:
   backdrop: {r: 0.98, g: 0.92, b: 0.82, a: 1}
   bigGround: 0
   actorsAlwaysVisible: 1
+  ambient: []
+  filmGrain: 0
+  nearClip: 0
+  followUpReelIds: []
   unlockRule: 3
   unlockId: Ambulance
   unlockHint: Collect the Singkaban parade power-up in a run
@@ -64,6 +80,19 @@ MonoBehaviour:
     tint: {r: 1, g: 0.85, b: 0.4, a: 0.12}
     dateCard: 
     caption: In the game, the parade clears traffic ahead.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
   - preset: HeroOrbit
     duration: 5
     camFrom: {x: 0, y: 2, z: 6.5}
@@ -79,6 +108,19 @@ MonoBehaviour:
     tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
     dateCard: REAL LIFE
     caption: A singkaban is a decorated bamboo arch.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
   - preset: SideTracking
     duration: 4
     camFrom: {x: -7, y: 1.4, z: 5}
@@ -94,6 +136,19 @@ MonoBehaviour:
     tint: {r: 1, g: 0.5, b: 0.6, a: 0.12}
     dateCard: 
     caption: Bamboo craft is strongest in the old towns of Hagonoy and Malolos.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
   - preset: Pullback
     duration: 4
     camFrom: {x: 0, y: 2.4, z: 7}
@@ -109,6 +164,19 @@ MonoBehaviour:
     tint: {r: 1, g: 0.85, b: 0.4, a: 0.12}
     dateCard: 
     caption: A fiesta decoration said to have originated in Bulacan.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
   actors: []
   endTitle: SINGKABAN
   endCaption: In the game the parade clears traffic. In real life, a singkaban is

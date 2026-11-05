@@ -19,7 +19,7 @@ MonoBehaviour:
   price: 0
   icon: {fileID: 21300000, guid: 33184ba3d57db554fb0e313f1dd8b980, type: 3}
   previewColor: {r: 0.6, g: 0.4, b: 0.2, a: 1}
-  ownedByDefault: 1
+  ownedByDefault: 0
   gender: 1
   setId: farmer
   unlockLandmarkId: bahay_paaralan

@@ -19,7 +19,7 @@ MonoBehaviour:
   price: 400
   icon: {fileID: 21300000, guid: 9d04688f9164688428ade083e036f5c0, type: 3}
   previewColor: {r: 0.75, g: 0.2, b: 0.2, a: 1}
-  ownedByDefault: 1
+  ownedByDefault: 0
   gender: 1
   setId: katipunero
   unlockLandmarkId: marcelo_del_pilar

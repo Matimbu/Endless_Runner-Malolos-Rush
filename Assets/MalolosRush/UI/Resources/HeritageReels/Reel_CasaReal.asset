@@ -14,15 +14,43 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
   reelId: casa_real
   setId: casa_real_three_piece_v1
-  title: Casa Real Shrine
-  era: Revolution era
+  title: Torn Down, Then Saved
+  era: Casa Real, 1898 - today
   stagePrefab: {fileID: 0}
   stageResource: ReelModels/casa_real/Reel_Main_15_Casa_Real_Shrine
+  stageShots: 1-4,7-9
+  musicCues:
+  - shot: 1
+    at: 0
+    clipOffset: 0
+    duration: 0
+    oneShot: 0
+    resource: ReelMusic/Shared_Epic
+  separateStampSound: 0
+  musicVolume: 0.16
   fitSize: 40
   stageOffset: {x: 0, y: 0, z: 0}
   stripScripts: 0
   animatorController: {fileID: 0}
-  props: []
+  props:
+  - prefab: {fileID: 0}
+    resource: ReelModels/casa_real_extra/CR_HandPress/Prefabs/CR_HandPress
+    pos: {x: 0.5, y: 0, z: 8.2}
+    yaw: 0
+    fitSize: 0
+    shots: 3-4
+  - prefab: {fileID: 0}
+    resource: ReelModels/casa_real_extra/CR_Rubble/Prefabs/CR_Rubble
+    pos: {x: 4.9, y: 0, z: -0.7}
+    yaw: 0
+    fitSize: 20
+    shots: 5-6
+  - prefab: {fileID: 0}
+    resource: ReelModels/casa_real_extra/CR_GasStation1965/Prefabs/CR_GasStation1965
+    pos: {x: 8.5, y: 0, z: 5}
+    yaw: 0
+    fitSize: 0
+    shots: 5-6
   stageYaw: 0
   stageTilt: 0
   spinDegPerSec: 0
@@ -30,62 +58,308 @@ MonoBehaviour:
   backdrop: {r: 0.55, g: 0.78, b: 0.95, a: 1}
   bigGround: 1
   actorsAlwaysVisible: 0
+  ambient:
+  - kind: 4
+    pos: {x: 0, y: 0, z: 11.6}
+    to: {x: 0, y: 0, z: 0}
+    size: 7
+    count: 5
+    resource: ReelModels/_cast/Reel_SK_Street_M_Player_Street_M,ReelModels/_cast/Reel_SK_Farmer_M_SK_Farmer_Mixamo_RideSkin
+      1
+    shots: 1,8,9
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 2
+    pos: {x: 5, y: 0, z: 0}
+    to: {x: 0, y: 0, z: 0}
+    size: 7
+    count: 6
+    resource: 
+    shots: 1,8,9
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 3
+    pos: {x: 0.5, y: -0.3, z: 8.2}
+    to: {x: 0, y: 0, z: 0}
+    size: 2
+    count: 20
+    resource: 
+    shots: 3
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 3
+    pos: {x: 5, y: 0, z: 1}
+    to: {x: 0, y: 0, z: 0}
+    size: 7
+    count: 30
+    resource: 
+    shots: 5
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  filmGrain: 1
+  nearClip: 0
+  followUpReelIds:
+  - myth_heritage_safe
   unlockRule: 1
   unlockId: 
   unlockHint: Complete this landmark's set and quiz to unlock
   shots:
-  - preset: WideEstablish
-    duration: 4
-    camFrom: {x: 8, y: 4.7999997, z: 64}
-    camTo: {x: 4, y: 5.6, z: 48}
-    lookFrom: {x: 0, y: 8, z: 0}
-    lookTo: {x: 0, y: 8, z: 0}
-    fov: 50
+  - preset: SideTracking
+    duration: 3
+    camFrom: {x: -14, y: 1.5, z: 13}
+    camTo: {x: 12, y: 1.5, z: 13}
+    lookFrom: {x: -10, y: 3, z: 7}
+    lookTo: {x: 9.9, y: 4, z: 6.8}
+    fov: 44
     orbitDegrees: 0
     historic: 0
     ease: 0
     fovTo: 0
     sway: 0.03
     tint: {r: 0, g: 0, b: 0, a: 0}
-    dateCard: TODAY
-    caption: Casa Real Shrine, Malolos
+    dateCard: TODAY - MALOLOS
+    caption: Casa Real, Malolos. In 1965 it was torn down. So why is it still here?
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
   - preset: DollyIn
-    duration: 4.5
-    camFrom: {x: 0, y: 4, z: 40}
-    camTo: {x: 0, y: 2.3999999, z: 26}
-    lookFrom: {x: 0, y: 8, z: 0}
-    lookTo: {x: 0, y: 6, z: 0}
+    duration: 2.5
+    camFrom: {x: 4.9, y: 1.8, z: 16}
+    camTo: {x: 4.9, y: 2.4, z: 11}
+    lookFrom: {x: 4.9, y: 3, z: 6.8}
+    lookTo: {x: 4.9, y: 3, z: 6.8}
     fov: 48
     orbitDegrees: 0
     historic: 1
     ease: 0
     fovTo: 0
     sway: 0.03
-    tint: {r: 0.5, g: 0.1, b: 0.1, a: 0.22}
-    dateCard: 1898-1899
-    caption: Its press printed the Republic's papers, Kalayaan and La Independencia.
+    tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
+    dateCard: 1898
+    caption: 'But first: the First Philippine Republic''s first printing press worked
+      right here.'
+    cite: Executive Order No. 173 (1965)
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: -5
+    rollTo: 0
+    follow: 
+    transition: 5
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DetailCloseUp
+    duration: 3.5
+    camFrom: {x: -2.9, y: 2.5, z: 9.099999}
+    camTo: {x: -2.3, y: 2.2, z: 9}
+    lookFrom: {x: 0.5, y: 1.1, z: 8.2}
+    lookTo: {x: 0.7, y: 1, z: 8.2}
+    fov: 40
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
+    dateCard: 
+    caption: It printed revolutionary papers like La Independencia.
+    cite: Executive Order No. 173 (1965)
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 6
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: SideTracking
+    duration: 3.5
+    camFrom: {x: 2.6, y: 1.6, z: 13.2}
+    camTo: {x: 2.4, y: 1.7, z: 13}
+    lookFrom: {x: 1.8, y: 1.3, z: 8.9}
+    lookTo: {x: 1.8, y: 1.3, z: 8.9}
+    fov: 46
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
+    dateCard: EARLY 1900s
+    caption: In the early American years, it became the seat of the town government.
+    cite: Executive Order No. 173 (1965)
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: RUNNER
+    transition: 1
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 3.5
+    camFrom: {x: -4, y: 2.2, z: 17}
+    camTo: {x: -2, y: 2.6, z: 15}
+    lookFrom: {x: 5, y: 1.5, z: 1}
+    lookTo: {x: 5.5, y: 1.5, z: 1}
+    fov: 50
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.25, g: 0.5, b: 0.55, a: 0.22}
+    dateCard: 1965
+    caption: '1965: most of Casa Real was demolished, to make room for a gas station
+      on part of the lot.'
+    cite: NHCP; Akyat-Bahay Gangster heritage blog (2016)
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 5
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: LowAngleTableau
+    duration: 3
+    camFrom: {x: 0.5, y: 0.8, z: 15.5}
+    camTo: {x: 1, y: 0.9, z: 14.5}
+    lookFrom: {x: 1, y: 1.6, z: 10.5}
+    lookTo: {x: 1.2, y: 1.7, z: 10.5}
+    fov: 46
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.25, g: 0.5, b: 0.55, a: 0.22}
+    dateCard: 
+    caption: That same year, the President declared it a National Shrine. Concerned
+      citizens took the case to court, and won.
+    cite: Executive Order No. 173 (1965); Akyat-Bahay Gangster heritage blog (2016)
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 4
+    rollTo: -2
+    follow: 
+    transition: 1
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: Pullback
+    duration: 3
+    camFrom: {x: -3, y: 1.5, z: 16}
+    camTo: {x: 2, y: 8, z: 18}
+    lookFrom: {x: 4.9, y: 3, z: 6.8}
+    lookTo: {x: 4.9, y: 5, z: 6.8}
+    fov: 48
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.6, g: 0.5, b: 0.3, a: 0.18}
+    dateCard: 1980
+    caption: In 1980 it was reconstructed from its surviving pillars and beams, with
+      old photos as the guide.
+    cite: NHCP; Akyat-Bahay Gangster heritage blog (2016)
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 2
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
   - preset: HeroOrbit
-    duration: 5
-    camFrom: {x: 0, y: 6, z: 34}
-    camTo: {x: 0, y: 6, z: 34}
-    lookFrom: {x: 0, y: 6, z: 0}
-    lookTo: {x: 0, y: 6, z: 0}
-    fov: 44
-    orbitDegrees: 70
+    duration: 3
+    camFrom: {x: 12, y: 3, z: 16}
+    camTo: {x: 12, y: 3, z: 16}
+    lookFrom: {x: 4.9, y: 4, z: 6.8}
+    lookTo: {x: 4.9, y: 4.5, z: 6.8}
+    fov: 48
+    orbitDegrees: -25
     historic: 0
     ease: 0
     fovTo: 0
     sway: 0.03
-    tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
-    dateCard: OCTOBER 4, 1965
-    caption: Executive Order 173 declared it a national shrine.
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: TODAY
+    caption: Today it houses the Museum of Philippine Political History, with a printing
+      press of the Malolos Republic on display.
+    cite: 'Wikipedia: Museum of Philippine Political History'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 5
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
   - preset: Pullback
-    duration: 4
-    camFrom: {x: 0, y: 4.7999997, z: 32}
-    camTo: {x: 0, y: 16, z: 76}
-    lookFrom: {x: 0, y: 6, z: 0}
-    lookTo: {x: 0, y: 6, z: 0}
-    fov: 50
+    duration: 2.5
+    camFrom: {x: 4.9, y: 6, z: 11.8}
+    camTo: {x: 4.9, y: 40, z: 7.6000004}
+    lookFrom: {x: 4.9, y: 0, z: 0.8000002}
+    lookTo: {x: 4.9, y: 0, z: -0.6999998}
+    fov: 48
     orbitDegrees: 0
     historic: 0
     ease: 0
@@ -93,23 +367,235 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: Today it stands on Paseo del Congreso in Malolos.
-  actors: []
-  endTitle: CASA REAL SHRINE
-  endCaption: The Casa Real housed the First Republic's printing press and has been
-    a national shrine since 1965.
-  sourceNotes: 'STORY (28 Oct): Urgent, ink-and-paper. EO 173 (Oct 4 1965) text:
-    houses first printing press of the Republic that published Kalayaan and La Independencia.
-    Building date disputed (1580 vs 1812) so none shown. Whether Congress sat here
-    is NOT claimed (it met at Barasoain). Captions are sourced claims; scenes are
-    labeled game models or stand-ins, with no invented dialogue. NHCP / Official
-    Gazette pages were not reachable by the fetch tool, so secondary sources were
-    used; verify before release.'
+    caption: Torn down, declared a shrine, and rebuilt. Casa Real, Malolos.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 1
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  actors:
+  - label: PRINTER
+    pos: {x: -0.39999998, y: 0, z: 8.9}
+    yaw: 110
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 3
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 6
+      shot: 3
+      at: 0.3
+      duration: 3
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: HELPER
+    pos: {x: 1.6, y: 0, z: 7.3999996}
+    yaw: -20
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Farmer_M_SK_Farmer_Mixamo_RideSkin 1
+    shots: 3
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions:
+    - kind: 3
+      shot: 3
+      at: 1
+      duration: 1.6
+      target: {x: 0.5, y: 1, z: 8.2}
+      left: 0
+      clip: 
+  - label: RUNNER
+    pos: {x: 1.8, y: 0, z: 8.9}
+    yaw: -90
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Farmer_M_SK_Farmer_Mixamo_RideSkin 1
+    shots: 4
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions:
+    - kind: 0
+      shot: 4
+      at: 0.2
+      duration: 3.3
+      target: {x: -6.5, y: 0, z: 9}
+      left: 0
+      clip: 
+  - label: 'PRINTER '
+    pos: {x: -0.39999998, y: 0, z: 8.9}
+    yaw: 70
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 4
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 3
+      shot: 4
+      at: 0.6
+      duration: 1.5
+      target: {x: -6.5, y: 1.3, z: 9}
+      left: 0
+      clip: 
+  - label: CITIZEN
+    pos: {x: -0.6, y: 0, z: 11}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Street_M_Player_Street_M
+    shots: 6
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 3
+      shot: 6
+      at: 0.3
+      duration: 2.4
+      target: {x: 5, y: 1, z: 1}
+      left: 0
+      clip: 
+  - label: CITIZEN 2
+    pos: {x: 0.9, y: 0, z: 10.6}
+    yaw: 170
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 6
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 6
+      shot: 6
+      at: 0.1
+      duration: 2.8
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: CITIZEN 3
+    pos: {x: 2.3, y: 0, z: 11.2}
+    yaw: 200
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Farmer_M_SK_Farmer_Mixamo_RideSkin 1
+    shots: 6
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions:
+    - kind: 4
+      shot: 6
+      at: 1.4
+      duration: 1.5
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: CITIZEN 4
+    pos: {x: -1.9, y: 0, z: 10.8}
+    yaw: 160
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Street_M_Player_Street_M
+    shots: 6
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 8
+      shot: 6
+      at: 1.6
+      duration: 1.3
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  endTitle: TORN DOWN, THEN SAVED
+  endCaption: 'Casa Real, Malolos: printing office of the First Republic, now the
+    Museum of Philippine Political History.'
+  sourceNotes: 'STORY v2 (2 Nov 2026, source audit); v1 (28 Oct) backed up in _Backups/2026-11-02_CasaReal_reel_v1.
+    Executive Order No. 173 (4 Oct 1965, President Diosdado Macapagal; lawphil.net):
+    Casa Real housed the first printing press of the First Philippine Republic (organs
+    Kalayaan and La Independencia) and was the seat of government of Malolos in the
+    early American regime; declared a National Shrine. NHCP / Museo ng Kasaysayang
+    Pampulitika ng Pilipinas post ''Today in Philippine Political History, 04 October
+    1965'': demolished 1965, reconstructed 1980. Akyat-Bahay Gangster heritage blog
+    (23 May 2016), credited on screen: demolition made room for a gas station on
+    part of the property; concerned citizens sued and won a court order; 1980 rebuild
+    from surviving structural members using archival photos. Museum since 12 Oct
+    2016 with a Malolos Republic press (Wikipedia). Gas station is unbranded; DON''s
+    c1930 Socony photo (Antigua Bulacan) is NOT evidence for the 1965 station and
+    is not used as a claim.'
   sourceUrls:
   - https://www.lawphil.net/executive/execord/eo1965/eo_173_1965.html
+  - https://akyat-bahay-gangster.blogspot.com/2016/05/cxi-heritage-structure-saved-casa-real.html
   - https://en.wikipedia.org/wiki/Museum_of_Philippine_Political_History
-  - https://jur.ph/law/declaring-the-casa-real-at-malolos-bulacan-a-national-shrine
-  sourceLine: 'Sources: Executive Order 173 (1965); Wikipedia'
+  sourceLine: 'Sources: Executive Order No. 173 (1965); NHCP / Museo ng Kasaysayang
+    Pampulitika ng Pilipinas; Wikipedia (Museum of Philippine Political History)'
   cinematic: 1
   historicalReviewRequired: 1
-  reconstructionNotice: GAME MODEL OF THE LANDMARK
+  reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

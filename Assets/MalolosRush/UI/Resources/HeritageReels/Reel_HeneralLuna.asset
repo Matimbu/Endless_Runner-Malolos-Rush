@@ -18,6 +18,15 @@ MonoBehaviour:
   era: Philippine-American War
   stagePrefab: {fileID: 0}
   stageResource: 
+  stageShots: 
+  musicCues:
+  - shot: 1
+    at: 0
+    clipOffset: 0
+    duration: 0
+    oneShot: 0
+    resource: ReelMusic/Shared_Epic
+  musicVolume: 0.16
   fitSize: 0
   stageOffset: {x: 0, y: 0, z: 0}
   stripScripts: 0
@@ -30,6 +39,10 @@ MonoBehaviour:
   backdrop: {r: 0.98, g: 0.91, b: 0.8, a: 1}
   bigGround: 0
   actorsAlwaysVisible: 1
+  ambient: []
+  filmGrain: 0
+  nearClip: 0
+  followUpReelIds: []
   unlockRule: 2
   unlockId: SK_HeneralLuna_M
   unlockHint: Unlock the Heneral Luna outfit
@@ -49,6 +62,19 @@ MonoBehaviour:
     tint: {r: 0.55, g: 0.42, b: 0.22, a: 0.24}
     dateCard: 1866
     caption: Antonio Luna was born in Binondo, Manila, in October 1866.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
   - preset: HeroOrbit
     duration: 5
     camFrom: {x: 0, y: 1.5, z: 3.6}
@@ -64,6 +90,19 @@ MonoBehaviour:
     tint: {r: 0.2, g: 0.28, b: 0.45, a: 0.22}
     dateCard: 
     caption: A pharmacist and chemist, he wrote for La Solidaridad.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
   - preset: DetailCloseUp
     duration: 4
     camFrom: {x: 0.25, y: 1.75, z: 1.2}
@@ -79,6 +118,19 @@ MonoBehaviour:
     tint: {r: 0.5, g: 0.1, b: 0.1, a: 0.22}
     dateCard: FEBRUARY 1899
     caption: He became head of the Republic's army.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
   - preset: LowAngleTableau
     duration: 4.5
     camFrom: {x: 0, y: 0.5, z: 4}
@@ -94,6 +146,19 @@ MonoBehaviour:
     tint: {r: 0.3, g: 0.04, b: 0.04, a: 0.26}
     dateCard: JUNE 5, 1899
     caption: He was killed in Cabanatuan, Nueva Ecija.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
   - preset: Pullback
     duration: 4.5
     camFrom: {x: 0, y: 1, z: 2.4}
@@ -109,6 +174,19 @@ MonoBehaviour:
     tint: {r: 0.3, g: 0.2, b: 0.35, a: 0.24}
     dateCard: 
     caption: Historians still debate the circumstances of his death.
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
   actors:
   - label: Luna_StandIn
     pos: {x: 0, y: 0, z: 0}
@@ -120,6 +198,13 @@ MonoBehaviour:
     walk: {x: 0, y: 0, z: 0}
     desk: 0
     plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/luna/Reel_luna
+    shots: 
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/luna
+    upperBodyOnly: 0
+    actions: []
   endTitle: HENERAL LUNA
   endCaption: 'Antonio Luna: pharmacist, writer, general of the Republic''s army,
     killed June 5, 1899.'

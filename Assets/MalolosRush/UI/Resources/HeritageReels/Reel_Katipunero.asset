@@ -14,100 +14,281 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
   reelId: katipunero
   setId: 
-  title: Katipunero Outfit
-  era: 1892 onward
+  title: Katipunero & Farmer
+  era: August 1896 / symbolic reconstruction
   stagePrefab: {fileID: 0}
-  stageResource: ReelModels/katipunero/Reel_Main_Player_Katipunero_M
-  fitSize: 0
+  stageResource: ReelModels/barasoain/Reel_Main_13_Barasoain_Church
+  stageShots: 6
+  musicCues:
+  - shot: 1
+    at: 0
+    clipOffset: 0
+    duration: 0
+    oneShot: 0
+    resource: ReelMusic/Shared_Epic
+  separateStampSound: 0
+  musicVolume: 0.16
+  fitSize: 40
   stageOffset: {x: 0, y: 0, z: 0}
   stripScripts: 1
-  animatorController: {fileID: 9100000, guid: d437839768748a846ae0dfb5a9ac180b, type: 2}
-  props: []
+  animatorController: {fileID: 0}
+  props:
+  - prefab: {fileID: 0}
+    resource: ReelModels/katipunero_farmer/Cedula
+    pos: {x: 0, y: 1.2, z: 0}
+    yaw: 0
+    fitSize: 0
+    shots: 2
+  - prefab: {fileID: 0}
+    resource: ReelModels/katipunero_farmer/TornCedula
+    pos: {x: 0, y: 1.2, z: 0.4}
+    yaw: 0
+    fitSize: 0
+    shots: 4-5
   stageYaw: 0
   stageTilt: 0
   spinDegPerSec: 0
-  groundColor: {r: 0.66, g: 0.6, b: 0.5, a: 1}
-  backdrop: {r: 0.98, g: 0.92, b: 0.82, a: 1}
-  bigGround: 0
+  groundColor: {r: 0.42, g: 0.47, b: 0.32, a: 1}
+  backdrop: {r: 0.65, g: 0.77, b: 0.81, a: 1}
+  bigGround: 1
   actorsAlwaysVisible: 1
+  ambient: []
+  filmGrain: 1
+  nearClip: 0.03
+  followUpReelIds: []
   unlockRule: 2
   unlockId: Skin_Katipunero
   unlockHint: Unlock the Katipunero outfit
   shots:
-  - preset: DollyIn
-    duration: 3.5
-    camFrom: {x: 0, y: 1.3, z: 7}
-    camTo: {x: 0, y: 1.3, z: 5}
-    lookFrom: {x: 0, y: 1.1, z: 0}
-    lookTo: {x: 0, y: 1.1, z: 0}
-    fov: 40
-    orbitDegrees: 0
-    historic: 1
-    ease: 0
-    fovTo: 0
-    sway: 0.03
-    tint: {r: 0.06, g: 0.28, b: 0.26, a: 0.26}
-    dateCard: JULY 7, 1892
-    caption: The Katipunan was founded in Manila.
-  - preset: HeroOrbit
-    duration: 5
-    camFrom: {x: 0, y: 1.5, z: 3.6}
-    camTo: {x: 0, y: 1.5, z: 3.6}
+  - preset: WideEstablish
+    duration: 4
+    camFrom: {x: -2, y: 1.2, z: 5}
+    camTo: {x: 0, y: 1.3, z: 4}
     lookFrom: {x: 0, y: 1, z: 0}
     lookTo: {x: 0, y: 1, z: 0}
-    fov: 42
-    orbitDegrees: 100
-    historic: 1
-    ease: 0
-    fovTo: 0
-    sway: 0.03
-    tint: {r: 0.06, g: 0.28, b: 0.26, a: 0.26}
-    dateCard: 
-    caption: Its name means the Highest and Most Respected Society of the Children
-      of the Nation.
-  - preset: DetailCloseUp
-    duration: 4
-    camFrom: {x: 0.25, y: 1.75, z: 1.2}
-    camTo: {x: 0, y: 1.65, z: 0.95}
-    lookFrom: {x: 0, y: 1.55, z: 0}
-    lookTo: {x: 0, y: 1.45, z: 0}
-    fov: 30
+    fov: 43
     orbitDegrees: 0
-    historic: 1
-    ease: 0
+    historic: 0
+    ease: 1
     fovTo: 0
-    sway: 0.03
-    tint: {r: 0.5, g: 0.1, b: 0.1, a: 0.22}
+    sway: 0.008
+    tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: Members sealed their oath with a blood compact, the sanduguan.
-  - preset: Pullback
-    duration: 4.5
-    camFrom: {x: 0, y: 1, z: 2.4}
-    camTo: {x: 0, y: 1.4, z: 5.6}
+    caption: Two outfits. One story of resistance.
+    cite: Symbolic figures / not identified eyewitnesses
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 1
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 4
+    camFrom: {x: 0.3, y: 1.4, z: 1.8}
+    camTo: {x: 0, y: 1.2, z: 1.2}
     lookFrom: {x: 0, y: 1.2, z: 0}
     lookTo: {x: 0, y: 1.2, z: 0}
-    fov: 44
+    fov: 43
     orbitDegrees: 0
     historic: 1
-    ease: 0
+    ease: 1
     fovTo: 0
-    sway: 0.03
-    tint: {r: 0.3, g: 0.2, b: 0.35, a: 0.24}
-    dateCard: AUGUST 19, 1896
-    caption: On August 19, 1896, the Spanish discovered the society.
-  actors: []
-  endTitle: KATIPUNERO
-  endCaption: The Katipunan was a secret society founded in Manila on July 7, 1892.
-  sourceNotes: 'STORY (28 Oct): Secret and intense (night-green grade, red for the
-    oath). Founded July 7 1892; location disputed so only ''Manila''; exact founder
-    list differs so none named; discovered Aug 19 1896. Generic outfit, not claimed
-    as a specific person. Captions are sourced claims; scenes are labeled game models
-    or stand-ins, with no invented dialogue. NHCP / Official Gazette pages were not
-    reachable by the fetch tool, so secondary sources were used; verify before release.'
+    sway: 0.008
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: A small piece of paper became a symbol of defiance.
+    cite: 'NHCP: Ang Sigaw ng Pugadlawin (1984 marker)'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 6
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 5
+    camFrom: {x: 2, y: 1.1, z: 4}
+    camTo: {x: -1.3, y: 1.3, z: 3.8}
+    lookFrom: {x: 0, y: 1, z: 0}
+    lookTo: {x: 0, y: 1, z: 0}
+    fov: 43
+    orbitDegrees: 0
+    historic: 1
+    ease: 1
+    fovTo: 0
+    sway: 0.008
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: AUGUST 1896
+    caption: The NHCP marker dates the decision to revolt to 23 August 1896.
+    cite: 'NHCP: Ang Sigaw ng Pugadlawin (1984 marker)'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 5
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 4
+    camFrom: {x: 0, y: 1.2, z: 2}
+    camTo: {x: 0.2, y: 1.25, z: 1.3}
+    lookFrom: {x: 0, y: 1.2, z: 0.4}
+    lookTo: {x: 0, y: 1.2, z: 0.4}
+    fov: 43
+    orbitDegrees: 0
+    historic: 1
+    ease: 1
+    fovTo: 0
+    sway: 0.008
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: Bonifacio and fellow Katipuneros tore their cedulas.
+    cite: 'NHCP: Ang Sigaw ng Pugadlawin (1984 marker)'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 2
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 5
+    camFrom: {x: -1.6, y: 1.1, z: 3.5}
+    camTo: {x: 1.8, y: 1.8, z: 4.5}
+    lookFrom: {x: 0, y: 1, z: 0}
+    lookTo: {x: 0, y: 1, z: 0}
+    fov: 43
+    orbitDegrees: 0
+    historic: 1
+    ease: 1
+    fovTo: 0
+    sway: 0.008
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: Armed Katipunan groups also fought in Bulacan.
+    cite: 'NCCA: Andres Bonifacio and the 1896 Revolution (2003)'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 3
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 5
+    camFrom: {x: 0, y: 8, z: 37}
+    camTo: {x: 5, y: 12, z: 48}
+    lookFrom: {x: 0, y: 5, z: 0}
+    lookTo: {x: 0, y: 5, z: 0}
+    fov: 43
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.008
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: Continue the story at Barasoain in Malolos.
+    cite: 'NHCP: Barasoain Church'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 5
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  actors:
+  - label: KATIPUNERO
+    pos: {x: -0.65, y: 0, z: 0}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_Skin_Katipunero_SK_Katipunero_Mixamo_RideSkin
+      1
+    shots: 1,3-5
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 4
+      at: 0.4
+      duration: 2
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: FARMER
+    pos: {x: 0.65, y: 0, z: 0}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Farmer_M_SK_Farmer_Mixamo_RideSkin 1
+    shots: 1,3-5
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions:
+    - kind: 4
+      shot: 5
+      at: 0.3
+      duration: 2.8
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  endTitle: KATIPUNERO & FARMER
+  endCaption: Symbolic figures, shared resistance. Explore the history of Malolos.
+  sourceNotes: Generic Katipunero and farmer outfits symbolize participation, not
+    named witnesses or verified Cry uniforms. Marker attribution used for 23 August;
+    other historical accounts differ on date/location. Paper is an unlettered symbolic
+    prop, not a facsimile. Cry is not relocated to Malolos. Existing Katipunero unlock
+    retained; both playable skins untouched.
   sourceUrls:
-  - https://en.wikipedia.org/wiki/Katipunan
-  - https://lawphil.net/executive/proc/proc1992/proc_884_1992.html
-  sourceLine: 'Sources: Wikipedia (Katipunan); Proclamation 884 (1992)'
+  - https://philhistoricsites.nhcp.gov.ph/registry_database/ang-sigaw-ng-pugadlawin-1896/
+  - https://ncca.gov.ph/about-culture-and-arts/in-focus/andres-bonifacio-and-the-1896-revolution/
+  sourceLine: NHCP Pugadlawin marker; NCCA (2003)
   cinematic: 1
   historicalReviewRequired: 1
   reconstructionNotice: OUTFIT PREVIEW FROM THE GAME

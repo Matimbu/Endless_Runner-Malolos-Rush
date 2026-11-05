@@ -234,7 +234,7 @@ public sealed class RelicQuizCard : MonoBehaviour
             faces[i].color = color;
             edges[i].color = Color.Lerp(color, MalolosUI.Ink, .35f);
         }
-        feedback.text = IsCorrect ? "ALBUM ENTRY UNLOCKED!\n+" + GameManager.QuizCorrectBonus + " SCORE  /  +1 RELIC TOKEN"
+        feedback.text = IsCorrect ? "ALBUM ENTRY UNLOCKED!\n+" + GameManager.QuizCorrectBonus + " SCORE  /  +1 HERITAGE RELIC (FIRST PASS)"
             : timeout ? "TIME'S UP!\nCOLLECT THE SET NEXT RUN" : "COLLECT THE SET\nAGAIN NEXT RUN!";
         feedback.color = IsCorrect ? MalolosUI.GreenDark : MalolosUI.RedDark;
         explanation.text = correctionFacts;

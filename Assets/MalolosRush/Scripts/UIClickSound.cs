@@ -28,4 +28,19 @@ public class UIClickSound : MonoBehaviour
     {
         AudioManager.Play(sound);
     }
+
+    /// <summary>Shared button factories use the action name to distinguish navigation from commitment.</summary>
+    public static AudioManager.Sfx ForAction(string actionName)
+    {
+        string action = (actionName ?? "").ToLowerInvariant();
+        if (action.Contains("back") || action.Contains("cancel") || action.Contains("close") ||
+            action.Contains("return") || action == "no" || action == "later")
+            return AudioManager.Sfx.ButtonBack;
+        if (action.Contains("confirm") || action.Contains("buy") || action.Contains("equip") ||
+            action.Contains("save") || action.Contains("claim") || action.Contains("upgrade") ||
+            action.Contains("play") || action.Contains("resume") || action.Contains("retry") ||
+            action.Contains("continue") || action.Contains("signout") || action == "yes" || action == "ok")
+            return AudioManager.Sfx.ButtonConfirm;
+        return AudioManager.Sfx.ButtonClick;
+    }
 }

@@ -1,3 +1,5 @@
+> **Old-town obstacle sets — 3 Nov 2026:** At DON's request, `_Environment/OldTownObstacleSets_v01` adds hand-placed static obstacles to the NoSpawn old-town streets: red Casa Real St (z 590→568), yellow Jacinto (x −885→−997) and magenta South St (x −980→−902). There are two complete sets, `Set_A_Fiesta` (Pabalat stands, bakeshop, Singkaban arch, cone barrier, DPWH sign) and `Set_B_Roadworks` (cones, pothole, road-work barrier, scaffolding, DPWH sign), each with one clean coin line and no Karatigs. `HandPlacedSetSwitcher` (Scripts) shows one random set at start and re-picks whenever the runner enters zone 2 (Paseo), out of sight. Every obstacle and coin has `HandPlacedItem`, so smashed or collected ones return. Blue Bahay Paaralan is left clear: its showcase (z 516) plus the corner runway cover the whole 62 m street. Windows keep 45 m clear after the Casa Real and Cathedral showcases and about 30 m after corners. Both sets were validated with PatternValidator at 18–38 m/s (all pass, tightest slack 0.13 s). Checked: runner-eye renders of both sets on Jacinto; a Play-start pick and 200 re-picks (97/103); no errors; saves identical; scene saved. Not checked: running through them in Play, a phone. Scene backup: `docs/backup_oldtown_obstacle_sets_2026-11-03`. No commit or build.
+
 > **Lucero right-side buildings — 22 Oct 2026:** DON's red outline identifies the SOUTH side of the empty LuceroMarket extension (x -590..-300, road z480), not OuterRoad. New chapel, shops, houses and a decorative bridge are saved under _Environment/SanVicente_RightSide_v01. See [Codex handoff](CODEX_SAN_VICENTE_RIGHT_SIDE_2026-10-22.md). Preserve this holder and hand edits.
 
 > **Paseo turn closure — 19 Oct 2026:** DON requested a roadblock in the supplied screenshot. New blue-wall/orange-barrier scenery explains the existing automatic left turn at z650; no route rebuild or turn-script change. Read [Codex closure handoff](CODEX_PASEO_LEFT_TURN_CLOSURE_2026-10-19.md). This is separate from the Robinsons/Fausta junction.
@@ -123,6 +125,9 @@ Lanes are **2.7 m** wide (road kit).
   - Real businesses get fictional names (Puregold becomes Puregaling, etc.).
   - Busy and colourful, never slum-like.
 - **Taste choices:** build both options with a switch and let DON pick.
+- **Scale:** road lengths and kanto spacing are at most 50% of the real Malolos distances.
+- **Colour and traffic:** the market is the colourful spotlight. Other streets stay calm, with landmarks as accents and few tricycles.
+- **Newest direction wins.** Check the latest handoff for an area first, and preserve Codex's unrelated work.
 - **No commits** unless DON says "commit" / "push".
 
 ---

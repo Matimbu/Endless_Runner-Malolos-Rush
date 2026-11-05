@@ -106,6 +106,20 @@ MonoBehaviour:
     minDistanceToUnlock: 0
     baseSpeed: 8
     heightOffset: 0
+  - prefab: {fileID: 4416822935342680932, guid: a66c4f2dc74bf9c4182e190f742d280c, type: 3}
+    category: 1
+    allowedLane: 3
+    weight: 0.35
+    minDistanceToUnlock: 0
+    baseSpeed: 8
+    heightOffset: 0
+  - prefab: {fileID: 4416822935342680932, guid: 9629ecfa74f0e3d419526c8db42122c4, type: 3}
+    category: 1
+    allowedLane: 3
+    weight: 0.35
+    minDistanceToUnlock: 0
+    baseSpeed: 8
+    heightOffset: 0
   sameDirectionVehicles:
   - prefab: {fileID: 8631208189964949404, guid: 8ecfbd32ec1bda04d93a0c5214dfca93, type: 3}
     category: 1
@@ -629,6 +643,11 @@ MonoBehaviour:
   fallbackAfterLapDistance: 0
   redirectProfile: {fileID: 0}
   redirectFromLapDistance: 0
+  usePatternDirector: 0
+  patternDirectorSkipZones: 
+  directorZoneOverride: -1
+  patternRestScale: 1
+  ignoredNoSpawnVolumes: []
   overrideDifficulty: 0
   baseObstacleRowChance: 0.18
   obstacleRowChanceRampPer100Units: 0.03

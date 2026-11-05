@@ -41,10 +41,18 @@ public class LeaderboardUI : MonoBehaviour
     }
 
     /// <summary>Just the board (for a Leaderboards button in a menu).</summary>
-    public static LeaderboardUI ShowBoard(Canvas canvas, TMP_FontAsset titleFont, TMP_FontAsset bodyFont, Action onClosed = null)
+    public static LeaderboardUI ShowBoard(Canvas canvas, TMP_FontAsset titleFont, TMP_FontAsset bodyFont, Action onClosed = null, int justScored = -1)
     {
         var ui = Create(canvas, titleFont, bodyFont, onClosed);
-        ui.BuildBoard(-1);
+        ui.BuildBoard(justScored);
+        return ui;
+    }
+
+    /// <summary>The on-phone Top 5, shown as a popup over the ME profile.</summary>
+    public static LeaderboardUI ShowLocalBoard(Canvas canvas, TMP_FontAsset titleFont, TMP_FontAsset bodyFont, Action onClosed = null)
+    {
+        var ui = Create(canvas, titleFont, bodyFont, onClosed);
+        ui.BuildLocalBoard(-1);
         return ui;
     }
 
@@ -71,6 +79,7 @@ public class LeaderboardUI : MonoBehaviour
     /// layout-ignored children behind the content.</summary>
     RectTransform NewCard(string header, Color headerColor, Color headerEdge)
     {
+        bool hadCard = card != null;   // a rebuild (e.g. Refresh) must not replay the pop-in
         if (card != null) Destroy(card.gameObject);
         var go = new GameObject("Card", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
         go.transform.SetParent(transform, false);
@@ -103,7 +112,7 @@ public class LeaderboardUI : MonoBehaviour
         var t = MalolosUI.Text(hf, header, 64, titleFont, Color.white);
         MalolosUI.Outlined(MalolosUI.Gradient(t, Color.white, MalolosUI.YellowLight), .28f, 1.1f);
         MalolosUI.Fill(t);
-        shown = 0f;
+        shown = hadCard ? 1f : 0f;
         return card;
     }
 
@@ -199,19 +208,26 @@ public class LeaderboardUI : MonoBehaviour
         });
     }
 
-    void BuildBoard(int justScored)
+    /// <summary>The main Top Runners card is the online board; the on-phone Top 5 lives in the ME profile (<see cref="ShowLocalBoard"/>).</summary>
+    void BuildBoard(int justScored) => BuildOnlineBoard(justScored);
+
+    void BuildLocalBoard(int justScored)
     {
         showingOnline = false;
         var c = NewCard("TOP RUNNERS", MalolosUI.Green, MalolosUI.GreenDark);
         Label(c, "Best 5 on this phone", 26, bodyFont, new Color(.35f, .4f, .52f), TextAlignmentOptions.Center, 30f);
-        Btn(c, "ONLINE HIGH SCORES", MalolosUI.Sky, MalolosUI.SkyDark, () => BuildOnlineBoard(justScored));
 
         var top = ScoreDatabase.Top();
         if (top.Count == 0) Label(c, "No scores yet - be the first!", 32, bodyFont, Ink, TextAlignmentOptions.Center, 120f);
-        for (int i = 0; i < top.Count; i++)
+        for (int i = 0; i < top.Count; i++) ScoreRow(c, i, top[i].Name, top[i].Score, top[i].Id == highlightId);
+        PersonalBest(c);
+        if (justScored >= 0) Label(c, $"This run: <b>{justScored:N0}</b>", 30, bodyFont, Ink, TextAlignmentOptions.Center, 40f);
+        Btn(c, "CONTINUE", MalolosUI.Sky, MalolosUI.SkyDark, Close);
+    }
+
+    void ScoreRow(Transform c, int i, string name, int score, bool mine)
+    {
         {
-            var e = top[i];
-            bool mine = e.Id == highlightId;
             var row = new GameObject("Row" + (i + 1), typeof(RectTransform), typeof(Image), typeof(LayoutElement));
             row.transform.SetParent(c, false);
             var img = row.GetComponent<Image>(); img.sprite = MalolosUI.Rounded; img.type = Image.Type.Sliced; img.pixelsPerUnitMultiplier = .8f;
@@ -225,9 +241,9 @@ public class LeaderboardUI : MonoBehaviour
             m.anchorMin = m.anchorMax = new Vector2(0f, .5f); m.sizeDelta = new Vector2(58f, 54f); m.anchoredPosition = new Vector2(44f, 3f);
             MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(mf, (i + 1).ToString(), 38, titleFont, Color.white), .24f, 0f));
 
-            var nm = MalolosUI.Text(rr, e.Name, 40, titleFont, Ink, TextAlignmentOptions.Left);
+            var nm = MalolosUI.Text(rr, name, 40, titleFont, Ink, TextAlignmentOptions.Left);
             var nr = nm.rectTransform; nr.anchorMin = Vector2.zero; nr.anchorMax = Vector2.one; nr.offsetMin = new Vector2(96f, 0f); nr.offsetMax = new Vector2(-210f, 0f);
-            var sc = MalolosUI.Text(rr, e.Score.ToString("N0"), 42, titleFont, mine ? MalolosUI.OrangeDark : MalolosUI.SkyDark, TextAlignmentOptions.Right);
+            var sc = MalolosUI.Text(rr, score.ToString("N0"), 42, titleFont, mine ? MalolosUI.OrangeDark : MalolosUI.SkyDark, TextAlignmentOptions.Right);
             var sr = sc.rectTransform; sr.anchorMin = Vector2.zero; sr.anchorMax = Vector2.one; sr.offsetMin = new Vector2(300f, 0f); sr.offsetMax = new Vector2(-22f, 0f);
             if (mine)
             {
@@ -236,8 +252,10 @@ public class LeaderboardUI : MonoBehaviour
                 MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(yf, "YOU", 26, titleFont, Color.white), .2f, 0f));
             }
         }
+    }
 
-        // personal best strip
+    void PersonalBest(Transform c)
+    {
         var strip = new GameObject("PersonalBest", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
         strip.transform.SetParent(c, false);
         var si = strip.GetComponent<Image>(); si.sprite = MalolosUI.Rounded; si.type = Image.Type.Sliced; si.pixelsPerUnitMultiplier = .8f; si.color = Ink;
@@ -251,32 +269,46 @@ public class LeaderboardUI : MonoBehaviour
             var tr = MalolosUI.Img(strip.transform, "Trophy", trophy, Color.white).rectTransform;
             tr.anchorMin = tr.anchorMax = new Vector2(0f, .5f); tr.sizeDelta = new Vector2(92f, 92f); tr.anchoredPosition = new Vector2(50f, 4f);
         }
-        if (justScored >= 0) Label(c, $"This run: <b>{justScored:N0}</b>", 30, bodyFont, Ink, TextAlignmentOptions.Center, 40f);
-
-        Btn(c, "CONTINUE", MalolosUI.Sky, MalolosUI.SkyDark, Close);
     }
 
     void BuildOnlineBoard(int justScored, bool fetch = true)
     {
         showingOnline = true; onlineRun = justScored;
         var online = OnlineAccounts.Instance;
-        if (fetch) online.FetchBoard();
-        var c = NewCard("ONLINE TOP RUNNERS", MalolosUI.Green, MalolosUI.GreenDark);
-        Label(c, online.HasCachedBoard ? "Last fetched: " + online.CachedAt.ToString("MMM d, HH:mm") : "No online scores downloaded yet.",
-            24, bodyFont, Ink, TextAlignmentOptions.Center, 45);
+        // Signed in: a full sync (upload pending best score, then download the board). Guest: download only.
+        if (fetch) { if (PlayerAccount.IsGuest) online.FetchBoard(); else online.SyncNow(); }
+        var c = NewCard("TOP RUNNERS", MalolosUI.Green, MalolosUI.GreenDark);
+        Label(c, "Online high scores" + (online.HasCachedBoard ? "  -  " + online.CachedAt.ToString("MMM d, HH:mm") : ""),
+            26, bodyFont, new Color(.35f, .4f, .52f), TextAlignmentOptions.Center, 30f);
         int rank = 0;
+        string myKey = PlayerAccount.UsernameKey(PlayerAccount.Username);
         foreach (var runner in online.CachedBoard)
+            ScoreRow(c, rank++, runner.username, runner.score, !PlayerAccount.IsGuest && runner.usernameKey == myKey);
+        if (rank == 0) Label(c, online.HasCachedBoard ? "No scores yet - be the first!" : "No online scores downloaded yet.", 30, bodyFont, Ink, TextAlignmentOptions.Center, 100f);
+        PersonalBest(c);
+        if (justScored >= 0) Label(c, $"This run: <b>{justScored:N0}</b>", 30, bodyFont, Ink, TextAlignmentOptions.Center, 40f);
+        if (!string.IsNullOrEmpty(online.Status)) Label(c, online.Status, 22, bodyFont, new Color(.35f, .4f, .52f), TextAlignmentOptions.Center, 60f);
+        Btn(c, PlayerAccount.IsGuest ? "REFRESH" : "SYNC NOW", MalolosUI.Green, MalolosUI.GreenDark, () => { spinUntil = Time.unscaledTime + 1.2f; BuildOnlineBoard(justScored); });
+        Btn(c, "CONTINUE", MalolosUI.Sky, MalolosUI.SkyDark, Close);
+        if (Time.unscaledTime < spinUntil || online.Busy) MakeSpinner();
+    }
+
+    // Small loading icon in the middle of the card: eight dots chasing each other; gone when the refresh settles.
+    RectTransform spinner;
+    float spinUntil;
+    void MakeSpinner()
+    {
+        var back = MalolosUI.Img(card, "SpinnerBack", MalolosUI.Rounded, new Color(1f, 1f, 1f, .92f)).rectTransform;
+        back.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+        back.anchorMin = back.anchorMax = back.pivot = new Vector2(.5f, .5f); back.sizeDelta = new Vector2(96f, 96f); back.anchoredPosition = Vector2.zero;
+        spinner = MalolosUI.Rect(back, "Spinner"); spinner.anchorMin = spinner.anchorMax = spinner.pivot = new Vector2(.5f, .5f); spinner.sizeDelta = Vector2.zero;
+        for (int i = 0; i < 8; i++)
         {
-            var row = Label(c, $"{++rank}.  {runner.username}    {runner.score:N0}", 34, titleFont,
-                runner.usernameKey == PlayerAccount.UsernameKey(PlayerAccount.Username) && !PlayerAccount.IsGuest ? MalolosUI.OrangeDark : Ink,
-                TextAlignmentOptions.Center, 65);
-            row.richText = false;
+            float a = i * Mathf.PI / 4f;
+            var dot = MalolosUI.Img(spinner, "Dot", MalolosUI.Rounded, new Color(Ink.r, Ink.g, Ink.b, .2f + .8f * i / 7f)).rectTransform;
+            dot.anchorMin = dot.anchorMax = dot.pivot = new Vector2(.5f, .5f);
+            dot.sizeDelta = new Vector2(14f, 14f); dot.anchoredPosition = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 28f;
         }
-        Label(c, online.Status, 24, bodyFont, Ink, TextAlignmentOptions.Center, 100);
-        Btn(c, "REFRESH", MalolosUI.Green, MalolosUI.GreenDark, () => BuildOnlineBoard(justScored));
-        Btn(c, "ACCOUNT / PLAYER NAME", MalolosUI.Orange, MalolosUI.OrangeDark, () => AccountGate.Show());
-        Btn(c, "ON THIS PHONE", MalolosUI.Sky, MalolosUI.SkyDark, () => BuildBoard(justScored));
-        Btn(c, "CONTINUE", MalolosUI.Grey, MalolosUI.GreyDark, Close);
     }
     void RefreshOnline() { if (showingOnline) BuildOnlineBoard(onlineRun, false); }
     void OnDestroy() { if (OnlineAccounts.Existing != null) OnlineAccounts.Existing.Changed -= RefreshOnline; }
@@ -317,6 +349,8 @@ public class LeaderboardUI : MonoBehaviour
 
     void Update()
     {
+        // Escape closes the board only when it is a plain popup (not the timed game-over card).
+        if (countdownLeft < 0f && !closed && Input.GetKeyDown(KeyCode.Escape)) { Close(); return; }
         // pop-in
         shown += Mathf.Min(Time.unscaledDeltaTime, .05f);
         if (card != null)
@@ -327,6 +361,12 @@ public class LeaderboardUI : MonoBehaviour
             float s = k >= 1f ? 1f : 1f + c3 * x * x * x + c1 * x * x;
             float baseScale = Mathf.Min(1f, ((RectTransform)transform).rect.width / DesignWidth);
             card.localScale = Vector3.one * baseScale * s;
+        }
+
+        if (spinner != null)
+        {
+            if (Time.unscaledTime >= spinUntil && !(showingOnline && OnlineAccounts.Instance.Busy)) { Destroy(spinner.parent.gameObject); spinner = null; }
+            else spinner.localEulerAngles = new Vector3(0f, 0f, -Time.unscaledTime * 360f);
         }
 
         if (countdownLeft < 0f) return;
@@ -341,8 +381,11 @@ public class LeaderboardUI : MonoBehaviour
         }
     }
 
+    bool closed;
     void Close()
     {
+        if (closed) return;
+        closed = true;
         onClosed?.Invoke();
         Destroy(gameObject);
     }

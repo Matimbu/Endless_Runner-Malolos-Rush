@@ -46,7 +46,7 @@ LODGroup:
   m_GameObject: {fileID: 3418130367387604075}
   serializedVersion: 2
   m_LocalReferencePoint: {x: 0, y: 1.0022, z: -0.0000001104}
-  m_Size: 3.84609
+  m_Size: 4.89609
   m_FadeMode: 0
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
@@ -83,7 +83,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.69994, y: 1.86409, z: 3.53841}
+  m_Size: {x: 1.69994, y: 1.86409, z: 4.58841}
   m_Center: {x: 0, y: 1.0022, z: -0.000000119472}
 --- !u!114 &216035407081739242
 MonoBehaviour:
