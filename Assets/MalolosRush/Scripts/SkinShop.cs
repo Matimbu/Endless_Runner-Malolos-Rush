@@ -67,11 +67,12 @@ public static class SkinShop
 
     public static bool TryClaimCollection(SkinDefinition skin)
     {
+        if (!CloudSave.CanMutate) return false;
         if (skin == null || string.IsNullOrWhiteSpace(skin.skinId) || IsOwned(skin)
             || skin.unlockMethod != SkinDefinition.UnlockMethod.CollectionCompletion
             || skin.unlockRequirements == null || !skin.unlockRequirements.IsComplete) return false;
         PlayerPrefs.SetInt(OWNED_PREFIX + skin.skinId, 1);
-        PlayerPrefs.Save();
+        PlayerPrefs.Save(); CloudSave.ProgressChanged();
         return true;
     }
 
@@ -107,6 +108,7 @@ public static class SkinShop
     /// </summary>
     public static bool TryPurchase(SkinDefinition skin)
     {
+        if (!CloudSave.CanMutate) return false;
         if (skin == null || string.IsNullOrWhiteSpace(skin.skinId) || IsOwned(skin) || !CanAfford(skin)) return false;
         // Relic outfits: balance and ownership are written together by the shared wallet.
         if (UsesRelics(skin)) return RelicWallet.TryBuy(OWNED_PREFIX + skin.skinId, RelicCost(skin));
@@ -116,7 +118,7 @@ public static class SkinShop
 
         PlayerPrefs.SetInt(GameManager.TOTAL_COINS_KEY, coins - skin.price);
         PlayerPrefs.SetInt(OWNED_PREFIX + skin.skinId, 1);
-        PlayerPrefs.Save();
+        PlayerPrefs.Save(); CloudSave.ProgressChanged();
         return true;
     }
 
@@ -135,7 +137,7 @@ public static class SkinShop
         {
             if (!IsEquipped(skin) || IsOwned(skin)) continue;
             PlayerPrefs.DeleteKey(EQUIPPED_KEY);
-            PlayerPrefs.Save();
+            PlayerPrefs.Save(); CloudSave.ProgressChanged();
             EquippedChanged?.Invoke(null);
             return;
         }
@@ -144,10 +146,11 @@ public static class SkinShop
     /// <summary>Equips an owned skin. Ignores skins the player hasn't bought.</summary>
     public static bool TryEquip(SkinDefinition skin)
     {
+        if (!CloudSave.CanMutate) return false;
         if (skin == null || string.IsNullOrWhiteSpace(skin.skinId) || !CanEquip(skin)) return false;
 
         PlayerPrefs.SetString(EQUIPPED_KEY, skin.skinId);
-        PlayerPrefs.Save();
+        PlayerPrefs.Save(); CloudSave.ProgressChanged();
         EquippedChanged?.Invoke(skin);
         return true;
     }
@@ -164,7 +167,7 @@ public static class SkinShop
                     PlayerPrefs.DeleteKey(OWNED_PREFIX + s.skinId);
         }
         PlayerPrefs.DeleteKey(EQUIPPED_KEY);
-        PlayerPrefs.Save();
+        PlayerPrefs.Save(); CloudSave.ProgressChanged();
         EquippedChanged?.Invoke(null);
     }
 }

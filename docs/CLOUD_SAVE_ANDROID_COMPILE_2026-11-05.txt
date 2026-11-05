@@ -1,0 +1,12 @@
+Assets\MalolosRush\Scripts\PowerUpManager.cs(25,53): warning CS0414: The field 'PowerUpManager.crowdEvasionDuration' is assigned but its value is never used
+Assets\MalolosRush\Scripts\GameManager.cs(267,34): warning CS0414: The field 'GameManager.reviveBaseCost' is assigned but its value is never used
+Assets\MalolosRush\Scripts\PlayerController.cs(26,36): warning CS0414: The field 'PlayerController.laneChangeSpeed' is assigned but its value is never used
+Assets\MalolosRush\Scripts\PowerUpManager.cs(22,36): warning CS0414: The field 'PowerUpManager.kalesaDuration' is assigned but its value is never used
+Assets\MalolosRush\Scripts\HUDManager.cs(14,34): warning CS0414: The field 'HUDManager.pointsPerCoin' is assigned but its value is never used
+Assets\MalolosRush\Scripts\GameManager.cs(466,35): warning CS0414: The field 'GameManager.showLeaderboard' is assigned but its value is never used
+Assets\MalolosRush\Scripts\LandmarkShowcaseManager.cs(32,36): warning CS0414: The field 'LandmarkShowcaseManager.easeInDuration' is assigned but its value is never used
+Assets\MalolosRush\Scripts\PlayerController.cs(1004,36): warning CS0414: The field 'PlayerController.stumbleClipFadeOut' is assigned but its value is never used
+Assets\MalolosRush\Scripts\PowerUpManager.cs(19,53): warning CS0414: The field 'PowerUpManager.motorcycleDuration' is assigned but its value is never used
+Assets\MalolosRush\Scripts\LandmarkShowcaseManager.cs(34,36): warning CS0414: The field 'LandmarkShowcaseManager.easeOutDuration' is assigned but its value is never used
+Assets\MalolosRush\Scripts\PowerUpManager.cs(30,53): warning CS0414: The field 'PowerUpManager.ambulanceHudDisplayDuration' is assigned but its value is never used
+Assets\MalolosRush\Scripts\PowerUpManager.cs(18,36): warning CS0414: The field 'PowerUpManager.motorcycleSpeedMultiplier' is assigned but its value is never used

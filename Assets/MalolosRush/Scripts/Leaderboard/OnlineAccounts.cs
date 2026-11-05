@@ -95,7 +95,7 @@ public sealed class OnlineAccounts : MonoBehaviour
         StartCoroutine(RetryLoop());
     }
     void OnDestroy() { if (instance == this) instance = null; }
-    void Notify(string message) { Status = message; Changed?.Invoke(); }
+    void Notify(string message) { if (!Busy) CloudSave.IdentityChanging(false); Status = message; Changed?.Invoke(); }
     static bool HasNetwork => Application.internetReachability != NetworkReachability.NotReachable;
     IEnumerator RetryLoop()
     {
@@ -126,6 +126,7 @@ public sealed class OnlineAccounts : MonoBehaviour
         if (!Configured) { Notify("Online setup is pending. You can still play as a guest."); return; }
         if (!HasNetwork) { Notify("Connect to the internet for Google sign-in. Guest play works offline."); return; }
 #if UNITY_ANDROID && !UNITY_EDITOR
+        CloudSave.IdentityChanging(true);
         Busy = waitingForGoogle = true;
         Notify("Choose your Google account…");
         try
@@ -202,6 +203,7 @@ public sealed class OnlineAccounts : MonoBehaviour
 #if UNITY_ANDROID && !UNITY_EDITOR
         try { using (var bridge = new AndroidJavaClass("com.malolosrush.identity.GoogleIdentity")) bridge.CallStatic("cancel"); } catch { }
 #endif
+        CloudSave.IdentityChanging(false);
         StartCoroutine(RetryLoop());
     }
     public void PlayGuest(string name)
@@ -335,6 +337,23 @@ public sealed class OnlineAccounts : MonoBehaviour
         }
         return rows.OrderByDescending(r => r.score).ThenBy(r => r.uid, StringComparer.Ordinal).Take(5).ToList();
     }
+    // Cloud saves share the existing token refresh and authenticated ETag request pipeline.
+    // Busy serializes them with leaderboard/profile requests; UID is checked again after token refresh.
+    public IEnumerator RequestSave(string uid, string method, string body, string etag, Action<bool, string, string, long> done)
+    {
+        if (Busy || !Configured || !HasNetwork || PlayerAccount.IsGuest || PlayerAccount.UserId != uid
+            || (method != "GET" && method != "PUT") || (method == "PUT" && string.IsNullOrEmpty(etag)))
+        { done(false, null, null, 0); yield break; }
+        Busy = true;
+        try
+        {
+            yield return EnsureToken();
+            if (idToken.Length == 0 || PlayerAccount.UserId != uid) { done(false, null, null, 401); yield break; }
+            yield return Request(DbUrl("saves/" + uid), method, body,
+                (ok, data, tag) => done(ok, data, tag, lastResponseCode), getEtag: method == "GET", ifMatch: etag);
+        }
+        finally { Busy = false; }
+    }
     string AuthUrl(string operation) => "https://identitytoolkit.googleapis.com/v1/accounts:" + operation + "?key=" + Uri.EscapeDataString(settings.firebaseApiKey);
     string DbUrl(string path) => settings.databaseUrl.TrimEnd('/') + "/" + path + ".json?auth=" + Uri.EscapeDataString(idToken);
     // Flatten nested operations so a malformed reply/local-storage failure cannot strand the UI in Busy.
@@ -358,6 +377,7 @@ public sealed class OnlineAccounts : MonoBehaviour
         {
             while (operations.Count > 0) (operations.Pop() as IDisposable)?.Dispose();
             Busy = false;
+            CloudSave.IdentityChanging(false);
         }
     }
     IEnumerator Request(string url, string method, string body, Action<bool, string, string> done,

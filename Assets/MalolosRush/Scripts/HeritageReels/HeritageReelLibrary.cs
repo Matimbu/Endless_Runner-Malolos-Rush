@@ -36,9 +36,10 @@ public static class HeritageReelLibrary
     /// <summary>Called when a power-up is activated in a run. One boolean flag; old players who upgraded it count too (see IsUnlocked).</summary>
     public static void MarkPowerUpCollected(string powerUpName)
     {
+        if (!CloudSave.CanMutate) return;
         if (string.IsNullOrEmpty(powerUpName) || PlayerPrefs.GetInt(PowerUpKey + powerUpName, 0) == 1) return;
         PlayerPrefs.SetInt(PowerUpKey + powerUpName, 1);
-        PlayerPrefs.Save();
+        PlayerPrefs.Save(); CloudSave.ProgressChanged();
     }
 
     /// <summary>Derived from real progress or a Museum relic purchase. Nothing here spends currency or writes progress except the power-up flag above.</summary>

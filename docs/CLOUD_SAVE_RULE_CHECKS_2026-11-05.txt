@@ -1,0 +1,7 @@
+PASS backend/firebase/database.rules.json runners unchanged
+PASS backend/firebase/database.rules.json usernames unchanged
+PASS backend/firebase/database.rules.json JSON parse / owner restriction / no delete / extra-field rejection / snapshot bound
+PASS backend/firebase-capstone/database.rules.json runners unchanged
+PASS backend/firebase-capstone/database.rules.json usernames unchanged
+PASS backend/firebase-capstone/database.rules.json JSON parse / owner restriction / no delete / extra-field rejection / snapshot bound
+Firebase MCP syntax validator could not run: Invalid URL. Emulator authorization and rule-language validation remain unverified. No deployment.

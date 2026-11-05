@@ -436,6 +436,7 @@ public class GameManager : MonoBehaviour
         }
 
         if (Application.isPlaying) RunLedger.FinishRunReport(finalScore, isNewHighScore);
+        CloudSave.ProgressChanged();
         int highScoreToShow = isNewHighScore ? finalScore : previousHighScore;
         lastFinalScore = finalScore;
         lastDistanceScore = distanceScore;
@@ -613,6 +614,7 @@ public class GameManager : MonoBehaviour
     // Wire this to the Game Over panel's "Retry" button OnClick()
     public void OnRetryButtonPressed()
     {
+        if (!CloudSave.CanMutate) { OnMenuButtonPressed(); return; }
         Time.timeScale = 1f;
         SceneLoader.Go(gameplaySceneName);   // behind the loading screen; the old plain reload froze ~3 s
     }

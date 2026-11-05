@@ -66,6 +66,7 @@ public static class PowerUpUpgrades
     /// </summary>
     public static bool TryUpgrade(PowerUpType type)
     {
+        if (!CloudSave.CanMutate) return false;
         if (!IsUpgradeable(type) || IsMaxLevel(type)) return false;
 
         int cost = GetUpgradeCost(type);
@@ -74,7 +75,7 @@ public static class PowerUpUpgrades
 
         PlayerPrefs.SetInt(GameManager.TOTAL_COINS_KEY, coins - cost);
         PlayerPrefs.SetInt(LEVEL_PREFIX + type, GetLevel(type) + 1);
-        PlayerPrefs.Save();
+        PlayerPrefs.Save(); CloudSave.ProgressChanged();
         return true;
     }
 
@@ -96,6 +97,6 @@ public static class PowerUpUpgrades
     {
         foreach (PowerUpType t in System.Enum.GetValues(typeof(PowerUpType)))
             PlayerPrefs.DeleteKey(LEVEL_PREFIX + t);
-        PlayerPrefs.Save();
+        PlayerPrefs.Save(); CloudSave.ProgressChanged();
     }
 }

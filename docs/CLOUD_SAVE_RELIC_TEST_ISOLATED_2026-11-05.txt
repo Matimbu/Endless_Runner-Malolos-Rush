@@ -1,0 +1,23 @@
+[RelicTest] PASS Barasoain Church card and reel exist
+[RelicTest] PASS Barasoain Church price from the table is 20 (got 20)
+[RelicTest] PASS Run with 12 relics is banked
+[RelicTest] PASS Balance 12 after the run
+[RelicTest] PASS Same run cannot be banked twice
+[RelicTest] PASS A run with 0 relics changes nothing
+[RelicTest] PASS 12 relics cannot buy a 20-relic exhibit
+[RelicTest] PASS Second run banks 10 (balance 22)
+[RelicTest] PASS Exhibit is for sale and affordable
+[RelicTest] PASS Buying Barasoain Church deducts exactly 20 (balance 2)
+[RelicTest] PASS Double tap / retry does not charge again
+[RelicTest] PASS Card and its reel are unlocked
+[RelicTest] PASS Unlock flag is in the save store
+[RelicTest] PASS An owned exhibit is not offered again
+[RelicTest] PASS Female Singkaban costs 85 relics
+[RelicTest] PASS 84 relics cannot buy it
+[RelicTest] PASS 100 -> 15 relics, outfit owned
+[RelicTest] PASS Coins unchanged by relic purchases
+[RelicTest] PASS Owned outfit cannot be bought again
+[RelicTest] PASS Unlocking does not equip
+[RelicTest] PASS A corrupt negative balance reads as 0
+[RelicTest] Done: 21 passed, 0 failed. Saves restored.
+Original equipment restored=True

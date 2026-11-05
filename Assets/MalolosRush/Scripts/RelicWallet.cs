@@ -18,11 +18,12 @@ public static class RelicWallet
     // GameManager calls only after the answer and Continue have been accepted, and only for a set's first pass.
     public static bool TryAwardQuiz(RelicRunProgress run)
     {
+        if (!CloudSave.CanMutate) return false;
         if (TestRun.Active) return false;   // test runs never award tokens
         if (run == null || Balance > int.MaxValue - TokensPerPassedSet
             || !run.TryMarkTokenRewarded()) return false;
         SetBalance(Balance + TokensPerPassedSet);
-        PlayerPrefs.Save();
+        PlayerPrefs.Save(); CloudSave.ProgressChanged();
         Changed?.Invoke();
         return true;
     }
@@ -31,11 +32,12 @@ public static class RelicWallet
     /// (Game Over shown twice, a retry) adds nothing.</summary>
     public static bool TryAwardRun(string runId, int relics)
     {
+        if (!CloudSave.CanMutate) return false;
         if (TestRun.Active || relics <= 0 || string.IsNullOrEmpty(runId)) return false;
         if (PlayerPrefs.GetString(LastAwardedRunKey, "") == runId) return false;
         SetBalance((int)System.Math.Min(int.MaxValue, (long)Balance + relics));
         PlayerPrefs.SetString(LastAwardedRunKey, runId);
-        PlayerPrefs.Save();
+        PlayerPrefs.Save(); CloudSave.ProgressChanged();
         Changed?.Invoke();
         return true;
     }
@@ -45,13 +47,14 @@ public static class RelicWallet
     /// double tap or a retry can never charge twice or go negative.</summary>
     public static bool TryBuy(string ownedKey, int cost)
     {
+        if (!CloudSave.CanMutate) return false;
         if (string.IsNullOrEmpty(ownedKey) || cost <= 0) return false;
         if (PlayerPrefs.GetInt(ownedKey, 0) == 1) return false;
         int balance = Balance;
         if (balance < cost) return false;
         SetBalance(balance - cost);
         PlayerPrefs.SetInt(ownedKey, 1);
-        PlayerPrefs.Save();
+        PlayerPrefs.Save(); CloudSave.ProgressChanged();
         Changed?.Invoke();
         return true;
     }

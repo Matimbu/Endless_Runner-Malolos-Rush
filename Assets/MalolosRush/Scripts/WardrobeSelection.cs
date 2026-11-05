@@ -28,11 +28,12 @@ public static class WardrobeSelection
 
     public static bool TryChooseCharacter(IReadOnlyList<SkinDefinition> skins, bool female)
     {
+        if (!CloudSave.CanMutate) return false;
         string current = SkinShop.GetEquippedId();
         if (IsFemale(current))
         {
             PlayerPrefs.SetString(FemaleOutfitKey, current);
-            PlayerPrefs.Save();
+            PlayerPrefs.Save(); CloudSave.ProgressChanged();
         }
         string id = female ? PlayerPrefs.GetString(FemaleOutfitKey, FemaleUniform) : MaleStudent;
         var target = Find(skins, id);
@@ -46,7 +47,7 @@ public static class WardrobeSelection
         var target = Find(skins, id);
         if (target == null || !SkinShop.TryEquip(target)) return false;
         PlayerPrefs.SetString(FemaleOutfitKey, id);
-        PlayerPrefs.Save();
+        PlayerPrefs.Save(); CloudSave.ProgressChanged();
         return true;
     }
 }

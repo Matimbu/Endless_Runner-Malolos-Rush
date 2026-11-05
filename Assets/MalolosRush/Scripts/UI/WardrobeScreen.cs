@@ -591,9 +591,10 @@ public sealed class WardrobeScreen : MenuScreen
         }
         if (!SkinShop.IsOwned(target)) SkinShop.TryPurchase(target);
         if (!SkinShop.TryEquip(target)) { notice = "Not unlocked yet: " + SkinShop.RequirementLabel(target); Draw(); return; }
+        if (!CloudSave.CanMutate) return;
         if (SkinShop.IsOwned(Find(femaleOutfit))) PlayerPrefs.SetString(OutfitKey, femaleOutfit);
         HeadwearSelection.Equip(draftHair);
-        PlayerPrefs.Save();
+        PlayerPrefs.Save(); CloudSave.ProgressChanged();
         notice = null;
         confirmationAge = 0;
         Draw();

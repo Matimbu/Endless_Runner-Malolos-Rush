@@ -63,6 +63,7 @@ public class MainMenuManager : MonoBehaviour
         // later visits to the menu, so Start doesn't freeze
         SceneLoader.PreloadOnFirstLaunch(gameplaySceneName);
         _ = OnlineAccounts.Instance;
+        CloudSave.Existing?.RequestSync();
         // Start immediately with the saved identity (or local guest). Google connection lives in Settings.
         PlayerAccount.EntryChosen = true;
         if (!PlayerAccount.IsGuest) OnlineAccounts.Instance.SyncNow();
@@ -99,6 +100,7 @@ public class MainMenuManager : MonoBehaviour
     // ---------------- PLAY ----------------
     public void OnPlayButtonPressed()
     {
+        if (!CloudSave.CanMutate) { OnSettingsButtonPressed(); return; }
         PlayerAccount.EntryChosen = true;
         // "Start Gameplay -> Go to Gameplay System" - switches to the preloaded scene, or shows the loading bar
         SceneLoader.PlayFromMenu(gameplaySceneName);
@@ -224,6 +226,7 @@ public class MainMenuManager : MonoBehaviour
 
     public void RefreshRetainedMenu()
     {
+        CloudSave.ProgressChanged(); CloudSave.Existing?.RequestSync();
         ShowMainMenu();
         var home = GetComponent<MainMenuHome>(); if (home != null) home.Refresh();
         if (AudioManager.Instance != null) AudioManager.Instance.PlayMenuMusic();

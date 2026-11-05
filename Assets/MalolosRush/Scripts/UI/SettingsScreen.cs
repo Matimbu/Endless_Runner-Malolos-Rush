@@ -16,7 +16,8 @@ public class SettingsScreen : MenuScreen
     RectTransform rows;
     UnityEngine.UI.ScrollRect scroll;
     OnlineAccounts accounts;
-    TMP_Text accountStatus;
+    TMP_Text accountStatus, cloudStatus;
+    string renderedCloud;
     UnityEngine.UI.Button googleButton;
     UnityEngine.UI.Image syncedTick;
     string renderedIdentity;
@@ -36,6 +37,7 @@ public class SettingsScreen : MenuScreen
         {
             accounts = OnlineAccounts.Instance;
             accounts.Changed += AccountChanged;
+            CloudSave.Changed += AccountChanged;
         }
         var panel = MalolosUI.Img(Content, "SettingsSheet", MalolosUI.Rounded, Sheet, true);
         MalolosUI.Stretch(panel.rectTransform);
@@ -120,11 +122,11 @@ public class SettingsScreen : MenuScreen
     {
         bool guest = PlayerAccount.IsGuest;
         renderedIdentity = PlayerAccount.OwnerId + ":" + PlayerAccount.Username;
-        var section = Section("Connect", guest ? 350 : 326);
+        var section = Section("Connect", guest ? 350 : 550);
         var card = MalolosUI.Img(section, "ConnectionCard", MalolosUI.Rounded, new Color(1, 1, 1, .48f));
         MalolosUI.Stretch(card.rectTransform);
         Label(section, "CONNECT", 54, 326, 40, 600, 62);
-        Label(section, "Connect with Google for online high scores.", 26, 326, 90, 620, 50, body: true);
+        Label(section, "Connect with Google for progress and high scores.", 26, 326, 90, 620, 50, body: true);
         // DON's 1 Nov design: white icon block + SIGN IN WITH GOOGLE; once linked, tapping the green account pill offers sign-out.
         var button = MalolosUI.Chunky(section, guest ? "GoogleSignIn" : "Connected", MalolosUI.Green, MalolosUI.GreenDark, out var face, 8, 4,
             guest ? (System.Action)(() => { if (accounts != null) accounts.SignInWithGoogle(); }) : ConfirmSignOut, false);
@@ -155,7 +157,44 @@ public class SettingsScreen : MenuScreen
             MalolosUI.PlaceC(syncedTick.rectTransform, 326, 274, 30, 30);
         }
         accountStatus.richText = false;
+        if (!guest) BuildCloudControls(section);
         RefreshAccountStatus();
+    }
+
+    string CloudControlsKey()
+    {
+        var cloud = CloudSave.Existing;
+        return cloud == null ? "editor" : cloud.NeedsAttention + ":" + cloud.CanImportGuest;
+    }
+    void BuildCloudControls(RectTransform section)
+    {
+        renderedCloud = CloudControlsKey();
+        var cloud = CloudSave.Existing;
+        cloudStatus = Label(section, cloud != null ? cloud.Status : "Saved on This Device — Editor cloud sync disabled", 24, 326, 356, 600, 72, body: true);
+        cloudStatus.richText = false;
+        if (cloud == null) return;
+        var canvas = GetComponentInParent<Canvas>();
+        if (cloud.NeedsAttention == CloudSave.Attention.NewAccount)
+        {
+            ActionButton(section, "AssociateLocal", "USE LOCAL", 170, 450, 270, MalolosUI.Sky, MalolosUI.SkyDark, () =>
+                ConfirmPopup.Show(canvas, "SAVE TO ACCOUNT?", "Save local progress to this account once? Guest score history needs separate approval.",
+                    "SAVE", "CANCEL", () => { cloud.ApproveInitialProgress(true); refreshAccount = true; }, null, false));
+            ActionButton(section, "FreshAccount", "START FRESH", 474, 450, 270, MalolosUI.Green, MalolosUI.GreenDark, () =>
+                ConfirmPopup.Show(canvas, "NEW ACCOUNT SAVE?", "Start fresh? Your local progress stays in a recovery copy on this device.",
+                    "CREATE", "CANCEL", () => { cloud.ApproveInitialProgress(false); refreshAccount = true; }, null, false));
+        }
+        else if (cloud.NeedsAttention == CloudSave.Attention.AnotherDevice || cloud.NeedsAttention == CloudSave.Attention.RevisionConflict)
+            ActionButton(section, "Reactivate", "USE THIS DEVICE", 326, 450, 550, MalolosUI.Sky, MalolosUI.SkyDark, () =>
+                ConfirmPopup.Show(canvas, "RESTORE CLOUD SAVE?", "Restore cloud progress and activate this device? Unconfirmed local purchases, balances and progress stay in recovery for review.",
+                    "RESTORE", "CANCEL", () => { cloud.ApproveReactivation(); refreshAccount = true; }, null, false));
+        else
+        {
+            ActionButton(section, "CloudRetry", "SYNC", 170, 450, 270, MalolosUI.Sky, MalolosUI.SkyDark, () => cloud.Retry());
+            if (cloud.CanImportGuest)
+                ActionButton(section, "GuestProgress", "IMPORT GUEST", 474, 450, 270, MalolosUI.Green, MalolosUI.GreenDark, () =>
+                    ConfirmPopup.Show(canvas, "IMPORT GUEST?", "Import unlocks, upgrades and best score once? Account currency and Ledger stay. Guest currency stays in the guest save.",
+                        "IMPORT", "CANCEL", () => { cloud.ApproveGuestImport(); refreshAccount = true; }, null, false));
+        }
     }
 
     void ConfirmSignOut()
@@ -170,6 +209,11 @@ public class SettingsScreen : MenuScreen
     void AccountChanged() { refreshAccount = true; }
     void RefreshAccountStatus()
     {
+        if (cloudStatus != null && CloudSave.Existing != null)
+        {
+            cloudStatus.text = CloudSave.Existing.Status;
+            cloudStatus.color = CloudSave.Existing.IsSynced ? MalolosUI.GreenDark : CloudSave.Existing.NeedsAttention != CloudSave.Attention.None ? MalolosUI.OrangeDark : BlueText;
+        }
         if (googleButton != null) googleButton.interactable = accounts == null || !accounts.Busy;
         if (accountStatus == null) return;
         accountStatus.text = accounts != null && (accounts.Busy || accounts.Status != "Play offline, or sign in to sync your best score.")
@@ -357,7 +401,7 @@ public class SettingsScreen : MenuScreen
         refreshAccount = false;
         string identity = PlayerAccount.OwnerId + ":" + PlayerAccount.Username;
         bool identityChanged = identity != renderedIdentity;
-        if (identityChanged) Rebuild(); else RefreshAccountStatus();
+        if (identityChanged || renderedCloud != CloudControlsKey()) Rebuild(); else RefreshAccountStatus();
         if (identityChanged && !PlayerAccount.IsGuest && string.IsNullOrEmpty(PlayerAccount.Username) && accounts != null && !accounts.Busy)
             AccountGate.Show(() => { refreshAccount = true; });
     }
@@ -369,6 +413,7 @@ public class SettingsScreen : MenuScreen
     void OnDestroy()
     {
         if (accounts != null) accounts.Changed -= AccountChanged;
+        CloudSave.Changed -= AccountChanged;
         if (AudioManager.Instance != null) AudioManager.Instance.SaveSettings();
     }
 }

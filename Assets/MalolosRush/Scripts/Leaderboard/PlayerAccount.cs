@@ -27,16 +27,20 @@ public static class PlayerAccount
     public static string UsernameKey(string value) => (value ?? "").ToLowerInvariant();
     public static void SetAccount(string uid, string username)
     {
+        CloudSave.BeforeIdentityChange(uid);
         PlayerPrefs.SetString(UserKey, uid);
         PlayerPrefs.SetString(NameKey, username ?? "");
         // Existing UI reads this key. Online submissions use the server-reserved account name.
         ScoreDatabase.LastName = username;
         PlayerPrefs.Save();
+        CloudSave.AfterIdentityChange();
     }
     public static void PlayGuest(string username)
     {
+        CloudSave.BeforeIdentityChange("");
         PlayerPrefs.DeleteKey(UserKey); PlayerPrefs.DeleteKey(NameKey);
         ScoreDatabase.LastName = ScoreDatabase.CleanName(username);
         EntryChosen = true; PlayerPrefs.Save();
+        CloudSave.AfterIdentityChange();
     }
 }

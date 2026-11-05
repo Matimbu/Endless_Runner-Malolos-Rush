@@ -1,0 +1,10 @@
+PASS NewAccount 760x1350: cloud text fits, scroll hierarchy valid
+PASS AnotherDevice 760x1350: cloud text fits, scroll hierarchy valid
+PASS None 760x1350: cloud text fits, scroll hierarchy valid
+PASS NewAccount 760x1647: cloud text fits, scroll hierarchy valid
+PASS AnotherDevice 760x1647: cloud text fits, scroll hierarchy valid
+PASS None 760x1647: cloud text fits, scroll hierarchy valid
+PASS NewAccount 1200x1600: cloud text fits, scroll hierarchy valid
+PASS AnotherDevice 1200x1600: cloud text fits, scroll hierarchy valid
+PASS None 1200x1600: cloud text fits, scroll hierarchy valid
+Identity keys restored with original existence. No scene saved.

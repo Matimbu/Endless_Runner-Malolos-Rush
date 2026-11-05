@@ -38,12 +38,12 @@ public class RelicManager : MonoBehaviour
 
     public void CollectRelic(RelicDefinition relic)
     {
-        if (relic == null) return;
+        if (relic == null || !CloudSave.CanMutate) return;
 
         if (!TestRun.Active)
         {
             PlayerPrefs.SetInt(RELIC_SAVE_PREFIX + relic.relicId, 1);
-            PlayerPrefs.Save();
+            PlayerPrefs.Save(); CloudSave.ProgressChanged();
         }
 
         AudioManager.Play(AudioManager.Sfx.RelicPickup);

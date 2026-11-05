@@ -1,0 +1,87 @@
+PASS A account purchases stay blocked before restoration completes
+PASS PUT uses a downloaded ETag
+PASS PUT contains a valid bounded snapshot
+PASS A new device restores authoritative wallets before activation
+PASS A restores owned outfits, Museum purchases and upgrades
+PASS A maps account best score without changing guest scores or SQLite
+PASS B retains different permanent ownership flags
+PASS B collection masks use bitwise OR
+PASS C stale wallet cannot regenerate spent coins or relics
+PASS B power-up capture clamps to implemented maximum level
+PASS D offline purchase charges exactly once
+PASS I run rewards bank once across repeated finalization calls
+PASS PUT uses a downloaded ETag
+PASS D timeout preserves dirty local rewards and purchase
+PASS D dirty active profile survives service destruction and startup restoration
+PASS PUT uses a downloaded ETag
+PASS PUT uses a downloaded ETag
+PASS PUT contains a valid bounded snapshot
+PASS D reconnect verifies session and retries 412 after rereading
+PASS PUT uses a downloaded ETag
+PASS PUT contains a valid bounded snapshot
+PASS D lost acknowledgment does not clear dirty
+PASS D acknowledged operation is recovered by GET without a duplicate write
+PASS PUT uses a downloaded ETag
+PASS PUT contains a valid bounded snapshot
+PASS D old response cannot clear a newer mutation
+PASS PUT uses a downloaded ETag
+PASS PUT contains a valid bounded snapshot
+PASS D newer mutation uploads on the next serialized operation
+PASS PUT uses a downloaded ETag
+PASS PUT contains a valid bounded snapshot
+PASS C new device restores 20 after an 80-relic spend rather than stale 100
+PASS E stale device stops writes and preserves its pending wallet
+PASS E known device takeover and pending wallet survive restart
+PASS PUT uses a downloaded ETag
+PASS PUT contains a valid bounded snapshot
+PASS E deliberate reactivation restores cloud wallet and retains a local recovery copy
+PASS PUT uses a downloaded ETag
+PASS PUT contains a valid bounded snapshot
+PASS C offline purchase spends 100 to 20 before takeover
+PASS PUT uses a downloaded ETag
+PASS PUT contains a valid bounded snapshot
+PASS PUT uses a downloaded ETag
+PASS PUT contains a valid bounded snapshot
+PASS C restoring unspent cloud wallet does not make an unuploaded purchase free; paid item and spent wallet remain together in recovery
+PASS C legacy local paid progress without a confirmed baseline requires recovery instead of a silent ownership/wallet merge
+PASS C a cloud revision moving backward cannot be accepted even by reactivation
+PASS PUT uses a downloaded ETag
+PASS PUT contains a valid bounded snapshot
+PASS F account B cannot inherit A currency or purchases
+PASS F switching back restores UID-scoped A progress
+PASS G developer OFF/ON produces identical gameplay data, without admin keys
+PASS G disabling developer mode retains only raw legitimate purchases
+PASS H invalid Ledger rejected before application
+PASS H corrupt/unsupported/oversized/duplicate JSON cannot overwrite local or cloud save
+PASS H corrupt/unsupported/oversized/duplicate JSON cannot overwrite local or cloud save
+PASS H corrupt/unsupported/oversized/duplicate JSON cannot overwrite local or cloud save
+PASS H corrupt/unsupported/oversized/duplicate JSON cannot overwrite local or cloud save
+PASS H permission denied is never treated as an absent cloud save
+PASS Guest initial association waits for an explicit decision
+PASS PUT uses a downloaded ETag
+PASS PUT contains a valid bounded snapshot
+PASS Guest approved first association preserves wallets and cannot repeat
+PASS PUT uses a downloaded ETag
+PASS PUT contains a valid bounded snapshot
+PASS PUT uses a downloaded ETag
+PASS PUT contains a valid bounded snapshot
+PASS Guest import retains permanent items once without transferring guest wallet
+PASS Guest conflicting wallet remains in its isolated local profile
+PASS PUT uses a downloaded ETag
+PASS PUT contains a valid bounded snapshot
+PASS PUT uses a downloaded ETag
+PASS PUT contains a valid bounded snapshot
+PASS F late account A acknowledgment cannot affect account B or write A progress under B
+PASS PUT uses a downloaded ETag
+PASS PUT contains a valid bounded snapshot
+PASS F interrupted switch restores A from its saved profile instead of assigning B raw data to A
+PASS I real power-up upgrade deducts the expected coin price
+PASS I existing skin equip remains functional
+PASS G unowned outfit falls back while valid independent female and headwear choices survive
+PASS Whitelist covers shipping SkinCatalog
+PASS Whitelist covers every Museum catalog purchase
+PASS Whitelist covers all Album stories and supported legacy set masks
+PASS Whitelist excludes identity, settings and editor fixtures
+PASS I real revive callback deducts 100 only once
+PASS I real Game Over finalization banks coins/relics and inserts one score across repeat calls
+Restoration: 168 keys checked, 0 mismatches; SQLite files backed up/preserved=1. No network calls.

@@ -1,0 +1,517 @@
+{
+  "keys": [
+    {
+      "key": "AlbumPieceMask_v1_bahay_paaralan",
+      "kind": "Mask"
+    },
+    {
+      "key": "AlbumPieceMask_v1_barasoain_church",
+      "kind": "Mask"
+    },
+    {
+      "key": "AlbumPieceMask_v1_barasoain_republic_scroll",
+      "kind": "Mask"
+    },
+    {
+      "key": "AlbumPieceMask_v1_casa_real_printing_block",
+      "kind": "Mask"
+    },
+    {
+      "key": "AlbumPieceMask_v1_casa_real_shrine",
+      "kind": "Mask"
+    },
+    {
+      "key": "AlbumPieceMask_v1_kababaihan_petition",
+      "kind": "Mask"
+    },
+    {
+      "key": "AlbumPieceMask_v1_malolos_cathedral",
+      "kind": "Mask"
+    },
+    {
+      "key": "AlbumPieceMask_v1_malolos_cathedral_bell",
+      "kind": "Mask"
+    },
+    {
+      "key": "AlbumPieceMask_v1_malolos_congress_medal",
+      "kind": "Mask"
+    },
+    {
+      "key": "AlbumPieceMask_v1_malolos_flyover",
+      "kind": "Mask"
+    },
+    {
+      "key": "AlbumPieceMask_v1_malolos_flyover_sign",
+      "kind": "Mask"
+    },
+    {
+      "key": "AlbumPieceMask_v1_marcelo_del_pilar",
+      "kind": "Mask"
+    },
+    {
+      "key": "AlbumPieceMask_v1_outer_road_transition",
+      "kind": "Mask"
+    },
+    {
+      "key": "AlbumPieceMask_v1_paseo_del_congreso",
+      "kind": "Mask"
+    },
+    {
+      "key": "AlbumPieceMask_v1_saint_elizabeth_heritage_key",
+      "kind": "Mask"
+    },
+    {
+      "key": "AlbumPieceMask_v1_santa_isabel",
+      "kind": "Mask"
+    },
+    {
+      "key": "AlbumPieceMask_v1_sti_student_id",
+      "kind": "Mask"
+    },
+    {
+      "key": "EquippedSkin",
+      "kind": "Selection"
+    },
+    {
+      "key": "HeritageReel_PowerUpCollected_Ambulance",
+      "kind": "Flag"
+    },
+    {
+      "key": "HeritageReel_PowerUpCollected_CobraEnergyDrink",
+      "kind": "Flag"
+    },
+    {
+      "key": "HeritageReel_PowerUpCollected_CoinMagnet",
+      "kind": "Flag"
+    },
+    {
+      "key": "HeritageReel_PowerUpCollected_CrowdEvasion",
+      "kind": "Flag"
+    },
+    {
+      "key": "HeritageReel_PowerUpCollected_Motorcycle",
+      "kind": "Flag"
+    },
+    {
+      "key": "HeritageRelicRunAwarded_v1",
+      "kind": "RunId"
+    },
+    {
+      "key": "HighScore",
+      "kind": "Best"
+    },
+    {
+      "key": "MalolosLedger_v1",
+      "kind": "Ledger"
+    },
+    {
+      "key": "MalolosRush.FemaleOutfit",
+      "kind": "Selection"
+    },
+    {
+      "key": "MalolosRush.Headwear",
+      "kind": "Headwear"
+    },
+    {
+      "key": "MuseumUnlocked_v1_bahay_na_bato",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_barasoain_church",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_barong_tagalog",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_bautista_house",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_casa_real",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_congress_delegates",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_del_pilar",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_ensaymada",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_golden_crown",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_heneral_luna",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_heritage_house",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_inipit",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_kalesa",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_katipunero",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_khaki_revolutionary",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_malolos_cathedral",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_municipal_building",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_officer_1899",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_pedro_paterno",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_presidential_suit",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_silver_karatig",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_singkaban_powerup",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_singkaban_suit",
+      "kind": "Flag"
+    },
+    {
+      "key": "MuseumUnlocked_v1_women_of_malolos",
+      "kind": "Flag"
+    },
+    {
+      "key": "PhotoPuzzleCompleted_v1_bahay_paaralan",
+      "kind": "Flag"
+    },
+    {
+      "key": "PhotoPuzzleCompleted_v1_barasoain_church",
+      "kind": "Flag"
+    },
+    {
+      "key": "PhotoPuzzleCompleted_v1_barasoain_republic_scroll",
+      "kind": "Flag"
+    },
+    {
+      "key": "PhotoPuzzleCompleted_v1_casa_real_printing_block",
+      "kind": "Flag"
+    },
+    {
+      "key": "PhotoPuzzleCompleted_v1_casa_real_shrine",
+      "kind": "Flag"
+    },
+    {
+      "key": "PhotoPuzzleCompleted_v1_kababaihan_petition",
+      "kind": "Flag"
+    },
+    {
+      "key": "PhotoPuzzleCompleted_v1_malolos_cathedral",
+      "kind": "Flag"
+    },
+    {
+      "key": "PhotoPuzzleCompleted_v1_malolos_cathedral_bell",
+      "kind": "Flag"
+    },
+    {
+      "key": "PhotoPuzzleCompleted_v1_malolos_congress_medal",
+      "kind": "Flag"
+    },
+    {
+      "key": "PhotoPuzzleCompleted_v1_malolos_flyover",
+      "kind": "Flag"
+    },
+    {
+      "key": "PhotoPuzzleCompleted_v1_malolos_flyover_sign",
+      "kind": "Flag"
+    },
+    {
+      "key": "PhotoPuzzleCompleted_v1_outer_road_transition",
+      "kind": "Flag"
+    },
+    {
+      "key": "PhotoPuzzleCompleted_v1_paseo_del_congreso",
+      "kind": "Flag"
+    },
+    {
+      "key": "PhotoPuzzleCompleted_v1_saint_elizabeth_heritage_key",
+      "kind": "Flag"
+    },
+    {
+      "key": "PhotoPuzzleCompleted_v1_sti_student_id",
+      "kind": "Flag"
+    },
+    {
+      "key": "PowerUpLevel_CobraEnergyDrink",
+      "kind": "Level"
+    },
+    {
+      "key": "PowerUpLevel_CoinMagnet",
+      "kind": "Level"
+    },
+    {
+      "key": "PowerUpLevel_Motorcycle",
+      "kind": "Level"
+    },
+    {
+      "key": "RelicStoryUnlocked_v1_barasoain_three_piece_v1",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicStoryUnlocked_v1_casa_real_three_piece_v1",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicStoryUnlocked_v1_cathedral_three_piece_v1",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicStoryUnlocked_v1_marcelo_del_pilar_three_piece_v1",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicStoryUnlocked_v1_santa_isabel_three_piece_v1",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicStoryUnlocked_v1_sti_malolos_three_piece_v1",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicStoryUnlocked_v1_women_malolos_three_piece_v1",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicTokens_v1",
+      "kind": "Wallet"
+    },
+    {
+      "key": "RelicUnlocked_bahay_paaralan",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicUnlocked_barasoain_church",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicUnlocked_barasoain_republic_scroll",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicUnlocked_casa_real_printing_block",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicUnlocked_casa_real_shrine",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicUnlocked_kababaihan_petition",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicUnlocked_malolos_cathedral",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicUnlocked_malolos_cathedral_bell",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicUnlocked_malolos_congress_medal",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicUnlocked_malolos_flyover",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicUnlocked_malolos_flyover_sign",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicUnlocked_outer_road_transition",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicUnlocked_paseo_del_congreso",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicUnlocked_saint_elizabeth_heritage_key",
+      "kind": "Flag"
+    },
+    {
+      "key": "RelicUnlocked_sti_student_id",
+      "kind": "Flag"
+    },
+    {
+      "key": "SkinOwned_SK_Barong_M",
+      "kind": "Flag"
+    },
+    {
+      "key": "SkinOwned_SK_DelPilar_M",
+      "kind": "Flag"
+    },
+    {
+      "key": "SkinOwned_SK_Farmer_M",
+      "kind": "Flag"
+    },
+    {
+      "key": "SkinOwned_SK_Festival_M",
+      "kind": "Flag"
+    },
+    {
+      "key": "SkinOwned_SK_HeneralLuna_M",
+      "kind": "Flag"
+    },
+    {
+      "key": "SkinOwned_SK_Officer1899_M",
+      "kind": "Flag"
+    },
+    {
+      "key": "SkinOwned_SK_PE_Mixamo_M",
+      "kind": "Flag"
+    },
+    {
+      "key": "SkinOwned_SK_Presidential_M",
+      "kind": "Flag"
+    },
+    {
+      "key": "SkinOwned_SK_Street_M",
+      "kind": "Flag"
+    },
+    {
+      "key": "SkinOwned_Skin_Jeepney",
+      "kind": "Flag"
+    },
+    {
+      "key": "SkinOwned_Skin_Kalesa",
+      "kind": "Flag"
+    },
+    {
+      "key": "SkinOwned_Skin_Katipunero",
+      "kind": "Flag"
+    },
+    {
+      "key": "SkinOwned_Skin_Singkaban_F_Test",
+      "kind": "Flag"
+    },
+    {
+      "key": "SkinOwned_Skin_Student",
+      "kind": "Flag"
+    },
+    {
+      "key": "SkinOwned_Skin_Student_Female",
+      "kind": "Flag"
+    },
+    {
+      "key": "TotalCoins",
+      "kind": "Wallet"
+    }
+  ],
+  "skins": [
+    {
+      "id": "Skin_Jeepney",
+      "free": false,
+      "female": false
+    },
+    {
+      "id": "Skin_Kalesa",
+      "free": false,
+      "female": false
+    },
+    {
+      "id": "Skin_Katipunero",
+      "free": false,
+      "female": false
+    },
+    {
+      "id": "Skin_Singkaban_F_Test",
+      "free": false,
+      "female": true
+    },
+    {
+      "id": "Skin_Student",
+      "free": true,
+      "female": false
+    },
+    {
+      "id": "Skin_Student_Female",
+      "free": true,
+      "female": true
+    },
+    {
+      "id": "SK_Barong_M",
+      "free": false,
+      "female": false
+    },
+    {
+      "id": "SK_DelPilar_M",
+      "free": false,
+      "female": false
+    },
+    {
+      "id": "SK_Farmer_M",
+      "free": false,
+      "female": false
+    },
+    {
+      "id": "SK_Festival_M",
+      "free": false,
+      "female": false
+    },
+    {
+      "id": "SK_HeneralLuna_M",
+      "free": false,
+      "female": false
+    },
+    {
+      "id": "SK_Officer1899_M",
+      "free": false,
+      "female": false
+    },
+    {
+      "id": "SK_PE_Mixamo_M",
+      "free": false,
+      "female": false
+    },
+    {
+      "id": "SK_Presidential_M",
+      "free": false,
+      "female": false
+    },
+    {
+      "id": "SK_Street_M",
+      "free": false,
+      "female": false
+    }
+  ]
+}

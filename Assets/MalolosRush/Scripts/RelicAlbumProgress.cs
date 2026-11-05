@@ -28,11 +28,12 @@ public static class RelicAlbumProgress
     /// <summary>Only an actual completed, passed quiz writes the new story key. Old masks are never changed.</summary>
     public static bool TryUnlock(RelicRunProgress run)
     {
+        if (!CloudSave.CanMutate) return false;
         if (TestRun.Active) return false;   // test runs never unlock album stories
         if (run == null || !run.IsComplete || !run.QuizResolved || !run.QuizPassed
             || run.Definition == null || !run.Definition.IsConfigured || HasPassedQuiz(run.Definition)) return false;
         PlayerPrefs.SetInt(KeyPrefix + run.Definition.setId, 1);
-        PlayerPrefs.Save();
+        PlayerPrefs.Save(); CloudSave.ProgressChanged();
         return true;
     }
 }
