@@ -56,6 +56,10 @@ public class SkinDefinition : ScriptableObject
     public float runningGroundOffset;
     [Tooltip("Optional Resources path for a detailed menu-only preview. Gameplay always uses visualPrefab.")]
     public string previewResourcePath;
+    [Tooltip("Optional Humanoid pose/clip used only by the outfit preview pages, never in gameplay.")]
+    public AnimationClip previewPoseClip;
+    [Tooltip("Preview only: degrees to lift both arms away from the body so posed hands don't sink into the outfit.")]
+    public float previewPoseArmOut;
     public MalolosRush.Riding.SkinSwap.RideFitProfile motorcycleFit;
     [Tooltip("Optional override; otherwise the player's existing running controller is reused.")]
     public RuntimeAnimatorController animatorController;

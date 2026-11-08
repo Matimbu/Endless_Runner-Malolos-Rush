@@ -36,21 +36,39 @@ MonoBehaviour:
   - id: Skin_Singkaban_F_Test
     relics: 85
   museum:
+  - id: silver_karatig
+    relics: 10
+  - id: ensaymada
+    relics: 10
+  - id: inipit
+    relics: 10
+  - id: kalesa
+    relics: 10
   - id: casa_real
-    relics: 15
-  - id: barasoain_church
+    relics: 20
+  - id: heritage_house
     relics: 20
   - id: malolos_cathedral
     relics: 20
   - id: bautista_house
     relics: 25
-  - id: bahay_na_bato
+  - id: barasoain_church
+    relics: 30
+  - id: singkaban_powerup
+    relics: 30
+  - id: barong_tagalog
     relics: 20
-  - id: heritage_house
-    relics: 20
-  - id: silver_karatig
-    relics: 15
-  - id: ensaymada
-    relics: 15
-  - id: kalesa
-    relics: 15
+  - id: katipunero
+    relics: 25
+  - id: officer_1899
+    relics: 35
+  - id: del_pilar
+    relics: 35
+  - id: heneral_luna
+    relics: 40
+  - id: singkaban_suit
+    relics: 40
+  - id: presidential_suit
+    relics: 50
+  - id: golden_crown
+    relics: 50

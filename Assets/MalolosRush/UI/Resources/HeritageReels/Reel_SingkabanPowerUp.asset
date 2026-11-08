@@ -23,14 +23,14 @@ MonoBehaviour:
   - shot: 1
     at: 0
     clipOffset: 0
-    duration: 12.95
-    oneShot: 1
-    resource: ReelMusic/Excerpts/Culture_Singkaban
+    duration: 0
+    oneShot: 0
+    resource: ReelMusic/Outfits12s/Singkaban_BGM_PowerUp_12_95s
   separateStampSound: 0
-  musicTimeline: {fileID: 11400000, guid: f55fb96bff2d5c641a0d3505d5b12096, type: 2}
-  soundtrackDuration: 12.95
+  musicTimeline: {fileID: 0}
+  soundtrackDuration: 0
   isOutfitShowcase: 0
-  musicVolume: 0.16
+  musicVolume: 0.45
   fitSize: 0
   stageOffset: {x: 0, y: 0, z: 0}
   stripScripts: 1
@@ -103,9 +103,9 @@ MonoBehaviour:
     transition: 4
     stamp: 0
     rewindOf: 0
-    chip: 
-    chipCite: 
-    chipAt: 0.5
+    chip: Bulacan's Singkaban won Most Outstanding Festival in 2023.
+    chipCite: Provincial Government of Bulacan (2023)
+    chipAt: 0.6
     step: 
   actors: []
   endTitle: SINGKABAN

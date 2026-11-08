@@ -64,9 +64,10 @@ MonoBehaviour:
     fovTo: 0
     sway: 0.03
     tint: {r: 0.62, g: 0.4, b: 0.14, a: 0.22}
-    dateCard: 1897
-    caption: Pedro Paterno acted as go-between for Aguinaldo and the Spanish governor-general.
-    cite: 
+    dateCard: 1885
+    caption: 'WEH: in 1885 Pedro Paterno wrote Ninay, the first novel by a Filipino,
+      two years before Rizal''s Noli.'
+    cite: 'Wikipedia: Ninay; E. Matibag, Humanities Diliman'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -93,8 +94,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.55, g: 0.42, b: 0.22, a: 0.24}
     dateCard: DECEMBER 1897
-    caption: The Pact of Biak-na-Bato was finalized.
-    cite: 
+    caption: 'In 1897 he was the go-between for Aguinaldo and the Spanish: the Pact
+      of Biak-na-Bato.'
+    cite: 'Wikipedia: Pedro Paterno'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -103,9 +105,10 @@ MonoBehaviour:
     transition: 0
     stamp: 0
     rewindOf: 0
-    chip: 
-    chipCite: 
-    chipAt: 0.5
+    chip: Ninay first came out in Spanish, in Madrid. English and Tagalog versions
+      followed in 1907-08.
+    chipCite: 'Wikipedia: Ninay'
+    chipAt: 0.6
     step: 
   - preset: DetailCloseUp
     duration: 4.5
@@ -121,8 +124,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.2, g: 0.28, b: 0.45, a: 0.22}
     dateCard: SEPTEMBER 1898
-    caption: He became president of the Malolos Congress.
-    cite: 
+    caption: In 1898 he became president of the Malolos Congress at Barasoain.
+    cite: 'Wikipedia: Malolos Congress (citing T. Agoncillo)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -149,8 +152,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
     dateCard: JANUARY 23, 1899
-    caption: He administered the oath to President Aguinaldo.
-    cite: 
+    caption: He administered Aguinaldo's oath as President.
+    cite: 'Wikipedia: First Philippine Republic'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -177,8 +180,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.3, g: 0.2, b: 0.35, a: 0.24}
     dateCard: 1899
-    caption: Later he served as prime minister of the Republic.
-    cite: 
+    caption: Later he served as the Republic's prime minister.
+    cite: 'Wikipedia: Pedro Paterno'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0

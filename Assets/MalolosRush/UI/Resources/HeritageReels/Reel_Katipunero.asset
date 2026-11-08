@@ -131,9 +131,10 @@ MonoBehaviour:
     transition: 4
     stamp: 0
     rewindOf: 0
-    chip: 
-    chipCite: 
-    chipAt: 0.5
+    chip: 'Before Malolos, Bulacan had another republic: Biak-na-Bato (Nov 1897,
+      San Miguel). Its constitution was copied from Cuba''s.'
+    chipCite: 'Wikipedia: Republic of Biak-na-Bato'
+    chipAt: 0.6
     step: 
   - preset: WideEstablish
     duration: 1.6999998

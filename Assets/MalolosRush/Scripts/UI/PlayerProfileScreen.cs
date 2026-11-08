@@ -76,22 +76,89 @@ public sealed class PlayerProfileScreen : MenuScreen
         Text(bestFace, "PERSONAL BEST", 24, 190, 62, 200, 32, true, MalolosUI.Ink);
         Text(bestFace, MenuProgress.BestScore().ToString("N0"), 48, 190, 122, 200, 64, true, MalolosUI.Ink);
 
-        var badge = MalolosUI.Chunky(face, "AchievementBadge", new Color32(20, 52, 112, 255), new Color32(40, 110, 220, 255), out var badgeFace, 6, 4, null, false);
+        // 8 Nov: Achievement Badges - the four gold items from the Heritage loading art, earned by outfits.
+        var badge = MalolosUI.Chunky(face, "AchievementBadge", new Color32(20, 52, 112, 255), new Color32(40, 110, 220, 255), out var badgeFace, 6, 4, OpenBadges, false);
         MalolosUI.PlaceC(badge, 492, 328, 296, 204);
         badgeFace.Find("Gloss").gameObject.SetActive(false);
         Ring(badgeFace, new Color32(60, 140, 255, 255), new Color32(20, 52, 112, 255), 0f, 5f);
-        MalolosUI.PlaceC(MalolosUI.Img(badgeFace, "Medal", Art.star, Color.white).rectTransform, 62, 102, 92, 92);
-        var badgeTitle = Text(badgeFace, "ACHIEVEMENT\nBADGE", 24, 196, 76, 160, 60, true, Color.white);
+        var badgeTitle = Text(badgeFace, "ACHIEVEMENT BADGES", 22, 148, 34, 270, 34, true, Color.white);
         MalolosUI.Outlined(badgeTitle, .18f, .4f);
-        var soon = MalolosUI.Img(badgeFace, "Soon", MalolosUI.Rounded, new Color(1, 1, 1, .2f)).rectTransform;
-        MalolosUI.PlaceC(soon, 196, 140, 130, 30);
-        Text(soon, "COMING SOON", 15, 65, 15, 124, 26, true, new Color(.85f, .92f, 1f));
+        var badges = AchievementBadges.All;
+        for (int i = 0; i < badges.Length; i++)
+            BadgeIcon(badgeFace, badges[i], 43f + i * 70f, 100f, 58f);
+        Text(badgeFace, AchievementBadges.EarnedCount(Skins) + " / " + badges.Length + " EARNED  >", 17, 148, 164, 260, 26, true, new Color(.85f, .92f, 1f));
 
         // Exactly three feature buttons: PROFILE & CUSTOMIZE full width, POWER-UPS and LEADERBOARDS side by side.
         Tile(items, "Customize", "PROFILE & CUSTOMIZE", Resources.Load<Sprite>("HeritageMuseum_v01/Chrome/Icon_Outfits_Hanger") ?? Icon("Icon_Swap"), MalolosUI.Yellow, MalolosUI.YellowDark, true, 350, 565, 656, 170, OpenCustomize);
         Tile(items, "PowerUps", "POWER-UPS", Art.PowerUp(PowerUpType.CoinMagnet), MalolosUI.Red, MalolosUI.RedDark, false, 183, 757, 321, 180, () => Leave(OnShop));
         Tile(items, "HighScores", "LEADER-\nBOARDS", Art.trophy, MalolosUI.Green, MalolosUI.GreenDark, false, 517, 757, 321, 180, () => OnScores?.Invoke());   // popup: the profile stays open behind it
         MuseumPass(items, 947f);
+    }
+
+    /// <summary>Round badge: gold rim when earned, dark silhouette with a lock when not.</summary>
+    RectTransform BadgeIcon(Transform parent, AchievementBadges.Badge b, float x, float y, float size)
+    {
+        bool earned = AchievementBadges.StateOf(b, Skins) == AchievementBadges.State.Earned;
+        var sprite = b.Sprite;
+        var rim = MalolosUI.Img(parent, "Badge_" + b.id, sprite, earned ? MalolosUI.Yellow : new Color(.35f, .45f, .65f)).rectTransform;
+        MalolosUI.PlaceC(rim, x, y, size + 6f, size + 6f);
+        var art = MalolosUI.Img(rim, "Art", sprite, earned ? Color.white : new Color(.22f, .25f, .36f));
+        MalolosUI.PlaceC(art.rectTransform, (size + 6f) / 2f, (size + 6f) / 2f, size, size);
+        if (!earned)
+        {
+            var lockIcon = Resources.Load<Sprite>("HeritageMuseum_v01/Chrome/Icon_Lock_White");
+            if (lockIcon != null) MalolosUI.PlaceC(MalolosUI.Img(rim, "Lock", lockIcon, new Color(1f, 1f, 1f, .85f)).rectTransform, (size + 6f) / 2f, (size + 6f) / 2f, size * .42f, size * .42f);
+            else Text(rim, "?", size * .5f, (size + 6f) / 2f, (size + 6f) / 2f, size, size, true, new Color(1f, 1f, 1f, .8f));
+        }
+        return rim;
+    }
+
+    RectTransform badgeModal;
+
+    void OpenBadges()
+    {
+        if (badgeModal != null) return;
+        badgeModal = MalolosUI.Img(Design, "BadgesModal", null, new Color(MalolosUI.Ink.r, MalolosUI.Ink.g, MalolosUI.Ink.b, .8f), true).rectTransform;
+        MalolosUI.Stretch(badgeModal);
+        MalolosUI.Clickable(badgeModal.GetComponent<Image>(), CloseBadges);
+        var navy = new Color32(14, 38, 92, 255);
+        var badges = AchievementBadges.All;
+        float rowH = 132f, cardH = 150f + badges.Length * rowH + 120f;
+        var card = MalolosUI.Chunky(badgeModal, "BadgesCard", navy, MalolosUI.YellowDark, out var f, 10, 5, null, false);
+        MalolosUI.PlaceC(card, 380, Mathf.Clamp(H * .5f, Top + cardH / 2f + 20f, H), 680, cardH);
+        f.Find("Gloss")?.gameObject.SetActive(false);
+        Ring(f, MalolosUI.Yellow, navy, 8f, 14f);
+        var faceImg = f.GetComponent<Image>(); if (faceImg != null) faceImg.raycastTarget = true;   // taps on the card do not close it
+        MalolosUI.Outlined(Text(f, "ACHIEVEMENT BADGES", 40, 340, 62, 600, 56, true, MalolosUI.Yellow), .2f, .5f);
+        Text(f, AchievementBadges.EarnedCount(Skins) + " of " + badges.Length + " earned - unlock the outfit to earn its badge", 20, 340, 108, 600, 30, false, new Color(.8f, .88f, 1f));
+
+        for (int i = 0; i < badges.Length; i++)
+        {
+            var b = badges[i];
+            float y = 150f + i * rowH + rowH / 2f;
+            var state = AchievementBadges.StateOf(b, Skins);
+            var row = MalolosUI.Img(f, "Row_" + b.id, MalolosUI.Rounded, new Color(1f, 1f, 1f, state == AchievementBadges.State.Earned ? .14f : .07f)).rectTransform;
+            MalolosUI.PlaceC(row, 340, y, 610, rowH - 14f);
+            BadgeIcon(row, b, 66f, (rowH - 14f) / 2f, 96f);
+            Text(row, b.title.ToUpperInvariant(), 30, 260, 38, 260, 40, true, Color.white, TextAlignmentOptions.Left);
+            Text(row, "Unlock the " + b.outfitName + " outfit", 21, 260, 80, 260, 50, false, new Color(.8f, .88f, 1f), TextAlignmentOptions.Left);
+            string chip = state == AchievementBadges.State.Earned ? "EARNED" : state == AchievementBadges.State.Locked ? "LOCKED" : "OUTFIT SOON";
+            Color chipC = state == AchievementBadges.State.Earned ? MalolosUI.Green : state == AchievementBadges.State.Locked ? new Color(.4f, .45f, .55f) : MalolosUI.Sky;
+            var c = MalolosUI.Img(row, "State", MalolosUI.Rounded, chipC).rectTransform;
+            MalolosUI.PlaceC(c, 528, (rowH - 14f) / 2f, 140, 44);
+            MalolosUI.Outlined(Text(c, chip, 20, 70, 22, 130, 36, true, Color.white), .2f, .4f);
+        }
+
+        var close = MalolosUI.Chunky(f, "CloseBadges", MalolosUI.Yellow, MalolosUI.YellowDark, out var closeFace, 7, 4, CloseBadges, false);
+        MalolosUI.PlaceC(close, 340, cardH - 70f, 280, 84);
+        MalolosUI.Fill(MalolosUI.Text(closeFace, "CLOSE", 36, TitleFont, MalolosUI.Ink));
+    }
+
+    void CloseBadges()
+    {
+        if (badgeModal == null) return;
+        if (Application.isPlaying) Destroy(badgeModal.gameObject); else DestroyImmediate(badgeModal.gameObject);
+        badgeModal = null;
     }
 
     /// <summary>Small secondary strip: real museum progress from the relic catalogue (no invented numbers).</summary>
@@ -265,6 +332,7 @@ public sealed class PlayerProfileScreen : MenuScreen
     protected override void Update()
     {
         if (nameModal != null && Input.GetKeyDown(KeyCode.Escape)) { CloseNameEditor(); return; }
+        if (badgeModal != null && Input.GetKeyDown(KeyCode.Escape)) { CloseBadges(); return; }
         base.Update();
         if (nameCard != null)
         {

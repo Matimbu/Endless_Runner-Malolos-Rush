@@ -31,6 +31,8 @@ MonoBehaviour:
   visualPrefab: {fileID: 5824768800271002369, guid: 71041f825cd09d54a92568885390a915, type: 3}
   runningScaleMultiplier: 1
   runningGroundOffset: 0.02
-  previewResourcePath: 
+  previewResourcePath: SingkabanSkinPreview_v01/Singkaban_SkinPreview_Static
+  previewPoseClip: {fileID: 0}
+  previewPoseArmOut: 0
   motorcycleFit: {fileID: 11400000, guid: e4687902a8c0fe04ebbb1fb97e4a1744, type: 2}
   animatorController: {fileID: 22100000, guid: 3e25dd38435104f4692de9529c1bd78d, type: 2}

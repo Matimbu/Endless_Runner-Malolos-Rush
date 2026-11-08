@@ -32,5 +32,6 @@ MonoBehaviour:
   runningScaleMultiplier: 0.68831354
   runningGroundOffset: 0.16842051
   previewResourcePath: 
+  previewPoseClip: {fileID: -203655887218126122, guid: ec834c1fbc659a0489129561e0b9dfe5, type: 3}
   motorcycleFit: {fileID: 11400000, guid: 6330d41f5af22854c85aab07d324274f, type: 2}
   animatorController: {fileID: 0}

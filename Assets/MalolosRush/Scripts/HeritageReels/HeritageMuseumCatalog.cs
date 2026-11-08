@@ -49,6 +49,7 @@ public sealed class HeritageMuseumCatalog : ScriptableObject
             get
             {
                 if (IsBought) return true;   // bought with relics: permanent
+                if (RelicCost > 0) return false; // Museum exhibits require their own key purchase.
                 var reel = Reel;
                 if (reel != null) return HeritageReelLibrary.IsUnlocked(reel);
                 if (string.IsNullOrEmpty(ownedSkinId)) return false;

@@ -19,8 +19,18 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 4549510a13d0af441a9427a27f2bc19d, type: 3}
   previewColor: {r: 0.28, g: 0.38, b: 0.68, a: 1}
   ownedByDefault: 1
+  gender: 0
+  setId: 
+  unlockLandmarkId: 
+  unlockLandmarkName: 
+  needsRiderRefit: 0
+  unlockMethod: 0
+  relicTokenCost: 0
+  unlockRequirements: {fileID: 0}
   visualPrefab: {fileID: 3566135065982774847, guid: 0e83653be5c9322489cfb386c6a24286, type: 3}
   runningScaleMultiplier: 1.0001
   runningGroundOffset: 0.024
+  previewResourcePath: 
+  previewPoseClip: {fileID: 0}
   motorcycleFit: {fileID: 11400000, guid: 3ec1ec96bf612c94ca8505c0d99bbd41, type: 2}
   animatorController: {fileID: 0}

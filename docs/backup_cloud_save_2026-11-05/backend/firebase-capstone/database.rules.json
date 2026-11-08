@@ -1,0 +1,29 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "usernames": {
+      "$name": {
+        ".read": "auth != null && auth.token.email_verified == true && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email.matches(/.*@gmail.com$/)",
+        ".write": "auth != null && auth.token.email_verified == true && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email.matches(/.*@gmail.com$/) && ((!data.exists() && newData.val() == auth.uid) || (data.val() == auth.uid && (newData.val() == auth.uid || (!newData.exists() && root.child('runners').child(auth.uid).child('usernameKey').val() != $name))))",
+        ".validate": "$name.matches(/^[a-z0-9_]{3,12}$/) && newData.isString() && newData.val() == auth.uid"
+      }
+    },
+    "runners": {
+      ".indexOn": ["score"],
+      ".read": "query.orderByChild == 'score' && query.limitToLast != null && query.limitToLast <= 5",
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid && auth.token.email_verified == true && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email.matches(/.*@gmail.com$/) && newData.exists()",
+        ".validate": "newData.hasChildren(['username','usernameKey','score','coins','distance','playedAtUnix']) && root.child('usernames').child(newData.child('usernameKey').val()).val() == $uid && (!data.exists() || newData.child('score').val() >= data.child('score').val())",
+        "username": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_]{3,12}$/) && newData.val().toLowerCase() == newData.parent().child('usernameKey').val()" },
+        "usernameKey": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_]{3,12}$/)" },
+        "score": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2147483647 && newData.val() % 1 == 0" },
+        "coins": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2147483647 && newData.val() % 1 == 0" },
+        "distance": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2147483647 && newData.val() % 1 == 0" },
+        "playedAtUnix": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 == 0" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

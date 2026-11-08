@@ -27,9 +27,11 @@ public sealed class HeritageRelicPrices : ScriptableObject
 
     static Price[] DefaultMuseum() => new[]
     {
-        P("casa_real", 15), P("barasoain_church", 20), P("malolos_cathedral", 20), P("bautista_house", 25),
-        P("bahay_na_bato", 20), P("heritage_house", 20),
-        P("silver_karatig", 15), P("ensaymada", 15), P("kalesa", 15),
+        P("silver_karatig", 10), P("ensaymada", 10), P("inipit", 10), P("kalesa", 10),
+        P("casa_real", 20), P("heritage_house", 20), P("malolos_cathedral", 20), P("bautista_house", 25),
+        P("barasoain_church", 30), P("singkaban_powerup", 30), P("barong_tagalog", 20), P("katipunero", 25),
+        P("officer_1899", 35), P("del_pilar", 35), P("heneral_luna", 40), P("singkaban_suit", 40),
+        P("presidential_suit", 50), P("golden_crown", 50),
     };
 
     static HeritageRelicPrices loaded;

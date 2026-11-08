@@ -1,0 +1,785 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c95bdfe6fd9b1648a9ea6932a1e9107, type: 3}
+  m_Name: ZoneProfile_PublicMarket
+  m_EditorClassIdentifier: Assembly-CSharp::ZoneProfile
+  zoneLabel: Lucero St Public Market - jump crates, slide clothes racks, dodge carts.
+    No Karatigs or buses
+  centerLaneObstacles:
+  - prefab: {fileID: 1059982813585849643, guid: f47a7c990a2402943a1c33c38bfa724a, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1.4
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 7442675612535251258, guid: 5ff555fa4c6d42543bb578fa73d0f727, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.8
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 9141670009406656217, guid: 122ab8bae0ee7d949be85838c1e11e88, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.8
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 5259645726512980536, guid: b22d7af5ebb079d44aac27a58036a00c, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.8
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 2322748219791225364, guid: 004f85191aea36e428041abaf2fd0318, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.8
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 64753028976378109, guid: 7c64a3ec944c3a34395b6c38d19d4574, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1.6
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 3239172490493307500, guid: 65883dc55a480ac48bc81401c4348d0f, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.9
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 6364856217292615950, guid: ea0ca46a6802a5a4380087941ed6dac5, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.9
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 8888940023809629245, guid: 06c5be747381da44aaded9fdf955f51d, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.8
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 5356896797605510036, guid: 8760dc6c63a06104681f034b93decd41, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.8
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 7307968642774440109, guid: 29a64144982fa7d46a7a95c0ad03e2bb, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.8
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 7507995442351428460, guid: 4c11e479c0686504793b1bba5fba0e95, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.8
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 3296101900174897501, guid: 7670df409a948524ea2ed9aeb2f740f8, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 692898967814679141, guid: 9e46795e06aac7c48aa7e75cd980d8aa, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 6379909304012741733, guid: 681a40737c743844b94bbae05b7d11ea, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.6
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 3974479743736325662, guid: c0ba6ff725a36ab43aa79a5cb37561f1, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.5
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 8940631826111379636, guid: 2ce389c6139502743a3d4bc26db080a7, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.5
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 7109151352805444739, guid: 8c2f2b5c3be69b64897b1857469db2b3, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.5
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 6514565824055516010, guid: 882f7f1b86ebe2940b4d2e47c7f56253, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.5
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  incomingLaneVehicles: []
+  sameDirectionVehicles: []
+  coinItems: []
+  powerUpItems: []
+  obstaclePatterns:
+  - name: Center Only
+    blockedLanes: 01000000
+    weight: 2
+    minDistanceToUnlock: 0
+    isHard: 0
+    leftItem: {fileID: 0}
+    centerItem: {fileID: 0}
+    rightItem: {fileID: 0}
+  - name: Incoming Only
+    blockedLanes: 00000000
+    weight: 4
+    minDistanceToUnlock: 0
+    isHard: 0
+    leftItem: {fileID: 0}
+    centerItem: {fileID: 0}
+    rightItem: {fileID: 0}
+  - name: SameDirection Only
+    blockedLanes: 02000000
+    weight: 4
+    minDistanceToUnlock: 0
+    isHard: 0
+    leftItem: {fileID: 0}
+    centerItem: {fileID: 0}
+    rightItem: {fileID: 0}
+  - name: Center + Incoming
+    blockedLanes: 0100000000000000
+    weight: 2
+    minDistanceToUnlock: 150
+    isHard: 1
+    leftItem: {fileID: 0}
+    centerItem: {fileID: 0}
+    rightItem: {fileID: 0}
+  - name: Center + SameDirection
+    blockedLanes: 0100000002000000
+    weight: 2
+    minDistanceToUnlock: 150
+    isHard: 1
+    leftItem: {fileID: 0}
+    centerItem: {fileID: 0}
+    rightItem: {fileID: 0}
+  - name: Incoming + SameDirection
+    blockedLanes: 0000000002000000
+    weight: 1
+    minDistanceToUnlock: 250
+    isHard: 1
+    leftItem: {fileID: 0}
+    centerItem: {fileID: 0}
+    rightItem: {fileID: 0}
+  - name: U-Turn Left+Middle
+    blockedLanes: 00000000
+    weight: 2
+    minDistanceToUnlock: 0
+    isHard: 1
+    leftItem: {fileID: 7423104754467108226, guid: 66637d6b2ba5b46488ba55e0bde75535, type: 3}
+    centerItem: {fileID: 0}
+    rightItem: {fileID: 0}
+  - name: U-Turn Right+Middle
+    blockedLanes: 02000000
+    weight: 2
+    minDistanceToUnlock: 0
+    isHard: 1
+    leftItem: {fileID: 0}
+    centerItem: {fileID: 0}
+    rightItem: {fileID: 6765730550772482886, guid: 2c850d230e7984e4ebda5e61738751c0, type: 3}
+  - name: Band Left+Middle
+    blockedLanes: 00000000
+    weight: 1.5
+    minDistanceToUnlock: 0
+    isHard: 1
+    leftItem: {fileID: 5150951325008338292, guid: dcc57bdaf0b63f84faf82d99a39c7357, type: 3}
+    centerItem: {fileID: 0}
+    rightItem: {fileID: 0}
+  - name: Band Right+Middle
+    blockedLanes: 02000000
+    weight: 1.5
+    minDistanceToUnlock: 0
+    isHard: 1
+    leftItem: {fileID: 0}
+    centerItem: {fileID: 0}
+    rightItem: {fileID: 6292792204139550022, guid: 1cdd0f3ffa374624fa2d95c8378fe0f7, type: 3}
+  - name: Band Sun Left+Middle
+    blockedLanes: 00000000
+    weight: 1.5
+    minDistanceToUnlock: 0
+    isHard: 1
+    leftItem: {fileID: 498061836566843950, guid: 4012e54d55f21854b846a85828f0d4e3, type: 3}
+    centerItem: {fileID: 0}
+    rightItem: {fileID: 0}
+  - name: Band Sun Right+Middle
+    blockedLanes: 02000000
+    weight: 1.5
+    minDistanceToUnlock: 0
+    isHard: 1
+    leftItem: {fileID: 0}
+    centerItem: {fileID: 0}
+    rightItem: {fileID: 4824681718088815795, guid: 55f00f6b4aa9a68428875f99bf71e331, type: 3}
+  coinPatternWeights: []
+  overrideSequences: 1
+  obstacleSequences:
+  - name: Slalom
+    rows:
+    - name: Seq
+      blockedLanes: 00000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    - name: Seq
+      blockedLanes: 01000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    - name: Seq
+      blockedLanes: 02000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    rowGapSeconds: 1
+    weight: 3
+    minDistanceToUnlock: 100
+  - name: Slalom Back
+    rows:
+    - name: Seq
+      blockedLanes: 02000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    - name: Seq
+      blockedLanes: 01000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    - name: Seq
+      blockedLanes: 00000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    rowGapSeconds: 1
+    weight: 3
+    minDistanceToUnlock: 100
+  - name: Centre Gauntlet
+    rows:
+    - name: Seq
+      blockedLanes: 01000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    - name: Seq
+      blockedLanes: 01000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    - name: Seq
+      blockedLanes: 01000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    rowGapSeconds: 0.85
+    weight: 2
+    minDistanceToUnlock: 200
+  - name: Zigzag Walls
+    rows:
+    - name: Seq
+      blockedLanes: 0100000002000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    - name: Seq
+      blockedLanes: 0000000001000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    rowGapSeconds: 1.2
+    weight: 2
+    minDistanceToUnlock: 350
+  - name: Funnel
+    rows:
+    - name: Seq
+      blockedLanes: 00000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    - name: Seq
+      blockedLanes: 0000000002000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    - name: Seq
+      blockedLanes: 01000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    rowGapSeconds: 1.1
+    weight: 1.5
+    minDistanceToUnlock: 450
+  - name: Long Weave
+    rows:
+    - name: Seq
+      blockedLanes: 0100000000000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    - name: Seq
+      blockedLanes: 0100000002000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    - name: Seq
+      blockedLanes: 0100000000000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    - name: Seq
+      blockedLanes: 01000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    rowGapSeconds: 1.1
+    weight: 1
+    minDistanceToUnlock: 700
+  - name: Bayan Duck and Weave
+    rows:
+    - name: Wave
+      blockedLanes: 000000000100000002000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+      centerItem: {fileID: 5984901965334246818, guid: ca5cd3f16939b30439b682c9f5b83f7a, type: 3}
+      rightItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+    - name: Wave
+      blockedLanes: 01000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 4341319121987244548, guid: 9d9ff5c4441282b488debc7fd68f47a2, type: 3}
+      rightItem: {fileID: 0}
+    - name: Wave
+      blockedLanes: 01000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+      rightItem: {fileID: 0}
+    rowGapSeconds: 1.5
+    weight: 1.5
+    minDistanceToUnlock: 0
+  - name: Bayan Zig-Zag Sweep
+    rows:
+    - name: Wave
+      blockedLanes: 00000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    - name: Wave
+      blockedLanes: 01000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+      rightItem: {fileID: 0}
+    - name: Wave
+      blockedLanes: 02000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+    rowGapSeconds: 1.5
+    weight: 1
+    minDistanceToUnlock: 0
+  - name: Bayan Double Signage Trap
+    rows:
+    - name: Wave
+      blockedLanes: 000000000100000002000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 5984901965334246818, guid: ca5cd3f16939b30439b682c9f5b83f7a, type: 3}
+      centerItem: {fileID: 5984901965334246818, guid: ca5cd3f16939b30439b682c9f5b83f7a, type: 3}
+      rightItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+    - name: Wave
+      blockedLanes: 01000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 4341319121987244548, guid: 9d9ff5c4441282b488debc7fd68f47a2, type: 3}
+      rightItem: {fileID: 0}
+    rowGapSeconds: 1.5
+    weight: 1
+    minDistanceToUnlock: 0
+  - name: Bayan Pinch
+    rows:
+    - name: Wave
+      blockedLanes: 0000000002000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+    - name: Wave
+      blockedLanes: 01000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 4341319121987244548, guid: 9d9ff5c4441282b488debc7fd68f47a2, type: 3}
+      rightItem: {fileID: 0}
+    rowGapSeconds: 1.5
+    weight: 1
+    minDistanceToUnlock: 0
+  - name: Bayan High-Low Gate
+    rows:
+    - name: Wave
+      blockedLanes: 000000000100000002000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 4341319121987244548, guid: 9d9ff5c4441282b488debc7fd68f47a2, type: 3}
+      centerItem: {fileID: 5984901965334246818, guid: ca5cd3f16939b30439b682c9f5b83f7a, type: 3}
+      rightItem: {fileID: 4341319121987244548, guid: 9d9ff5c4441282b488debc7fd68f47a2, type: 3}
+    - name: Wave
+      blockedLanes: 000000000100000002000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 5984901965334246818, guid: ca5cd3f16939b30439b682c9f5b83f7a, type: 3}
+      centerItem: {fileID: 4341319121987244548, guid: 9d9ff5c4441282b488debc7fd68f47a2, type: 3}
+      rightItem: {fileID: 5984901965334246818, guid: ca5cd3f16939b30439b682c9f5b83f7a, type: 3}
+    rowGapSeconds: 1.5
+    weight: 2
+    minDistanceToUnlock: 0
+  - name: Bayan Wall Choice
+    rows:
+    - name: Wave
+      blockedLanes: 0000000001000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+      centerItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+      rightItem: {fileID: 0}
+    - name: Wave
+      blockedLanes: 0100000002000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+      rightItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+    rowGapSeconds: 1.5
+    weight: 1
+    minDistanceToUnlock: 0
+  - name: Bayan Duck and Weave B
+    rows:
+    - name: Wave
+      blockedLanes: 000000000100000002000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+      centerItem: {fileID: 5984901965334246818, guid: ca5cd3f16939b30439b682c9f5b83f7a, type: 3}
+      rightItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+    - name: Wave
+      blockedLanes: 01000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 1967524266034999055, guid: 2251d3e01e76d0843919aa09f6a78cc2, type: 3}
+      rightItem: {fileID: 0}
+    - name: Wave
+      blockedLanes: 01000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+      rightItem: {fileID: 0}
+    rowGapSeconds: 1.5
+    weight: 1.2
+    minDistanceToUnlock: 0
+  - name: Bayan Double Signage Trap B
+    rows:
+    - name: Wave
+      blockedLanes: 000000000100000002000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 5984901965334246818, guid: ca5cd3f16939b30439b682c9f5b83f7a, type: 3}
+      centerItem: {fileID: 5984901965334246818, guid: ca5cd3f16939b30439b682c9f5b83f7a, type: 3}
+      rightItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+    - name: Wave
+      blockedLanes: 01000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 1967524266034999055, guid: 2251d3e01e76d0843919aa09f6a78cc2, type: 3}
+      rightItem: {fileID: 0}
+    rowGapSeconds: 1.5
+    weight: 1.2
+    minDistanceToUnlock: 0
+  - name: Bayan Wall Choice B
+    rows:
+    - name: Wave
+      blockedLanes: 0000000001000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+      centerItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+      rightItem: {fileID: 0}
+    - name: Wave
+      blockedLanes: 0100000002000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+      rightItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+    rowGapSeconds: 1.5
+    weight: 1
+    minDistanceToUnlock: 0
+  - name: Bayan Plank Gap Jump
+    rows:
+    - name: Wave
+      blockedLanes: 000000000100000002000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 6731869154126739116, guid: 02cdd86391a82564a94b9cbcb215a01b, type: 3}
+      centerItem: {fileID: 6731869154126739116, guid: 02cdd86391a82564a94b9cbcb215a01b, type: 3}
+      rightItem: {fileID: 6731869154126739116, guid: 02cdd86391a82564a94b9cbcb215a01b, type: 3}
+    - name: Wave
+      blockedLanes: 0000000002000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 4341319121987244548, guid: 9d9ff5c4441282b488debc7fd68f47a2, type: 3}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
+    rowGapSeconds: 1.5
+    weight: 1.2
+    minDistanceToUnlock: 0
+  - name: Bayan High-Low Gate B
+    rows:
+    - name: Wave
+      blockedLanes: 000000000100000002000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 1967524266034999055, guid: 2251d3e01e76d0843919aa09f6a78cc2, type: 3}
+      centerItem: {fileID: 5984901965334246818, guid: ca5cd3f16939b30439b682c9f5b83f7a, type: 3}
+      rightItem: {fileID: 1967524266034999055, guid: 2251d3e01e76d0843919aa09f6a78cc2, type: 3}
+    - name: Wave
+      blockedLanes: 000000000100000002000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 5984901965334246818, guid: ca5cd3f16939b30439b682c9f5b83f7a, type: 3}
+      centerItem: {fileID: 4341319121987244548, guid: 9d9ff5c4441282b488debc7fd68f47a2, type: 3}
+      rightItem: {fileID: 5984901965334246818, guid: ca5cd3f16939b30439b682c9f5b83f7a, type: 3}
+    rowGapSeconds: 1.5
+    weight: 1.2
+    minDistanceToUnlock: 0
+  - name: Heritage Hop
+    rows:
+    - name: Wave
+      blockedLanes: 000000000100000002000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 8910101910469112078, guid: e4827bd03eaba99468d58eccf48f8245, type: 3}
+      centerItem: {fileID: 8910101910469112078, guid: e4827bd03eaba99468d58eccf48f8245, type: 3}
+      rightItem: {fileID: 8910101910469112078, guid: e4827bd03eaba99468d58eccf48f8245, type: 3}
+    - name: Wave
+      blockedLanes: 01000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 6317184617181955165, guid: 4a593ee24ae732141836c910b647ddf6, type: 3}
+      rightItem: {fileID: 0}
+    rowGapSeconds: 1.5
+    weight: 1.5
+    minDistanceToUnlock: 0
+  - name: Heritage Fiesta Gate
+    rows:
+    - name: Wave
+      blockedLanes: 000000000100000002000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 6317184617181955165, guid: 4a593ee24ae732141836c910b647ddf6, type: 3}
+      centerItem: {fileID: 6317184617181955165, guid: 4a593ee24ae732141836c910b647ddf6, type: 3}
+      rightItem: {fileID: 6317184617181955165, guid: 4a593ee24ae732141836c910b647ddf6, type: 3}
+    - name: Wave
+      blockedLanes: 0000000002000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 331857506818084468, guid: 0989117cd4d6828439ae9297071e8234, type: 3}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 331857506818084468, guid: 0989117cd4d6828439ae9297071e8234, type: 3}
+    rowGapSeconds: 1.5
+    weight: 1.5
+    minDistanceToUnlock: 0
+  - name: Heritage Market Day
+    rows:
+    - name: Wave
+      blockedLanes: 00000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 331857506818084468, guid: 0989117cd4d6828439ae9297071e8234, type: 3}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 0}
+    - name: Wave
+      blockedLanes: 01000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 331857506818084468, guid: 0989117cd4d6828439ae9297071e8234, type: 3}
+      rightItem: {fileID: 0}
+    - name: Wave
+      blockedLanes: 02000000
+      weight: 1
+      minDistanceToUnlock: 0
+      isHard: 0
+      leftItem: {fileID: 0}
+      centerItem: {fileID: 0}
+      rightItem: {fileID: 8910101910469112078, guid: e4827bd03eaba99468d58eccf48f8245, type: 3}
+    rowGapSeconds: 1.5
+    weight: 1.5
+    minDistanceToUnlock: 0
+  sequenceChance: 0.2
+  sequenceChanceRampPer100Units: 0.02
+  maxSequenceChance: 0.45
+  breathingRowsAfterSequence: 2
+  sequenceMaxRowGap: 0
+  fallbackProfile: {fileID: 0}
+  fallbackAfterLapDistance: 0
+  redirectProfile: {fileID: 11400000, guid: 085daca64484de243a96e5a2291af748, type: 2}
+  redirectFromLapDistance: 3010
+  usePatternDirector: 1
+  patternDirectorSkipZones: 
+  directorZoneOverride: 8
+  patternRestScale: 0.35
+  ignoredNoSpawnVolumes:
+  - NoSpawn_LuceroMarket
+  overrideDifficulty: 0
+  baseObstacleRowChance: 0.18
+  obstacleRowChanceRampPer100Units: 0.03
+  maxObstacleRowChance: 0.28
+  clearRowChance: 0.12
+  coinPatternStartChance: 0.55
+  coinPatternChanceRampPer100Units: 0.008
+  maxCoinPatternStartChance: 0.75
+  powerUpChance: 0.05
+  powerUpChanceRampPer100Units: 0.004
+  maxPowerUpChance: 0.15
+  minPowerUpSpacing: 80
+  minRowSpacing: 15
+  maxRowSpacing: 25
+  vehicleSpeedRampPer100Units: 0.3
+  maxVehicleSpeedMultiplier: 1.8

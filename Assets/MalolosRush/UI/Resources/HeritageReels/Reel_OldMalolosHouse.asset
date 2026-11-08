@@ -26,6 +26,10 @@ MonoBehaviour:
     duration: 0
     oneShot: 0
     resource: ReelMusic/Shared_Epic
+  separateStampSound: 0
+  musicTimeline: {fileID: 0}
+  soundtrackDuration: 0
+  isOutfitShowcase: 0
   musicVolume: 0.16
   fitSize: 14
   stageOffset: {x: 0, y: 0, z: 0}
@@ -62,7 +66,7 @@ MonoBehaviour:
     tint: {r: 0.62, g: 0.4, b: 0.14, a: 0.22}
     dateCard: BAHAY NA BATO
     caption: 'Stone below, timber above: the bahay na bato.'
-    cite: 
+    cite: 'Wikipedia: Bahay na bato'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -89,8 +93,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.55, g: 0.42, b: 0.22, a: 0.24}
     dateCard: 
-    caption: The ground floor held storage and shops.
-    cite: 
+    caption: The ground floor held storage and shops. The family lived upstairs.
+    cite: 'Wikipedia: Bahay na bato'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -117,8 +121,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
     dateCard: 
-    caption: Upstairs, sliding capiz-shell windows let in the light.
-    cite: 
+    caption: 'WEH: those windows aren''t glass. They''re shells of the windowpane
+      oyster: capiz!'
+    cite: 'Wikipedia: Capiz shell window; Windowpane oyster'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -127,9 +132,9 @@ MonoBehaviour:
     transition: 0
     stamp: 0
     rewindOf: 0
-    chip: 
-    chipCite: 
-    chipAt: 0.5
+    chip: The shell is named after Capiz province, where it is abundant.
+    chipCite: 'Wikipedia: Windowpane oyster'
+    chipAt: 0.6
     step: 
   - preset: Pullback
     duration: 4
@@ -145,8 +150,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.95, g: 0.78, b: 0.45, a: 0.16}
     dateCard: 
-    caption: Louvered ventanillas below them kept the air moving.
-    cite: 
+    caption: 'Writers called it ''arquitectura mestiza'': mixed architecture, half
+      stone, half wood.'
+    cite: 'Wikipedia: Bahay na bato'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0

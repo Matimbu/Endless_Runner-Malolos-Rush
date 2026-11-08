@@ -17,7 +17,7 @@ MonoBehaviour:
   title: 'Myth vs Fact: Are Old Buildings Always Safe?'
   era: MYTH vs FACT
   stagePrefab: {fileID: 0}
-  stageResource: ReelModels/casa_real/Reel_Main_15_Casa_Real_Shrine
+  stageResource: ReelModels/casa_real_v2/Reel_Main_15_Casa_Real_v02
   stageShots: 1-3,5,6
   musicCues:
   - shot: 1
@@ -33,6 +33,9 @@ MonoBehaviour:
     oneShot: 1
     resource: ReelMusic/Fact_Royal
   separateStampSound: 1
+  musicTimeline: {fileID: 0}
+  soundtrackDuration: 0
+  isOutfitShowcase: 0
   musicVolume: 0.16
   fitSize: 40
   stageOffset: {x: 0, y: 0, z: 0}

@@ -86,7 +86,9 @@ public sealed class HeritageReelDefinition : ScriptableObject
     {
         // v3 cooking kinds: PopIn (model scales in), Knead (dough ball), RollOut (sheet + pin, then a log),
         // Coil (spiral bun drawn live, then rises and browns), Sprinkle (cheese / sugar falls), Drop (salted egg slices fall)
-        public enum Kind { Banderitas, Flag, Birds, Dust, Crowd, PassingProp, Candle, Fire, PopIn, Knead, RollOut, Coil, Sprinkle, Drop }
+        // Dance (8 Nov): makes static performer meshes in the stage dance - resource = comma list of child-name prefixes,
+        // travelTime = seconds per beat, size = energy (1 = parade, .4 = spectators), count > 0 = spin every N beats
+        public enum Kind { Banderitas, Flag, Birds, Dust, Crowd, PassingProp, Candle, Fire, PopIn, Knead, RollOut, Coil, Sprinkle, Drop, Dance }
         public Kind kind;
         [Tooltip("Banderitas: start of the string. Flag: pole foot. Birds / Dust / Crowd: area centre. PassingProp: start. Candle: flame.")]
         public Vector3 pos;

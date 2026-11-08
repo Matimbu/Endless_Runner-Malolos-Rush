@@ -263,6 +263,7 @@ public class SceneLoader : MonoBehaviour
         }
         loadingShownAt = Time.realtimeSinceStartup;
         ShowOverlay(); overlay.alpha = 1; Time.timeScale = 0;
+        if (AudioManager.Instance != null) AudioManager.Instance.SetLoadingSilent(true);
         var cameraObject = new GameObject("LoaderCamera", typeof(Camera));
         cameraObject.transform.SetParent(transform, false);
         loaderCamera = cameraObject.GetComponent<Camera>(); loaderCamera.cullingMask = 0; loaderCamera.depth = -100;
@@ -284,6 +285,7 @@ public class SceneLoader : MonoBehaviour
         if (loaderCamera != null) Destroy(loaderCamera.gameObject);
         if (overlay != null) Destroy(overlay.gameObject);
         overlay = null; loadingBar = null; loaderCamera = null; going = false; PreparingGameplay = false;
+        if (AudioManager.Instance != null) AudioManager.Instance.SetLoadingSilent(false);
         Time.timeScale = 1; Application.backgroundLoadingPriority = UnityEngine.ThreadPriority.Normal;
     }
 

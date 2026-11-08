@@ -1,0 +1,171 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_Outfit_Barong_v3
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: outfit_barong_v3
+  setId: outfit_barong_v3
+  title: The Barong Tagalog
+  era: Filipino formalwear
+  stagePrefab: {fileID: 0}
+  stageResource: ReelModels/bautista_house/BautistaHouse/Prefabs/BautistaHouse
+  stageShots: 
+  musicCues:
+  - shot: 1
+    at: 0
+    clipOffset: 0
+    duration: 12
+    oneShot: 0
+    resource: ReelMusic/Outfits12s/BarongTagalog_Score_12s
+  separateStampSound: 0
+  musicTimeline: {fileID: 0}
+  soundtrackDuration: 0
+  isOutfitShowcase: 0
+  musicVolume: 0.4
+  fitSize: 0
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 0
+  animatorController: {fileID: 0}
+  props: []
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.62, g: 0.6, b: 0.55, a: 1}
+  backdrop: {r: 0.6, g: 0.78, b: 0.95, a: 1}
+  bigGround: 1
+  actorsAlwaysVisible: 1
+  ambient: []
+  filmGrain: 0
+  nearClip: 0
+  followUpReelIds: []
+  unlockRule: 2
+  unlockId: SK_Barong_M
+  unlockHint: Unlock the Barong outfit
+  shots:
+  - preset: DetailCloseUp
+    duration: 4
+    camFrom: {x: 3, y: 0.3, z: 6.7}
+    camTo: {x: 3, y: 1.2, z: 6.5}
+    lookFrom: {x: 3, y: 0.4, z: 4.5}
+    lookTo: {x: 3, y: 1.5, z: 4.5}
+    fov: 40
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 32
+    sway: 0.01
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: BARONG TAGALOG
+    caption: 'The barong tagalog: officially the men''s national attire since 1975.'
+    cite: Proclamation No. 1374 (1975), lawphil.net
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: "The finest barongs use pi\xF1a: pineapple-leaf fibre woven in Aklan, UNESCO
+      heritage since 2023."
+    chipCite: 'Philstar (2007); Wikipedia: Barong tagalog'
+    chipAt: 0.8
+    step: 
+  - preset: DetailCloseUp
+    duration: 4
+    camFrom: {x: 5.4, y: 1.4, z: 6.9}
+    camTo: {x: 5.4, y: 1.4, z: 6.9}
+    lookFrom: {x: 3, y: 1.2, z: 4.5}
+    lookTo: {x: 3, y: 1.2, z: 4.5}
+    fov: 38
+    orbitDegrees: -110
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.01
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: 'People say: the Spanish made barongs see-through so Filipinos couldn''t
+      hide weapons.'
+    cite: 'Popular story; see Wikipedia: Barong tagalog'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 3
+    stamp: 1
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DetailCloseUp
+    duration: 4
+    camFrom: {x: 3, y: 1.4, z: 9.5}
+    camTo: {x: 3, y: 1.45, z: 6}
+    lookFrom: {x: 3, y: 1.4, z: 4.5}
+    lookTo: {x: 3, y: 1.45, z: 4.5}
+    fov: 45
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 28
+    sway: 0.01
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: No proof of that. Historians link the sheer cloth to our heat and to
+      showing off the embroidery.
+    cite: 'Wikipedia: Barong tagalog; FilipiKnow (credited)'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 7
+    stamp: 2
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  actors:
+  - label: BARONG
+    pos: {x: 3, y: 0, z: 4.5}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions: []
+  endTitle: BARONG TAGALOG
+  endCaption: Sheer, embroidered, and made for the tropics.
+  sourceNotes: 'Weapons story is shown as a myth: sources call it an unproven popular
+    explanation. Score: Codex 12 s original (Skin_History_Reels_12s_v01).'
+  sourceUrls:
+  - https://lawphil.net/executive/proc/proc1975/proc_1374_1975.html
+  - https://en.wikipedia.org/wiki/Barong_tagalog
+  - https://filipiknow.net/barong-tagalog-history/
+  sourceLine: 'Sources: Proclamation No. 1374 (1975); Wikipedia: Barong tagalog;
+    FilipiKnow; Philstar (2007)'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: GAME OUTFIT SHOWCASE - SET IS A RECONSTRUCTION

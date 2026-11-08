@@ -54,6 +54,7 @@ public sealed class OpeningCutscene : MonoBehaviour
     Transform studentModel, guardModel;
     readonly List<Canvas> hiddenCanvases = new();
     readonly List<Renderer> hiddenPlayerRenderers = new();
+    Transform hiddenSkinMount; bool skinMountWasActive;
     float originalFov;
     bool followWasEnabled, started, finished, skipRequested;
     float clock, realStart;
@@ -112,6 +113,11 @@ public sealed class OpeningCutscene : MonoBehaviour
             BuildPass(); BuildUi(); BuildAudio();
 
             foreach (var r in p.GetComponentsInChildren<Renderer>(true)) if (r.enabled) { hiddenPlayerRenderers.Add(r); r.enabled = false; }
+            // The equipped outfit (Presidential, Festival, ...) lives under the skin mount and can be swapped in AFTER this point,
+            // which left it standing in the lobby. Switching the whole mount off hides today's outfit and any later swap.
+            var skinController = p.GetComponent<PlayerSkinController>();
+            if (skinController != null && skinController.visualMount != null)
+            { hiddenSkinMount = skinController.visualMount; skinMountWasActive = hiddenSkinMount.gameObject.activeSelf; hiddenSkinMount.gameObject.SetActive(false); }
             foreach (var c in FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
                 if (c.isRootCanvas && c != uiCanvas && c.gameObject.scene == p.gameObject.scene && c.enabled) { hiddenCanvases.Add(c); c.enabled = false; }
             followWasEnabled = f.enabled; f.enabled = false;
@@ -248,19 +254,19 @@ public sealed class OpeningCutscene : MonoBehaviour
     {
         audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.spatialBlend = 0f; audioSource.playOnAwake = false;
-        var rustle = Synth("intro_rustle", .28f, (t, n) => (n * .5f) * Mathf.Sin(t * Mathf.PI / .28f) * .6f);
-        var tap = Synth("intro_tap", .09f, (t, n) => (n * .7f + Mathf.Sin(t * 520f) * .3f) * Mathf.Exp(-t * 55f));
-        var pick = Synth("intro_pickup", .16f, (t, n) => Mathf.Sin(t * Mathf.Lerp(700f, 1100f, t / .16f) * 6.28f) * (1f - t / .16f) * .5f);
-                var gasp = Synth("intro_gasp", .32f, (t, n) => n * .55f * Mathf.Sin(t / .32f * Mathf.PI) * (0.4f + 0.6f * t / .32f));
-        var sting = Synth("intro_sting", .75f, (t, n) =>
+        // Soft, round sounds only (DON: the old noise bursts and the loud sting were jump scares). Every sound fades in over a few ms.
+        float Fade(float t,float len)=>Mathf.Clamp01(t/.012f)*Mathf.Clamp01((len-t)/.04f);
+        var rustle = Synth("intro_rustle", .3f, (t, n) => n * .06f * Mathf.Sin(t / .3f * Mathf.PI));
+        var tap = Synth("intro_tap", .14f, (t, n) => Mathf.Sin(t * 170f * 6.28f) * Mathf.Exp(-t * 28f) * Fade(t, .14f) * .5f);
+        var pick = Synth("intro_pickup", .2f, (t, n) => Mathf.Sin(t * Mathf.Lerp(520f, 700f, t / .2f) * 6.28f) * Fade(t, .2f) * .35f);
+        var sting = Synth("intro_sting", .9f, (t, n) =>
         {
-            float f = t < .2f ? 523.25f : t < .4f ? 659.25f : 783.99f;
-            return (Mathf.PingPong(t * f * 2f, 1f) * 2f - 1f) * .35f * Mathf.Exp(-(t % .2f) * 6f) * (t > .6f ? 1f - (t - .6f) / .15f : 1f);
+            float f = t < .25f ? 392f : t < .5f ? 494f : 587f;       // soft G-B-D chime, sine tones
+            return Mathf.Sin(t * f * 6.28f) * Mathf.Exp(-(t % .25f) * 4f) * Fade(t, .9f) * .3f;
         });
-        cues.Add((1.9f, rustle, .5f)); cues.Add((DropT + .2f, tap, .6f)); cues.Add((LandT, tap, .8f));
-        cues.Add((PickT, pick, .7f));
-        cues.Add((4.5f, gasp, .8f));
-        cues.Add((5.5f, sting, .75f));   // the cut to the run
+        cues.Add((1.9f, rustle, .5f)); cues.Add((DropT + .2f, tap, .5f)); cues.Add((LandT, tap, .6f));
+        cues.Add((PickT, pick, .5f));
+        cues.Add((5.5f, sting, .5f));   // the cut to the run
         cues.Sort((a, b) => a.t.CompareTo(b.t));
     }
 
@@ -520,9 +526,20 @@ public sealed class OpeningCutscene : MonoBehaviour
         if (clock >= Duration) { clock = Duration; Evaluate(Duration); Finish(true); }
     }
 
+    /// <summary>The real runner stands at the start line the whole time. Hide it every frame, so an outfit that is swapped in
+    /// late (Presidential, Festival, ...) or anything that re-enables a renderer can never show up in the intro.</summary>
+    void KeepRunnerHidden()
+    {
+        if (player == null) return;
+        if (hiddenSkinMount != null && hiddenSkinMount.gameObject.activeSelf) hiddenSkinMount.gameObject.SetActive(false);
+        foreach (var r in player.GetComponentsInChildren<Renderer>(true))
+            if (r.enabled) { hiddenPlayerRenderers.Add(r); r.enabled = false; }
+    }
+
     void LateUpdate()
     {
         if (Done || finished) return;
+        KeepRunnerHidden();
         PlayCues(StoryTime(clock));
         Evaluate(clock);          // after the Animator has updated this frame
     }
@@ -547,6 +564,7 @@ public sealed class OpeningCutscene : MonoBehaviour
         Active = false;
         if (cam != null && originalFov > 0f) cam.fieldOfView = originalFov;
         if (follow != null) follow.enabled = followWasEnabled || follow.enabled;
+        if (hiddenSkinMount != null) hiddenSkinMount.gameObject.SetActive(skinMountWasActive); hiddenSkinMount = null;
         foreach (var r in hiddenPlayerRenderers) if (r != null) r.enabled = true;
         foreach (var c in hiddenCanvases) if (c != null) c.enabled = true;
         hiddenPlayerRenderers.Clear(); hiddenCanvases.Clear();

@@ -31,5 +31,6 @@ MonoBehaviour:
   runningScaleMultiplier: 1.0177
   runningGroundOffset: 0.023
   previewResourcePath: PresidentialPreview_v14/Preview_Presidential_HD_v14
+  previewPoseClip: {fileID: -203655887218126122, guid: 91250bca96a46324bb177d4d45b32004, type: 3}
   motorcycleFit: {fileID: 11400000, guid: d20ebe10e1cd51141b292ed50fc66094, type: 2}
   animatorController: {fileID: 0}

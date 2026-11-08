@@ -14,6 +14,7 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
     RenderTexture texture;
     Transform chest, head, previewVisual;
     AnimationClip previewIdleClip;
+    float armOut;
     public bool UsingHighDefinition { get; private set; }
     Vector3 chestScale;
     Quaternion headRotation;
@@ -57,19 +58,32 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
                     if (clip != null && clip.name.Contains("StandingIdle")) { previewIdleClip = clip; break; }
             animator.enabled = false;
         }
+        // A preview-only pose (DON 8 Nov: Singkaban F) takes the idle's place here; gameplay never reads it.
+        if (skin.previewPoseClip != null) previewIdleClip = skin.previewPoseClip;
         foreach (var collider in visual.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
         foreach (var body in visual.GetComponentsInChildren<Rigidbody>(true)) body.isKinematic = true;
+        // Preview poses (DON 8 Nov) are Humanoid clips: borrow the gameplay rig's avatar when the HD preview model has none,
+        // and remember the standing height so a sitting pose keeps the same zoom as everyone else.
+        float standHeight = 0;
+        armOut = skin.previewPoseArmOut;
+        if (skin.previewPoseClip != null)
+        {
+            var poseAnimator = visual.GetComponentInChildren<Animator>(true);
+            var rigSource = skin.visualPrefab.GetComponentInChildren<Animator>(true);
+            if (poseAnimator != null && poseAnimator.avatar == null && rigSource != null) poseAnimator.avatar = rigSource.avatar;
+        }
         var binding = visual.GetComponentInChildren<RiderSkinBinding>(true);
         if (binding != null)
         {
             binding.RestoreBind();
             visual.transform.localRotation = Quaternion.FromToRotation(binding.modelForward, Vector3.forward);
+            if (skin.previewPoseClip != null) standHeight = MeasureBounds(visual, out _).size.y;
             if (previewIdleClip == null)
             {
                 RelaxArm(binding.leftUpperArm, binding.leftForearm, binding.leftHand, true);
                 RelaxArm(binding.rightUpperArm, binding.rightForearm, binding.rightHand, false);
             }
-            else previewIdleClip.SampleAnimation(visual, 0);
+            else { previewIdleClip.SampleAnimation(visual, 0); LiftArms(); }
             chest = binding.chest != null ? binding.chest : binding.spine;
             head = binding.head;
             if (chest != null) chestScale = chest.localScale;
@@ -77,28 +91,9 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
             if (PreviewFlowers && binding.head != null && catalog != null && catalog.singkabanFloralHeadwear != null)
                 Instantiate(catalog.singkabanFloralHeadwear, binding.head, false);
         }
-        bool found = false;
-        Bounds bounds = new Bounds();
-        foreach (var renderer in visual.GetComponentsInChildren<Renderer>())
-        {
-            if (!renderer.enabled) continue;
-            Bounds b = renderer.bounds;
-            if (renderer is SkinnedMeshRenderer skinned)
-            {
-                skinned.updateWhenOffscreen = true;
-                var baked = new Mesh();
-                skinned.BakeMesh(baked);
-                baked.RecalculateBounds();
-                var local = baked.bounds;
-                // BakeMesh includes this imported rig's effective scale. Apply rotation/translation only.
-                b = new Bounds(skinned.transform.position + skinned.transform.rotation * local.center, Vector3.zero);
-                for (int i = 0; i < 8; i++)
-                    b.Encapsulate(skinned.transform.position + skinned.transform.rotation * (local.center + Vector3.Scale(local.extents,
-                        new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1))));
-                DestroyOwned(baked);
-            }
-            if (!found) { bounds = b; found = true; } else bounds.Encapsulate(b);
-        }
+        // A preview-only model (e.g. a Mixamo export in its pose) has no gameplay binding: still apply its pose.
+        else if (skin.previewPoseClip != null && previewIdleClip != null) previewIdleClip.SampleAnimation(visual, 0);
+        var bounds = MeasureBounds(visual, out bool found);
         if (!found) bounds = new Bounds(stage.transform.position + Vector3.up * .85f, new Vector3(1, 1.7f, 1));
         var offset = bounds.center - stage.transform.position;
         visual.transform.localPosition -= new Vector3(offset.x, bounds.min.y - stage.transform.position.y, offset.z);
@@ -128,8 +123,9 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
         }
         if (FrameFraction > 0)
         {
-            cam.orthographicSize = bounds.size.y * FrameFraction * .5f;
-            groundCenter = bounds.size.y * 1.04f - cam.orthographicSize;
+            float height = Mathf.Max(bounds.size.y, standHeight);
+            cam.orthographicSize = height * FrameFraction * .5f;
+            groundCenter = height * 1.04f - cam.orthographicSize;
         }
         cam.transform.localPosition = new Vector3(0, groundCenter, 4);
         cam.nearClipPlane = .01f; cam.farClipPlane = 20;
@@ -143,6 +139,33 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
         foreach (var t in stage.GetComponentsInChildren<Transform>(true)) { t.gameObject.layer = Layer; t.gameObject.hideFlags = HideFlags.DontSave; }
         stage.transform.position = parkedPosition;
         RenderPreview();
+    }
+
+    static Bounds MeasureBounds(GameObject visual, out bool found)
+    {
+        found = false;
+        Bounds bounds = new Bounds();
+        foreach (var renderer in visual.GetComponentsInChildren<Renderer>())
+        {
+            if (!renderer.enabled) continue;
+            Bounds b = renderer.bounds;
+            if (renderer is SkinnedMeshRenderer skinned)
+            {
+                skinned.updateWhenOffscreen = true;
+                var baked = new Mesh();
+                skinned.BakeMesh(baked);
+                baked.RecalculateBounds();
+                var local = baked.bounds;
+                // BakeMesh includes this imported rig's effective scale. Apply rotation/translation only.
+                b = new Bounds(skinned.transform.position + skinned.transform.rotation * local.center, Vector3.zero);
+                for (int i = 0; i < 8; i++)
+                    b.Encapsulate(skinned.transform.position + skinned.transform.rotation * (local.center + Vector3.Scale(local.extents,
+                        new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1))));
+                DestroyOwned(baked);
+            }
+            if (!found) { bounds = b; found = true; } else bounds.Encapsulate(b);
+        }
+        return bounds;
     }
 
     // One shared, reused preview texture: creating/freeing a 1024x2048 4xMSAA target on every outfit tap was a visible hitch.
@@ -198,6 +221,7 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
         if (previewIdleClip != null && previewVisual != null)
         {
             previewIdleClip.SampleAnimation(previewVisual.gameObject, Mathf.Repeat(seconds, Mathf.Max(.01f, previewIdleClip.length)));
+            LiftArms();
             return;
         }
         float breath = Mathf.Sin(seconds * 1.7f);
@@ -205,6 +229,20 @@ public sealed class ProfileCharacterPreview : MonoBehaviour, IBeginDragHandler, 
         if (head != null) head.localRotation = headRotation * Quaternion.Euler(.45f * Mathf.Sin(seconds * .9f),
             .9f * Mathf.Sin(seconds * .63f), .4f * Mathf.Sin(seconds * .8f));
     }
+    // DON 8 Nov: in some poses the hands on the hips sink into the clothes. Lift both upper arms a few degrees away from
+    // the body, after the pose is sampled; nothing else on the outfit moves.
+    void LiftArms()
+    {
+        if (armOut == 0 || previewVisual == null) return;
+        var animator = previewVisual.GetComponentInChildren<Animator>(true);
+        if (animator == null || animator.avatar == null || !animator.avatar.isHuman) return;
+        var left = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+        var right = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+        var forward = previewVisual.forward;
+        if (left != null) left.rotation = Quaternion.AngleAxis(-armOut, forward) * left.rotation;
+        if (right != null) right.rotation = Quaternion.AngleAxis(armOut, forward) * right.rotation;
+    }
+
     public void RenderPreview()
     {
         if (turntable == null || cam == null) return;

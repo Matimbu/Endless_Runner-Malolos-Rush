@@ -11,8 +11,13 @@ public sealed class HeritageReelSingkabanDance
     readonly List<Transform> confetti = new List<Transform>();
     sealed class RiggedDancer { public GameObject model; public AnimationClip clip; public float phase; public Vector3 position; public Transform head, holder; public Quaternion neutralHead; }
     readonly List<RiggedDancer> rigged = new List<RiggedDancer>();
+    // 9 Nov (DON): the spectators at the sides hop a little along with the beat (just up and down, no turning)
+    readonly List<Transform> spectators = new List<Transform>();
+    readonly List<Vector3> spectatorRest = new List<Vector3>();
     public HeritageReelSingkabanDance(Transform stage, GameObject set)
     {
+        foreach (var t in set.GetComponentsInChildren<Transform>(true))
+            if (t.name.StartsWith("Spectator") && t.GetComponent<Renderer>() != null) { spectators.Add(t); spectatorRest.Add(t.localPosition); }
         string[] required = { "Parade_DancerF", "Parade_DancerF_Yellow", "Parade_DancerM", "Parade_ArmUp", "Parade_ArmRibbon", "Parade_FlowerArch" };
         foreach (string name in required) if (Resources.Load<GameObject>(Folder + name) == null) { Debug.LogError("Singkaban reel missing visual: " + Folder + name); return; }
         foreach (var t in set.GetComponentsInChildren<Transform>(true))
@@ -109,14 +114,26 @@ public sealed class HeritageReelSingkabanDance
             if (d.head != null)
                 d.head.rotation = d.holder.rotation * Quaternion.Euler(0, Mathf.Sin(time * 1.7f + d.phase) * 9f, Mathf.Sin(time * 2.4f + d.phase) * 3f) * d.neutralHead;
         }
-        foreach (var d in dancers)
+        // 9 Nov (DON): the reel troupe looked slow-motion next to the game; it now moves exactly like the in-game
+        // SingkabanParade.Place (same beat, 0.2 m jumps on the road, twirl every few seconds, same arm waves).
+        float t = time * 2.4f * Mathf.PI;
+        for (int i = 0; i < spectators.Count; i++)
+            if (spectators[i] != null)
+            {
+                var up = spectators[i].parent != null ? spectators[i].parent.InverseTransformVector(Vector3.up) : Vector3.up;   // parents are scaled: hop in real metres
+                spectators[i].localPosition = spectatorRest[i] + up * (Mathf.Abs(Mathf.Sin(t + i * 1.7f)) * .07f);
+            }
+        for (int i = 0; i < dancers.Count; i++)
         {
-            float beat = time * 2.65f + d.phase, wave = Mathf.Sin(beat);
-            float lift = .035f * (1f - Mathf.Cos(beat * 2f));
-            d.root.localPosition = d.pos + new Vector3(.085f * wave, lift, 0);
-            d.root.localRotation = Quaternion.Euler(0, Mathf.Sin(beat * .5f) * 9f, wave * 6f);
-            if (d.ribbon) { d.left.localRotation = Quaternion.Euler(0, 0, -(30 + 25 * wave)); d.right.localRotation = Quaternion.Euler(0, 0, -(30 - 25 * wave)); }
-            else { d.left.localRotation = d.right.localRotation = Quaternion.Euler(0, 0, -(64 + 4 * wave)); d.arch.localRotation = Quaternion.Euler(0, 0, wave * 6); d.arch.localPosition = new Vector3(0, 1.9f + lift * .25f, 0); }
+            var d = dancers[i];
+            float beat = t + d.phase, wave = Mathf.Sin(beat * 2f);
+            float hop = Mathf.Abs(Mathf.Sin(beat)) * .2f;
+            d.root.localPosition = d.pos + Vector3.up * hop;
+            float spinEvery = 2.6f + (i % 3) * .7f, cycle = Mathf.Repeat(time + d.phase, spinEvery), spinTime = .75f;
+            float spin = cycle < spinTime ? 360f * Mathf.SmoothStep(0f, 1f, cycle / spinTime) : 0f;
+            d.root.localRotation = Quaternion.Euler(0, Mathf.Sin(beat * .5f) * 14f + spin, Mathf.Sin(beat) * 5f);
+            if (d.ribbon) { d.left.localRotation = Quaternion.Euler(0, 0, -(30 + 45 * wave)); d.right.localRotation = Quaternion.Euler(0, 0, -(30 - 45 * wave)); }
+            else { d.left.localRotation = d.right.localRotation = Quaternion.Euler(0, 0, -(64 + 4 * wave)); d.arch.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(beat) * 9f); d.arch.localPosition = new Vector3(0, 1.9f + .04f * wave, 0); }
         }
     }
 }

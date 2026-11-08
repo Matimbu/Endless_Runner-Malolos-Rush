@@ -2,7 +2,9 @@
 
 Prepared 8 November 2026 using the supplied STI final manuscript template. The original template and June proposal remain unchanged.
 
-`Malolos_Rush_Capstone_2_Manuscript_Draft.docx` is the editable working manuscript. It contains the main template sections, a rewritten review of literature and studies, two explanatory diagrams, proposed evaluation/test forms, user guide, scope-change defense record, and eight appendices. The reference's page geometry and original styles are preserved. Contents and figure/table lists are populated and can be refreshed in Word after later edits.
+`Malolos_Rush_Capstone_2_Revised_Requirements.docx` is the latest working manuscript. It replaces the earlier twelve broad requirement groups with 67 individually identified requirements and acceptance checks, organized under functional, nonfunctional, operational, security and cultural categories. Appendix G maps the revised baseline to the original proposal groups. `REVISED_REQUIREMENTS.md` provides a separate editable requirements register. The previous `Malolos_Rush_Capstone_2_Manuscript_Draft.docx` is retained unchanged.
+
+The manuscript contains the main template sections, a rewritten review of literature and studies, two explanatory diagrams, proposed evaluation/test forms, user guide, scope-change defense record, and eight appendices. The reference's page geometry and original styles are preserved. Contents and figure/table lists are populated and can be refreshed in Word after later edits. Acceptance criteria define checks to perform; they are not prefilled passing results.
 
 ## Confirmed direction
 

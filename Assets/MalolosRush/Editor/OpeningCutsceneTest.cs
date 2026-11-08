@@ -105,11 +105,18 @@ namespace MalolosRush.EditorTools
                     if (mode == "sheet") { if(RenderSheetStep(cut)) Report(mode, "sheet written: " + ShotPath); return; }
                     if (mode == "probe")
                     {
-                        for (int k = 0; k < 3; k++) cut.EvaluateAt(4.8f);
-                        var g = GameObject.Find("Intro_Guard"); var a = g.GetComponentInChildren<Animator>();
-                        string P(HumanBodyBones b) { var t = a.GetBoneTransform(b); return t != null ? t.position.ToString("F2") : "null"; }
-                        var pass = GameObject.Find("Intro_StudentPass");
-                        Debug.Log($"[OpeningCutsceneTest] probe 4.8: root={g.transform.position:F2} scale={g.transform.lossyScale} head={P(HumanBodyBones.Head)} rUpper={P(HumanBodyBones.RightUpperArm)} rLower={P(HumanBodyBones.RightLowerArm)} rHand={P(HumanBodyBones.RightHand)} lHand={P(HumanBodyBones.LeftHand)} hips={P(HumanBodyBones.Hips)} pass={(pass != null ? pass.transform.position.ToString("F2") : "none")}");
+                        for (int k = 0; k < 3; k++) cut.EvaluateAt(2.0f);
+                        var pc = Object.FindFirstObjectByType<PlayerController>();
+                        var sb = new System.Text.StringBuilder("probe visible renderers near the start: equipped=" + SkinShop.GetEquippedId() + "\n");
+                        foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                        {
+                            if (!r.enabled || r.forceRenderingOff || !r.gameObject.activeInHierarchy) continue;
+                            if (Vector3.Distance(r.bounds.center, pc.transform.position) > 8f) continue;
+                            var root = r.transform.root.name; if (root.StartsWith("Intro_")) continue;
+                            string path = r.name; for (var t = r.transform.parent; t != null && t != r.transform.root; t = t.parent) path = t.name + "/" + path;
+                            sb.AppendLine("  " + root + " / " + path);
+                        }
+                        File.AppendAllText(LogPath, sb.ToString());
                         SessionState.SetString(ModeKey, ""); return;
                     }
                     if (mode.StartsWith("skip:"))

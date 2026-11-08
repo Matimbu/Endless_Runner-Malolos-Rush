@@ -1,0 +1,44 @@
+ M Assets/MalolosRush/Scripts/HeritageReels/HeritageReelDefinition.cs
+ M Assets/MalolosRush/Scripts/HeritageReels/HeritageReelPlayer.cs
+ M Assets/MalolosRush/Scripts/HeritageReels/HeritageReelPlayerMusic.cs
+ M Assets/MalolosRush/Scripts/HeritageReels/HeritageReelPlayerStampSound.cs
+ M Assets/MalolosRush/Scripts/HeritageReels/HeritageReelPlayerV2.cs
+ M Assets/MalolosRush/Scripts/UI/MainMenuHome.cs
+ M "Assets/MalolosRush/UI/Fonts/BarlowCondensedExtraBold-Chunky SDF.asset"
+ M Assets/MalolosRush/UI/Fonts/BarlowCondensedExtraBold-SDF.asset
+ M Assets/MalolosRush/UI/Fonts/MontserratMedium-SDF.asset
+ M Assets/MalolosRush/UI/Resources/HeritageMuseum_v01/HeritageMuseumCatalog.asset
+ M Assets/MalolosRush/UI/Resources/HeritageReels/Reel_HeneralLuna.asset
+ M Assets/MalolosRush/UI/Resources/HeritageReels/Reel_Katipunero.asset
+ M Assets/MalolosRush/UI/Resources/HeritageReels/Reel_MarceloStatue.asset
+ M Assets/MalolosRush/UI/Resources/HeritageReels/Reel_PresidentialOutfit.asset
+ M Assets/MalolosRush/UI/Resources/HeritageReels/Reel_SingkabanOutfit.asset
+ M Assets/MalolosRush/UI/Resources/HeritageReels/Reel_SingkabanPowerUp.asset
+ M Packages/manifest.json
+ M Packages/packages-lock.json
+ M docs/HERITAGE_REELS_STATUS.md
+ M docs/NEXT_SESSION.md
+?? .claude/
+?? Assets/MalolosRush/Art/Characters/Skins/Resources/FestivalPreview_v13/Festival_HD_Bound.asset
+?? Assets/MalolosRush/Art/Reels/AudioSources.meta
+?? Assets/MalolosRush/Art/Reels/AudioSources/
+?? Assets/MalolosRush/Art/Reels/Resources/ReelModels/_cast/MusicMaster.meta
+?? Assets/MalolosRush/Art/Reels/Resources/ReelModels/_cast/MusicMaster/
+?? Assets/MalolosRush/Art/Reels/Resources/ReelModels/singkaban_release_v02.meta
+?? Assets/MalolosRush/Art/Reels/Resources/ReelModels/singkaban_release_v02/
+?? Assets/MalolosRush/Art/Reels/Resources/ReelMusic/Excerpts.meta
+?? Assets/MalolosRush/Art/Reels/Resources/ReelMusic/Excerpts/
+?? Assets/MalolosRush/Art/Reels/Resources/ReelTimelines.meta
+?? Assets/MalolosRush/Art/Reels/Resources/ReelTimelines/
+?? Assets/MalolosRush/Editor/HeritageReelMusicMasterSetup.cs
+?? Assets/MalolosRush/Editor/HeritageReelMusicMasterSetup.cs.meta
+?? Assets/MalolosRush/Editor/ReelMusicMasterValidation.cs
+?? Assets/MalolosRush/Editor/ReelMusicMasterValidation.cs.meta
+?? Assets/MalolosRush/Scripts/HeritageReels/HeritageReelPlayerTimeline.cs
+?? Assets/MalolosRush/Scripts/HeritageReels/HeritageReelPlayerTimeline.cs.meta
+?? Assets/MalolosRush/Scripts/HeritageReels/HeritageReelShotMarker.cs
+?? Assets/MalolosRush/Scripts/HeritageReels/HeritageReelShotMarker.cs.meta
+?? Assets/MalolosRush/UI/Resources/HeritageReels/Reel_GoldenCrown.asset
+?? Assets/MalolosRush/UI/Resources/HeritageReels/Reel_GoldenCrown.asset.meta
+?? Mixamo_Uploads_20261104/
+?? _Imports/

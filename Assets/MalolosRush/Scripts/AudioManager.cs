@@ -20,9 +20,15 @@ public class AudioManager : MonoBehaviour
     public void SetReelMusicActive(bool active)
     {
         reelMusicUsers = Mathf.Max(0, reelMusicUsers + (active ? 1 : -1));
-        if (musicSource != null) musicSource.mute = reelMusicUsers > 0;
+        ApplyMusicMute();
     }
 
+    // Loading and gameplay pause never interrupt the shared background track.
+    public void SetLoadingSilent(bool silent) { }
+    private void ApplyMusicMute()
+    {
+        if (musicSource != null) musicSource.mute = reelMusicUsers > 0;
+    }
     /// <summary>Every sound effect the game can ask for. Add a case here and a slot below.</summary>
     public enum Sfx
     {
@@ -52,10 +58,13 @@ public class AudioManager : MonoBehaviour
 
     [Header("Music")]
     [SerializeField] private AudioClip menuMusic;
-    [Tooltip("Run loop. Empty = Resources/Music/padyak_gameplay_loop (Padyak sa Malolos, 71.55 s seamless edit).")]
+    [Tooltip("Legacy gameplay slot. The shared Biyahe track is used for both menu and gameplay.")]
     [SerializeField] private AudioClip gameplayMusic;
     [Tooltip("Music sits under the Music slider at this level so pickups and warnings stay clear.")]
     [Range(0f, 1f)][SerializeField] private float musicTrim = 0.18f;
+    [Tooltip("Shared background music level for menu and gameplay. Empty slot = Resources/Music/biyahe_menu.")]
+    [Range(0f, 1f)][SerializeField] private float menuMusicTrim = 0.10f;
+    private float activeTrim = 0.18f;
 
     [Header("Sound Effects")]
     [Tooltip("Ordinary navigation - a Kenney Interface Sounds 'click_00X' works well here.")]
@@ -181,37 +190,32 @@ public class AudioManager : MonoBehaviour
 
     // ---------------- MUSIC ----------------
 
-    public void PlayMenuMusic() => PlayMusic(menuMusic);
-    public void PlayGameplayMusic()
+    public void PlayMenuMusic() => PlayOverallMusic();
+    public void PlayGameplayMusic() => PlayOverallMusic();
+
+    private void PlayOverallMusic()
     {
-        if (gameplayMusic == null) gameplayMusic = Resources.Load<AudioClip>("Music/padyak_gameplay_loop");
-        PlayMusic(gameplayMusic);
+        if (menuMusic == null) menuMusic = Resources.Load<AudioClip>("Music/biyahe_menu");
+        PlayMusic(menuMusic, menuMusicTrim);
     }
 
-    private float MusicLevel => (IsMuted || MusicMuted) ? 0f : MusicVolume * musicTrim;
-    private bool pausedByFreeze;
-    private bool pausedByMenu;   // 8 Nov (DON: "the bgm doesn't pause when I click pause"): set by the Pause button, whatever track is playing
+    private float MusicLevel => (IsMuted || MusicMuted) ? 0f : MusicVolume * activeTrim;
 
-    /// <summary>8 Nov: the Pause menu pauses the music directly (not only via the time-scale check, which only knew the gameplay
-    /// loop), and Resume plays it on from the same spot.</summary>
-    public void SetMusicPaused(bool paused)
-    {
-        if (musicSource == null) return;
-        if (paused && musicSource.isPlaying) { musicSource.Pause(); pausedByMenu = true; }
-        else if (!paused && pausedByMenu) { pausedByMenu = false; pausedByFreeze = false; musicSource.UnPause(); }
-    }
+    // Kept for existing pause-menu callers. BGM continues while gameplay is paused.
+    public void SetMusicPaused(bool paused) { }
     private Coroutine musicFade;
 
-    private void PlayMusic(AudioClip clip)
+    private void PlayMusic(AudioClip clip, float trim)
     {
         if (musicSource == null) return;
         CancelMusicFade();
+        activeTrim = trim;
 
-        // Already playing this track - don't restart it just because a scene reloaded.
+        // Already playing this track - don't restart it just because a scene reloaded; only its level changes (menu vs run).
         if (clip == null) { StopMusic(); return; }
-        if (musicSource.clip == clip && musicSource.isPlaying) return;
+        if (musicSource.clip == clip && musicSource.isPlaying) { musicSource.volume = MusicLevel; return; }
 
-        pausedByFreeze = false; pausedByMenu = false;
+        musicSource.ignoreListenerPause = true;
         musicSource.clip = clip;
         musicSource.loop = true;
         musicSource.spatialBlend = 0f;
@@ -222,7 +226,7 @@ public class AudioManager : MonoBehaviour
     public void StopMusic()
     {
         CancelMusicFade();
-        pausedByFreeze = false;
+
         if (musicSource != null) { musicSource.Stop(); musicSource.volume = MusicLevel; }
     }
 
@@ -251,16 +255,6 @@ public class AudioManager : MonoBehaviour
         if (musicFade == null) return;
         StopCoroutine(musicFade);
         musicFade = null;
-    }
-
-    // Time.timeScale = 0 doesn't pause an AudioSource. The run loop pauses with the game (Pause menu,
-    // Revive offer, quiz cards, resume countdown, loading) and picks up where it left off.
-    private void Update()
-    {
-        if (musicSource == null || musicFade != null || pausedByMenu || musicSource.clip == null || musicSource.clip != gameplayMusic) return;
-        bool frozen = Time.timeScale == 0f;
-        if (frozen && musicSource.isPlaying) { musicSource.Pause(); pausedByFreeze = true; }
-        else if (!frozen && pausedByFreeze) { musicSource.UnPause(); pausedByFreeze = false; }
     }
 
     // ---------------- SOUND EFFECTS ----------------

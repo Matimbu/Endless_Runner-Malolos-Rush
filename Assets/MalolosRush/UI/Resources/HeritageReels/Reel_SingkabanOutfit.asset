@@ -131,9 +131,9 @@ MonoBehaviour:
     transition: 4
     stamp: 0
     rewindOf: 0
-    chip: 
-    chipCite: 
-    chipAt: 0.5
+    chip: A singkaban arch is made by shaving bamboo into curls called kayas.
+    chipCite: 'Inquirer (2015); kayas detail: Ronda Balita blog (2022)'
+    chipAt: 0.6
     step: 
   - preset: WideEstablish
     duration: 2.1499996

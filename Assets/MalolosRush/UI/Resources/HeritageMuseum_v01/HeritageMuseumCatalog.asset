@@ -33,7 +33,7 @@ MonoBehaviour:
     wideArt: Outfits/00_Golden_Crown
     featureArt: Featured/00_Golden_Crown
     badgeArt: 
-    reelId: golden_crown
+    reelId: outfit_golden_crown_v3
     ownedSkinId: Skin_Singkaban_F_Test
     requirement: Unlock the Golden Crown gown
     moreShelf: 0
@@ -45,7 +45,7 @@ MonoBehaviour:
     wideArt: Outfits/00_Presidential
     featureArt: Featured/06_Presidential
     badgeArt: 
-    reelId: presidential_outfit
+    reelId: outfit_presidential_v3
     ownedSkinId: 
     requirement: 
     moreShelf: 0
@@ -57,7 +57,7 @@ MonoBehaviour:
     wideArt: Outfits/06_Singkaban
     featureArt: Featured/05_Singkaban
     badgeArt: 
-    reelId: singkaban_outfit
+    reelId: outfit_blue_royal_v3
     ownedSkinId: 
     requirement: 
     moreShelf: 0
@@ -93,7 +93,7 @@ MonoBehaviour:
     wideArt: Outfits/03_Barong_Tagalog
     featureArt: Featured/02_Barong_Tagalog
     badgeArt: 
-    reelId: 
+    reelId: outfit_barong_v3
     ownedSkinId: SK_Barong_M
     requirement: Unlock the Barong outfit
     moreShelf: 0
@@ -209,23 +209,23 @@ MonoBehaviour:
     displayName: Singkaban Festival Power-up
     category: 1
     teaser: 
-    gridArt: 
-    wideArt: 
-    featureArt: 
+    gridArt: Grid/12_Singkaban_Arch
+    wideArt: Wide/12_Singkaban_Arch_Wide
+    featureArt: Feature/12_Singkaban_Arch
     badgeArt: 
     reelId: singkaban_powerup
     ownedSkinId: 
     requirement: 
-    moreShelf: 1
+    moreShelf: 0
   - id: inipit
     displayName: Inipit
     category: 1
     teaser: 
-    gridArt: 
-    wideArt: 
-    featureArt: 
+    gridArt: Grid/13_Inipit
+    wideArt: Wide/13_Inipit_Wide
+    featureArt: Feature/13_Inipit
     badgeArt: 
     reelId: inipit
     ownedSkinId: 
     requirement: 
-    moreShelf: 1
+    moreShelf: 0

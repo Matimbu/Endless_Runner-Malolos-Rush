@@ -137,7 +137,7 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
             var propPrefab = pr == null ? null : Resolve(pr.prefab, pr.resource);
             if (propPrefab == null) continue;
             var inst = Instantiate(propPrefab, stage);
-            inst.transform.localRotation = Quaternion.Euler(0, pr.yaw, 0);
+            inst.transform.localRotation = Quaternion.Euler(0, pr.yaw, 0) * propPrefab.transform.localRotation;   // keep the prefab's own upright rotation (e.g. FBX -90 X)
             inst.transform.localPosition = Vector3.zero;
             Prepare(inst);
             if (pr.fitSize > 0f) FitAndPlace(inst.transform, pr.fitSize, pr.pos); else inst.transform.localPosition = pr.pos;

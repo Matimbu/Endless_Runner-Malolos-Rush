@@ -668,6 +668,7 @@ public sealed partial class HeritageReelPlayer
         // v3 cooking (HeritageReelPlayerCooking.cs)
         public Material mat; public Mesh dyn; public Vector3[] full; public int rings, ringVerts; public float lastU = -1f;
         public Vector3[] land; public Quaternion[] spin;
+        public Transform[] dancers; public Vector3[] danceRestPos, dancePivot; public Quaternion[] danceRestRot; public float danceHeight;
     }
 
     readonly List<Figure> extras = new List<Figure>();

@@ -17,7 +17,7 @@ MonoBehaviour:
   title: Twenty Women Said Yes
   era: Malolos, 1888-1889
   stagePrefab: {fileID: 0}
-  stageResource: ReelModels/women_of_malolos/Reel_Main_16_Bahay_Paaralan_Kababaihan
+  stageResource: ReelModels/women_of_malolos/Reel_Main_16_Bahay_Paaralan_Kababaihan_v2
   stageShots: 
   musicCues:
   - shot: 1
@@ -26,6 +26,10 @@ MonoBehaviour:
     duration: 0
     oneShot: 0
     resource: ReelMusic/Shared_Epic
+  separateStampSound: 0
+  musicTimeline: {fileID: 0}
+  soundtrackDuration: 0
+  isOutfitShowcase: 0
   musicVolume: 0.16
   fitSize: 30
   stageOffset: {x: 0, y: 0, z: 0}

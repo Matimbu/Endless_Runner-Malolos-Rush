@@ -26,6 +26,10 @@ MonoBehaviour:
     duration: 0
     oneShot: 0
     resource: ReelMusic/Shared_Epic
+  separateStampSound: 0
+  musicTimeline: {fileID: 0}
+  soundtrackDuration: 0
+  isOutfitShowcase: 0
   musicVolume: 0.16
   fitSize: 4.2
   stageOffset: {x: 0, y: 0, z: 0}
@@ -61,8 +65,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.62, g: 0.4, b: 0.14, a: 0.22}
     dateCard: SPANISH ERA
-    caption: The kalesa, a two-wheeled horse-drawn carriage, was brought by the Spanish.
-    cite: 
+    caption: The kalesa came with the Spanish in the 1700s. For two centuries it
+      was how Filipinos got around.
+    cite: 'Wikipedia: Kalesa'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -89,8 +94,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
     dateCard: 
-    caption: Under Spain and then America, it was a main way to travel.
-    cite: 
+    caption: 'Small ones are karomata. Big six-seaters are karitela. In Cebu: tartanilla.'
+    cite: 'Wikipedia: Kalesa'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -99,9 +104,10 @@ MonoBehaviour:
     transition: 0
     stamp: 0
     rewindOf: 0
-    chip: 
-    chipCite: 
-    chipAt: 0.5
+    chip: Look for Aguinaldo's carriage at the Museo ng Republika ng 1899, Barasoain,
+      Malolos.
+    chipCite: Museo ng Republika ng 1899 (Benjie Layug, 2015); ASEF culture360
+    chipAt: 0.6
     step: 
   - preset: SideTracking
     duration: 4
@@ -117,8 +123,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.3, g: 0.2, b: 0.35, a: 0.24}
     dateCard: 
-    caption: Motor vehicles pushed it off the roads.
-    cite: 
+    caption: 'WEH: Aguinaldo''s own carriage from the Malolos Congress opening is
+      still on display at the Barasoain museum.'
+    cite: Museo ng Republika ng 1899 (Benjie Layug, 2015); ASEF culture360
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -145,8 +152,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: TODAY
-    caption: Visitors still ride kalesas in Vigan.
-    cite: 
+    caption: After World War II, cars took over. Today kalesas mostly carry tourists.
+    cite: 'Wikipedia: Kalesa'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0

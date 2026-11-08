@@ -65,8 +65,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
     dateCard: JANUARY 23, 1899
-    caption: The First Philippine Republic was inaugurated at Barasoain.
-    cite: 
+    caption: '23 January 1899: the First Philippine Republic was inaugurated at Barasoain,
+      Malolos.'
+    cite: 'Wikipedia: First Philippine Republic'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -93,8 +94,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
     dateCard: 
-    caption: Congress elected Emilio Aguinaldo president, unanimously.
-    cite: 
+    caption: 'WEH: Emilio Aguinaldo was only 29 when he took his oath.'
+    cite: 'Wikipedia: Emilio Aguinaldo (born 22 March 1869)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -121,8 +122,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.95, g: 0.78, b: 0.45, a: 0.16}
     dateCard: 
-    caption: Pedro Paterno administered his oath.
-    cite: 
+    caption: Pedro Paterno, president of the Congress, administered the oath.
+    cite: 'Wikipedia: First Philippine Republic'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -131,9 +132,9 @@ MonoBehaviour:
     transition: 0
     stamp: 0
     rewindOf: 0
-    chip: 
-    chipCite: 
-    chipAt: 0.5
+    chip: His carriage from the Congress opening is still at the Barasoain museum.
+    chipCite: Museo ng Republika ng 1899 (Benjie Layug, 2015); ASEF culture360
+    chipAt: 0.6
     step: 
   - preset: Pullback
     duration: 4.192941
@@ -149,8 +150,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
     dateCard: 
-    caption: He took office as President of the First Philippine Republic.
-    cite: 
+    caption: Aguinaldo lived until 1964, long enough to see independence in 1946.
+    cite: 'Wikipedia: Emilio Aguinaldo (born 22 March 1869)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0

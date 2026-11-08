@@ -149,6 +149,29 @@ public sealed partial class HeritageReelPlayer
                 }
                 break;
             }
+            case HeritageReelDefinition.Ambient.Kind.Dance:
+            {
+                // find the performers inside the stage model; remember their rest pose and their feet (pivot) in parent space
+                if (churchInstance == null || string.IsNullOrEmpty(s.resource)) break;
+                var prefixes = s.resource.Split(',');
+                var found = new System.Collections.Generic.List<Transform>();
+                foreach (var t in churchInstance.GetComponentsInChildren<Transform>(true))
+                    if (t.GetComponent<Renderer>() != null)   // the mesh itself, not its empty parent (else both move, around the wrong point)
+                        foreach (var p in prefixes) if (t.name.StartsWith(p.Trim())) { found.Add(t); break; }
+                ar.dancers = found.ToArray();
+                ar.danceRestPos = new Vector3[found.Count]; ar.danceRestRot = new Quaternion[found.Count]; ar.dancePivot = new Vector3[found.Count];
+                for (int i = 0; i < found.Count; i++)
+                {
+                    var t = found[i]; ar.danceRestPos[i] = t.localPosition; ar.danceRestRot[i] = t.localRotation;
+                    var r = t.GetComponent<Renderer>();
+                    var feet = r != null ? new Vector3(r.bounds.center.x, r.bounds.min.y, r.bounds.center.z) : t.position;
+                    ar.dancePivot[i] = t.parent != null ? t.parent.InverseTransformPoint(feet) : feet;
+                    ar.danceHeight = Mathf.Max(ar.danceHeight, r != null ? r.bounds.size.y : 1.7f);
+                    // a mesh wider than one person is a baked group (a row of dancers, a crowd): it only jumps, never turns
+                    if (r != null && Mathf.Max(r.bounds.size.x, r.bounds.size.z) > 1.4f) ar.dancePivot[i] = new Vector3(float.NaN, 0, 0);
+                }
+                break;
+            }
             case HeritageReelDefinition.Ambient.Kind.Drop:
             {
                 var white = MakeMat(shader, new Color(.97f, .96f, .92f), .45f);
@@ -282,6 +305,28 @@ public sealed partial class HeritageReelPlayer
                 ar.parts[0].localScale = new Vector3(1f + s.rise * .3f * bake, 1f + s.rise * bake, 1f + s.rise * .3f * bake);
                 var col = Color.Lerp(s.color, s.color2, bake);
                 Tint(ar.parts[0], col);
+                break;
+            }
+            case HeritageReelDefinition.Ambient.Kind.Dance:
+            {
+                // 9 Nov (DON): same moves as the in-game Singkaban troupe (SingkabanParade.Place), which DON likes: quick
+                // hops in place on the road (~2.4 a second), a little body sway and roll, and a twirl every few seconds.
+                // Pure function of reel time (Seek-safe). size = energy (1 parade, ~.35 spectators); count > 0 = twirls on.
+                if (ar.dancers == null) break;
+                float e = Mathf.Max(.05f, s.size);
+                for (int i = 0; i < ar.dancers.Length; i++)
+                {
+                    var t = ar.dancers[i]; if (t == null) continue;
+                    float phase = i * 1.3f, beat = time * 2.4f * Mathf.PI + phase;
+                    float hop = Mathf.Abs(Mathf.Sin(beat)) * .26f * e;                             // in-game: .2 m; a touch higher to read on camera
+                    float spinEvery = 2.6f + (i % 3) * .7f, cycle = Mathf.Repeat(time + phase, spinEvery), spinTime = .75f;
+                    float spin = s.count > 0 && cycle < spinTime ? 360f * Mathf.SmoothStep(0f, 1f, cycle / spinTime) : 0f;
+                    var c = ar.dancePivot[i];
+                    if (float.IsNaN(c.x)) { t.localRotation = ar.danceRestRot[i]; t.localPosition = ar.danceRestPos[i] + new Vector3(0f, hop, 0f); continue; }
+                    var q = Quaternion.Euler(0, (Mathf.Sin(beat * .5f) * 14f + spin) * Mathf.Min(1f, e * 1.5f), Mathf.Sin(beat) * 5f * e);
+                    t.localRotation = q * ar.danceRestRot[i];
+                    t.localPosition = c + q * (ar.danceRestPos[i] - c) + new Vector3(0f, hop, 0f);
+                }
                 break;
             }
             case HeritageReelDefinition.Ambient.Kind.Sprinkle:

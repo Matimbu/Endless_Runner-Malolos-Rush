@@ -71,8 +71,8 @@ MonoBehaviour:
     sway: 0.006
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: Look closer.
-    cite: 
+    caption: 'Look closer: Marcelo H. del Pilar, born in Bulakan, Bulacan.'
+    cite: 'Wikipedia: Marcelo H. del Pilar'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -127,8 +127,9 @@ MonoBehaviour:
     sway: 0.006
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: The scroll.
-    cite: 
+    caption: 'The scroll: he fought with a pen. His pen name was Plaridel.'
+    cite: 'Philstar, ''Plaridel: shining example...'' (2008); Wikipedia: Plaridel,
+      Bulacan'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -137,9 +138,10 @@ MonoBehaviour:
     transition: 6
     stamp: 0
     rewindOf: 0
-    chip: 
-    chipCite: 
-    chipAt: 0.5
+    chip: He co-founded Diariong Tagalog (1882), the first bilingual newspaper in
+      the Philippines.
+    chipCite: 'Wikipedia: Marcelo H. del Pilar'
+    chipAt: 0.470016
     step: 
   - preset: WideEstablish
     duration: 2.35008
@@ -155,8 +157,10 @@ MonoBehaviour:
     sway: 0.006
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: The face.
-    cite: 
+    caption: 'WEH: ''Plaridel'' is an anagram of del Pilar, and a Bulacan town is
+      named after it.'
+    cite: 'Philstar, ''Plaridel: shining example...'' (2008); Wikipedia: Plaridel,
+      Bulacan'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0

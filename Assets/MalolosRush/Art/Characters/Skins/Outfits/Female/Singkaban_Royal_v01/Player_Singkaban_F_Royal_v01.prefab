@@ -1305,6 +1305,10 @@ PrefabInstance:
       value: 0.028640803
       objectReference: {fileID: 0}
     - target: {fileID: -715079458214585055, guid: 2fdacb3b3a9180744a19a6ac9bb03676, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 2cc5826988f81154c8678e2ab95cb2f5, type: 2}
+    - target: {fileID: -715079458214585055, guid: 2fdacb3b3a9180744a19a6ac9bb03676, type: 3}
       propertyPath: m_Quality
       value: 4
       objectReference: {fileID: 0}
@@ -3465,7 +3469,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56afe747565bb574897af8b24ce955cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoyalJumpVariant
-  spinChance: 0.3
   force: -1
 --- !u!4 &5825984820948441430 stripped
 Transform:

@@ -30,5 +30,7 @@ MonoBehaviour:
   visualPrefab: {fileID: 2960861350134270937, guid: e87d6e3aa6df7964ab3441027049a14d, type: 3}
   runningScaleMultiplier: 1.0281
   runningGroundOffset: 0.021
+  previewResourcePath: 
+  previewPoseClip: {fileID: -203655887218126122, guid: 3a9a06e8760233849b1e6faf10955213, type: 3}
   motorcycleFit: {fileID: 11400000, guid: 452b02f12742b6f4ab9f5a16000350ee, type: 2}
   animatorController: {fileID: 0}

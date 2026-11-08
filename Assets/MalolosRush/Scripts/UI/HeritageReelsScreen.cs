@@ -110,11 +110,26 @@ public sealed class HeritageReelsScreen : MenuScreen
         foreach (var e in catalog.entries)
         {
             if (e == null) continue;
-            if (tab == Tab.All) { if (e.moreShelf || !string.IsNullOrEmpty(e.gridArt)) list.Add(e); }
+            // 8 Nov (DON): All shows every card, even ones with only wide art, in a shuffled order
+            if (tab == Tab.All) { if (e.moreShelf || !string.IsNullOrEmpty(TileArt(e))) list.Add(e); }
             else if (!string.IsNullOrEmpty(e.wideArt) && (int)e.category == (int)tab - 1) list.Add(e);
         }
+        if (tab == Tab.All) list.Sort((a, b) => ShuffleKey(a.id).CompareTo(ShuffleKey(b.id)));
         return list;
     }
+
+    /// <summary>Square art for the All grid: the grid card, else the feature or wide art (cropped to fit by Cover).</summary>
+    static string TileArt(HeritageMuseumCatalog.Entry e)
+        => !string.IsNullOrEmpty(e.gridArt) ? e.gridArt : !string.IsNullOrEmpty(e.featureArt) ? e.featureArt : e.wideArt;
+
+    // One shuffle per visit to the Museum: stable while the screen is open (tab switches, card taps), new next time.
+    static int shuffleSeed;
+    int ShuffleKey(string id)
+    {
+        if (shuffleSeed == 0) shuffleSeed = UnityEngine.Random.Range(1, int.MaxValue);
+        unchecked { int h = shuffleSeed; foreach (char c in id ?? "") h = h * 31 + c; return h ^ (h >> 15); }
+    }
+    void OnDestroy() => shuffleSeed = 0;
 
     HeritageMuseumCatalog.Entry Selected()
     {
@@ -262,7 +277,7 @@ public sealed class HeritageReelsScreen : MenuScreen
         bool affordable = cost > 0 && RelicWallet.Balance >= cost;
         string detail = reel == null ? (unlocked ? "Reel coming soon" : entry.Requirement)
             : unlocked ? $"{Mathf.RoundToInt(reel.TotalDuration)} second story"
-            : cost > 0 ? (affordable ? $"{cost} Relics - you have {RelicWallet.Balance}" : $"Need {cost} Relics to Unlock")
+            : cost > 0 ? (affordable ? $"{cost} Keys - you have {RelicWallet.Balance}" : $"Need {cost} Keys to Unlock")
             : entry.Requirement;
         var hint = MalolosUI.Img(items, "Requirement", MalolosUI.Rounded, new Color32(0, 49, 117, 255));
         Radius(hint, 18);
@@ -279,7 +294,7 @@ public sealed class HeritageReelsScreen : MenuScreen
         Color buttonInk = canWatch || comingSoon ? Color.white : (Color)Navy;
         var button = Pill(items, "WatchButton", TextX, top + 462, 266, 54, buttonRim, buttonFill, 4,
             canWatch ? () => Watch(reel) : canBuy ? () => Buy(entry) : (Action)null);
-        string word = canWatch ? "WATCH REEL" : comingSoon ? "COMING SOON" : canBuy ? $"UNLOCK - {cost} RELICS" : cost > 0 ? $"NEED {cost} RELICS" : "LOCKED";
+        string word = canWatch ? "WATCH REEL" : comingSoon ? "COMING SOON" : canBuy ? $"UNLOCK - {cost} KEYS" : cost > 0 ? $"NEED {cost} KEYS" : "LOCKED";
         var buttonText = Label(button, word, 32, 129, 23, canBuy ? 244 : 180, 42, buttonInk, TitleFont);
         buttonText.fontSizeMin = 16;
         if (!canWatch && !comingSoon && !canBuy)
@@ -292,7 +307,7 @@ public sealed class HeritageReelsScreen : MenuScreen
         string line = canWatch ? "Tap to watch the story."
             : comingSoon ? "This story is still being made."
             : canBuy ? "Unlock once - watch it any time after."
-            : cost > 0 ? $"Collect {cost - RelicWallet.Balance} more Heritage Relics on your runs."
+            : cost > 0 ? $"Collect {cost - RelicWallet.Balance} more Heritage Keys on your runs."
             : "Open to see details, then view more when unlocked!";
         var footer = Label(items, line, 17, TextX, top + 514, TextW + 10, 42, new Color32(10, 70, 190, 255), BodyFont);
         footer.fontStyle = FontStyles.Italic; footer.fontSizeMin = 13;
@@ -378,7 +393,7 @@ public sealed class HeritageReelsScreen : MenuScreen
         bool unlocked = entry.IsUnlocked;
         float inset = entry.id == selectedId ? 5 : 4, innerW = TileW - inset * 2, innerH = TileH - inset * 2;
         var window = Window(card, "Art", TileW * .5f, TileH * .5f, innerW, innerH, 18 - inset, new Color32(14, 60, 140, 255));
-        var art = HeritageMuseumCatalog.Art(entry.gridArt);
+        var art = HeritageMuseumCatalog.Art(TileArt(entry));
         if (art != null)
         {
             Cover(window, art, innerW, innerH, unlocked ? Color.white : Dimmed);
@@ -414,19 +429,8 @@ public sealed class HeritageReelsScreen : MenuScreen
         var art = HeritageMuseumCatalog.Art(entry.wideArt);
         if (art != null) Cover(window, art, innerW, innerH, unlocked ? Color.white : Dimmed);
 
-        var badge = MuseumStampArt.For(entry);
-        if (badge != null && tab != Tab.Outfits) MalolosUI.PlaceC(MalolosUI.Img(card, "Badge", badge, Color.white).rectTransform, 68, WideH * .5f, 100, 100);
-        else if (tab != Tab.Outfits)   // chest cards carry no icon
-        {
-            var ring = MalolosUI.Img(card, "BadgeRing", MalolosUI.Rounded, Gold);
-            Radius(ring, 46);
-            MalolosUI.PlaceC(ring.rectTransform, 68, WideH * .5f, 92, 92);
-            var disc = MalolosUI.Img(ring.rectTransform, "Disc", MalolosUI.Rounded, new Color32(9, 58, 150, 255));
-            Radius(disc, 41);
-            MalolosUI.Stretch(disc.rectTransform, 5);
-            Glyph(ring.rectTransform, CategoryIcon(entry.category), 46, 46, 62, Color.white);
-        }
-        if (!unlocked) Glyph(card, "Chrome/Icon_Lock_White", tab == Tab.Outfits ? WideW * .5f : WideW * .5f + 40, rowH * .5f, 62, Color.white);
+        // 8 Nov (DON): wide (rectangle) cards show the art only, no badge or category icon; square tiles keep theirs
+        if (!unlocked) Glyph(card, "Chrome/Icon_Lock_White", WideW * .5f, rowH * .5f, 62, Color.white);
     }
 
     /// <summary>Tappable card root with its live frame: gold glow when selected, blue rim otherwise, greyer rim when locked.</summary>
@@ -553,7 +557,7 @@ public sealed class HeritageReelsScreen : MenuScreen
         var canvas = GetComponentInParent<Canvas>();
         void Confirm() { buyPrompt = null; entry.TryBuy(); Draw(); }
         if (canvas == null) { Confirm(); return; }
-        buyPrompt = ConfirmPopup.Show(canvas, "UNLOCK EXHIBIT?", $"Spend {entry.RelicCost} Heritage Relics on {entry.displayName}?\nYou have {RelicWallet.Balance}.",
+        buyPrompt = ConfirmPopup.Show(canvas, "UNLOCK EXHIBIT?", $"Spend {entry.RelicCost} Heritage Keys on {entry.displayName}?\nYou have {RelicWallet.Balance}.",
             "UNLOCK", "CANCEL", Confirm, () => buyPrompt = null, false);
     }
 

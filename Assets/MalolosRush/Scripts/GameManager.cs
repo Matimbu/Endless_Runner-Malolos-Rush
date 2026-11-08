@@ -347,7 +347,6 @@ public class GameManager : MonoBehaviour
     {
         if (isGameOver) return;
         isGameOver = true;
-        if (AudioManager.Instance != null) AudioManager.Instance.FadeOutMusic();
         StartCoroutine(ResolveGameOver(distanceScore, skipDelay));
     }
 

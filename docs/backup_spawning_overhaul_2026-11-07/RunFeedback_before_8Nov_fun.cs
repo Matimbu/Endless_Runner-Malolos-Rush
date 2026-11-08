@@ -1,0 +1,132 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Small, cheap run feedback (DON, 29 Oct 2026): a soft chime when the runner clears a hazard with the right move (a jump over a low one,
+/// a slide under a bar), a quieter cue for a close lane-change dodge past something tall, and a very slight field-of-view widening as the
+/// run speeds up. No particles, no camera shake. Sits on the player; reads obstacles with one small overlap box per frame.
+/// </summary>
+public class RunFeedback : MonoBehaviour
+{
+    [Header("Clean pass chime")]
+    [SerializeField] private bool cleanPassChime = true;
+    [SerializeField, Range(0f, 1f)] private float chimeVolume = .55f;
+    [SerializeField, Range(.8f, 2f)] private float chimePitch = 1.4f;
+    [SerializeField] private float chimeCooldown = .35f;
+
+    [Header("Near miss (a quick lane change past something tall)")]
+    [SerializeField] private bool nearMissCue = true;
+    [Tooltip("The dodge only counts if the obstacle was still this close (m) ahead in the runner's own lane when they moved - a late, hard move")]
+    [SerializeField] private float nearMissWithin = 15f;
+    [Tooltip("The runner must have changed lane this recently (seconds) - an obstacle in a lane you were never going to use is not a dodge")]
+    [SerializeField] private float laneChangeWindow = .7f;
+    [SerializeField, Range(0f, 1f)] private float nearMissVolume = .3f;
+    [SerializeField, Range(.8f, 2f)] private float nearMissPitch = 1.15f;
+
+    [Header("Speed sensation")]
+    [SerializeField] private bool speedFov = true;
+    [Tooltip("Extra field of view (degrees) at full speed")]
+    [SerializeField, Range(0f, 10f)] private float maxFovBoost = 4.5f;
+    [SerializeField] private float fovSmoothing = 2.5f;
+
+    [Header("Debug")]
+    [SerializeField] private bool logEvents;
+
+    private PlayerController pc;
+    private Camera cam;
+    private readonly Collider[] hits = new Collider[32];
+    private struct Track { public bool acted, near, done, tripped, wasInPath; public float lastSeen; }
+    private readonly Dictionary<int, Track> tracks = new Dictionary<int, Track>();
+    private readonly List<int> prune = new List<int>();
+    private float lastChime = -9f, fovBoost, baseFov, lastSetFov = -1f;
+
+    public int CleanPasses { get; private set; }
+    public int NearMisses { get; private set; }
+
+    private void Awake() { pc = GetComponent<PlayerController>(); }
+
+    private void Update()
+    {
+        if (pc == null || pc.IsGameOver || Time.timeScale <= 0f) return;
+        Vector3 fwd = pc.ForwardDirection, right = pc.RightDirection;
+        Vector3 pos = transform.position;
+        if (fwd.sqrMagnitude < .01f) return;
+        int n = Physics.OverlapBoxNonAlloc(pos + fwd * 6f + Vector3.up, new Vector3(3.8f, 2.4f, 11.5f), hits, Quaternion.LookRotation(fwd, Vector3.up), ~0, QueryTriggerInteraction.Collide);
+        for (int i = 0; i < n; i++)
+        {
+            var c = hits[i];
+            Transform root = ObstacleRoot(c.transform);
+            if (root == null) continue;
+            int id = root.GetInstanceID();
+            tracks.TryGetValue(id, out var t);
+            if (t.done) { t.lastSeen = Time.time; tracks[id] = t; continue; }
+            t.lastSeen = Time.time;
+            Bounds b = c.bounds;
+            Vector3 to = b.center - pos;
+            float ahead = Vector3.Dot(to, fwd), lateral = Vector3.Dot(to, right);
+            float halfDepth = Mathf.Abs(fwd.x) * b.extents.x + Mathf.Abs(fwd.z) * b.extents.z;
+            float halfWide = Mathf.Abs(right.x) * b.extents.x + Mathf.Abs(right.z) * b.extents.z;
+            float gap = Mathf.Abs(lateral) - halfWide;         // clearance between the runner's centre line and the edge
+            bool inLane = gap < .45f;
+            bool tall = b.max.y > 1.3f;
+            if (pc.IsStumbling) t.tripped = true;
+            if (inLane && Mathf.Abs(ahead) <= halfDepth + 1.0f)
+            {
+                if ((pc.IsAirborne && !tall) || (pc.IsSliding && b.min.y >= .9f)) t.acted = true;
+            }
+            // a dodge: this was in the runner's own path (close ahead, so a late move), and the runner has since moved out of it
+            if (inLane && ahead > 1.5f && ahead < nearMissWithin) t.wasInPath = true;
+            if (!inLane && t.wasInPath && tall && Mathf.Abs(ahead) <= halfDepth + 1.0f && pc.SecondsSinceLaneChange < laneChangeWindow) t.near = true;
+
+            if (ahead < -(halfDepth + 1.2f))                     // it is behind the runner now
+            {
+                t.done = true;
+                if (!t.tripped && !pc.IsGameOver)
+                {
+                    if (t.acted && cleanPassChime) { CleanPasses++; Chime(chimePitch, chimeVolume, "clean pass"); }
+                    else if (t.near && nearMissCue) { NearMisses++; Chime(nearMissPitch, nearMissVolume, "near miss"); }
+                }
+            }
+            tracks[id] = t;
+        }
+        if (tracks.Count > 24)
+        {
+            prune.Clear();
+            foreach (var kv in tracks) if (Time.time - kv.Value.lastSeen > 1.5f) prune.Add(kv.Key);
+            foreach (var k in prune) tracks.Remove(k);
+        }
+    }
+
+    private void Chime(float pitch, float volume, string what)
+    {
+        if (Time.time - lastChime < chimeCooldown) return;
+        lastChime = Time.time;
+        AudioManager.PlayAccent(pitch, volume);
+        if (logEvents) Debug.Log("[RunFeedback] " + what);
+    }
+
+    private static Transform ObstacleRoot(Transform t)
+    {
+        for (; t != null; t = t.parent) if (t.CompareTag("Obstacle")) return t;
+        return null;
+    }
+
+    private void LateUpdate()
+    {
+        if (!speedFov || pc == null) return;
+        if (cam == null) { cam = Camera.main; if (cam == null) return; baseFov = cam.fieldOfView; lastSetFov = -1f; }
+        // if anything else (a cutscene, the landmark showcase) changed the field of view since we last set it, treat that as the new base
+        if (lastSetFov >= 0f && Mathf.Abs(cam.fieldOfView - lastSetFov) > .05f) baseFov = cam.fieldOfView;
+        float speed = pc.CurrentForwardSpeed * pc.ActiveSpeedMultiplier;
+        float target = pc.IsGameOver ? 0f : Mathf.Clamp01(Mathf.InverseLerp(18f, 38f, speed)) * maxFovBoost;
+        fovBoost = Mathf.Lerp(fovBoost, target, 1f - Mathf.Exp(-fovSmoothing * Time.unscaledDeltaTime));
+        lastSetFov = baseFov + fovBoost;
+        cam.fieldOfView = lastSetFov;
+    }
+
+    private void OnDisable()
+    {
+        if (cam != null && lastSetFov >= 0f && Mathf.Abs(cam.fieldOfView - lastSetFov) < .05f) cam.fieldOfView = baseFov;
+        lastSetFov = -1f; tracks.Clear();
+    }
+}

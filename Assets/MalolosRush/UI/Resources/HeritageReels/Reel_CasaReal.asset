@@ -17,7 +17,7 @@ MonoBehaviour:
   title: Torn Down, Then Saved
   era: Casa Real, 1898 - today
   stagePrefab: {fileID: 0}
-  stageResource: ReelModels/casa_real/Reel_Main_15_Casa_Real_Shrine
+  stageResource: ReelModels/casa_real_v2/Reel_Main_15_Casa_Real_v02
   stageShots: 1-4,7-9
   musicCues:
   - shot: 1
@@ -27,6 +27,9 @@ MonoBehaviour:
     oneShot: 0
     resource: ReelMusic/Shared_Epic
   separateStampSound: 0
+  musicTimeline: {fileID: 0}
+  soundtrackDuration: 0
+  isOutfitShowcase: 0
   musicVolume: 0.16
   fitSize: 40
   stageOffset: {x: 0, y: 0, z: 0}

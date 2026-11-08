@@ -26,6 +26,10 @@ MonoBehaviour:
     duration: 0
     oneShot: 0
     resource: ReelMusic/Shared_Epic
+  separateStampSound: 0
+  musicTimeline: {fileID: 0}
+  soundtrackDuration: 0
+  isOutfitShowcase: 0
   musicVolume: 0.16
   fitSize: 0
   stageOffset: {x: 0, y: 0, z: 0}
@@ -61,8 +65,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: Barasoain Church, Malolos
-    cite: 
+    caption: Barasoain Church, Malolos, 15 September 1898.
+    cite: 'Wikipedia: Malolos Congress (citing T. Agoncillo)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -89,9 +93,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.62, g: 0.4, b: 0.14, a: 0.22}
     dateCard: SEPTEMBER 15, 1898
-    caption: The Revolutionary Congress opened at Barasoain, with Aguinaldo presiding
-      over the first session.
-    cite: 
+    caption: Aguinaldo opened the Revolutionary Congress here. Pedro Paterno became
+      its president.
+    cite: 'Wikipedia: Malolos Congress (citing T. Agoncillo)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -118,9 +122,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.2, g: 0.28, b: 0.45, a: 0.22}
     dateCard: 
-    caption: Some delegates were elected in provincial assemblies; others were appointed
-      by the president.
-    cite: 
+    caption: 'Plot twist: most delegates weren''t elected. War made voting impossible,
+      so Aguinaldo appointed many.'
+    cite: 'Wikipedia: Malolos Congress (citing T. Agoncillo)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -129,9 +133,9 @@ MonoBehaviour:
     transition: 0
     stamp: 0
     rewindOf: 0
-    chip: 
-    chipCite: 
-    chipAt: 0.5
+    chip: Only about 50 delegates came to the opening session.
+    chipCite: 'Wikipedia: 1898 Philippine legislative election'
+    chipAt: 0.6
     step: 
   - preset: LowAngleTableau
     duration: 4.5
@@ -147,9 +151,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
     dateCard: SEPTEMBER 29, 1898
-    caption: The Congress ratified the Declaration of Independence proclaimed on
-      June 12.
-    cite: 
+    caption: On 29 September 1898 it ratified the Declaration of Independence proclaimed
+      in Kawit.
+    cite: 'Wikipedia: Malolos Congress (citing T. Agoncillo)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -176,8 +180,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.3, g: 0.2, b: 0.35, a: 0.24}
     dateCard: 
-    caption: Then it began to draft a constitution.
-    cite: 
+    caption: Then it wrote the Malolos Constitution.
+    cite: 'Wikipedia: Malolos Congress (citing T. Agoncillo)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0

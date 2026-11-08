@@ -4,6 +4,8 @@ Prepared 8 November 2026 and corrected after the proponents confirmed that the c
 
 Implementation evidence supports the changes below. Suggested reasons are arguments for the proponents to review, not a record of adviser approval or proof of the team's original intentions. Source code establishes implementation, not successful testing on every phone.
 
+The current Capstone 2 requirements baseline is `docs/Capstone2/REVISED_REQUIREMENTS.md`: 67 requirements with individual IDs and acceptance checks. The updated manuscript is `docs/Capstone2/Malolos_Rush_Capstone_2_Revised_Requirements.docx`. These replace the earlier twelve broad summary groups; the original REQ001–REQ113 remain the proposal baseline for scope-change traceability.
+
 ## Source documents
 
 - Original proposal: `D:/Documents/STI - SCHOOL/3 - BSIT - 32C/CAPSTONE/AFTER REVISION JUNE.docx`. The Desktop shortcut points to an unavailable redirected user path; this is the existing original document at its old D drive location.

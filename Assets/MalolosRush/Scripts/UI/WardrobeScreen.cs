@@ -432,10 +432,20 @@ public sealed class WardrobeScreen : MenuScreen
         platform.preserveAspect = true;
         MalolosUI.PlaceC(platform.rectTransform, 380, top + 728 + 85, 565, 170);
 
+        // DON 8 Nov: the male runners looked like they floated over the platform. A soft contact shadow under their feet
+        // grounds them; the female gowns already cover the platform and keep their look.
+        if (!WardrobeSelection.IsFemale(draft))
+        {
+            var shadow = MalolosUI.Img(items, "FootShadow", Art.glow, new Color(0, 0, .03f, .95f));
+            shadow.preserveAspect = false;
+            MalolosUI.PlaceC(shadow.rectTransform, 380, top + 790, 280, 40);
+        }
         // Full body, feet on the platform centre (top + 774).
         var raw = new GameObject("CharacterCloseUp", typeof(RectTransform), typeof(RawImage));
         raw.transform.SetParent(items, false);
-        MalolosUI.PlaceC(raw.GetComponent<RectTransform>(), 380, top + 100 + 350, 760, 700);
+        // Male soles sit a little lower so they stand on the platform, not on its back rim.
+        float footDrop = WardrobeSelection.IsFemale(draft) ? 0 : 18;
+        MalolosUI.PlaceC(raw.GetComponent<RectTransform>(), 380, top + 100 + 350 + footDrop, 760, 700);
         preview = raw.AddComponent<ProfileCharacterPreview>();
         preview.FrameFraction = DetailsFrame;
         preview.Initialize(draft, Catalog, draftHair == HeadwearSelection.SingkabanFlowers, viewingYaw);
@@ -445,14 +455,25 @@ public sealed class WardrobeScreen : MenuScreen
         Header(items);
 
         // DRAG TO ROTATE between two gold bars.
-        float dragY = top + 851;
-        var rotate = MalolosUI.Img(items, "RotateIcon", Chrome("Rotate"), Color.white); rotate.preserveAspect = true;
-        MalolosUI.PlaceC(rotate.rectTransform, 270, dragY, 44, 44);
-        var hint = MalolosUI.Text(items, "DRAG TO ROTATE", 28, TitleFont, Color.white, TextAlignmentOptions.Left);
+        float dragY = top + 858;   // centred between the platform rim and the bottom of its side
+        // Icon + text centred as one group on the platform, with the gold bars evenly either side (DON 8 Nov).
+        var hint = MalolosUI.Text(items, "DRAG TO ROTATE", 28, TitleFont, Color.white, TextAlignmentOptions.Center);
         MalolosUI.Outlined(hint, .18f, .6f);
-        MalolosUI.PlaceC(hint.rectTransform, 300 + 110, dragY, 220, 40);
-        foreach (float x in new[] { 218f, 527f })
-            MalolosUI.PlaceC(MalolosUI.Img(items, "GoldBar", null, Gold).rectTransform, x, dragY, 3, 30);
+        float textW = hint.GetPreferredValues("DRAG TO ROTATE").x, groupW = 44 + 10 + textW, left = 380 - groupW * .5f;
+        // The label bends with the platform's curved side (DON 8 Nov); the icon and bars sit on the same curve.
+        const float arcX = 215, arcY = 44;   // a little stronger than the platform rim so the bend reads
+        float textX = left + 54 + textW * .5f;
+        MalolosUI.PlaceC(hint.rectTransform, textX, dragY, textW + 4, 40);
+        var arc = hint.gameObject.AddComponent<TextArc>();
+        arc.Configure(arcX, arcY, 0);   // arched around the text's own middle so it reads as a curve, not a slant
+        float iconX = left + 22;
+        var rotate = MalolosUI.Img(items, "RotateIcon", Chrome("Rotate"), Color.white); rotate.preserveAspect = true;
+        MalolosUI.PlaceC(rotate.rectTransform, iconX, dragY - TextArc.Rise(iconX - textX, arcX, arcY), 44, 44);
+        foreach (float x in new[] { left - 30, 380 + groupW * .5f + 30 })
+        {
+            var bar = MalolosUI.Img(items, "GoldBar", null, Gold).rectTransform;
+            MalolosUI.PlaceC(bar, x, dragY - TextArc.Rise(x - textX, arcX, arcY), 3, 30);
+        }
 
         // Cream card with a gold frame and sun.
         float cardTop = top + 911, cardH = 271, cardW = 719;

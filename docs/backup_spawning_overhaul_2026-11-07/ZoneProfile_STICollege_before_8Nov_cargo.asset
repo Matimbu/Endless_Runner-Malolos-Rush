@@ -1,0 +1,217 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c95bdfe6fd9b1648a9ea6932a1e9107, type: 3}
+  m_Name: ZoneProfile_STICollege
+  m_EditorClassIdentifier: Assembly-CSharp::ZoneProfile
+  zoneLabel: MacArthur highway traffic - e-jeeps, buses, trucks, regular jeepneys;
+    no Karatigs
+  centerLaneObstacles:
+  - prefab: {fileID: 8165804085248327616, guid: acad6b67a856eba48b6a870ce9c0e0bd, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.15
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 6022288184272334564, guid: 7b9606a9164509b4c8bb53680956cd48, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.15
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 5783606012613997781, guid: 7eab75495c091d145b6fa93580014e8a, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.15
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 5721659718693343455, guid: 75b7dcd58a815ea4b9d57fbe46d368f8, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.1
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 5727394455775757822, guid: 3dee44fffe465f5499179ac5f71a673b, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 6731869154126739116, guid: 02cdd86391a82564a94b9cbcb215a01b, type: 3}
+    category: 0
+    allowedLane: 1
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 5791810058660595666, guid: 77e5662f0e769cd4d8c7b7d3546159c2, type: 3}
+    category: 0
+    allowedLane: 0
+    weight: 0.2
+    minDistanceToUnlock: 200
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 6874392886377914920, guid: 7911afb388fccba4ebfc2a2d99cb8591, type: 3}
+    category: 0
+    allowedLane: 1
+    weight: 0.2
+    minDistanceToUnlock: 200
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 8836042990144015404, guid: 3851c19f41541e94bb71d01350688437, type: 3}
+    category: 0
+    allowedLane: 2
+    weight: 0.2
+    minDistanceToUnlock: 200
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 4341319121987244548, guid: 9d9ff5c4441282b488debc7fd68f47a2, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 5984901965334246818, guid: ca5cd3f16939b30439b682c9f5b83f7a, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 7719257094513257782, guid: 51dd5d9f3d5361e41b49f5657a11ede5, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 7550697684547677061, guid: 6c032c001c499ff448baa7bd68457f44, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 6317184617181955165, guid: 4a593ee24ae732141836c910b647ddf6, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1.5
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  incomingLaneVehicles:
+  - prefab: {fileID: 8165804085248327616, guid: acad6b67a856eba48b6a870ce9c0e0bd, type: 3}
+    category: 1
+    allowedLane: 0
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 8
+    heightOffset: 0
+  - prefab: {fileID: 6022288184272334564, guid: 7b9606a9164509b4c8bb53680956cd48, type: 3}
+    category: 1
+    allowedLane: 0
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 8
+    heightOffset: 0
+  - prefab: {fileID: 5783606012613997781, guid: 7eab75495c091d145b6fa93580014e8a, type: 3}
+    category: 1
+    allowedLane: 0
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 8
+    heightOffset: 0
+  - prefab: {fileID: 5978416260733805425, guid: 525f04a1fb7773244adcf523a86b1cf9, type: 3}
+    category: 1
+    allowedLane: 0
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 8
+    heightOffset: 0
+  - prefab: {fileID: 4448161330346932397, guid: 2dbfeca8d14cf5646b0fac9d7f2ef67b, type: 3}
+    category: 1
+    allowedLane: 0
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 8
+    heightOffset: 0
+  - prefab: {fileID: 1899163439932675393, guid: e7cfe4b5ecdc5944f84a583a9c060927, type: 3}
+    category: 1
+    allowedLane: 0
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 8
+    heightOffset: 0
+  sameDirectionVehicles:
+  - prefab: {fileID: 5721659718693343455, guid: 75b7dcd58a815ea4b9d57fbe46d368f8, type: 3}
+    category: 1
+    allowedLane: 2
+    weight: 0.5
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 1035794729031600776, guid: 4585b46e1e1f45349869a3195cbe5e59, type: 3}
+    category: 1
+    allowedLane: 2
+    weight: 0.5
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  - prefab: {fileID: 5727394455775757822, guid: 3dee44fffe465f5499179ac5f71a673b, type: 3}
+    category: 1
+    allowedLane: 2
+    weight: 0.5
+    minDistanceToUnlock: 0
+    baseSpeed: 4
+    heightOffset: 0
+  coinItems: []
+  powerUpItems: []
+  obstaclePatterns: []
+  coinPatternWeights: []
+  overrideSequences: 0
+  obstacleSequences: []
+  sequenceChance: 0.3
+  sequenceChanceRampPer100Units: 0.01
+  maxSequenceChance: 0.45
+  breathingRowsAfterSequence: 2
+  sequenceMaxRowGap: 0
+  fallbackProfile: {fileID: 0}
+  fallbackAfterLapDistance: 0
+  redirectProfile: {fileID: 0}
+  redirectFromLapDistance: 0
+  usePatternDirector: 1
+  patternDirectorSkipZones: 
+  directorZoneOverride: -1
+  patternRestScale: 1
+  ignoredNoSpawnVolumes: []
+  forbidMovingTraffic: 0
+  overrideDifficulty: 1
+  baseObstacleRowChance: 0.55
+  obstacleRowChanceRampPer100Units: 0.02
+  maxObstacleRowChance: 0.75
+  clearRowChance: 0.08
+  coinPatternStartChance: 0.55
+  coinPatternChanceRampPer100Units: 0.008
+  maxCoinPatternStartChance: 0.75
+  powerUpChance: 0.05
+  powerUpChanceRampPer100Units: 0.004
+  maxPowerUpChance: 0.15
+  minPowerUpSpacing: 80
+  minRowSpacing: 11
+  maxRowSpacing: 18
+  vehicleSpeedRampPer100Units: 0.3
+  maxVehicleSpeedMultiplier: 1.8
