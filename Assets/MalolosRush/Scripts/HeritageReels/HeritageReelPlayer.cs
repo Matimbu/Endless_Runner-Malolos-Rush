@@ -14,6 +14,7 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
     static readonly Vector3 StageOrigin = new Vector3(6000f, -3000f, 6000f);
     const float FlashTime = .7f;
     public const float PlaybackRate = .8f;
+    float ReelRate => def.musicTimeline != null ? 1f : PlaybackRate;
     bool seekingCamera;
     Vector3 endCameraPosition;
     Quaternion endCameraRotation;
@@ -28,6 +29,7 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
     int shotIndex = -1;
 
     Transform stage;
+    HeritageReelSingkabanDance singkabanDance;
     Camera cam;
     RenderTexture rt;
     Light fill;
@@ -86,6 +88,7 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
         BuildCamera();
         BuildUI();
         BuildReelMusic();
+        BuildMasterTimeline();
         Restart();
     }
 
@@ -143,9 +146,18 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
         }
         if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
 
+        if (def.stageResource == "ReelModels/singkaban_release_v02/Reel_Singkaban_Release_v02" && churchInstance != null)
+            singkabanDance = new HeritageReelSingkabanDance(stage, churchInstance);
+
         // ground stand-in (rounded matte colour, replaceable)
         if (def.bigGround) Prim(PrimitiveType.Cube, stage, new Vector3(0, -.05f, 70), new Vector3(400, .1f, 280), MakeMat(shader, def.groundColor));
-        else Prim(PrimitiveType.Cube, stage, new Vector3(0, -.05f, 0), new Vector3(60, .1f, 60), MakeMat(shader, def.groundColor));
+        else
+        {
+            // The Singkaban set contains its own road with its top at y=0. Keep the
+            // fallback ground below it so the two surfaces do not compete for depth.
+            float groundY = def.stageResource == "ReelModels/singkaban_release_v02/Reel_Singkaban_Release_v02" ? -.30f : -.05f;
+            Prim(PrimitiveType.Cube, stage, new Vector3(0, groundY, 0), new Vector3(60, .1f, 60), MakeMat(shader, def.groundColor));
+        }
 
         foreach (var a in def.actors)
         {
@@ -245,6 +257,7 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
         {
             var ugo = new GameObject("ReelUICam"); ugo.transform.SetParent(transform, false);
             var uc = ugo.AddComponent<Camera>();
+            uc.transform.position = StageOrigin + Vector3.up * 1000f; uc.cullingMask = 1 << 0;
             uc.orthographic = true; uc.clearFlags = CameraClearFlags.SolidColor; uc.backgroundColor = Color.black;
             uc.targetTexture = TestTarget; uc.depth = -40;
             canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = uc; canvas.planeDistance = 1f;
@@ -418,6 +431,7 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
     {
         done = false; t = 0f; shotIndex = -1; flash = -1f;
         ResetReelMusic();
+        RestartMasterTimeline();
         foreach (var f in figures) f.root.localPosition = f.start;
         ResetTransitions();
         ApplyLook(false);
@@ -435,6 +449,7 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
     {
         if (done) Restart();
         t = Mathf.Clamp(time, 0f, def.TotalDuration - .01f);
+        SeekMasterTimeline(t);
         seekingCamera = true;
         flash = -1f; Evaluate(t);
         seekingCamera = false;
@@ -445,6 +460,7 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
         if (stampT >= 0f) stampT = 1f;   // a seek shows the stamp already landed
         TickFigures(t);
         TickAmbient(t);   // cooking pieces show their state at this time in the same frame
+        if (singkabanDance != null) singkabanDance.Tick(t);
         TickReelMusic(true);
         TickStampSound(true);
     }
@@ -472,6 +488,7 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
             return;
         }
         done = true;
+        PauseMasterTimeline();
         endCameraPosition = cam.transform.position;
         endCameraRotation = cam.transform.rotation;
         endCameraTime = 0f;
@@ -499,30 +516,32 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Escape)) { Close(); return; }
         float dt = Mathf.Min(Time.unscaledDeltaTime, .1f);
+        UpdateMasterTimelinePause();
         if (!done && !Paused)
         {
-            t += dt * PlaybackRate;
-            if (t >= def.TotalDuration) { Evaluate(def.TotalDuration); Finish(); }
+            t = masterDirector != null ? (float)masterDirector.time : t + dt * ReelRate;
+            if (t >= def.TotalDuration - (masterDirector != null ? .001f : 0f)) { Evaluate(def.TotalDuration); Finish(); }
             else Evaluate(t);
         }
         if (flash >= 0f)
         {
-            flash += dt * PlaybackRate;
+            flash += dt * ReelRate;
             float a = 1f - Mathf.Abs(flash - FlashTime * .5f) / (FlashTime * .5f);
             flashImg.color = new Color(1f, .93f, .75f, Mathf.Clamp01(a));
             if (flash >= FlashTime * .5f && flashShotApplied < 0f) { flashShotApplied = 1f; ApplyLook(pendingHistoric); }
             if (flash >= FlashTime) { flash = -1f; flashImg.color = new Color(1f, .93f, .75f, 0f); }
         }
-        if (def.spinDegPerSec != 0f && churchInstance != null && !done) churchInstance.transform.RotateAround(stage.position + def.stageOffset + Vector3.up * .1f, Vector3.up, def.spinDegPerSec * dt * PlaybackRate);
+        if (def.spinDegPerSec != 0f && churchInstance != null && !done) churchInstance.transform.RotateAround(stage.position + def.stageOffset + Vector3.up * .1f, Vector3.up, def.spinDegPerSec * dt * ReelRate);
         float time = t;
         for (int i = 0; i < idles.Count; i++) idles[i].Tick(time);
         AnimateTitle();
         TickFigures(t);
         TickAmbient(t);
-        TickOverlays(dt * PlaybackRate);
+        if (singkabanDance != null) singkabanDance.Tick(t);
+        TickOverlays(dt * ReelRate);
         if (done && !Paused)
         {
-            endCameraTime += dt * PlaybackRate;
+            endCameraTime += dt * ReelRate;
             Vector3 drift = new Vector3(Mathf.Sin(endCameraTime * .4f) * .015f, Mathf.Sin(endCameraTime * .3f) * .008f, 0f);
             cam.transform.SetPositionAndRotation(endCameraPosition + endCameraRotation * drift, endCameraRotation);
         }
@@ -559,6 +578,7 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
         cam.transform.SetPositionAndRotation(Vector3.Lerp(cam.transform.position, pos, cameraBlend), Quaternion.Slerp(cam.transform.rotation, rotation, cameraBlend));
         float fov = shot.fovTo > 0f ? Mathf.Lerp(shot.fov, shot.fovTo, e) : AutoFov(shot, e);
         cam.fieldOfView = FitFov(fov);
+        ApplyMasterCamera();
 
         if (idx != shotIndex)
         {
@@ -636,10 +656,12 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
 
     void OnDestroy()
     {
+        DestroyMasterTimeline();
         DestroyReelMusic();
         if (cam != null) cam.targetTexture = null;
         if (rt != null) { rt.Release(); Destroy(rt); }
         if (vignetteTex != null) Destroy(vignetteTex);
+        if (singkabanDance != null) singkabanDance.Dispose();
         DestroyV2();
         foreach (var m in mats) if (m != null) Destroy(m);
         mats.Clear();
@@ -647,6 +669,10 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
         if (!closing) { closing = true; onClosed?.Invoke(); }
     }
 }
+
+
+
+
 
 
 

@@ -17,7 +17,7 @@ MonoBehaviour:
   title: Inipit
   era: Bulacan delicacy
   stagePrefab: {fileID: 0}
-  stageResource: ReelModels/inipit/Reel_Main_Inipit_Rush_v01
+  stageResource: ReelModels/inipit_three_stack/Reel_Inipit_ThreeStack
   stageShots: 
   musicCues:
   - shot: 1
@@ -26,15 +26,19 @@ MonoBehaviour:
     duration: 0
     oneShot: 0
     resource: ReelMusic/Shared_Epic
+  separateStampSound: 0
+  musicTimeline: {fileID: 0}
+  soundtrackDuration: 0
+  isOutfitShowcase: 0
   musicVolume: 0.16
   fitSize: 0.4
-  stageOffset: {x: 0, y: 0, z: 0}
+  stageOffset: {x: 0, y: 0.035, z: 0}
   stripScripts: 0
   animatorController: {fileID: 0}
   props: []
   stageYaw: 0
-  stageTilt: 90
-  spinDegPerSec: 30
+  stageTilt: 0
+  spinDegPerSec: 0
   groundColor: {r: 0.42, g: 0.27, b: 0.18, a: 1}
   backdrop: {r: 0.99, g: 0.93, b: 0.82, a: 1}
   bigGround: 0

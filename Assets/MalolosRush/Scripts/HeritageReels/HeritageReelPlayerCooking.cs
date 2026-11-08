@@ -257,7 +257,9 @@ public sealed partial class HeritageReelPlayer
                 bool rolling = lt > 0f && flat < 1f;
                 pin.gameObject.SetActive(rolling);
                 float z = Mathf.Sin(lt * 5f) * dz * .32f * (1f - flat * .3f);
-                pin.localPosition = s.pos + new Vector3(0, sheet.localScale.y + .055f, z);
+                float zRatio = Mathf.Clamp(z / Mathf.Max(.001f, sheet.localScale.z * .5f), -1f, 1f);
+                float doughTop = sheet.localScale.y * .5f * (1f + Mathf.Sqrt(1f - zRatio * zRatio));
+                pin.localPosition = s.pos + new Vector3(0, doughTop + .0275f, z);
                 pin.localRotation = Quaternion.Euler(-z / .055f * Mathf.Rad2Deg, 0, 0);
                 sheet.gameObject.SetActive(roll < .98f);
                 log.localScale = roll > 0f ? new Vector3(.09f, w * .5f * roll, .09f) : Vector3.zero;

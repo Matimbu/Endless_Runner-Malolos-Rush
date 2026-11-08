@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1897751902683676613}
   - component: {fileID: 6637860112878467743}
+  - component: {fileID: 4550697684547677061}
   m_Layer: 7
   m_Name: Obs_JerseyBarrier_Game
   m_TagString: Obstacle
@@ -48,7 +49,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -116,3 +117,15 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2983004914263831626, guid: 9e334cd416b16cd4db28cb8c8228d15f, type: 3}
   m_PrefabInstance: {fileID: 2459018220987248716}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4550697684547677061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7550697684547677061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b9f4f2a09cd2fe478d99cb7bcf74141, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StumbleHazard

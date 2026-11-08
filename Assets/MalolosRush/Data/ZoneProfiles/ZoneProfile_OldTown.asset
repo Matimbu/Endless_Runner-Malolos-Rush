@@ -84,13 +84,6 @@ MonoBehaviour:
     minDistanceToUnlock: 0
     baseSpeed: 0
     heightOffset: 0
-  - prefab: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
-    category: 0
-    allowedLane: 3
-    weight: 0.6
-    minDistanceToUnlock: 0
-    baseSpeed: 0
-    heightOffset: 0
   - prefab: {fileID: 4027803441364654973, guid: 7646cc44dacc56f4aabb39dc8f5c5257, type: 3}
     category: 0
     allowedLane: 3
@@ -810,9 +803,9 @@ MonoBehaviour:
   redirectProfile: {fileID: 11400000, guid: 1bf1b6b7ba7d7f54c9dd095f9048b29b, type: 2}
   redirectFromLapDistance: 2400
   usePatternDirector: 1
-  patternDirectorSkipZones: 03000000
+  patternDirectorSkipZones: 
   directorZoneOverride: -1
-  patternRestScale: 1
+  patternRestScale: 0.75
   ignoredNoSpawnVolumes: []
   overrideDifficulty: 0
   baseObstacleRowChance: 0.18

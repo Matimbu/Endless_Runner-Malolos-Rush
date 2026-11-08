@@ -26,6 +26,10 @@ MonoBehaviour:
     duration: 0
     oneShot: 0
     resource: ReelMusic/Shared_Epic
+  separateStampSound: 0
+  musicTimeline: {fileID: 0}
+  soundtrackDuration: 0
+  isOutfitShowcase: 0
   musicVolume: 0.16
   fitSize: 0
   stageOffset: {x: 0, y: 0, z: 0}
@@ -43,9 +47,9 @@ MonoBehaviour:
   filmGrain: 0
   nearClip: 0
   followUpReelIds: []
-  unlockRule: 1
-  unlockId: 
-  unlockHint: Complete the Barasoain set and quiz to unlock
+  unlockRule: 2
+  unlockId: SK_Officer1899_M
+  unlockHint: Unlock the 1899 Officer outfit
   shots:
   - preset: DollyIn
     duration: 4

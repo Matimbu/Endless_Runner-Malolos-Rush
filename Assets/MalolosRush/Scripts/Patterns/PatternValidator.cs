@@ -71,6 +71,30 @@ public static class PatternValidator
         return true;
     }
 
+    /// <summary>
+    /// 7 Nov: the brief's static rules for one pattern. Returns null when it passes, else what is wrong.
+    /// Solvability itself is checked separately (Solvable, at real speeds, after the director's gap widening).
+    /// </summary>
+    public static string RuleProblem(PatternDef p, bool macArthur)
+    {
+        if (p.rows == null || p.rows.Length == 0) return "no rows";
+        foreach (var r in p.rows)
+        {
+            if (r.c == PCell.Traffic) return "moving traffic in the centre lane";
+            if (macArthur && r.c == PCell.Column) return "parked vehicles in the MacArthur centre lane";
+            if (r.l == PCell.Band || r.r == PCell.Band) { if (p.enabled) return "marching band is excluded"; }
+            if (PatternDef.IsFullRow(r))
+            {
+                if (p.tier < PatternDirector.MidTier) return "three-lane row below MID difficulty";
+                bool through = false;
+                for (int i = 0; i < 3; i++) if (Passable(r[i])) through = true;
+                if (!through) return "three-lane row with no jump or slide way through";
+            }
+        }
+        if (p.mirrorable && p.Needs(PCell.Traffic)) return "mirrorable pattern with moving traffic (would reverse traffic directions)";
+        return null;
+    }
+
     /// <summary>Smallest time between two rows so that a runner in any passable lane of prev can pass next (0.05 s steps; 6 if impossible).</summary>
     public static float RequiredGap(PRow? prev, PRow next, Timings tm, float closure)
     {

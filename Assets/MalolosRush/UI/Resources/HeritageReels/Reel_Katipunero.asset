@@ -15,45 +15,36 @@ MonoBehaviour:
   reelId: katipunero
   setId: 
   title: Katipunero & Farmer
-  era: August 1896 / symbolic reconstruction
+  era: Outfit showcase
   stagePrefab: {fileID: 0}
-  stageResource: ReelModels/barasoain/Reel_Main_13_Barasoain_Church
-  stageShots: 6
+  stageResource: 
+  stageShots: 
   musicCues:
   - shot: 1
     at: 0
     clipOffset: 0
-    duration: 0
-    oneShot: 0
-    resource: ReelMusic/Shared_Epic
+    duration: 13.05
+    oneShot: 1
+    resource: ReelMusic/Excerpts/Katipunero
   separateStampSound: 0
+  musicTimeline: {fileID: 11400000, guid: c3dc628b8fd3f514a9962189d72e7b68, type: 2}
+  soundtrackDuration: 13.05
+  isOutfitShowcase: 1
   musicVolume: 0.16
   fitSize: 40
   stageOffset: {x: 0, y: 0, z: 0}
   stripScripts: 1
   animatorController: {fileID: 0}
-  props:
-  - prefab: {fileID: 0}
-    resource: ReelModels/katipunero_farmer/Cedula
-    pos: {x: 0, y: 1.2, z: 0}
-    yaw: 0
-    fitSize: 0
-    shots: 2
-  - prefab: {fileID: 0}
-    resource: ReelModels/katipunero_farmer/TornCedula
-    pos: {x: 0, y: 1.2, z: 0.4}
-    yaw: 0
-    fitSize: 0
-    shots: 4-5
+  props: []
   stageYaw: 0
   stageTilt: 0
   spinDegPerSec: 0
-  groundColor: {r: 0.42, g: 0.47, b: 0.32, a: 1}
-  backdrop: {r: 0.65, g: 0.77, b: 0.81, a: 1}
-  bigGround: 1
+  groundColor: {r: 0.21, g: 0.24, b: 0.23, a: 1}
+  backdrop: {r: 0.35, g: 0.4, b: 0.43, a: 1}
+  bigGround: 0
   actorsAlwaysVisible: 1
   ambient: []
-  filmGrain: 1
+  filmGrain: 0
   nearClip: 0.03
   followUpReelIds: []
   unlockRule: 2
@@ -61,21 +52,21 @@ MonoBehaviour:
   unlockHint: Unlock the Katipunero outfit
   shots:
   - preset: WideEstablish
-    duration: 4
-    camFrom: {x: -2, y: 1.2, z: 5}
-    camTo: {x: 0, y: 1.3, z: 4}
-    lookFrom: {x: 0, y: 1, z: 0}
-    lookTo: {x: 0, y: 1, z: 0}
-    fov: 43
+    duration: 2.3
+    camFrom: {x: -0.8, y: 1.1, z: 4.9}
+    camTo: {x: -0.5, y: 1.15, z: 4.5}
+    lookFrom: {x: 0, y: 0.95, z: 0}
+    lookTo: {x: 0, y: 0.95, z: 0}
+    fov: 45
     orbitDegrees: 0
     historic: 0
     ease: 1
     fovTo: 0
-    sway: 0.008
+    sway: 0.003
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: Two outfits. One story of resistance.
-    cite: Symbolic figures / not identified eyewitnesses
+    caption: 
+    cite: 
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -89,139 +80,113 @@ MonoBehaviour:
     chipAt: 0.5
     step: 
   - preset: WideEstablish
-    duration: 4
-    camFrom: {x: 0.3, y: 1.4, z: 1.8}
-    camTo: {x: 0, y: 1.2, z: 1.2}
-    lookFrom: {x: 0, y: 1.2, z: 0}
-    lookTo: {x: 0, y: 1.2, z: 0}
-    fov: 43
-    orbitDegrees: 0
-    historic: 1
-    ease: 1
-    fovTo: 0
-    sway: 0.008
-    tint: {r: 0, g: 0, b: 0, a: 0}
-    dateCard: 
-    caption: A small piece of paper became a symbol of defiance.
-    cite: 'NHCP: Ang Sigaw ng Pugadlawin (1984 marker)'
-    curved: 0
-    camMid: {x: 0, y: 0, z: 0}
-    rollFrom: 0
-    rollTo: 0
-    follow: 
-    transition: 6
-    stamp: 0
-    rewindOf: 0
-    chip: 
-    chipCite: 
-    chipAt: 0.5
-    step: 
-  - preset: WideEstablish
-    duration: 5
-    camFrom: {x: 2, y: 1.1, z: 4}
-    camTo: {x: -1.3, y: 1.3, z: 3.8}
-    lookFrom: {x: 0, y: 1, z: 0}
-    lookTo: {x: 0, y: 1, z: 0}
-    fov: 43
-    orbitDegrees: 0
-    historic: 1
-    ease: 1
-    fovTo: 0
-    sway: 0.008
-    tint: {r: 0, g: 0, b: 0, a: 0}
-    dateCard: AUGUST 1896
-    caption: The NHCP marker dates the decision to revolt to 23 August 1896.
-    cite: 'NHCP: Ang Sigaw ng Pugadlawin (1984 marker)'
-    curved: 0
-    camMid: {x: 0, y: 0, z: 0}
-    rollFrom: 0
-    rollTo: 0
-    follow: 
-    transition: 5
-    stamp: 0
-    rewindOf: 0
-    chip: 
-    chipCite: 
-    chipAt: 0.5
-    step: 
-  - preset: WideEstablish
-    duration: 4
-    camFrom: {x: 0, y: 1.2, z: 2}
-    camTo: {x: 0.2, y: 1.25, z: 1.3}
-    lookFrom: {x: 0, y: 1.2, z: 0.4}
-    lookTo: {x: 0, y: 1.2, z: 0.4}
-    fov: 43
-    orbitDegrees: 0
-    historic: 1
-    ease: 1
-    fovTo: 0
-    sway: 0.008
-    tint: {r: 0, g: 0, b: 0, a: 0}
-    dateCard: 
-    caption: Bonifacio and fellow Katipuneros tore their cedulas.
-    cite: 'NHCP: Ang Sigaw ng Pugadlawin (1984 marker)'
-    curved: 0
-    camMid: {x: 0, y: 0, z: 0}
-    rollFrom: 0
-    rollTo: 0
-    follow: 
-    transition: 2
-    stamp: 0
-    rewindOf: 0
-    chip: 
-    chipCite: 
-    chipAt: 0.5
-    step: 
-  - preset: WideEstablish
-    duration: 5
-    camFrom: {x: -1.6, y: 1.1, z: 3.5}
-    camTo: {x: 1.8, y: 1.8, z: 4.5}
-    lookFrom: {x: 0, y: 1, z: 0}
-    lookTo: {x: 0, y: 1, z: 0}
-    fov: 43
-    orbitDegrees: 0
-    historic: 1
-    ease: 1
-    fovTo: 0
-    sway: 0.008
-    tint: {r: 0, g: 0, b: 0, a: 0}
-    dateCard: 
-    caption: Armed Katipunan groups also fought in Bulacan.
-    cite: 'NCCA: Andres Bonifacio and the 1896 Revolution (2003)'
-    curved: 0
-    camMid: {x: 0, y: 0, z: 0}
-    rollFrom: 0
-    rollTo: 0
-    follow: 
-    transition: 3
-    stamp: 0
-    rewindOf: 0
-    chip: 
-    chipCite: 
-    chipAt: 0.5
-    step: 
-  - preset: WideEstablish
-    duration: 5
-    camFrom: {x: 0, y: 8, z: 37}
-    camTo: {x: 5, y: 12, z: 48}
-    lookFrom: {x: 0, y: 5, z: 0}
-    lookTo: {x: 0, y: 5, z: 0}
-    fov: 43
+    duration: 2.7999995
+    camFrom: {x: 0.8, y: 1.35, z: 3.5}
+    camTo: {x: 0.6, y: 1.35, z: 3.35}
+    lookFrom: {x: 0, y: 1.15, z: 0}
+    lookTo: {x: 0, y: 1.15, z: 0}
+    fov: 45
     orbitDegrees: 0
     historic: 0
     ease: 1
     fovTo: 0
-    sway: 0.008
+    sway: 0.003
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: Continue the story at Barasoain in Malolos.
-    cite: 'NHCP: Barasoain Church'
+    caption: 
+    cite: 
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
     rollTo: 0
     follow: 
-    transition: 5
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 3.4000006
+    camFrom: {x: 1.8, y: 1.2, z: 3.7}
+    camTo: {x: 1.2, y: 1.3, z: 3.6}
+    lookFrom: {x: 0, y: 0.95, z: 0}
+    lookTo: {x: 0, y: 0.95, z: 0}
+    fov: 45
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: 
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 1.6999998
+    camFrom: {x: -0.5, y: 1, z: 3.9}
+    camTo: {x: -0.3, y: 1.05, z: 3.75}
+    lookFrom: {x: 0, y: 0.95, z: 0}
+    lookTo: {x: 0, y: 0.95, z: 0}
+    fov: 45
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: 
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 2.8500004
+    camFrom: {x: 0, y: 1.2, z: 4.7}
+    camTo: {x: 0, y: 1.25, z: 4.8}
+    lookFrom: {x: 0, y: 0.95, z: 0}
+    lookTo: {x: 0, y: 0.95, z: 0}
+    fov: 45
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: 'Katipunero & Farmer
+
+      Game costume interpretation'
+    cite: Game costume showcase / stylized interpretation
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 4
     stamp: 0
     rewindOf: 0
     chip: 
@@ -230,7 +195,7 @@ MonoBehaviour:
     step: 
   actors:
   - label: KATIPUNERO
-    pos: {x: -0.65, y: 0, z: 0}
+    pos: {x: -0.55, y: 0, z: 0}
     yaw: 0
     scale: 1
     coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
@@ -241,21 +206,14 @@ MonoBehaviour:
     plate: 0
     modelResource: ReelModels/_cast/Reel_Skin_Katipunero_SK_Katipunero_Mixamo_RideSkin
       1
-    shots: 1,3-5
+    shots: 1-5
     seated: 0
     idleClip: 
-    walkClip: ReelClips/Cast/pedro
+    walkClip: 
     upperBodyOnly: 0
-    actions:
-    - kind: 2
-      shot: 4
-      at: 0.4
-      duration: 2
-      target: {x: 0, y: 0, z: 0}
-      left: 0
-      clip: 
+    actions: []
   - label: FARMER
-    pos: {x: 0.65, y: 0, z: 0}
+    pos: {x: 0.55, y: 0, z: 0}
     yaw: 0
     scale: 1
     coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
@@ -264,31 +222,41 @@ MonoBehaviour:
     walk: {x: 0, y: 0, z: 0}
     desk: 0
     plate: 0
-    modelResource: ReelModels/_cast/Reel_SK_Farmer_M_SK_Farmer_Mixamo_RideSkin 1
-    shots: 1,3-5
+    modelResource: ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista
+    shots: 1-5
     seated: 0
     idleClip: 
-    walkClip: ReelClips/Cast/pedro
+    walkClip: 
     upperBodyOnly: 0
-    actions:
-    - kind: 4
-      shot: 5
-      at: 0.3
-      duration: 2.8
-      target: {x: 0, y: 0, z: 0}
-      left: 0
-      clip: 
-  endTitle: KATIPUNERO & FARMER
-  endCaption: Symbolic figures, shared resistance. Explore the history of Malolos.
-  sourceNotes: Generic Katipunero and farmer outfits symbolize participation, not
+    actions: []
+  endTitle: Katipunero & Farmer
+  endCaption: Game costume interpretation
+  sourceNotes: 'Generic Katipunero and farmer outfits symbolize participation, not
     named witnesses or verified Cry uniforms. Marker attribution used for 23 August;
     other historical accounts differ on date/location. Paper is an unlettered symbolic
     prop, not a facsimile. Cry is not relocated to Malolos. Existing Katipunero unlock
     retained; both playable skins untouched.
+
+    5 Nov: fixed musical excerpt outfit
+    showcase; costumes are game interpretations, not identified historical eyewitnesses.
+
+    5
+    Nov: fixed musical excerpt outfit showcase; costumes are game interpretations,
+    not identified historical eyewitnesses.
+
+    5 Nov: fixed musical excerpt outfit
+    showcase; costumes are game interpretations, not identified historical eyewitnesses.
+
+    5
+    Nov: fixed musical excerpt outfit showcase; costumes are game interpretations,
+    not identified historical eyewitnesses.
+
+    5 Nov: fixed musical excerpt outfit
+    showcase; costumes are game interpretations, not identified historical eyewitnesses.'
   sourceUrls:
   - https://philhistoricsites.nhcp.gov.ph/registry_database/ang-sigaw-ng-pugadlawin-1896/
   - https://ncca.gov.ph/about-culture-and-arts/in-focus/andres-bonifacio-and-the-1896-revolution/
   sourceLine: NHCP Pugadlawin marker; NCCA (2003)
   cinematic: 1
   historicalReviewRequired: 1
-  reconstructionNotice: OUTFIT PREVIEW FROM THE GAME
+  reconstructionNotice: GAME COSTUME SHOWCASE

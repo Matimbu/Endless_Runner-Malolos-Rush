@@ -169,6 +169,9 @@ public sealed class HeritageReelDefinition : ScriptableObject
     }
     public MusicCue[] musicCues = new MusicCue[0];
     public bool separateStampSound;
+    public UnityEngine.Timeline.TimelineAsset musicTimeline;
+    public float soundtrackDuration;
+    public bool isOutfitShowcase;
     [Range(0f, 1f)] public float musicVolume = .16f;
     [Tooltip("If > 0 the prefab is scaled so its largest dimension is this many metres, then stood on the ground.")]
     public float fitSize;
@@ -251,8 +254,9 @@ public sealed class HeritageReelDefinition : ScriptableObject
     public string reconstructionNotice = "STAND-IN FIGURES - HISTORICAL RECONSTRUCTION";
 
     public float TotalDuration { get { float t = 0; foreach (var s in shots) if (s != null) t += s.duration; return t; } }
-    public bool IsPlayable => (stagePrefab != null || !string.IsNullOrEmpty(stageResource) || (props != null && props.Length > 0) || (actors != null && actors.Length > 0)) && shots != null && shots.Length > 0 && TotalDuration <= MaxDuration + .01f;
+    public bool IsPlayable => (stagePrefab != null || !string.IsNullOrEmpty(stageResource) || (props != null && props.Length > 0) || (actors != null && actors.Length > 0)) && shots != null && shots.Length > 0 && TotalDuration <= (musicTimeline != null ? Mathf.Max(MaxDuration, soundtrackDuration) : MaxDuration) + .01f;
 }
+
 
 
 

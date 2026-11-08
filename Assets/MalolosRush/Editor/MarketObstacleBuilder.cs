@@ -149,10 +149,13 @@ namespace MalolosRush.EditorTools
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(s.key));
                 if (prefab == null) { log.AppendLine("no prefab " + s.key); continue; }
+                // 7 Nov (DON's overhaul): produce trip hazards are excluded and several variants are scenery only; the prefabs are kept
+                if (SpawnPolicy.IsBlockedFromSpawning(prefab.name)) { log.AppendLine("not spawned (excluded produce trip hazard): " + s.key); continue; }
                 profile.centerLaneObstacles.Add(new RoadSpawner.SpawnableItem { prefab = prefab, category = RoadSpawner.SpawnCategory.Obstacle, allowedLane = RoadSpawner.LaneType.Any, weight = s.weight });
             }
             profile.incomingLaneVehicles = new List<RoadSpawner.SpawnableItem>();     // never a Karatig, bus or jeepney that drives
             profile.sameDirectionVehicles = new List<RoadSpawner.SpawnableItem>();
+            profile.forbidMovingTraffic = true;                  // 7 Nov: no moving traffic in the market, not even from RoadSpawner's default lists
             profile.usePatternDirector = true; profile.patternDirectorSkipZones = new int[0];
             profile.directorZoneOverride = 8;
             profile.patternRestScale = .35f;                     // 3 Nov: DON found the market too empty - busier, every gap still validated

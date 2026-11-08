@@ -3,21 +3,23 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
 
 /// <summary>
 /// The 12-second opening cutscene: a student drops his yellow STUDENT PASS in the college lobby, a helpful guard picks it up and runs after him,
-/// the student misreads it and bolts out the door and down the stairs, the pass slips away again, and the camera swings into the real runner view.
+/// the student misreads it and bolts out the door and down the stairs, the student turns right, and the camera swings into the real runner view.
 /// It is a visual-only stage (OpeningStage + copies of the approved School Boy and Guard prefabs) built on the road behind the start line.
 /// The real player, spawner and guard are never touched; SceneLoader owns when it plays and what happens afterwards.
 /// Everything is driven by one clock (Evaluate(t)), so natural completion and SKIP share one Finish path.
-/// Seven shots: A 0-1.6 lobby side wide + pass drop, B 1.6-3.1 ground insert, guard picks up, C 3.1-4.6 low guard chase, D 4.6-6.2 student panic,
-/// E 6.2-8.2 down the stairs, F 8.2-9.7 the pass falls again, G 9.7-12 swing into the follow camera.
+/// 8 seconds: 0-1.5 lobby wide + drop, 1.5-3.4 pickup, 3.4-4.4 chase shout, 4.4-5.6 panic, then a cut to the run: 5.6-8 swing into the follow camera.
 /// </summary>
 public sealed class OpeningCutscene : MonoBehaviour
 {
     public const string SeenKey = "MalolosRush.OpeningIntroSeen";
-    public const float Duration = 12f;
-    const float TA = 1.6f, TB = 3.1f, TC = 4.6f, TD = 6.2f, TE = 8.2f, TF = 9.7f;
+    public const float Duration = 8f;          // DON, 8 Nov: no more than 8 seconds; the exit/stairs/turn scenes were cut
+    const float CutT = 5.6f;                    // real time of the cut from the lobby panic to the run
+    const float TA = 2f, TC = 4f, TD = 5.5f, TE = 8f, TF = 10f;   // story-clock shot boundaries (lobby shots only)
 
     public static bool Active { get; private set; }
     /// <summary>Test hook: when >= 0 the cutscene is frozen at this time (seconds) instead of playing.</summary>
@@ -48,6 +50,7 @@ public sealed class OpeningCutscene : MonoBehaviour
     GameObject student, guard, staff, pass;
     OpeningStage stage;
     Animator studentAnim, guardAnim;
+    ActorMotion studentMotion, guardMotion, staffMotion;
     Transform studentModel, guardModel;
     readonly List<Canvas> hiddenCanvases = new();
     readonly List<Renderer> hiddenPlayerRenderers = new();
@@ -61,16 +64,17 @@ public sealed class OpeningCutscene : MonoBehaviour
     readonly List<(float t, AudioClip clip, float vol)> cues = new();
     int nextCue;
 
-    // ---- motion tables. Student speed (m/s); distance is integrated so he is exactly on the start line at 12.0s.
-    static readonly Vector2[] StudentSpeed = { new(0, 1.4f), new(4.3f, 1.4f), new(4.7f, 0), new(5.7f, 0), new(6.3f, 4f), new(8.2f, 5f), new(9.7f, 6.5f), new(12f, 18f) };
-    const int Grid = 1200;
-    readonly float[] cum = new float[Grid + 1];
-    float total;
+    // ---- authored distance/speed knots put the student exactly on the start line at 12.0s.
+    // (time, distance along exit path, speed). Cubic Hermite segments share velocities:
+    // feet cross the doorway at 6.75, reach the stair foot at 8 and finish the right turn at 10.
+    static readonly Vector3[] Motion = { new(0,-50.4f,1.2f), new(3.9f,-45.72f,1.2f),
+        new(4.25f,-45.5f,0), new(5.5f,-45.5f,0), new(6.2f,-43.5f,4.7f),
+        new(6.75f,OpeningStage.DoorS,5), new(7,OpeningStage.StairTop,4.6f),
+        new(8,OpeningStage.StairEnd,4), new(8.5f,-33.7f,4.5f), new(10,-27,9), new(12,0,18) };
     float cardS;                                        // where the pass first lands
-    const float LandS = -33.6f, LandLat = 3.0f;         // where it lands the second time (beside the road, on the sidewalk side)
-    const float DropT = 0.9f, LandT = 1.25f, PickT = 2.65f, ReleaseT = 8.3f, SecondLandT = 9.0f;
-    Vector3 handPos, camFPos;
-    float guardAtCut = float.NaN;
+    const float DropT = 2.05f, LandT = 2.42f, PickT = 3.25f;
+    Vector3 handPos;
+    Sprite passSprite; Texture2D passTexture;
 
     // ------------------------------------------------------------------ setup
 
@@ -93,18 +97,18 @@ public sealed class OpeningCutscene : MonoBehaviour
             player = p; follow = f; cam = f.GetComponent<Camera>();
             if (cam == null) { Debug.LogError("[Intro] CameraFollow has no Camera."); return false; }
             O = p.transform.position; F = p.ForwardDirection; R = p.RightDirection; groundY = O.y;
+            O.y = 0; // ground elevation is applied once by OpeningStage.W.
             F.y = 0; F.Normalize(); R.y = 0; R.Normalize();
 
-            for (int i = 1; i <= Grid; i++)
-            { float t = i * (Duration / Grid); cum[i] = cum[i - 1] + SpeedAt(t - Duration / Grid * .5f) * (Duration / Grid); }
-            total = cum[Grid];
             cardS = S(DropT) + 0.05f;
 
             stage = new OpeningStage(O, F, R, groundY); stage.Build();
             student = Clone(cfg.studentPrefab, "Intro_Student", cfg.studentController, out studentAnim, out studentModel);
+            studentModel.localScale *= 1.5f; // same fitted scale as the approved gameplay School Boy
             guard = Clone(cfg.guardPrefab, "Intro_Guard", cfg.guardController, out guardAnim, out guardModel);
-            staff = Clone(cfg.guardPrefab, "Intro_Staff", cfg.guardController, out _, out _);       // the receptionist behind the desk
-            staff.transform.SetPositionAndRotation(stage.W(OpeningStage.LobbyBack + 5.2f, -6.0f, OpeningStage.LobbyY), Quaternion.LookRotation(R));
+            staff = Clone(cfg.guardPrefab, "Intro_Staff", cfg.guardController, out var staffAnim, out _);
+            staff.transform.SetPositionAndRotation(stage.W(OpeningStage.DoorS - 4.5f, 4.0f, OpeningStage.LobbyY), Quaternion.LookRotation(-stage.Right(OpeningStage.DoorS)));
+            studentMotion = new ActorMotion(studentAnim); guardMotion = new ActorMotion(guardAnim); staffMotion = new ActorMotion(staffAnim);
             BuildPass(); BuildUi(); BuildAudio();
 
             foreach (var r in p.GetComponentsInChildren<Renderer>(true)) if (r.enabled) { hiddenPlayerRenderers.Add(r); r.enabled = false; }
@@ -181,10 +185,11 @@ public sealed class OpeningCutscene : MonoBehaviour
         tex.SetPixels32(px); tex.Apply();
         const float width = 0.3f;
         var sprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(.5f, .5f), w / width);
+        passTexture = tex; passSprite = sprite;
         var face = new GameObject("Face", typeof(SpriteRenderer)); face.transform.SetParent(pass.transform, false);
         face.GetComponent<SpriteRenderer>().sprite = sprite;
         float ch = width * (h / (float)w);
-        Text3D(face.transform, "STUDENT PASS", .17f, new Vector3(0, ch * .5f * .62f, -0.002f), width * .94f);
+        Text3D(face.transform, "STUDENT MUSEUM PASS", .12f, new Vector3(0, ch * .5f * .62f, -0.002f), width * .94f);
         Text3D(face.transform, OpeningStage.SchoolName, .075f, new Vector3(width * .17f, -ch * .5f * .5f, -0.002f), width * .5f);
         pass.SetActive(false);
     }
@@ -246,21 +251,16 @@ public sealed class OpeningCutscene : MonoBehaviour
         var rustle = Synth("intro_rustle", .28f, (t, n) => (n * .5f) * Mathf.Sin(t * Mathf.PI / .28f) * .6f);
         var tap = Synth("intro_tap", .09f, (t, n) => (n * .7f + Mathf.Sin(t * 520f) * .3f) * Mathf.Exp(-t * 55f));
         var pick = Synth("intro_pickup", .16f, (t, n) => Mathf.Sin(t * Mathf.Lerp(700f, 1100f, t / .16f) * 6.28f) * (1f - t / .16f) * .5f);
-        var step = Synth("intro_step", .09f, (t, n) => (Mathf.Sin(t * 95f * 6.28f) * .7f + n * .25f) * Mathf.Exp(-t * 38f));
-        var gasp = Synth("intro_gasp", .32f, (t, n) => n * .55f * Mathf.Sin(t / .32f * Mathf.PI) * (0.4f + 0.6f * t / .32f));
+                var gasp = Synth("intro_gasp", .32f, (t, n) => n * .55f * Mathf.Sin(t / .32f * Mathf.PI) * (0.4f + 0.6f * t / .32f));
         var sting = Synth("intro_sting", .75f, (t, n) =>
         {
             float f = t < .2f ? 523.25f : t < .4f ? 659.25f : 783.99f;
             return (Mathf.PingPong(t * f * 2f, 1f) * 2f - 1f) * .35f * Mathf.Exp(-(t % .2f) * 6f) * (t > .6f ? 1f - (t - .6f) / .15f : 1f);
         });
-        cues.Add((0.3f, rustle, .5f)); cues.Add((DropT + .2f, tap, .6f)); cues.Add((LandT, tap, .8f));
-        for (float t = 0.2f; t < 4.3f; t += .6f) cues.Add((t, step, .22f));
+        cues.Add((1.9f, rustle, .5f)); cues.Add((DropT + .2f, tap, .6f)); cues.Add((LandT, tap, .8f));
         cues.Add((PickT, pick, .7f));
-        for (float t = 3.2f; t < 4.6f; t += .28f) cues.Add((t, step, .4f));
-        cues.Add((4.75f, gasp, .8f));
-        for (float t = 5.8f; t < 11.9f; t += Mathf.Lerp(.26f, .17f, (t - 5.8f) / 6.1f)) { cues.Add((t, step, .6f)); cues.Add((t + .05f, step, .3f)); }
-        cues.Add((SecondLandT, tap, .8f));
-        cues.Add((10.4f, sting, .75f));
+        cues.Add((4.5f, gasp, .8f));
+        cues.Add((5.5f, sting, .75f));   // the cut to the run
         cues.Sort((a, b) => a.t.CompareTo(b.t));
     }
 
@@ -288,217 +288,207 @@ public sealed class OpeningCutscene : MonoBehaviour
 
     // ------------------------------------------------------------------ timeline
 
-    float SpeedAt(float t)
-    {
-        for (int i = 1; i < StudentSpeed.Length; i++)
-            if (t <= StudentSpeed[i].x) return Mathf.Lerp(StudentSpeed[i - 1].y, StudentSpeed[i].y, Mathf.InverseLerp(StudentSpeed[i - 1].x, StudentSpeed[i].x, t));
-        return StudentSpeed[^1].y;
-    }
-    /// <summary>Student position along the road relative to the start line (negative = behind it).</summary>
+    static float Sm(float a,float b,float t) => Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
     float S(float t)
     {
-        float g = Mathf.Clamp(t, 0f, Duration) / Duration * Grid; int i = Mathf.Min((int)g, Grid - 1);
-        return -(total - Mathf.Lerp(cum[i], cum[i + 1], g - i));
+        t=Mathf.Clamp(t,0,Duration);
+        for(int i=1;i<Motion.Length;i++) if(t<=Motion[i].x)
+        {
+            var a=Motion[i-1];var b=Motion[i];float dt=b.x-a.x,u=(t-a.x)/dt,u2=u*u,u3=u2*u;
+            return (2*u3-3*u2+1)*a.y+(u3-2*u2+u)*dt*a.z+(-2*u3+3*u2)*b.y+(u3-u2)*dt*b.z;
+        }
+        return 0;
     }
-
-    // The guard is staged on his own until the cut at 4.6 (waits by the door, walks to the pass, picks it up, sets off); after the cut
-    // he is placed relative to the student (a gap that closes while the student freezes, then opens as the student bolts).
-    float GuardPre(float t)
-    {
-        float standS = -49.3f, cardSpot = cardS - .25f;
-        if (t < 1.7f) return standS;
-        if (t < 2.3f) return Mathf.Lerp(standS, cardSpot, Mathf.SmoothStep(0, 1, (t - 1.7f) / .6f));
-        if (t < 3.1f) return cardSpot;
-        float u = t - 3.1f, ramp = .5f;
-        return cardSpot + (u < ramp ? 2f * u * u / ramp : 4f * (u - ramp * .5f));
-    }
-    float GuardLatPre(float t) => t < 1.7f ? -1.8f : Mathf.Lerp(-1.8f, .1f, Mathf.SmoothStep(0, 1, (t - 1.7f) / .6f));
-    float Gap(float t) => Mathf.Lerp(4.2f, 1.8f, Mathf.InverseLerp(TC, 5.7f, Mathf.Min(t, 5.7f)));
-    float GuardSpeedPost(float t) => Mathf.Max(1.2f, Mathf.Min(4.4f, SpeedAt(t) * .9f));
+    float SpeedAt(float t) => Mathf.Max(0,(S(Mathf.Min(Duration,t+.005f))-S(Mathf.Max(0,t-.005f)))/(Mathf.Min(Duration,t+.005f)-Mathf.Max(0,t-.005f)));
+    static float FL(float s) => OpeningStage.FloorY(s);
+    Vector3 P(float s,float lat,float y) => stage.W(s,lat,y);
+    Vector3 OnFloor(float s,float lat) => P(s,lat,FL(s));
     float GuardS(float t)
     {
-        if (t < TC) return GuardPre(t);
-        if (t <= 5.7f) return S(t) - Gap(t);
-        if (float.IsNaN(guardAtCut)) guardAtCut = S(5.7f) - Gap(5.7f);
-        float s = guardAtCut; const float dt = .02f;
-        for (float x = 5.7f; x < t; x += dt) s += GuardSpeedPost(x + dt * .5f) * Mathf.Min(dt, t - x);
-        return s;
+        float start=cardS-.8f;
+        if(t<2.5f)return Mathf.Lerp(start,cardS-.25f,Sm(2.15f,2.5f,t));
+        if(t<3.45f)return cardS-.25f;
+        if(t<5.5f)return Mathf.Lerp(cardS-.25f,S(5.5f)-1.6f,Sm(3.45f,5.5f,t));
+        return S(Mathf.Max(5.5f,t-.55f))-1.6f;
     }
-
-    static float Sm(float a, float b, float t) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, t));
-    static float FL(float s) => OpeningStage.FloorY(s);
-    Vector3 P(float s, float lat, float y) => O + F * s + R * lat + Vector3.up * (groundY + y);
-    Vector3 OnFloor(float s, float lat) => P(s, lat, FL(s));
-
-    void Evaluate(float t)
+    float GuardLatAt(float t) => Mathf.Lerp(1.8f,.25f,Sm(2.15f,2.65f,t));
+    // More time to establish the school; the sidewalk/road approach now occupies 2.5s.
+    // Remap the shared story clock so actors, camera, card and captions stay synchronized.
+    static float StoryTime(float t)
     {
-        t = Mathf.Clamp(t, 0f, Duration);
-        float s = S(t);
-
-        // ---- student: shrugs the backpack, turns at the shout, freezes, flinches, bolts
-        float yaw = 0f, pitch = 0f, roll = 0f;
-        if (t > 4.3f) yaw = 180f * Sm(4.35f, 4.75f, t);
-        if (t > 5.5f) yaw = 180f * (1f - Sm(5.5f, 5.8f, t));
-        if (t > 4.7f && t < 5.7f)
-        {
-            pitch = -16f * Mathf.Sin(Mathf.Clamp01((t - 4.7f) / .5f) * Mathf.PI) - 6f;
-            roll = Mathf.Sin(t * 34f) * 2.5f * Mathf.Clamp01((t - 5.0f) / .3f);
-        }
-        else if (t > .3f && t < .9f) roll = Mathf.Sin((t - .3f) / .6f * Mathf.PI) * 5f;
-        student.transform.position = OnFloor(s, 0);
-        student.transform.rotation = Quaternion.LookRotation(F) * Quaternion.Euler(0, yaw, 0);
-        studentModel.localRotation = Quaternion.Euler(pitch, 0, roll);
-        float vs = SpeedAt(t);
-        if (studentAnim != null) studentAnim.speed = vs < .05f ? 0f : Mathf.Lerp(.4f, 1f, vs / 18f) * (vs < 2f ? .6f : 1f);
-
-        // ---- guard
-        float gs = GuardS(t);
-        float lat = t < TC ? GuardLatPre(t) : Mathf.Lerp(.5f, .25f, Sm(5.7f, 8f, t));
-        float gyaw = t < 2.95f ? 180f : t < 3.25f ? Mathf.Lerp(180f, 0f, Mathf.SmoothStep(0, 1, (t - 2.95f) / .3f)) : 0f;
-        guard.transform.position = OnFloor(gs, lat);
-        guard.transform.rotation = Quaternion.LookRotation(F) * Quaternion.Euler(0, gyaw, 0);
-        float bend = t < 2.2f ? 0f : t < 2.6f ? Sm(2.2f, 2.6f, t) : 1f - Sm(2.7f, 3.05f, t);
-        float vg = t < 1.7f ? 0f : t < 2.3f ? 1.3f : t < 3.1f ? 0f : t < TC ? Mathf.Min(4f, (t - 3.1f) * 8f) : t < 5.7f ? 2.5f : GuardSpeedPost(t);
-        if (guardAnim != null) guardAnim.speed = vg < .05f ? 0f : Mathf.Clamp(vg / 5f, .35f, 1.05f);
-
-        // bend to pick the pass up, then hold it out in the right hand until it slips (bone overrides after the Animator)
-        if (guardAnim != null)
-        {
-            var spine = guardAnim.GetBoneTransform(HumanBodyBones.Spine); var hipB = guardAnim.GetBoneTransform(HumanBodyBones.Hips);
-            Vector3 right = guard.transform.right;
-            if (bend > 0f && spine != null) { spine.rotation = Quaternion.AngleAxis(48f * bend, right) * spine.rotation; if (hipB != null) hipB.rotation = Quaternion.AngleAxis(14f * bend, right) * hipB.rotation; }
-            float armW = Sm(2.9f, 3.4f, t) * (1f - Sm(ReleaseT, ReleaseT + .4f, t));
-            var arm = guardAnim.GetBoneTransform(HumanBodyBones.RightUpperArm); var fore = guardAnim.GetBoneTransform(HumanBodyBones.RightLowerArm);
-            var hand = guardAnim.GetBoneTransform(HumanBodyBones.RightHand);
-            float wave = t > 3.1f ? Mathf.Sin(t * 9f) * 8f : 0f;
-            if (arm != null && fore != null && hand != null && armW > 0f)
-            {
-                Vector3 upperWant = (F * .45f - Vector3.up * .75f + R * .55f).normalized;
-                Vector3 foreWant = (F * .85f - Vector3.up * .1f + R * .45f + Vector3.up * wave * .01f).normalized;
-                arm.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation((fore.position - arm.position).normalized, upperWant), armW) * arm.rotation;
-                fore.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation((hand.position - fore.position).normalized, foreWant), armW) * fore.rotation;
-            }
-        }
-
-        UpdatePass(t, gs, lat);
-        PoseCamera(t, s, gs, lat);
+        if(t<1.5f)return t*(2f/1.5f);                 // establish the lobby and the drop quickly
+        if(t<CutT)return 2f+(t-1.5f)*(3.5f/(CutT-1.5f));
+        return 5.5f+(t-CutT);                          // after the cut the story clock simply runs on
+    }
+    // After the cut the student is already running on the real road toward the start line.
+    // Hermite from (CutT, -31 m, 8 m/s) to (Duration, 0 m, 18 m/s): the same state the gameplay run starts in.
+    const float PostStart=-31f;
+    static float S2(float t)
+    {
+        float dt=Duration-CutT,u=Mathf.Clamp01((t-CutT)/dt),u2=u*u,u3=u2*u;
+        return (2*u3-3*u2+1)*PostStart+(u3-2*u2+u)*dt*8f+(-2*u3+3*u2)*0f+(u3-u2)*dt*18f;
+    }
+    void EvaluatePost(float real)
+    {
+        float t=StoryTime(real),s=S2(real),vs=Mathf.Max(0,(S2(real+.005f)-S2(real-.005f))/.01f);
+        studentMotion?.Sample(real,s-PostStart,vs);
+        student.transform.SetPositionAndRotation(OnFloor(s,0),Quaternion.LookRotation(stage.Forward(s)));
+        studentModel.localRotation=Quaternion.identity;
+        guard.SetActive(false);pass.SetActive(false);   // the guard and pass stay behind in the lobby
+        float u=Sm(CutT,Duration,real);
+        var a=new ShotPose(P(s-3.2f,-3f,FL(s)+2.1f),P(s+.9f,0,FL(s)+.95f),58);
+        var pose=new ShotPose(Vector3.Lerp(a.pos,FollowPos(s),u),Vector3.Lerp(a.look,FollowLook(s),u),Mathf.Lerp(a.fov,originalFov,u));
+        cam.transform.SetPositionAndRotation(pose.pos,Quaternion.LookRotation(pose.look-pose.pos,Vector3.up));cam.fieldOfView=pose.fov;
         UpdateOverlays(t);
     }
-
-    void UpdatePass(float t, float gs, float lat)
+    void Evaluate(float t)
     {
-        handPos = guard.transform.position + Vector3.up * .5f;
-        bool show = t >= DropT;
-        pass.SetActive(show);
-        if (!show) return;
-        Quaternion flat = Quaternion.AngleAxis(-90f - 18f, Vector3.up) * Quaternion.LookRotation(F, Vector3.up) * Quaternion.Euler(90f, 0, 0);
-        Vector3 ground1 = OnFloor(cardS, .45f) + Vector3.up * .02f;
-        if (t < LandT)                                       // 1: slips out of the backpack pocket and flutters down
+        if(t>=CutT){EvaluatePost(t);return;}
+        guard.SetActive(true);
+        t=StoryTime(t);
+        t=Mathf.Clamp(t,0,Duration);float s=S(t),gs=GuardS(t),lat=GuardLatAt(t),vs=SpeedAt(t);
+        studentMotion?.Sample(t,s-Motion[0].y,vs);
+        float vg=(GuardS(t+.01f)-GuardS(Mathf.Max(0,t-.01f)))/.02f;
+        guardMotion?.Sample(t,gs-GuardS(0),Mathf.Max(0,vg));staffMotion?.Sample(t,0,0);
+        float yaw=180*Sm(4,4.45f,t)*(1-Sm(5.1f,5.5f,t));
+        float recoil=Sm(4.35f,4.6f,t)*(1-Sm(4.85f,5.4f,t));
+        student.transform.SetPositionAndRotation(OnFloor(s,0),Quaternion.LookRotation(stage.Forward(s))*Quaternion.Euler(0,yaw,0));
+        studentModel.localRotation=Quaternion.Euler(-9*recoil,0,2*Mathf.Sin(t*13)*recoil);
+        guard.transform.SetPositionAndRotation(OnFloor(gs,lat),Quaternion.LookRotation(stage.Forward(gs)));
+        if(guardAnim!=null && guardAnim.isHuman)
         {
-            float tau = t - DropT;
-            pass.transform.position = P(cardS, .45f, FL(cardS) + Mathf.Max(.02f, .5f - 4.9f * tau * tau));
-            pass.transform.rotation = Quaternion.LookRotation(F) * Quaternion.Euler(70f + 220f * tau, 40f * tau, 25f * Mathf.Sin(tau * 14f));
+            float bend=Sm(2.55f,3.05f,t)*(1-Sm(3.2f,3.65f,t));
+            var hips=guardAnim.GetBoneTransform(HumanBodyBones.Hips);var spine=guardAnim.GetBoneTransform(HumanBodyBones.Spine);
+            var lf=guardAnim.GetBoneTransform(HumanBodyBones.LeftFoot);var rf=guardAnim.GetBoneTransform(HumanBodyBones.RightFoot);
+            Vector3 lp=lf!=null?lf.position:Vector3.zero,rp=rf!=null?rf.position:Vector3.zero;
+            Quaternion lr=lf!=null?lf.rotation:Quaternion.identity,rr=rf!=null?rf.rotation:Quaternion.identity;
+            if(hips!=null)hips.position-=Vector3.up*(bend*.37f);
+            if(spine!=null)spine.rotation=Quaternion.AngleAxis(55*bend,guard.transform.right)*spine.rotation;
+            if(bend>0)
+            {
+                SolveLimb(guardAnim.GetBoneTransform(HumanBodyBones.LeftUpperLeg),guardAnim.GetBoneTransform(HumanBodyBones.LeftLowerLeg),lf,lp,guard.transform.forward,1);
+                SolveLimb(guardAnim.GetBoneTransform(HumanBodyBones.RightUpperLeg),guardAnim.GetBoneTransform(HumanBodyBones.RightLowerLeg),rf,rp,guard.transform.forward,1);
+                if(lf!=null)lf.rotation=lr;if(rf!=null)rf.rotation=rr;
+            }
+            var arm=guardAnim.GetBoneTransform(HumanBodyBones.RightUpperArm);var fore=guardAnim.GetBoneTransform(HumanBodyBones.RightLowerArm);var hand=guardAnim.GetBoneTransform(HumanBodyBones.RightHand);
+            if(arm!=null && fore!=null && hand!=null)
+            {
+                float reach=Sm(2.65f,3.05f,t)*(1-Sm(3.2f,3.65f,t));
+                Vector3 target=OnFloor(cardS,.45f)+Vector3.up*.04f;float hold=Sm(3.25f,3.7f,t);
+                Vector3 held=guard.transform.position+guard.transform.forward*.6f+guard.transform.right*.26f+Vector3.up*(1.12f+Mathf.Sin(t*7)*.035f);
+                target=Vector3.Lerp(target,held,hold);float w=Mathf.Max(reach,hold);
+                SolveLimb(arm,fore,hand,target,guard.transform.right+guard.transform.forward*.25f,w);
+            }
         }
-        else if (t < 2.35f)                                  // 2: lies on the lobby floor
+        UpdatePass(t,gs,lat);PoseCamera(t,s,gs,lat);UpdateOverlays(t);
+    }
+    static void SolveLimb(Transform upper,Transform lower,Transform end,Vector3 target,Vector3 hint,float weight)
+    {
+        if(upper==null||lower==null||end==null||weight<=0)return;
+        Vector3 origin=upper.position,delta=target-origin;
+        float a=Vector3.Distance(origin,lower.position),b=Vector3.Distance(lower.position,end.position);
+        float d=Mathf.Clamp(delta.magnitude,Mathf.Abs(a-b)+.001f,a+b-.001f);
+        Vector3 direction=delta.normalized,bend=Vector3.ProjectOnPlane(hint,direction).normalized;
+        float x=(a*a-b*b+d*d)/(2*d),height=Mathf.Sqrt(Mathf.Max(0,a*a-x*x));
+        Vector3 joint=origin+direction*x+bend*height;
+        upper.rotation=Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(lower.position-origin,joint-origin),weight)*upper.rotation;
+        lower.rotation=Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(end.position-lower.position,origin+direction*d-lower.position),weight)*lower.rotation;
+    }
+    void UpdatePass(float t,float gs,float lat)
+    {
+        handPos=guard.transform.position+Vector3.up*1.1f;
+        pass.SetActive(t>=DropT);if(t<DropT)return;
+        var facing=Quaternion.LookRotation(stage.Forward(cardS));Quaternion flat=facing*Quaternion.Euler(90,0,18);
+        Vector3 ground=OnFloor(cardS,.45f)+Vector3.up*.025f;
+        if(t<LandT)
         {
-            pass.transform.position = ground1 + (t < LandT + .15f ? Vector3.up * Mathf.Sin((t - LandT) / .15f * Mathf.PI) * .03f : Vector3.zero);
-            pass.transform.rotation = flat;
+            float u=(t-DropT)/(LandT-DropT);pass.transform.position=ground+Vector3.up*(.7f*(1-u*u));
+            pass.transform.rotation=Quaternion.Slerp(facing*Quaternion.Euler(20,0,30),flat,u);
         }
-        else if (t < ReleaseT)                               // 3: in the guard's hand
+        else
         {
-            var bone = guardAnim != null ? guardAnim.GetBoneTransform(HumanBodyBones.RightHand) : null;
-            Vector3 hand = bone != null ? bone.position + Vector3.up * .05f + R * .06f : guard.transform.position + Vector3.up * 1f + R * .4f;
-            handPos = hand;
-            float wave = t > 3.1f ? Mathf.Sin(t * 9f) * 12f : 0f;
-            pass.transform.position = Vector3.Lerp(ground1, hand, Sm(2.35f, PickT + .3f, t));
-            pass.transform.rotation = Quaternion.Slerp(flat, Quaternion.LookRotation(-R, Vector3.up) * Quaternion.Euler(0, 0, wave), Sm(2.35f, PickT + .3f, t));
-        }
-        else                                                 // 4: slips out again at the foot of the stairs and lands on the sidewalk side
-        {
-            float gsR = GuardS(ReleaseT);
-            Vector3 from = OnFloor(gsR + .3f, GuardLatAt(ReleaseT) + .35f) + Vector3.up * .85f;
-            Vector3 to = P(LandS, LandLat, FL(LandS) + .02f);
-            float u = Mathf.Clamp01((t - ReleaseT) / (SecondLandT - ReleaseT));
-            Vector3 pos = Vector3.Lerp(from, to, u * (2f - u)) + Vector3.up * (Mathf.Sin(u * Mathf.PI) * .7f);
-            pass.transform.position = pos;
-            pass.transform.rotation = u < 1f ? Quaternion.LookRotation(F) * Quaternion.Euler(70f + 360f * u, 50f * u, 20f * Mathf.Sin(u * 12f)) : flat;
+            var bone=guardAnim!=null && guardAnim.isHuman?guardAnim.GetBoneTransform(HumanBodyBones.RightHand):null;
+            handPos=bone!=null?bone.position:handPos;float u=Sm(3.02f,3.5f,t);
+            pass.transform.position=Vector3.Lerp(ground,handPos,u);
+            pass.transform.rotation=Quaternion.Slerp(flat,Quaternion.LookRotation(-stage.Right(gs))*Quaternion.Euler(0,0,Mathf.Sin(t*7)*5),u);
         }
     }
-    float GuardLatAt(float t) => t < TC ? GuardLatPre(t) : Mathf.Lerp(.5f, .25f, Sm(5.7f, 8f, t));
-
-    void PoseCamera(float t, float s, float gs, float lat)
+    struct ShotPose
     {
-        Vector3 pos, look; float fov;
-        if (t < TA)                                         // A: lobby side medium-wide; the pass falls behind him and the camera drifts to keep it
-        {
-            float k = t / TA;
-            float cs = Mathf.Lerp(s - .15f, (s + cardS) * .5f, Sm(DropT, 1.3f, t));
-            pos = P(cs, 5.2f - k * .4f, FL(cs) + 1.25f); look = P(cs, -.5f, FL(cs) + .75f); fov = 50f;
-        }
-        else if (t < TB)                                    // B: ground-level insert, tilts up from the pass to the guard's hand
-        {
-            float k = (t - TA) / (TB - TA);
-            pos = P(cardS - .1f, 2.6f - .3f * k, FL(cardS) + .7f);
-            look = Vector3.Lerp(P(cardS, .45f, FL(cardS) + .04f), handPos, Sm(2.35f, 2.95f, t)); fov = 44f;
-        }
-        else if (t < TC)                                    // C: low-angle medium of the guard, running at us, subtle push-in
-        {
-            float k = (t - TB) / (TC - TB);
-            pos = P(gs + 1.0f, Mathf.Lerp(2.4f, 1.9f, k), FL(gs) + .3f); look = P(gs + .1f, lat, FL(gs) + .85f); fov = 46f;
-        }
-        else if (t < TD)                                    // D: over the student's shoulder, arcing to his panicked face; then he runs off from the held frame
-        {
-            float anchor = S(Mathf.Min(t, 5.6f)); float fa = FL(anchor);
-            float k = Sm(4.7f, 5.5f, t);
-            Vector3 a = P(anchor + .8f, .2f, fa + 1.05f), b = P(anchor - .95f, 1.05f, fa + .95f);
-            pos = Vector3.Lerp(a, b, k) + R * (.3f * Mathf.Sin(k * Mathf.PI));
-            Vector3 lg = P(gs, lat, FL(gs) + .95f), ls = P(anchor, 0, fa + .85f);
-            look = Vector3.Lerp(lg, ls, Sm(4.8f, 5.4f, t)); fov = Mathf.Lerp(50f, 38f, k);
-        }
-        else if (t < TE)                                    // E: behind and above, following him down the stairs
-        {
-            float sc = s - 4.2f;
-            pos = P(sc, .5f, FL(sc) + 1.9f); look = P(s + 1.0f, 0, FL(s) + .45f); fov = 52f;
-        }
-        else if (t < TF)                                    // F: from behind the guard's shoulder: the pass slips away and lands on the sidewalk
-        {
-            pos = CamFPos(); look = FLook(t); fov = 52f;
-        }
-        else                                                // G: one continuous swing into the real follow view
-        {
-            Vector3 fp = FollowPos(s), fl = FollowLook(s);
-            float w = Sm(TF, Duration, t);
-            pos = Vector3.Lerp(CamFPos(), fp, w); look = Vector3.Lerp(FLook(TF), fl, w); fov = Mathf.Lerp(52f, originalFov, w);
-            // exact handoff: at 12.0s position, look and fov equal the follow camera's own start pose
-        }
-        cam.transform.position = pos;
-        cam.transform.rotation = Quaternion.LookRotation((look - pos).normalized, Vector3.up);
-        cam.fieldOfView = fov;
+        public Vector3 pos,look;public float fov;
+        public ShotPose(Vector3 p,Vector3 l,float f){pos=p;look=l;fov=f;}
     }
-
-    bool camFSet;
-    Vector3 CamFPos()
+    ShotPose Shot(int shot,float t)
     {
-        if (!camFSet) { float g = GuardS(TE) - 1.6f; camFPos = P(g, .7f, FL(g) + 1.35f); camFSet = true; }
-        return camFPos;
+        float s=S(t);
+        switch(shot)
+        {
+            case 0:return new ShotPose(P(-51.2f,-2.9f,FL(s)+2.35f),P(-45.5f,1.6f,FL(s)+2.1f),76);
+            case 1:return new ShotPose(P(cardS+.85f,-1.65f,FL(cardS)+.65f),Vector3.Lerp(P(cardS,.45f,FL(cardS)+.06f),handPos+Vector3.up*.16f,Sm(2.85f,3.8f,t)),48);
+            case 2:
+                float k=Sm(4,4.65f,t);
+                return new ShotPose(Vector3.Lerp(P(s+.8f,-1.4f,FL(s)+1.4f),P(s-1.5f,-1,FL(s)+1.2f),k),Vector3.Lerp(P(GuardS(t),GuardLatAt(t),FL(GuardS(t))+1.1f),P(s,0,FL(s)+1.13f),k),Mathf.Lerp(55,48,k));
+            case 3:
+                float side=Sm(6.85f,7.3f,t);
+                return new ShotPose(Vector3.Lerp(P(s-2.8f,-.65f,FL(s-2.8f)+1.9f),P(s-1,-4.2f,FL(s)+2.1f),side),P(s+.3f,0,FL(s)+.7f),60);
+            default:return new ShotPose(P(s-2.8f,-3.2f,FL(s)+2.1f),P(s+.9f,0,FL(s)+.95f),58);
+        }
     }
-    Vector3 FLook(float t)
+    void PoseCamera(float t,float s,float gs,float lat)
     {
-        float s = S(t), k = Sm(8.4f, SecondLandT, t);
-        return Vector3.Lerp(P(s + .3f, 0, FL(s) + .4f), P(LandS, LandLat * .9f, .25f), k);
+        ShotPose pose;
+        if(t>=TF)
+        {
+            var a=Shot(4,t);float u=Sm(TF,Duration,t);
+            pose=new ShotPose(Vector3.Lerp(a.pos,FollowPos(s),u),Vector3.Lerp(a.look,FollowLook(s),u),Mathf.Lerp(a.fov,originalFov,u));
+        }
+        else
+        {
+            int shot=t<TA?0:t<TC?1:t<TD?2:t<TE?3:4;pose=Shot(shot,t);
+            if(shot>0)
+            {
+                float begin=shot==1?TA:shot==2?TC:shot==3?TD:TE;float u=Sm(begin,begin+.3f,t);var prev=Shot(shot-1,t);
+                pose=new ShotPose(Vector3.Lerp(prev.pos,pose.pos,u),Vector3.Lerp(prev.look,pose.look,u),Mathf.Lerp(prev.fov,pose.fov,u));
+            }
+        }
+        cam.transform.SetPositionAndRotation(pose.pos,Quaternion.LookRotation(pose.look-pose.pos,Vector3.up));cam.fieldOfView=pose.fov;
     }
-
-    Vector3 FollowPos(float s) => O + F * (s + follow.offset.z) + R * follow.offset.x + Vector3.up * follow.offset.y;
-    Vector3 FollowLook(float s) => O + F * (s + follow.lookAheadDistance) + Vector3.up * follow.lookHeight;
-
+    Vector3 FollowPos(float s) => OnFloor(s,0)+stage.Forward(s)*follow.offset.z+stage.Right(s)*follow.offset.x+Vector3.up*follow.offset.y;
+    Vector3 FollowLook(float s) => OnFloor(s,0)+stage.Forward(s)*follow.lookAheadDistance+Vector3.up*follow.lookHeight;
     void UpdateOverlays(float t)
     {
-        string line = t >= 3.2f && t < 4.5f ? "Hey! Wait!"
-                    : t >= 4.8f && t < 6.0f ? "What did I do?!"
-                    : t >= 6.5f && t < 7.8f ? "You dropped your—" : "";
-        if (line.Length > 0) subtitle.text = line;
-        subtitleGroup.alpha = line.Length > 0 ? 1f : 0f;
-        titleGroup.alpha = Mathf.Clamp01((t - 10.2f) / .25f) * (1f - Mathf.Clamp01((t - 11.6f) / .35f));
+        string line=t>=3.5f && t<4.4f?"Hey! Wait!":t>=4.45f && t<5.45f?"What did I do?!":t>=6.1f && t<7.3f?"You dropped your—":"";
+        if(line.Length>0)subtitle.text=line;subtitleGroup.alpha=line.Length>0?1:0;
+        titleGroup.alpha=Sm(6.3f,6.6f,t)*(1-Sm(7.3f,7.6f,t));   // story clock: shows from just after the cut
+    }
+    // Distance-driven humanoid clips on visual copies only, sampled before procedural pickup.
+    sealed class ActorMotion
+    {
+        PlayableGraph graph;AnimationMixerPlayable mixer;
+        AnimationClipPlayable idle,walk,run;AnimationClip idleClip,walkClip,runClip;
+        public ActorMotion(Animator animator)
+        {
+            if(animator==null || !animator.isHuman)return;
+            animator.speed=1;
+            foreach(var clip in animator.runtimeAnimatorController.animationClips)if(clip.name.IndexOf("Run",StringComparison.OrdinalIgnoreCase)>=0){runClip=clip;break;}
+            foreach(var clip in Resources.LoadAll<AnimationClip>("ReelClips/Walk_A"))if(clip.humanMotion){walkClip=clip;break;}
+            foreach(var clip in Resources.LoadAll<AnimationClip>("ReelClips/Idle"))if(clip.humanMotion){idleClip=clip;break;}
+            if(runClip==null)return;walkClip=walkClip!=null?walkClip:runClip;idleClip=idleClip!=null?idleClip:runClip;
+            graph=PlayableGraph.Create("OpeningActor");graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);mixer=AnimationMixerPlayable.Create(graph,3);
+            idle=AnimationClipPlayable.Create(graph,idleClip);walk=AnimationClipPlayable.Create(graph,walkClip);run=AnimationClipPlayable.Create(graph,runClip);
+            graph.Connect(idle,0,mixer,0);graph.Connect(walk,0,mixer,1);graph.Connect(run,0,mixer,2);
+            AnimationPlayableOutput.Create(graph,"IntroVisual",animator).SetSourcePlayable(mixer);graph.Play();
+        }
+        public void Sample(float t,float distance,float speed)
+        {
+            if(!graph.IsValid())return;float moving=Sm(.02f,.7f,speed),sprint=Sm(1.7f,4.8f,speed);
+            mixer.SetInputWeight(0,1-moving);mixer.SetInputWeight(1,moving*(1-sprint));mixer.SetInputWeight(2,moving*sprint);
+            idle.SetTime(t%idleClip.length);walk.SetTime((distance/1.35f%1)*walkClip.length);
+            // The runner's stylized 18+ m/s travel must not turn the legs into a 6-cycle/s blur.
+            // Match normal gameplay cadence and arrive at the Run clip's start phase at handoff.
+            run.SetTime(Mathf.Repeat((t-Duration)*1.08f,runClip.length));graph.Evaluate(0);
+        }
+        public void Destroy(){if(graph.IsValid())graph.Destroy();}
     }
 
     // ------------------------------------------------------------------ run + finish
@@ -508,10 +498,8 @@ public sealed class OpeningCutscene : MonoBehaviour
     {
         clock = t;
         Evaluate(t);
-        PlayableStep(studentAnim); PlayableStep(guardAnim);
-        Evaluate(t);                      // re-applies bone poses and the pass on the freshly stepped skeleton
     }
-    static void PlayableStep(Animator a) { if (a != null && a.isActiveAndEnabled) a.Update(.12f); }
+
 
     float pausedTotal, pausedAt = -1f;
     void OnApplicationPause(bool paused)
@@ -529,13 +517,13 @@ public sealed class OpeningCutscene : MonoBehaviour
         // Wall-clock driven so a hitching first frame cannot stretch the intro past 12 s (a slow frame drops animation frames instead);
         // time spent paused/unfocused is subtracted so leaving the app never fast-forwards the story.
         clock = Time.realtimeSinceStartup - realStart - pausedTotal;
-        if (clock >= Duration) { clock = Duration; Finish(true); }
+        if (clock >= Duration) { clock = Duration; Evaluate(Duration); Finish(true); }
     }
 
     void LateUpdate()
     {
         if (Done || finished) return;
-        PlayCues(clock);
+        PlayCues(StoryTime(clock));
         Evaluate(clock);          // after the Animator has updated this frame
     }
 
@@ -547,6 +535,8 @@ public sealed class OpeningCutscene : MonoBehaviour
         LastMeasuredSeconds = started ? Time.realtimeSinceStartup - realStart : 0f;
         LastOutcome = completed ? "completed" : "skipped";
         if (started) Seen = true;                    // only after it really started
+        if (!completed && stage != null && cam != null)
+            cam.transform.SetPositionAndRotation(FollowPos(0), Quaternion.LookRotation(FollowLook(0)-FollowPos(0)));
         Cleanup();
         Done = true;
         Destroy(gameObject);                         // the driver itself goes too: nothing of the intro is left behind
@@ -560,13 +550,17 @@ public sealed class OpeningCutscene : MonoBehaviour
         foreach (var r in hiddenPlayerRenderers) if (r != null) r.enabled = true;
         foreach (var c in hiddenCanvases) if (c != null) c.enabled = true;
         hiddenPlayerRenderers.Clear(); hiddenCanvases.Clear();
+        studentMotion?.Destroy(); guardMotion?.Destroy(); staffMotion?.Destroy();
+        if (passSprite != null) Destroy(passSprite); if (passTexture != null) Destroy(passTexture);
+        if (audioSource != null) audioSource.Stop();
+        var clips = new HashSet<AudioClip>(); foreach (var cue in cues) clips.Add(cue.clip);
+        foreach (var clip in clips) if (clip != null) Destroy(clip); cues.Clear();
         if (student != null) Destroy(student);
         if (guard != null) Destroy(guard);
         if (staff != null) Destroy(staff);
         if (pass != null) Destroy(pass);
         if (stage != null) stage.Destroy();
         if (uiCanvas != null) Destroy(uiCanvas.gameObject);
-        if (audioSource != null) audioSource.Stop();
     }
 
     void OnDestroy() { if (!finished) { finished = true; LastOutcome = "interrupted"; Cleanup(); } Done = true; }

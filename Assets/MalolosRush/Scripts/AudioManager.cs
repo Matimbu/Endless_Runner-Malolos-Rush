@@ -190,6 +190,16 @@ public class AudioManager : MonoBehaviour
 
     private float MusicLevel => (IsMuted || MusicMuted) ? 0f : MusicVolume * musicTrim;
     private bool pausedByFreeze;
+    private bool pausedByMenu;   // 8 Nov (DON: "the bgm doesn't pause when I click pause"): set by the Pause button, whatever track is playing
+
+    /// <summary>8 Nov: the Pause menu pauses the music directly (not only via the time-scale check, which only knew the gameplay
+    /// loop), and Resume plays it on from the same spot.</summary>
+    public void SetMusicPaused(bool paused)
+    {
+        if (musicSource == null) return;
+        if (paused && musicSource.isPlaying) { musicSource.Pause(); pausedByMenu = true; }
+        else if (!paused && pausedByMenu) { pausedByMenu = false; pausedByFreeze = false; musicSource.UnPause(); }
+    }
     private Coroutine musicFade;
 
     private void PlayMusic(AudioClip clip)
@@ -201,7 +211,7 @@ public class AudioManager : MonoBehaviour
         if (clip == null) { StopMusic(); return; }
         if (musicSource.clip == clip && musicSource.isPlaying) return;
 
-        pausedByFreeze = false;
+        pausedByFreeze = false; pausedByMenu = false;
         musicSource.clip = clip;
         musicSource.loop = true;
         musicSource.spatialBlend = 0f;
@@ -247,7 +257,7 @@ public class AudioManager : MonoBehaviour
     // Revive offer, quiz cards, resume countdown, loading) and picks up where it left off.
     private void Update()
     {
-        if (musicSource == null || musicFade != null || musicSource.clip == null || musicSource.clip != gameplayMusic) return;
+        if (musicSource == null || musicFade != null || pausedByMenu || musicSource.clip == null || musicSource.clip != gameplayMusic) return;
         bool frozen = Time.timeScale == 0f;
         if (frozen && musicSource.isPlaying) { musicSource.Pause(); pausedByFreeze = true; }
         else if (!frozen && pausedByFreeze) { musicSource.UnPause(); pausedByFreeze = false; }

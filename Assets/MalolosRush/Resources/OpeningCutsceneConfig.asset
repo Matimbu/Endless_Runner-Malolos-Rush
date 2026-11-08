@@ -16,4 +16,6 @@ MonoBehaviour:
   studentController: {fileID: 9100000, guid: d437839768748a846ae0dfb5a9ac180b, type: 2}
   guardPrefab: {fileID: 4146198386381415242, guid: 7b0127a99fa90114982a6d82408e6570, type: 3}
   guardController: {fileID: 9100000, guid: 1deb86431d02e7548ab4d1e806af2211, type: 2}
+  femaleGuardPrefab: {fileID: 1636097158436840439, guid: 3c724afc8c6ed664c8f5127e5e6a51ac, type: 3}
+  introController: {fileID: 9100000, guid: d4182c753844618479437fd14c957230, type: 2}
   standingPoseTime: 0.25

@@ -120,34 +120,6 @@ MonoBehaviour:
     minDistanceToUnlock: 0
     baseSpeed: 4
     heightOffset: 0
-  - prefab: {fileID: 3974479743736325662, guid: c0ba6ff725a36ab43aa79a5cb37561f1, type: 3}
-    category: 0
-    allowedLane: 3
-    weight: 0.5
-    minDistanceToUnlock: 0
-    baseSpeed: 4
-    heightOffset: 0
-  - prefab: {fileID: 8940631826111379636, guid: 2ce389c6139502743a3d4bc26db080a7, type: 3}
-    category: 0
-    allowedLane: 3
-    weight: 0.5
-    minDistanceToUnlock: 0
-    baseSpeed: 4
-    heightOffset: 0
-  - prefab: {fileID: 7109151352805444739, guid: 8c2f2b5c3be69b64897b1857469db2b3, type: 3}
-    category: 0
-    allowedLane: 3
-    weight: 0.5
-    minDistanceToUnlock: 0
-    baseSpeed: 4
-    heightOffset: 0
-  - prefab: {fileID: 6514565824055516010, guid: 882f7f1b86ebe2940b4d2e47c7f56253, type: 3}
-    category: 0
-    allowedLane: 3
-    weight: 0.5
-    minDistanceToUnlock: 0
-    baseSpeed: 4
-    heightOffset: 0
   incomingLaneVehicles: []
   sameDirectionVehicles: []
   coinItems: []
@@ -767,6 +739,7 @@ MonoBehaviour:
   patternRestScale: 0.35
   ignoredNoSpawnVolumes:
   - NoSpawn_LuceroMarket
+  forbidMovingTraffic: 1
   overrideDifficulty: 0
   baseObstacleRowChance: 0.18
   obstacleRowChanceRampPer100Units: 0.03

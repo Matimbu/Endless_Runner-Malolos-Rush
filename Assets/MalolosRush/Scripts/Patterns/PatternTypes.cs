@@ -52,10 +52,24 @@ public sealed class PatternDef
     public bool breather;
     public string actions;             // intended player actions, for the report
     public PRow[] rows;
+    /// <summary>7 Nov: a road-works stretch. Only these patterns may use construction hazards (scaffolding, excavation, worker props).</summary>
+    public bool construction;
+    /// <summary>8 Nov: selection weight (1 = normal). DON wants busy roads, so the two-lane patterns are favoured over single-obstacle ones.</summary>
+    public float weight = 1f;
+    /// <summary>8 Nov: DON's Old Malolos "Duck and Weave" style: a row may hold walls beside a slide-under or jump (the walls box you in,
+    /// the centre is the way through). Without it the spawner drops jump/slide items that stand beside a wall.</summary>
+    public bool mixedWallRow;
 
     public bool Needs(PCell kind)
     {
         foreach (var row in rows) for (int i = 0; i < 3; i++) if (row[i] == kind) return true;
         return false;
+    }
+
+    /// <summary>7 Nov: a row with something in all three lanes (a three-lane challenge: the way through is a jump or a slide).</summary>
+    public static bool IsFullRow(PRow r) => r.l != PCell.Open && r.c != PCell.Open && r.r != PCell.Open;
+    public bool HasFullRow
+    {
+        get { foreach (var row in rows) if (IsFullRow(row)) return true; return false; }
     }
 }

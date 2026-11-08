@@ -72,6 +72,8 @@ public class ZoneProfile : ScriptableObject
     [Range(.3f, 1.5f)] public float patternRestScale = 1f;
     [Tooltip("3 Nov (Public Market): NoSpawn volumes (by object name) this profile does not respect. The market's NoSpawn keeps Karatigs and buses out; the market's own obstacles come from this profile's list, which holds no vehicles.")]
     public string[] ignoredNoSpawnVolumes = new string[0];
+    [Tooltip("7 Nov: ON = no moving vehicle is ever spawned in this profile's road (the Public Market), even from RoadSpawner's default lists.")]
+    public bool forbidMovingTraffic = false;
 
     [Header("Difficulty")]
     [Tooltip("Turn ON to let this zone override RoadSpawner's pacing numbers below. " +

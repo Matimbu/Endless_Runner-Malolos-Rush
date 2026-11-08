@@ -10,6 +10,13 @@ public sealed partial class HeritageReelPlayer
 
     void BuildReelMusic()
     {
+        if (def.musicTimeline != null)
+        {
+            reelMusic = gameObject.AddComponent<AudioSource>();
+            reelMusic.playOnAwake=false;reelMusic.spatialBlend=0;reelMusic.ignoreListenerPause=true;reelMusic.pitch=1;
+            reelMusicManager=AudioManager.Instance;if(reelMusicManager!=null)reelMusicManager.SetReelMusicActive(true);
+            return;
+        }
         if (def.musicCues == null || def.musicCues.Length == 0) return;
         reelMusicClips = new AudioClip[def.musicCues.Length];
         bool any = false;
@@ -45,6 +52,7 @@ public sealed partial class HeritageReelPlayer
     void TickReelMusic(bool seek)
     {
         if (reelMusic == null) return;
+        if (masterDirector != null) { UpdateTimelineMusicVolume(); return; }
         if (done) { reelMusic.Stop(); activeMusicCue = -1; return; }
         int selected = -1;
         float start = -1f, next = def.TotalDuration;
@@ -55,15 +63,15 @@ public sealed partial class HeritageReelPlayer
             float at = shotStarts[cue.shot - 1] + cue.at;
             float length = CueLength(i);
             if (at > t) next = Mathf.Min(next, at);
-            if (cue.oneShot && t >= at + length * PlaybackRate) continue;
+            if (cue.oneShot && t >= at + length * ReelRate) continue;
             if (at <= t && at >= start) { selected = i; start = at; }
         }
         if (selected < 0) { reelMusic.Stop(); activeMusicCue = -1; return; }
         var selectedCue = def.musicCues[selected];
         var clip = reelMusicClips[selected];
-        float elapsed = Mathf.Max(0f, t - start) / PlaybackRate;
+        float elapsed = Mathf.Max(0f, t - start) / ReelRate;
         float fadeStart = start;
-        if (selectedCue.oneShot) next = Mathf.Min(next, start + CueLength(selected) * PlaybackRate);
+        if (selectedCue.oneShot) next = Mathf.Min(next, start + CueLength(selected) * ReelRate);
         else
         {
             for (int i = 0; i < def.musicCues.Length; i++)
@@ -73,8 +81,8 @@ public sealed partial class HeritageReelPlayer
                 float at = shotStarts[cue.shot - 1] + cue.at;
                 if (at >= start && at < t)
                 {
-                    elapsed -= Mathf.Clamp((t - at) / PlaybackRate, 0f, CueLength(i));
-                    if (at + CueLength(i) * PlaybackRate <= t) fadeStart = Mathf.Max(fadeStart, at + CueLength(i) * PlaybackRate);
+                    elapsed -= Mathf.Clamp((t - at) / ReelRate, 0f, CueLength(i));
+                    if (at + CueLength(i) * ReelRate <= t) fadeStart = Mathf.Max(fadeStart, at + CueLength(i) * ReelRate);
                 }
             }
         }
@@ -104,7 +112,7 @@ public sealed partial class HeritageReelPlayer
         // Fade the outgoing cue just before a shot boundary, incoming cue just after it.
         float attack = selectedCue.oneShot ? .015f : .4f;
         float release = selectedCue.oneShot ? .06f : .4f;
-        float fade = Mathf.Min(Mathf.Clamp01((t - fadeStart) / (attack * PlaybackRate)), Mathf.Clamp01((next - t) / (release * PlaybackRate)));
+        float fade = Mathf.Min(Mathf.Clamp01((t - fadeStart) / (attack * ReelRate)), Mathf.Clamp01((next - t) / (release * ReelRate)));
         reelMusic.volume = def.musicVolume * volume * fade;
     }
 
@@ -123,6 +131,8 @@ public sealed partial class HeritageReelPlayer
         reelMusicManager = null;
     }
 }
+
+
 
 
 

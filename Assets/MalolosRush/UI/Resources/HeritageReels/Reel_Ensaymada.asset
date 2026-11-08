@@ -26,6 +26,10 @@ MonoBehaviour:
     duration: 0
     oneShot: 0
     resource: ReelMusic/Shared_Epic
+  separateStampSound: 0
+  musicTimeline: {fileID: 0}
+  soundtrackDuration: 0
+  isOutfitShowcase: 0
   musicVolume: 0.16
   fitSize: 0
   stageOffset: {x: 0, y: 0, z: 0}
@@ -57,10 +61,16 @@ MonoBehaviour:
     fitSize: 0
     shots: 7-8
   - prefab: {fileID: 0}
-    resource: ReelModels/ensaymada/Kitchen/Reel_EK_BakeshopStall
+    resource: ReelModels/inipit_three_stack/Reel_Bakeshop_NoOldInipit
     pos: {x: -3.4, y: 0, z: 1.2}
     yaw: 180
     fitSize: 0
+    shots: 1
+  - prefab: {fileID: 0}
+    resource: ReelModels/inipit_three_stack/Reel_Inipit_ThreeStack
+    pos: {x: -3.9, y: 0.83, z: 1.2}
+    yaw: 0
+    fitSize: 0.32
     shots: 1
   stageYaw: 0
   stageTilt: 0

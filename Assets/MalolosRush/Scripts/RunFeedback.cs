@@ -22,6 +22,8 @@ public class RunFeedback : MonoBehaviour
     [SerializeField] private float laneChangeWindow = .7f;
     [SerializeField, Range(0f, 1f)] private float nearMissVolume = .3f;
     [SerializeField, Range(.8f, 2f)] private float nearMissPitch = 1.15f;
+    [Tooltip("8 Nov (DON: 'make it fun'): coins paid for a near miss (a late dodge past something tall). 0 = chime only")]
+    [SerializeField, Range(0, 10)] private int nearMissCoins = 3;
 
     [Header("Speed sensation")]
     [SerializeField] private bool speedFov = true;
@@ -84,7 +86,11 @@ public class RunFeedback : MonoBehaviour
                 if (!t.tripped && !pc.IsGameOver)
                 {
                     if (t.acted && cleanPassChime) { CleanPasses++; Chime(chimePitch, chimeVolume, "clean pass"); }
-                    else if (t.near && nearMissCue) { NearMisses++; Chime(nearMissPitch, nearMissVolume, "near miss"); }
+                    else if (t.near && nearMissCue)
+                    {
+                        NearMisses++; Chime(nearMissPitch, nearMissVolume, "near miss");
+                        if (nearMissCoins > 0 && GameManager.Instance != null) GameManager.Instance.AddCoins(nearMissCoins);   // the coin counter punches
+                    }
                 }
             }
             tracks[id] = t;

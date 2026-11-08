@@ -13,18 +13,6 @@ MonoBehaviour:
   m_Name: HeritageMuseumCatalog
   m_EditorClassIdentifier: 
   entries:
-  - id: bahay_na_bato
-    displayName: Bahay Na Bato
-    category: 0
-    teaser: 
-    gridArt: Grid/01_Bahay_Na_Bato
-    wideArt: 
-    featureArt: Feature/01_Bahay_Na_Bato
-    badgeArt: 
-    reelId: old_malolos_stone_house
-    ownedSkinId: 
-    requirement: 
-    moreShelf: 0
   - id: casa_real
     displayName: Casa Real
     category: 0
@@ -40,14 +28,14 @@ MonoBehaviour:
   - id: golden_crown
     displayName: Golden Crown
     category: 2
-    teaser: Gown concept
+    teaser: Female royal festival gown
     gridArt: Grid/Outfit_00_Golden_Crown
     wideArt: Outfits/00_Golden_Crown
     featureArt: Featured/00_Golden_Crown
     badgeArt: 
-    reelId: 
-    ownedSkinId: 
-    requirement: Coming soon
+    reelId: golden_crown
+    ownedSkinId: Skin_Singkaban_F_Test
+    requirement: Unlock the Golden Crown gown
     moreShelf: 0
   - id: presidential_suit
     displayName: Presidential Suit
@@ -62,9 +50,9 @@ MonoBehaviour:
     requirement: 
     moreShelf: 0
   - id: singkaban_suit
-    displayName: Singkaban Suit
+    displayName: Singkaban Festival Outfit
     category: 2
-    teaser: 
+    teaser: Blue royal festival male outfit
     gridArt: Grid/Outfit_05_Singkaban
     wideArt: Outfits/06_Singkaban
     featureArt: Featured/05_Singkaban
@@ -133,27 +121,15 @@ MonoBehaviour:
     ownedSkinId: 
     requirement: 
     moreShelf: 0
-  - id: municipal_building
-    displayName: Malolos Municipal Building
-    category: 0
-    teaser: Malolos, Bulacan
-    gridArt: 
-    wideArt: Wide/03_Malolos_Municipal_Building_Concept_Card_Art
-    featureArt: 
-    badgeArt: Badges/Relic_Book
-    reelId: 
-    ownedSkinId: 
-    requirement: Story coming soon
-    moreShelf: 0
   - id: heritage_house
-    displayName: Heritage House
+    displayName: Women of Malolos House
     category: 0
     teaser: 
     gridArt: 
     wideArt: Wide/04_Heritage_House_Card_Art
     featureArt: 
     badgeArt: Badges/Relic_Quill
-    reelId: old_malolos_house
+    reelId: women_of_malolos
     ownedSkinId: 
     requirement: 
     moreShelf: 0
@@ -217,66 +193,18 @@ MonoBehaviour:
     ownedSkinId: SK_DelPilar_M
     requirement: Unlock the Del Pilar outfit
     moreShelf: 0
-  - id: khaki_revolutionary
-    displayName: Khaki Revolutionary
-    category: 2
-    teaser: Revolution inspired
-    gridArt: Grid/Outfit_08_Khaki_Revolutionary
-    wideArt: Outfits/08_Khaki_Revolutionary
-    featureArt: Featured/08_Khaki_Revolutionary
-    badgeArt: 
-    reelId: 
-    ownedSkinId: 
-    requirement: Coming soon
-    moreShelf: 0
   - id: officer_1899
-    displayName: 1899 Officer
+    displayName: Pedro Paterno
     category: 2
-    teaser: 1899 inspired
+    teaser: President of the Malolos Congress
     gridArt: Grid/Outfit_09_1899_Officer
     wideArt: Outfits/09_1899_Officer
     featureArt: Featured/09_1899_Officer
     badgeArt: 
-    reelId: 
+    reelId: pedro_paterno
     ownedSkinId: SK_Officer1899_M
     requirement: Unlock the 1899 Officer outfit
     moreShelf: 0
-  - id: congress_delegates
-    displayName: Delegates of the Malolos Congress
-    category: 1
-    teaser: 
-    gridArt: 
-    wideArt: 
-    featureArt: 
-    badgeArt: 
-    reelId: malolos_congress_delegates
-    ownedSkinId: 
-    requirement: 
-    moreShelf: 1
-  - id: pedro_paterno
-    displayName: Pedro Paterno
-    category: 1
-    teaser: 
-    gridArt: 
-    wideArt: 
-    featureArt: 
-    badgeArt: 
-    reelId: pedro_paterno
-    ownedSkinId: 
-    requirement: 
-    moreShelf: 1
-  - id: women_of_malolos
-    displayName: Women of Malolos
-    category: 1
-    teaser: 
-    gridArt: 
-    wideArt: 
-    featureArt: 
-    badgeArt: 
-    reelId: women_of_malolos
-    ownedSkinId: 
-    requirement: 
-    moreShelf: 1
   - id: singkaban_powerup
     displayName: Singkaban Festival Power-up
     category: 1

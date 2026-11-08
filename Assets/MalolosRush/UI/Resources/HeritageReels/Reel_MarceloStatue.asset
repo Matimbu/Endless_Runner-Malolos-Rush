@@ -23,10 +23,13 @@ MonoBehaviour:
   - shot: 1
     at: 0
     clipOffset: 0
-    duration: 0
-    oneShot: 0
-    resource: ReelMusic/Marcelo
+    duration: 14.688
+    oneShot: 1
+    resource: 
   separateStampSound: 0
+  musicTimeline: {fileID: 11400000, guid: f9c6ac4240f8ca141abab1d938be198d, type: 2}
+  soundtrackDuration: 14.688
+  isOutfitShowcase: 0
   musicVolume: 0.16
   fitSize: 0
   stageOffset: {x: 0, y: 0, z: 0}
@@ -55,7 +58,7 @@ MonoBehaviour:
   unlockHint: Unlock the Del Pilar outfit
   shots:
   - preset: WideEstablish
-    duration: 4
+    duration: 2.35008
     camFrom: {x: 5, y: 3, z: 15}
     camTo: {x: 1.1, y: 3.7, z: 6}
     lookFrom: {x: 0, y: 3.8, z: 0}
@@ -83,7 +86,7 @@ MonoBehaviour:
     chipAt: 0.5
     step: 
   - preset: WideEstablish
-    duration: 4
+    duration: 2.35008
     camFrom: {x: -2, y: 1.7, z: -94.5}
     camTo: {x: -0.8, y: 2, z: -95.5}
     lookFrom: {x: 0, y: 2.35, z: -100}
@@ -111,7 +114,7 @@ MonoBehaviour:
     chipAt: 0.5
     step: 
   - preset: WideEstablish
-    duration: 4
+    duration: 2.35008
     camFrom: {x: 0.8, y: 2.15, z: -97.8}
     camTo: {x: 0.55, y: 2.2, z: -98.6}
     lookFrom: {x: 0.42, y: 2.1, z: -99.95}
@@ -139,7 +142,7 @@ MonoBehaviour:
     chipAt: 0.5
     step: 
   - preset: WideEstablish
-    duration: 4
+    duration: 2.35008
     camFrom: {x: -0.4, y: 2.9, z: -98.2}
     camTo: {x: 0.2, y: 3.35, z: -98.7}
     lookFrom: {x: 0, y: 3.28, z: -100}
@@ -167,7 +170,7 @@ MonoBehaviour:
     chipAt: 0.5
     step: 
   - preset: WideEstablish
-    duration: 5
+    duration: 2.9376001
     camFrom: {x: 2, y: 2.2, z: -95}
     camTo: {x: -2, y: 2.7, z: -95}
     lookFrom: {x: 0, y: 2.5, z: -100}
@@ -195,7 +198,7 @@ MonoBehaviour:
     chipAt: 0.5
     step: 
   - preset: WideEstablish
-    duration: 4
+    duration: 2.35008
     camFrom: {x: -2, y: 4.5, z: 7}
     camTo: {x: -5, y: 3.5, z: 14}
     lookFrom: {x: 0, y: 3.5, z: 0}

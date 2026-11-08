@@ -17,44 +17,30 @@ MonoBehaviour:
   title: Singkaban Festival Power-up
   era: Bulacan festival
   stagePrefab: {fileID: 0}
-  stageResource: 
+  stageResource: ReelModels/singkaban_release_v02/Reel_Singkaban_Release_v02
   stageShots: 
   musicCues:
   - shot: 1
     at: 0
     clipOffset: 0
-    duration: 0
-    oneShot: 0
-    resource: ReelMusic/Shared_Epic
+    duration: 12.95
+    oneShot: 1
+    resource: ReelMusic/Excerpts/Culture_Singkaban
+  separateStampSound: 0
+  musicTimeline: {fileID: 11400000, guid: f55fb96bff2d5c641a0d3505d5b12096, type: 2}
+  soundtrackDuration: 12.95
+  isOutfitShowcase: 0
   musicVolume: 0.16
   fitSize: 0
   stageOffset: {x: 0, y: 0, z: 0}
   stripScripts: 1
   animatorController: {fileID: 0}
-  props:
-  - prefab: {fileID: 0}
-    resource: ReelModels/singkaban_powerup/Reel_Prop0_Parade_FlowerArch
-    pos: {x: 0, y: 0, z: 0}
-    yaw: 0
-    fitSize: 5
-    shots: 
-  - prefab: {fileID: 0}
-    resource: ReelModels/singkaban_powerup/Reel_Prop1_Parade_DancerM
-    pos: {x: -1.4, y: 0, z: 2.2}
-    yaw: 20
-    fitSize: 1.9
-    shots: 
-  - prefab: {fileID: 0}
-    resource: ReelModels/singkaban_powerup/Reel_Prop2_Parade_DancerF
-    pos: {x: 1.4, y: 0, z: 2.2}
-    yaw: -20
-    fitSize: 1.9
-    shots: 
+  props: []
   stageYaw: 0
   stageTilt: 0
   spinDegPerSec: 0
   groundColor: {r: 0.66, g: 0.6, b: 0.5, a: 1}
-  backdrop: {r: 0.98, g: 0.92, b: 0.82, a: 1}
+  backdrop: {r: 0.52, g: 0.73, b: 0.82, a: 1}
   bigGround: 0
   actorsAlwaysVisible: 1
   ambient: []
@@ -65,78 +51,22 @@ MonoBehaviour:
   unlockId: Ambulance
   unlockHint: Collect the Singkaban parade power-up in a run
   shots:
-  - preset: DollyIn
-    duration: 3
-    camFrom: {x: 0, y: 1.6, z: 9}
-    camTo: {x: 0, y: 1.6, z: 7}
-    lookFrom: {x: 0, y: 2, z: 0}
-    lookTo: {x: 0, y: 2, z: 0}
-    fov: 42
-    orbitDegrees: 0
-    historic: 0
-    ease: 0
-    fovTo: 0
-    sway: 0.03
-    tint: {r: 1, g: 0.85, b: 0.4, a: 0.12}
-    dateCard: 
-    caption: In the game, the parade clears traffic ahead.
-    cite: 
-    curved: 0
-    camMid: {x: 0, y: 0, z: 0}
-    rollFrom: 0
-    rollTo: 0
-    follow: 
-    transition: 0
-    stamp: 0
-    rewindOf: 0
-    chip: 
-    chipCite: 
-    chipAt: 0.5
-    step: 
-  - preset: HeroOrbit
-    duration: 5
-    camFrom: {x: 0, y: 2, z: 6.5}
-    camTo: {x: 0, y: 2, z: 6.5}
-    lookFrom: {x: 0, y: 1.8, z: 0}
-    lookTo: {x: 0, y: 1.8, z: 0}
-    fov: 44
-    orbitDegrees: 150
-    historic: 0
-    ease: 0
-    fovTo: 0
-    sway: 0.03
-    tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
-    dateCard: REAL LIFE
-    caption: A singkaban is a decorated bamboo arch.
-    cite: 
-    curved: 0
-    camMid: {x: 0, y: 0, z: 0}
-    rollFrom: 0
-    rollTo: 0
-    follow: 
-    transition: 0
-    stamp: 0
-    rewindOf: 0
-    chip: 
-    chipCite: 
-    chipAt: 0.5
-    step: 
-  - preset: SideTracking
-    duration: 4
-    camFrom: {x: -7, y: 1.4, z: 5}
-    camTo: {x: 7, y: 1.4, z: 5}
-    lookFrom: {x: 0, y: 1.8, z: 0}
-    lookTo: {x: 0, y: 1.8, z: 0}
+  - preset: WideEstablish
+    duration: 5.18
+    camFrom: {x: 0, y: 3.4, z: 8.2}
+    camTo: {x: 0, y: 3.25, z: 7.8}
+    lookFrom: {x: 0, y: 1, z: -4}
+    lookTo: {x: 0, y: 1.1, z: -4}
     fov: 44
     orbitDegrees: 0
     historic: 0
     ease: 0
     fovTo: 0
-    sway: 0.03
-    tint: {r: 1, g: 0.5, b: 0.6, a: 0.12}
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: Bamboo craft is strongest in the old towns of Hagonoy and Malolos.
-    cite: 
+    caption: Singkaban Festival
+    cite: Illustrative parade set / not a surveyed historical street
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -149,28 +79,28 @@ MonoBehaviour:
     chipCite: 
     chipAt: 0.5
     step: 
-  - preset: Pullback
-    duration: 4
-    camFrom: {x: 0, y: 2.4, z: 7}
-    camTo: {x: 0, y: 3.2, z: 11}
-    lookFrom: {x: 0, y: 1.8, z: 0}
-    lookTo: {x: 0, y: 1.8, z: 0}
-    fov: 46
+  - preset: WideEstablish
+    duration: 7.77
+    camFrom: {x: 0.5, y: 2.8, z: 7.5}
+    camTo: {x: 0.2, y: 2.7, z: 7.1}
+    lookFrom: {x: 0, y: 1.2, z: -3}
+    lookTo: {x: 0, y: 1.2, z: -3}
+    fov: 43
     orbitDegrees: 0
     historic: 0
     ease: 0
     fovTo: 0
-    sway: 0.03
-    tint: {r: 1, g: 0.85, b: 0.4, a: 0.12}
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: A fiesta decoration said to have originated in Bulacan.
-    cite: 
+    caption: Singkaban Festival Power-up
+    cite: Game parade interpretation
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
     rollTo: 0
     follow: 
-    transition: 0
+    transition: 4
     stamp: 0
     rewindOf: 0
     chip: 
@@ -186,7 +116,30 @@ MonoBehaviour:
     ''said to''. The arch shown is the game''s flower arch, not a bamboo one. Captions
     are sourced claims; scenes are labeled game models or stand-ins, with no invented
     dialogue. NHCP / Official Gazette pages were not reachable by the fetch tool,
-    so secondary sources were used; verify before release.'
+    so secondary sources were used; verify before release.
+
+    5 Nov: release folder
+    from Matimbu/Malolos-Rush-Assets, branch reels/singkaban-scene-v02 commit16082a5.
+    Static illustrated performers/environment; not rigged dance animation. Gameplay
+    power-up unchanged.
+
+    5 Nov: release folder from Matimbu/Malolos-Rush-Assets,
+    branch reels/singkaban-scene-v02 commit16082a5. Static illustrated performers/environment;
+    not rigged dance animation. Gameplay power-up unchanged.
+
+    5 Nov: release
+    folder from Matimbu/Malolos-Rush-Assets, branch reels/singkaban-scene-v02 commit16082a5.
+    Static illustrated performers/environment; not rigged dance animation. Gameplay
+    power-up unchanged.
+
+    5 Nov: release folder from Matimbu/Malolos-Rush-Assets,
+    branch reels/singkaban-scene-v02 commit16082a5. Static illustrated performers/environment;
+    not rigged dance animation. Gameplay power-up unchanged.
+
+    5 Nov: release
+    folder from Matimbu/Malolos-Rush-Assets, branch reels/singkaban-scene-v02 commit16082a5.
+    Static illustrated performers/environment; not rigged dance animation. Gameplay
+    power-up unchanged.'
   sourceUrls:
   - https://bulacan.gov.ph/bulacans-singkaban-festival-2023-bags-most-outstanding-festival
   - https://www.philstar.com/opinion/2006/09/09/357124/bulacan-150-then-and-now

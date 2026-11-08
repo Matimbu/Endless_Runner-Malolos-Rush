@@ -61,3 +61,13 @@ made him overshoot. There was also no breather: a second fail at any point in th
 Not a bug, a tuning change. The camera offset went from (0, 4.4, −5.8) to **(0, 3.8, −5.8)**: same distance behind,
 looking down 12° instead of 15°. The guard's start and after-fail view still shows head and shoulders at the bottom of
 the screen.
+
+## 8 Nov 2026: Pause did not pause the music; camera closer
+
+**Bug (DON):** pressing Pause froze the game but the gameplay music kept playing. The music only paused through a time-scale
+check that compared the playing clip with `AudioManager.gameplayMusic`. Fix: `AudioManager.SetMusicPaused(bool)`, called by
+`GameManager.OnPauseButtonPressed` (pause) and at the end of the resume countdown (play on from the same spot). Checked in
+Play mode; the main-menu path DON used was not reproduced, but the new call pauses whatever track is playing.
+
+**Tuning:** camera offset (0, 3.8, −5.8) → **(0, 3.3, −5.1)**, look-ahead 6 → 7, look height 1.3 → 1.5, so obstacles and
+vehicles fill more of the screen (DON: "boring to look at").

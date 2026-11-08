@@ -17,7 +17,7 @@ MonoBehaviour:
   title: Karatig Jeepney
   era: Malolos transport
   stagePrefab: {fileID: 0}
-  stageResource: ReelModels/karatig/Reel_Main_05_Malolos_Karatig_Incoming_Game_v01
+  stageResource: ReelModels/karatig_release_v01/Reel_Karatig_Street
   stageShots: 
   musicCues:
   - shot: 1
@@ -26,8 +26,12 @@ MonoBehaviour:
     duration: 0
     oneShot: 0
     resource: ReelMusic/Shared_Epic
+  separateStampSound: 0
+  musicTimeline: {fileID: 0}
+  soundtrackDuration: 0
+  isOutfitShowcase: 0
   musicVolume: 0.16
-  fitSize: 4.5
+  fitSize: 0
   stageOffset: {x: 0, y: 0, z: 0}
   stripScripts: 1
   animatorController: {fileID: 0}
@@ -36,10 +40,24 @@ MonoBehaviour:
   stageTilt: 0
   spinDegPerSec: 0
   groundColor: {r: 0.45, g: 0.45, b: 0.47, a: 1}
-  backdrop: {r: 0.6, g: 0.8, b: 0.95, a: 1}
+  backdrop: {r: 0.53, g: 0.73, b: 0.85, a: 1}
   bigGround: 0
   actorsAlwaysVisible: 1
-  ambient: []
+  ambient:
+  - kind: 5
+    pos: {x: 0, y: 0, z: -5}
+    to: {x: 0, y: 0, z: 3}
+    size: 3.4
+    count: 12
+    resource: ReelModels/karatig_release_v01/Reel_Game_Karatig_Forward
+    shots: 1-4
+    travelTime: 12.8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
   filmGrain: 0
   nearClip: 0
   followUpReelIds: []
@@ -47,22 +65,22 @@ MonoBehaviour:
   unlockId: 
   unlockHint: 
   shots:
-  - preset: DetailCloseUp
-    duration: 3.5
-    camFrom: {x: 4.2, y: 1.5, z: 5.2}
-    camTo: {x: 3.2, y: 1.3, z: 4.2}
-    lookFrom: {x: 0, y: 0.9, z: 0}
-    lookTo: {x: 0, y: 0.9, z: 0}
-    fov: 36
+  - preset: WideEstablish
+    duration: 3.2
+    camFrom: {x: 2.2, y: 3.2, z: 3.5}
+    camTo: {x: 2.8, y: 2.7, z: 5}
+    lookFrom: {x: 0, y: 1.55, z: -5}
+    lookTo: {x: 0, y: 1.55, z: -3}
+    fov: 50
     orbitDegrees: 0
     historic: 0
     ease: 0
     fovTo: 0
-    sway: 0.03
-    tint: {r: 1, g: 0.85, b: 0.4, a: 0.12}
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: Karatig means nearby places.
-    cite: 
+    caption: 'Meet the Karatig: Malolos''s compact jeepney.'
+    cite: Philippine Information Agency, 2025
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -75,22 +93,22 @@ MonoBehaviour:
     chipCite: 
     chipAt: 0.5
     step: 
-  - preset: SideTracking
-    duration: 4.5
-    camFrom: {x: 6, y: 1.3, z: -3}
-    camTo: {x: 6, y: 1.3, z: 3}
-    lookFrom: {x: 0, y: 1, z: -2}
-    lookTo: {x: 0, y: 1, z: 2}
-    fov: 40
+  - preset: WideEstablish
+    duration: 3.2
+    camFrom: {x: 2.3, y: 1.9, z: 2.8000002}
+    camTo: {x: 2, y: 1.8, z: 4.4}
+    lookFrom: {x: 0, y: 1.1, z: -3}
+    lookTo: {x: 0, y: 1.1, z: -1}
+    fov: 50
     orbitDegrees: 0
     historic: 0
     ease: 0
     fovTo: 0
-    sway: 0.03
-    tint: {r: 0.95, g: 0.78, b: 0.45, a: 0.16}
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: Small jeepneys serve trips inside Malolos.
-    cite: 
+    caption: Its shorter body carries passengers around the city.
+    cite: DOTr Malolos EIS, 2018
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -103,22 +121,22 @@ MonoBehaviour:
     chipCite: 
     chipAt: 0.5
     step: 
-  - preset: HeroOrbit
-    duration: 5
-    camFrom: {x: 0, y: 2, z: 7}
-    camTo: {x: 0, y: 2, z: 7}
-    lookFrom: {x: 0, y: 1, z: 0}
-    lookTo: {x: 0, y: 1, z: 0}
-    fov: 42
-    orbitDegrees: 120
+  - preset: WideEstablish
+    duration: 3.2
+    camFrom: {x: 5, y: 1.9, z: -0.100000024}
+    camTo: {x: 4.9, y: 1.8, z: 1.6}
+    lookFrom: {x: 0, y: 1.15, z: -1}
+    lookTo: {x: 0, y: 1.15, z: 1}
+    fov: 70
+    orbitDegrees: 0
     historic: 0
     ease: 0
     fovTo: 0
-    sway: 0.03
-    tint: {r: 1, g: 0.85, b: 0.4, a: 0.12}
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: About 3 m long, they seat around 8 to 10 passengers at the back.
-    cite: 
+    caption: Karatig means nearby places or barangays.
+    cite: DOTr Malolos EIS, 2018
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -131,22 +149,23 @@ MonoBehaviour:
     chipCite: 
     chipAt: 0.5
     step: 
-  - preset: Pullback
-    duration: 4
-    camFrom: {x: 7, y: 2.5, z: 8}
-    camTo: {x: 11, y: 3.5, z: 13}
-    lookFrom: {x: 0, y: 1, z: 0}
-    lookTo: {x: 0, y: 1, z: 0}
-    fov: 46
+  - preset: WideEstablish
+    duration: 3.2
+    camFrom: {x: 5.7, y: 3, z: 10.1}
+    camTo: {x: 5.1, y: 2.7, z: 11.3}
+    lookFrom: {x: 0, y: 1.2, z: 1}
+    lookTo: {x: 0, y: 1.2, z: 3}
+    fov: 50
     orbitDegrees: 0
     historic: 0
     ease: 0
     fovTo: 0
-    sway: 0.03
-    tint: {r: 1, g: 0.5, b: 0.6, a: 0.12}
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: Travel guides list two Karatig routes around Malolos.
-    cite: 
+    caption: In 2025, Karatig jeepneys also carried visitors to Malolos heritage
+      sites.
+    cite: Philippine Information Agency, 2025
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -161,16 +180,14 @@ MonoBehaviour:
     step: 
   actors: []
   endTitle: KARATIG
-  endCaption: Karatig jeepneys are small jeepneys for travel within Malolos.
-  sourceNotes: 'STORY (28 Oct): Everyday bustle, bright. Size and route count are
-    from travel guides only and can change; find LTFRB/city-government data. Captions
-    are sourced claims; scenes are labeled game models or stand-ins, with no invented
-    dialogue. NHCP / Official Gazette pages were not reachable by the fetch tool,
-    so secondary sources were used; verify before release.'
+  endCaption: A familiar ride connecting Malolos and its heritage.
+  sourceNotes: Release street is illustrative. Vehicle is the reel copy of the in-game
+    Karatig. PIA describes a 2025 tourism shuttle; DOTr EIS describes local transport
+    and the name.
   sourceUrls:
-  - https://guides.travel.sygic.com/production/en/Malolos
-  - https://kwx.liehendr.com/content/wikivoyage_en_all_maxi_2025-02/A/Malolos
-  sourceLine: 'Sources: Wikivoyage; Sygic travel guide'
+  - https://pia.gov.ph/news/tradisyunal-na-jeep-bilang-tourist-shuttle-sa-malolos/
+  - https://eia.emb.gov.ph/wp-content/uploads/2018/05/MCRP-EISR-DOTr-Malolos.pdf
+  sourceLine: 'Sources: PIA (2025); DOTr Malolos EIS (2018)'
   cinematic: 1
   historicalReviewRequired: 1
   reconstructionNotice: GAME MODEL - TODAY'S MALOLOS

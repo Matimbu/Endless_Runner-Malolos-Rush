@@ -1,0 +1,540 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-8988837236898374670
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 14.650046348571777
+  shotNumber: 5
+  note: Historians still debate the circumstances of his death.
+--- !u!114 &-7617551305600106767
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 10.772092819213867
+  shotNumber: 4
+  note: He was killed in Cabanatuan, Nueva Ecija.
+--- !u!114 &-6919596807889774037
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 14.650046348571777
+  shotNumber: 5
+  note: Historians still debate the circumstances of his death.
+--- !u!114 &-6495945217602384176
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 7.3250226974487305
+  shotNumber: 3
+  note: He became head of the Republic's army.
+--- !u!114 &-6440105322629619778
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 10.772092819213867
+  shotNumber: 4
+  note: He was killed in Cabanatuan, Nueva Ecija.
+--- !u!114 &-6107294113135723041
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b22792c3b570444eb18cb78c2af3a74, type: 3}
+  m_Name: MASTER SOUNDTRACK / original speed
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioTrack
+  m_Version: 3
+  m_AnimClip: {fileID: 0}
+  m_Locked: 0
+  m_Muted: 0
+  m_CustomPlayableFullTypename: 
+  m_Curves: {fileID: 0}
+  m_Parent: {fileID: 11400000}
+  m_Children: []
+  m_Clips:
+  - m_Version: 1
+    m_Start: 0
+    m_ClipIn: 0
+    m_Asset: {fileID: 3477860412912485494}
+    m_Duration: 18.527999877929688
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: -6107294113135723041}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0.18
+    m_BlendInDuration: -1
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: AudioPlayableAsset
+  m_Markers:
+    m_Objects: []
+  m_TrackProperties:
+    volume: 1
+    stereoPan: 0
+    spatialBlend: 0
+--- !u!114 &-4910372986847293464
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 3.016185998916626
+  shotNumber: 2
+  note: A pharmacist and chemist, he wrote for La Solidaridad.
+--- !u!114 &-4540859303125803406
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 0
+  shotNumber: 1
+  note: Antonio Luna was born in Binondo, Manila, in October 1866.
+--- !u!114 &-4391460868566835544
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 0
+  shotNumber: 1
+  note: Antonio Luna was born in Binondo, Manila, in October 1866.
+--- !u!114 &-3688664849380048848
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 7.3250226974487305
+  shotNumber: 3
+  note: He became head of the Republic's army.
+--- !u!114 &-3519046181441700118
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 10.772092819213867
+  shotNumber: 4
+  note: He was killed in Cabanatuan, Nueva Ecija.
+--- !u!114 &-3027077124188743708
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 3.016185998916626
+  shotNumber: 2
+  note: A pharmacist and chemist, he wrote for La Solidaridad.
+--- !u!114 &-1848699637936925181
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 0
+  shotNumber: 1
+  note: Antonio Luna was born in Binondo, Manila, in October 1866.
+--- !u!114 &-967731652809642738
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 14.650046348571777
+  shotNumber: 5
+  note: Historians still debate the circumstances of his death.
+--- !u!114 &-942280514980214279
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 10.772092819213867
+  shotNumber: 4
+  note: He was killed in Cabanatuan, Nueva Ecija.
+--- !u!114 &-23606039598461364
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 7.3250226974487305
+  shotNumber: 3
+  note: He became head of the Republic's army.
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfda56da833e2384a9677cd3c976a436, type: 3}
+  m_Name: Reel_HeneralLuna
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.TimelineAsset
+  m_Version: 0
+  m_Tracks:
+  - {fileID: -6107294113135723041}
+  - {fileID: 8439260662036576505}
+  m_FixedDuration: 18.527999877929688
+  m_EditorSettings:
+    m_Framerate: 60
+    m_ScenePreview: 1
+  m_DurationMode: 1
+  m_MarkerTrack: {fileID: 0}
+--- !u!114 &32659277933158958
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 0
+  shotNumber: 1
+  note: Antonio Luna was born in Binondo, Manila, in October 1866.
+--- !u!114 &352066237156190382
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 7.3250226974487305
+  shotNumber: 3
+  note: He became head of the Republic's army.
+--- !u!114 &1400982404764343245
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 3.016185998916626
+  shotNumber: 2
+  note: A pharmacist and chemist, he wrote for La Solidaridad.
+--- !u!114 &3048303405087252125
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 14.650046348571777
+  shotNumber: 5
+  note: Historians still debate the circumstances of his death.
+--- !u!114 &3477860412912485494
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10dd60657c6004587f237a7e90f8e4, type: 3}
+  m_Name: AudioPlayableAsset
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioPlayableAsset
+  m_Clip: {fileID: 8300000, guid: 9b4fb167c0fef5a4387183b5605cae12, type: 3}
+  m_Loop: 0
+  m_bufferingTime: 0.1
+  m_ClipProperties:
+    volume: 1
+--- !u!114 &4405573519263287370
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 3.016185998916626
+  shotNumber: 2
+  note: A pharmacist and chemist, he wrote for La Solidaridad.
+--- !u!114 &5326028024551813533
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 14.650046348571777
+  shotNumber: 5
+  note: Historians still debate the circumstances of his death.
+--- !u!114 &8439260662036576505
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a16748d9461eae46a725db9776d5390, type: 3}
+  m_Name: CAMERA CUTS / educational reveals
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.MarkerTrack
+  m_Version: 3
+  m_AnimClip: {fileID: 0}
+  m_Locked: 0
+  m_Muted: 0
+  m_CustomPlayableFullTypename: 
+  m_Curves: {fileID: 0}
+  m_Parent: {fileID: 11400000}
+  m_Children: []
+  m_Clips: []
+  m_Markers:
+    m_Objects:
+    - {fileID: 8781719780164480136}
+    - {fileID: 1400982404764343245}
+    - {fileID: -6495945217602384176}
+    - {fileID: 9141276820147345261}
+    - {fileID: -8988837236898374670}
+--- !u!114 &8781719780164480136
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 0
+  shotNumber: 1
+  note: Antonio Luna was born in Binondo, Manila, in October 1866.
+--- !u!114 &8997444845267367479
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 7.3250226974487305
+  shotNumber: 3
+  note: He became head of the Republic's army.
+--- !u!114 &9141276820147345261
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 10.772092819213867
+  shotNumber: 4
+  note: He was killed in Cabanatuan, Nueva Ecija.
+--- !u!114 &9191457148352220275
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0cffb27dd8d574ab1874368a23395a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelShotMarker
+  m_Time: 3.016185998916626
+  shotNumber: 2
+  note: A pharmacist and chemist, he wrote for La Solidaridad.

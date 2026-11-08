@@ -15,8 +15,19 @@ namespace MalolosRush.EditorTools
     /// </summary>
     public static class PatternSimulation
     {
-        const float StartSpeed = 18f, MaxSpeed = 38f, RampMeters = 5000f;
+        // 7 Nov: PlayerController scene values x forwardPaceMultiplier 1.08 (was 18 / 38)
+        const float StartSpeed = 18f * 1.08f, MaxSpeed = 38f * 1.08f, RampMeters = 5000f;
         static float SpeedAt(float meters) => Mathf.Lerp(StartSpeed, MaxSpeed, Mathf.Clamp01(meters / RampMeters));
+
+        /// <summary>7 Nov 2026 overhaul audit: library rules, per-road runs over several laps with a revive, three-lane spacing, recovery,
+        /// openers, Heritage Key and power-up timing. Same code as the offline .NET harness. Writes Logs/overhaul_audit.txt.</summary>
+        [MenuItem("Tools/Malolos Rush/Patterns: Overhaul Audit (7 Nov)")]
+        public static void AuditMenu()
+        {
+            string report = PatternAudit.Run();
+            File.WriteAllText(Path.GetFullPath("Logs/overhaul_audit.txt"), report);
+            if (PatternAudit.Failures == 0) Debug.Log(report); else Debug.LogError(report);
+        }
 
         [MenuItem("Tools/Malolos Rush/Patterns: Validate + Simulate")]
         public static void Menu() => Debug.Log(Run());

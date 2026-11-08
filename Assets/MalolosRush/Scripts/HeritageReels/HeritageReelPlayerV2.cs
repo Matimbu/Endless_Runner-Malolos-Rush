@@ -206,7 +206,7 @@ public sealed partial class HeritageReelPlayer
     void ActorState(Figure f, float time, out Vector3 pos, out float yaw, out bool walking, out float walkDist)
     {
         var a = f.actor;
-        Vector3 velocity = a != null ? Vector3.ClampMagnitude(a.walk, 1.35f) : Vector3.zero;
+        Vector3 velocity = a != null ? Vector3.ClampMagnitude(a.walk, 1.35f * PlaybackRate / ReelRate) : Vector3.zero;
         pos = f.start + velocity * time;
         yaw = a != null ? a.yaw : 0f;
         walking = a != null && a.walk != Vector3.zero;
@@ -222,7 +222,7 @@ public sealed partial class HeritageReelPlayer
                 var from = pos;
                 var dir = act.target - from; dir.y = 0f;
                 // Preserve sub-0.1s hidden staging moves; visible walking stays near 1.08 m/s at .8 playback.
-                if (act.duration >= .1f) u = Mathf.Clamp01((time - s) / Mathf.Max(act.duration, dir.magnitude / 1.35f));
+                if (act.duration >= .1f) u = Mathf.Clamp01((time - s) / Mathf.Max(act.duration, dir.magnitude / (1.35f * PlaybackRate / ReelRate)));
                 pos = Vector3.Lerp(from, act.target, u);
                 if (dir.sqrMagnitude > .0001f) yaw = Mathf.LerpAngle(yaw, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg, Mathf.Clamp01(u * 6f));
                 walkDist += dir.magnitude * u;
@@ -314,6 +314,7 @@ public sealed partial class HeritageReelPlayer
         {
             var f = fi < figures.Count ? figures[fi] : extras[fi - figures.Count];
             var r = f.rig;
+            if (masterAnimatedLabels.Contains(f.actor.label ?? "")) continue;
             if (r == null || !f.root.gameObject.activeSelf) continue;
             if (r.procedural) for (int i = 0; i < r.bones.Length; i++) if (r.bones[i] != null) r.bones[i].localRotation = r.rest[i];
             var root = f.root;
@@ -991,6 +992,7 @@ public sealed partial class HeritageReelPlayer
         if (prevRt != null) { prevRt.Release(); Destroy(prevRt); }
     }
 }
+
 
 
 

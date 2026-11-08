@@ -6,7 +6,7 @@ using UnityEngine.UI;
 /// <summary>
 /// The main menu home screen. School-steps mode shows a seated student and six friends;
 /// the legacy cathedral chase presentation remains available when schoolStepsLayout is off. The world is layered and tapping anywhere starts the run, in the style of the big mobile runners. Around it:
-/// coin and best-score pills, the Malolos Rush logo over the Philippine sun, side buttons (How to Play, Exit),
+/// coin and relic-balance pills, the Malolos Rush logo over the Philippine sun, a How to Play button,
 /// a settings gear and a bottom bar (Ledger, Me, Museum; Missions and Power-ups live in ME, the Shop on the coin pill). Every button calls the existing
 /// <see cref="MainMenuManager"/> handlers, so the menu flow from the capstone paper is unchanged.
 /// Lives on the MainMenuPanel; the old buttons are hidden, not deleted.
@@ -33,7 +33,7 @@ public class MainMenuHome : MonoBehaviour
     static readonly Rect RunnersRect = new Rect(341f / 1080f, 1f - 1769f / 2160f, 506f / 1080f, 675f / 2160f);
 
     RectTransform design, bg, runnersRt, sunRt, logo, tapLabel;
-    TMP_Text coinsText, bestText;
+    TMP_Text coinsText, relicsText;
     float H, shown;
     readonly List<(RectTransform rt, Vector2 from, Vector2 to, float delay)> slides = new();
     bool built;
@@ -50,10 +50,7 @@ public class MainMenuHome : MonoBehaviour
     {
         if (!built) return;
         if (coinsText != null) coinsText.text = SkinShop.GetCoins().ToString("N0");
-        int best = 0;
-        try { var pb = ScoreDatabase.PersonalBest(); if (pb != null) best = pb.Score; } catch { }
-        best = Mathf.Max(best, MenuProgress.BestScore());
-        if (bestText != null) bestText.text = best.ToString("N0");
+        if (relicsText != null) relicsText.text = RelicWallet.Balance.ToString("N0");
     }
 
     // ---------------------------------------------------------------- build
@@ -175,7 +172,7 @@ public class MainMenuHome : MonoBehaviour
         float y = top + 70f;
         // Display only: the shop and the leaderboard are opened from the ME hub, so they are not duplicated here.
         coinsText = Pill("Coins", 44f, y, 250f, coinIcon, MalolosUI.Yellow);
-        bestText = Pill("Best", 350f, y, 236f, trophyIcon, Color.white);
+        relicsText = Pill("Relics", 350f, y, 236f, HeritageRelicArt.Icon != null ? HeritageRelicArt.Icon : relicIcon, MalolosUI.Yellow);
 
         var gear = MalolosUI.Chunky(design, "Settings", MalolosUI.Sky, MalolosUI.SkyDark, out var face, 8f, 5f, () => manager.OnSettingsButtonPressed(), false);
         MalolosUI.PlaceC(gear, 690f, y, 92f, 92f);
@@ -202,12 +199,7 @@ public class MainMenuHome : MonoBehaviour
     void BuildSideButtons(float top)
     {
         float y = top + (schoolStepsLayout ? 452f : 520f);
-        SideButton("HowToPlay", "HOW TO PLAY", helpIcon, MalolosUI.Yellow, MalolosUI.YellowDark, 90f, y, () => manager.OnTutorialButtonPressed(), -1, .15f);
-        SideButton("Exit", "EXIT", powerIcon, MalolosUI.Red, MalolosUI.RedDark, schoolStepsLayout ? 670f : 90f, y + (schoolStepsLayout ? 0f : 190f), () => manager.OnExitButtonPressed(), schoolStepsLayout ? 1 : -1, .22f);
-        var wikiIcon = Resources.Load<Sprite>(AlbumRouteScreen.ResourceFolder + "Album_Book");
-        SideButton("Album", "WIKI MALOLOS", wikiIcon != null ? wikiIcon : relicIcon,
-            new Color32(76,196,130,255), MalolosUI.GreenDark, 670f, y + 164f,
-            () => manager.OnWikiButtonPressed(), 1, .26f);
+        SideButton("HowToPlay", "HOW TO PLAY", helpIcon, MalolosUI.Green, MalolosUI.GreenDark, 90f, y, () => manager.OnTutorialButtonPressed(), -1, .15f);
     }
 
     void SideButton(string name, string label, Sprite icon, Color faceC, Color edgeC, float cx, float cy, System.Action onClick, int side, float delay)

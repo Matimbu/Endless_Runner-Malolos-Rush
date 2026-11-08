@@ -1,0 +1,238 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_GoldenCrown
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: golden_crown
+  setId: 
+  title: Golden Crown
+  era: Outfit showcase
+  stagePrefab: {fileID: 0}
+  stageResource: 
+  stageShots: 
+  musicCues:
+  - shot: 1
+    at: 0
+    clipOffset: 0
+    duration: 14.75
+    oneShot: 1
+    resource: ReelMusic/Excerpts/Royal_Outfits
+  separateStampSound: 0
+  musicTimeline: {fileID: 11400000, guid: 302656ab4a895b94784828b45e9431ba, type: 2}
+  soundtrackDuration: 14.75
+  isOutfitShowcase: 1
+  musicVolume: 0.16
+  fitSize: 0
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 0
+  animatorController: {fileID: 0}
+  props: []
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.21, g: 0.24, b: 0.23, a: 1}
+  backdrop: {r: 0.35, g: 0.4, b: 0.43, a: 1}
+  bigGround: 0
+  actorsAlwaysVisible: 1
+  ambient: []
+  filmGrain: 0
+  nearClip: 0.03
+  followUpReelIds: []
+  unlockRule: 2
+  unlockId: Skin_Singkaban_F_Test
+  unlockHint: Unlock the Golden Crown gown
+  shots:
+  - preset: WideEstablish
+    duration: 2.1
+    camFrom: {x: 0.8, y: 1.1, z: 4.9}
+    camTo: {x: 0.5, y: 1.15, z: 4.5}
+    lookFrom: {x: 0, y: 0.95, z: 0}
+    lookTo: {x: 0, y: 0.95, z: 0}
+    fov: 38
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: 
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 1
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 3.7999997
+    camFrom: {x: -0.8, y: 1.35, z: 3.5}
+    camTo: {x: -0.6, y: 1.35, z: 3.35}
+    lookFrom: {x: 0, y: 1.15, z: 0}
+    lookTo: {x: 0, y: 1.15, z: 0}
+    fov: 38
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: 
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 3.75
+    camFrom: {x: -1.8, y: 1.2, z: 3.7}
+    camTo: {x: -1.2, y: 1.3, z: 3.6}
+    lookFrom: {x: 0, y: 0.95, z: 0}
+    lookTo: {x: 0, y: 0.95, z: 0}
+    fov: 38
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: 
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 2.1499996
+    camFrom: {x: 0.5, y: 1, z: 3.9}
+    camTo: {x: 0.3, y: 1.05, z: 3.75}
+    lookFrom: {x: 0, y: 0.95, z: 0}
+    lookTo: {x: 0, y: 0.95, z: 0}
+    fov: 38
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: 
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 2.9500008
+    camFrom: {x: 0, y: 1.2, z: 4.7}
+    camTo: {x: 0, y: 1.25, z: 4.8}
+    lookFrom: {x: 0, y: 0.95, z: 0}
+    lookTo: {x: 0, y: 0.95, z: 0}
+    fov: 38
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: 'Golden Crown
+
+      Festival-inspired game gown'
+    cite: Game costume showcase / stylized interpretation
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  actors:
+  - label: GOLDEN CROWN
+    pos: {x: 0, y: 0, z: 0}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_Skin_Singkaban_F_Test_Player_Singkaban_F_Royal_v01
+    shots: 1-5
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions: []
+  endTitle: Golden Crown
+  endCaption: Festival-inspired game gown
+  sourceNotes: '
+
+    5 Nov: fixed musical excerpt outfit showcase; costumes are
+    game interpretations, not identified historical eyewitnesses.
+
+    5 Nov: fixed
+    musical excerpt outfit showcase; costumes are game interpretations, not identified
+    historical eyewitnesses.
+
+    5 Nov: fixed musical excerpt outfit showcase; costumes
+    are game interpretations, not identified historical eyewitnesses.
+
+    5 Nov:
+    fixed musical excerpt outfit showcase; costumes are game interpretations, not
+    identified historical eyewitnesses.
+
+    5 Nov: fixed musical excerpt outfit
+    showcase; costumes are game interpretations, not identified historical eyewitnesses.'
+  sourceUrls: []
+  sourceLine: 
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: GAME COSTUME SHOWCASE

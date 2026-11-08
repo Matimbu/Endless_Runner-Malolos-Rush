@@ -19,8 +19,16 @@ public class SceneLoader : MonoBehaviour
     RetainedRunState run;
     bool going, ready, gameplayRunning;
     CanvasGroup overlay;
-    RectTransform fill;
+    MRLoadingBarView loadingBar;
+    static Sprite trackSprite, fillSprite, frameSprite;
+    float displayedProgress;
+    float loadingShownAt;
+    const float MinimumLoadingDisplaySeconds = 3f;
+    const string LoadingVariantKey = "LoadingScreenNextVariant_v1";
+    int startupVariant = -1;
+    bool startupArtwork;
     Camera loaderCamera;
+    static float captureAspectOverride;   // Editor capture tool only (LoadingScreenCapture); 0 = use the real screen
     readonly Dictionary<int, List<GameObject>> hidden = new();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -70,6 +78,7 @@ public class SceneLoader : MonoBehaviour
     {
         going = true; PreparingGameplay = true; gameplayRunning = false;
         menu = SceneManager.GetActiveScene();
+        startupArtwork = true;
         ShowLoading(); yield return null;
         Hide(menu);
         yield return LoadGameplay(scene);
@@ -90,7 +99,8 @@ public class SceneLoader : MonoBehaviour
         if (skins == null || skins.Count == 0) yield break;
         SkinPreviewPreload.Begin(skins, true);
         float waited = 0f;
-        while (!SkinPreviewPreload.Warm && waited < 45f) { waited += Time.unscaledDeltaTime; SetProgress(.75f + .2f * Mathf.Clamp01(waited / 20f)); yield return null; }   // 1 Nov: was 8 s - a slow phone gave up and the skins loaded on first open
+        while (!SkinPreviewPreload.Warm && waited < 45f) { waited += Time.unscaledDeltaTime; yield return null; }
+        SetProgress(.95f);
     }
     IEnumerator LoadGameplay(string scene)
     {
@@ -127,7 +137,7 @@ public class SceneLoader : MonoBehaviour
                 text.ForceMeshUpdate(true); yield return null;
             }
         }
-        ready = true; SetProgress(1);
+        ready = true; SetProgress(warm ? .8f : .95f);
         for (int i = 0; i < 3; i++) yield return null;
     }
     static bool menuPlayRequested;
@@ -170,7 +180,9 @@ public class SceneLoader : MonoBehaviour
         bool resetExisting = gameplayRunning;
         if (gameplayRunning && run != null) run.Find<GameManager>()?.LeaveRetainedRun();
         gameplayRunning = false;
-        ShowLoading(); yield return null;
+        startupArtwork = false;
+        // Starting a preloaded run does not need another loading screen.
+        if (!(toGame && menuPlayRequested && ready && gameplay.IsValid())) { ShowLoading(); yield return null; }
         if (toGame)
         {
             if (!gameplay.IsValid())
@@ -214,7 +226,7 @@ public class SceneLoader : MonoBehaviour
             if (!menu.IsValid())
             {
                 var op = SceneManager.LoadSceneAsync(scene, LoadSceneMode.Additive);
-                while (op != null && !op.isDone) yield return null;
+                while (op != null && !op.isDone) { SetProgress(op.progress * .9f); yield return null; }
                 menu = FindScene(scene);
             }
             SceneManager.SetActiveScene(menu); Show(menu); PreparingGameplay = false;
@@ -243,6 +255,13 @@ public class SceneLoader : MonoBehaviour
     }
     void ShowLoading()
     {
+        if (startupVariant < 0)
+        {
+            startupVariant = PlayerPrefs.GetInt(LoadingVariantKey, 0) == 1 ? 1 : 0;
+            PlayerPrefs.SetInt(LoadingVariantKey, 1 - startupVariant);
+            PlayerPrefs.Save();
+        }
+        loadingShownAt = Time.realtimeSinceStartup;
         ShowOverlay(); overlay.alpha = 1; Time.timeScale = 0;
         var cameraObject = new GameObject("LoaderCamera", typeof(Camera));
         cameraObject.transform.SetParent(transform, false);
@@ -252,7 +271,10 @@ public class SceneLoader : MonoBehaviour
     void LateUpdate() { if (going) Time.timeScale = 0; }
     IEnumerator FadeLoading()
     {
+        if (overlay == null) { FinishLoading(); yield break; }
         SetProgress(1);
+        while (Time.realtimeSinceStartup - loadingShownAt < MinimumLoadingDisplaySeconds)
+            yield return null;
         for (float t = 0; t < .15f; t += Time.unscaledDeltaTime)
         { overlay.alpha = 1 - t / .15f; yield return null; }
         FinishLoading();
@@ -261,7 +283,7 @@ public class SceneLoader : MonoBehaviour
     {
         if (loaderCamera != null) Destroy(loaderCamera.gameObject);
         if (overlay != null) Destroy(overlay.gameObject);
-        overlay = null; loaderCamera = null; going = false; PreparingGameplay = false;
+        overlay = null; loadingBar = null; loaderCamera = null; going = false; PreparingGameplay = false;
         Time.timeScale = 1; Application.backgroundLoadingPriority = UnityEngine.ThreadPriority.Normal;
     }
 
@@ -280,35 +302,107 @@ public class SceneLoader : MonoBehaviour
         scaler.referenceResolution = new Vector2(760f, 1350f);
         scaler.matchWidthOrHeight = 0f;
         overlay = root.GetComponent<CanvasGroup>();   // also blocks taps on whatever is underneath
+        displayedProgress = 0f;
 
         var bg = Box(root.transform, "Background", MalolosUI.SkyDark, false);
         Stretch(bg.rectTransform);
 
-        var title = Text(root.transform, "Title", "MALOLOS RUSH", 76f, MalolosUI.Yellow, MalolosUI.TitleFont);
-        Place(title.rectTransform, new Vector2(0f, 110f), new Vector2(700f, 110f));
-        title.outlineWidth = 0.25f;
-        title.outlineColor = MalolosUI.Ink;
+        int variant = startupArtwork ? startupVariant : 1 - startupVariant;
+        float deviceAspect = captureAspectOverride > 0f ? captureAspectOverride
+            : Screen.width > 0 ? (float)Screen.height / Screen.width : 16f / 9f;
+        string size = deviceAspect >= 2.18f ? "Tall" : deviceAspect >= 2f ? "Medium" : "Classic";
+        string artworkName = (variant == 0 ? "Student_" : "Heritage_") + size;
+        var texture = Resources.Load<Texture2D>("LoadingScreens/" + artworkName);
+        float imageAspect = texture != null ? (float)texture.width / texture.height : 941f / 1672f;
+        // Cover the screen with a dimmed, aspect-preserving copy of the existing artwork.
+        var extension = new GameObject("ArtworkExtension", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
+        extension.transform.SetParent(root.transform, false);
+        Stretch((RectTransform)extension.transform);
+        var extensionImage = extension.GetComponent<RawImage>();
+        extensionImage.texture = texture;
+        extensionImage.color = new Color(.48f, .48f, .48f, 1f);
+        extensionImage.raycastTarget = false;
+        var cover = extension.GetComponent<AspectRatioFitter>();
+        cover.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        cover.aspectRatio = imageAspect;
 
-        var sub = Text(root.transform, "Subtitle", "Papunta na sa Malolos...", 34f, MalolosUI.Cream, MalolosUI.BodyFont);
-        Place(sub.rectTransform, new Vector2(0f, 30f), new Vector2(700f, 60f));
+        // Keep the original, including its baked logo and tip, within the safe area.
+        var safe = new GameObject("ArtworkSafeArea", typeof(RectTransform), typeof(LoadingArtworkSafeArea));
+        safe.transform.SetParent(root.transform, false);
+        safe.GetComponent<LoadingArtworkSafeArea>().Refresh();
+        var art = new GameObject("Artwork", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
+        art.transform.SetParent(safe.transform, false);
+        var artRect = (RectTransform)art.transform;
+        Stretch(artRect);
+        var artwork = art.GetComponent<RawImage>();
+        artwork.texture = texture;
+        artwork.raycastTarget = false;
+        var aspect = art.GetComponent<AspectRatioFitter>();
+        aspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+        aspect.aspectRatio = imageAspect;
 
-        var track = Box(root.transform, "BarTrack", MalolosUI.Ink, true);
-        Place(track.rectTransform, new Vector2(0f, -60f), new Vector2(520f, 44f));
-        var bar = Box(track.transform, "Bar", MalolosUI.Yellow, true);
-        fill = bar.rectTransform;
-        fill.anchorMin = new Vector2(0f, 0f);
-        fill.anchorMax = new Vector2(0f, 1f);
-        fill.pivot = new Vector2(0f, 0.5f);
-        fill.offsetMin = new Vector2(6f, 6f);
-        fill.offsetMax = new Vector2(6f, -6f);
+        // 7 Nov: the live bar now sits exactly on the printed bar (measured per artwork) and
+        // its sliced track covers it, so no extra dark cover box hides the background design.
+        var holder = MalolosUI.Rect(art.transform, "LoadingBar");
+        var printed = PrintedBarRect(artworkName);   // art pixels, top-left origin, outer outline
+        float artW = texture != null ? texture.width : 852f, artH = texture != null ? texture.height : 1846f;
+        const float pad = 3f;                         // art pixels of overlap so no printed edge peeks out
+        holder.anchorMin = new Vector2((printed.xMin - pad) / artW, (artH - printed.yMax - pad) / artH);
+        holder.anchorMax = new Vector2((printed.xMax + pad) / artW, (artH - printed.yMin + pad) / artH);
+        holder.offsetMin = holder.offsetMax = Vector2.zero;
+        // Opaque backing inside the capsule: the track's glossy stripe is semi-transparent and
+        // would let the printed 62% yellow show through. Its corners stay hidden behind the track ring.
+        var backing = Box(holder, "PrintedBarBacking", new Color32(22, 72, 134, 255), false);
+        backing.raycastTarget = false;
+        var track = BarImage(holder, "Track", BarSprite(ref trackSprite, "LoadingBar_Track", 100f));
+        var viewport = MalolosUI.Rect(holder, "FillViewport");
+        viewport.gameObject.AddComponent<RectMask2D>();
+        var yellow = BarImage(viewport, "YellowFill", BarSprite(ref fillSprite, "LoadingBar_YellowFill_Solid", 58f));
+        var frame = BarImage(holder, "FrameOverlay", BarSprite(ref frameSprite, "LoadingBar_FrameOverlay", 100f));
+        var progressText = Text(holder, "Progress", "0%", 40f, Color.white, MalolosUI.TitleFont);
+        Stretch(progressText.rectTransform); progressText.enableAutoSizing = true; progressText.fontSizeMin = 16; progressText.fontSizeMax = 40;
+        progressText.outlineWidth = .25f; progressText.outlineColor = MalolosUI.Ink;
+        loadingBar = holder.gameObject.AddComponent<MRLoadingBarView>();
+        loadingBar.Configure(holder, track, frame, viewport, yellow, progressText, backing.rectTransform);
         SetProgress(0f);
     }
 
     void SetProgress(float p)
     {
-        if (fill == null) return;
-        float inner = 520f - 12f;
-        fill.sizeDelta = new Vector2(Mathf.Max(24f, inner * Mathf.Clamp01(p)), fill.sizeDelta.y);
+        if (loadingBar == null) return;
+        p = displayedProgress = Mathf.Max(displayedProgress, Mathf.Clamp01(p));
+        loadingBar.SetProgress(p);
+    }
+
+    /// <summary>Outer outline of the bar printed in each supplied artwork, in art pixels
+    /// (top-left origin, inclusive). Measured from the PNGs on 7 Nov 2026.</summary>
+    static Rect PrintedBarRect(string artwork) => artwork switch
+    {
+        "Student_Tall" => Rect.MinMaxRect(118, 1517, 721, 1578),
+        "Student_Medium" => Rect.MinMaxRect(122, 1531, 729, 1592),
+        "Student_Classic" => Rect.MinMaxRect(160, 1490, 779, 1554),
+        "Heritage_Tall" => Rect.MinMaxRect(162, 1518, 679, 1578),
+        "Heritage_Medium" => Rect.MinMaxRect(160, 1516, 692, 1576),
+        "Heritage_Classic" => Rect.MinMaxRect(166, 1480, 772, 1550),
+        _ => Rect.MinMaxRect(122, 1531, 729, 1592),
+    };
+
+    // Left/right borders keep the round caps intact when the bar is stretched (9-slice).
+    static Sprite BarSprite(ref Sprite cached, string name, float capBorder)
+    {
+        if (cached != null) return cached;
+        var texture = Resources.Load<Texture2D>("LoadingBarPack/" + name);
+        if (texture != null) cached = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(.5f, .5f),
+            100f, 0, SpriteMeshType.FullRect, new Vector4(capBorder, 0f, capBorder, 0f));
+        return cached;
+    }
+
+    static Image BarImage(Transform parent, string name, Sprite sprite)
+    {
+        var img = Box(parent, name, Color.white, false);
+        img.sprite = sprite; img.type = Image.Type.Sliced; img.fillCenter = true;
+        img.preserveAspect = false; img.raycastTarget = false;
+        return img;
     }
 
     static Image Box(Transform parent, string name, Color color, bool rounded)
@@ -347,5 +441,27 @@ public class SceneLoader : MonoBehaviour
         r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0.5f);
         r.anchoredPosition = pos;
         r.sizeDelta = size;
+    }
+}
+
+/// <summary>Fit intact loading artwork into the safe area while the background stays full bleed.</summary>
+public sealed class LoadingArtworkSafeArea : MonoBehaviour
+{
+    Rect lastSafe;
+    int lastWidth, lastHeight;
+    public void Refresh()
+    {
+        int width = Screen.width, height = Screen.height;
+        if (width <= 0 || height <= 0) return;
+        Rect safe = Screen.safeArea;
+        var rect = (RectTransform)transform;
+        rect.anchorMin = new Vector2(safe.xMin / width, safe.yMin / height);
+        rect.anchorMax = new Vector2(safe.xMax / width, safe.yMax / height);
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        lastSafe = safe; lastWidth = width; lastHeight = height;
+    }
+    void Update()
+    {
+        if (lastWidth != Screen.width || lastHeight != Screen.height || lastSafe != Screen.safeArea) Refresh();
     }
 }

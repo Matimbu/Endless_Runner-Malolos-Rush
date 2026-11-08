@@ -11,10 +11,11 @@ public sealed partial class HeritageReelPlayer
   int selected=-1;float start=0;
   for(int i=0;i<def.shots.Length;i++)if(def.shots[i].stamp!=HeritageReelDefinition.Shot.Stamp.None && shotStarts[i]+.25f<=t){selected=i;start=shotStarts[i]+.25f;}
   if(selected<0){stampSound.Stop();activeStampShot=-1;return;}
-  bool myth=def.shots[selected].stamp==HeritageReelDefinition.Shot.Stamp.Myth;float duration=myth?4.75f:4.8f;float elapsed=(t-start)/PlaybackRate;
+  bool myth=def.shots[selected].stamp==HeritageReelDefinition.Shot.Stamp.Myth;float duration=myth?4.75f:4.8f;float elapsed=(t-start)/ReelRate;
   if(elapsed>=duration){stampSound.Stop();activeStampShot=selected;return;}
   if(selected!=activeStampShot||seek){stampSound.Play();stampSound.time=(myth?0:4.8f)+elapsed;if(Paused)stampSound.Pause();activeStampShot=selected;}
   if(Paused&&stampSound.isPlaying)stampSound.Pause();else if(!Paused&&!stampSound.isPlaying)stampSound.UnPause();
   var m=AudioManager.Instance;stampSound.volume=def.musicVolume*(m==null?1:(m.IsMuted||m.SfxMuted?0:m.SfxVolume));
  }
 }
+

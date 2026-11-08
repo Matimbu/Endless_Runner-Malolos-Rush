@@ -80,6 +80,9 @@ public class PathTurnTrigger : MonoBehaviour
     /// anything placed past it on the old straight line would sit off the bent road until the turn happens.
     /// Returns float.MaxValue when no corner is ahead.
     /// </summary>
+    /// <summary>How far past a corner point the runner can still be before turning (outer lane on a sharp corner, plus margin).</summary>
+    private const float PassedNotTurnedTolerance = 10f;
+
     public static float NextCornerSegmentDistance(PlayerController pc)
     {
         float best = float.MaxValue;
@@ -92,7 +95,10 @@ public class PathTurnTrigger : MonoBehaviour
             Vector3 rel = corner - pc.transform.position; rel.y = 0f;
             if (Mathf.Abs(Vector3.Dot(rel, right)) > halfWidth + 1f) continue;   // a different road
             float along = Vector3.Dot(corner - pc.SegmentOrigin, pc.ForwardDirection);
-            if (along > pc.SegmentDistance && along < best) best = along;
+            // 8 Nov: the outer lane turns a few metres PAST the corner point (PlayerController.LaneTurnPoint). A corner just passed
+            // but not yet turned at still counts, or the spawner sees no corner for those frames and plans ~120 m of rows down
+            // the old straight, which are all thrown away at the turn (6 rows at South Street in one pass).
+            if (along > pc.SegmentDistance - PassedNotTurnedTolerance && along < best) best = along;
         }
         return best;
     }

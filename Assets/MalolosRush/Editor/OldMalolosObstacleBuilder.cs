@@ -153,11 +153,14 @@ namespace MalolosRush.EditorTools
             {
                 var pf = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(s.key));
                 if (pf == null) return "Missing prefab for " + s.key + ": run Build Obstacles first\n";
+                if (SpawnPolicy.IsBlockedFromSpawning(pf.name)) continue;   // 7 Nov: the tapayan is scenery only (prefab kept)
+                // 7 Nov: carabao cart and broken planks are rare curated encounters (the spawner also spaces them SpawnPolicy.RareSpacingMeters apart)
+                float weight = SpawnPolicy.IsRare(pf.name) ? s.weight * .3f : s.weight;
                 foreach (var list in new[] { prof.centerLaneObstacles, prof.incomingLaneVehicles, prof.sameDirectionVehicles })
                     list.Add(new RoadSpawner.SpawnableItem
                     {
                         prefab = pf, category = RoadSpawner.SpawnCategory.Obstacle, allowedLane = RoadSpawner.LaneType.Any,
-                        weight = s.weight, minDistanceToUnlock = 0f, heightOffset = 0f,
+                        weight = weight, minDistanceToUnlock = 0f, heightOffset = 0f,
                     });
             }
             // pacing: a calm, readable street - roughly one row of obstacles every 60-90 m, with breathing room

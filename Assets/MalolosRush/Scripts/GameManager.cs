@@ -331,7 +331,8 @@ public class GameManager : MonoBehaviour
         var pc = FindFirstObjectByType<PlayerController>();
         if (pc != null) pc.Revive(reviveGrace);
         if (guardEnabled && GuardController.Instance != null) GuardController.Instance.ResetAfterRevive(6f);
-        if (RoadSpawner.Instance != null) RoadSpawner.Instance.ClearAroundPlayer(35f);
+        // 7 Nov: 2-3 s of safe road, then an easy pattern; distance, score and speed progression are kept
+        if (RoadSpawner.Instance != null) RoadSpawner.Instance.RecoverAfterRevive();
         AudioManager.Play(AudioManager.Sfx.ButtonConfirm);
     }
 
@@ -515,6 +516,7 @@ public class GameManager : MonoBehaviour
 
         isPaused = true;
         Time.timeScale = 0f;
+        if (AudioManager.Instance != null) AudioManager.Instance.SetMusicPaused(true);   // 8 Nov (DON): the music stops with the game
 
         if (pausePanel != null)
             pausePanel.SetActive(true);
@@ -546,6 +548,7 @@ public class GameManager : MonoBehaviour
         }
         PausePresentation.HideCount();
         resumeCountdown = null;
+        if (AudioManager.Instance != null) AudioManager.Instance.SetMusicPaused(false);  // 8 Nov: music back with the run
         completed?.Invoke();
         var showcase=LandmarkShowcaseManager.Instance;
         Time.timeScale=showcase!=null && showcase.IsShowcasing ? showcase.ShowcaseTimeScale : 1;

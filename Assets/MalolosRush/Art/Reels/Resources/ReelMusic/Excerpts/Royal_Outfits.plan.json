@@ -1,0 +1,12 @@
+{
+    "source": "Assets/MalolosRush/Art/Reels/Resources/ReelMusic/Fact_Royal.mp3",
+    "start": 4.75,
+    "duration": 14.75,
+    "cuts": [
+        2.0999999046325685,
+        5.899999618530273,
+        9.649999618530274,
+        11.799999237060547
+    ],
+    "review": "Fixed waveform-onset excerpt. Phrase/melody listening review pending; never auto-stretch or reselect on reapply."
+}

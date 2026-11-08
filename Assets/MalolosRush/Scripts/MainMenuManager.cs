@@ -109,7 +109,7 @@ public class MainMenuManager : MonoBehaviour
     // ---------------- SETTINGS ----------------
     public void OnSettingsButtonPressed()
     {
-        if (NewUI(out var canvas)) MenuScreen.Open<SettingsScreen>(canvas, null, RefreshHome);
+        if (NewUI(out var canvas)) MenuScreen.Open<SettingsScreen>(canvas, s => s.OnExitRequested = OnExitButtonPressed, RefreshHome);
     }
 
     // ---------------- WIKI MALOLOS (replaces the old Album page) ----------------

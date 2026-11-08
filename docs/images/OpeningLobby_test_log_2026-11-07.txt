@@ -1,0 +1,21 @@
+Unity Editor checks — 7 November 2026
+handoff: positionError=0.000000 angleError=0.000000 studentError=0.000000
+boundary 2: cameraDelta=0.000002 angleDelta=0.000000 guardDelta=0.000000
+boundary 4: cameraDelta=0.000000 angleDelta=0.000000 guardDelta=0.000118
+boundary 5.5: cameraDelta=0.000000 angleDelta=0.000000 guardDelta=0.000000
+boundary 8: cameraDelta=0.000800 angleDelta=0.000000 guardDelta=0.000729
+boundary 10: cameraDelta=0.003725 angleDelta=0.000000 guardDelta=0.000835
+stage: renderers=26 triangles=4904 colliders=0
+[17:39:25] sheet: sheet written: C:\Users\DON\Endless_Runner\Logs\OpeningCutsceneSheet.png
+
+[17:35:55] natural: outcome=completed measuredSeconds=12.00 started=1 seen=True | activeScene=GamePlay runStarted=True suspended=False | activePlayers=1 audioListeners=1 screenCameras=1 introObjectsLeft=False | playerPos=(0.00, 0.08, 33.68) fwdSpeed=19.6 gameOver=False | followEnabled=True fov=60.3 | coins before=488 after=488 timeScale=1
+[17:36:11] skip:0: outcome=skipped measuredSeconds=0.04 started=1 seen=True | activeScene=GamePlay runStarted=True suspended=False | activePlayers=1 audioListeners=1 screenCameras=1 introObjectsLeft=False | playerPos=(0.00, 0.08, 33.70) fwdSpeed=19.6 gameOver=False | followEnabled=True fov=60.3 | coins before=488 after=488 timeScale=1
+[17:36:33] skip:4: outcome=skipped measuredSeconds=4.03 started=1 seen=True | activeScene=GamePlay runStarted=True suspended=False | activePlayers=1 audioListeners=1 screenCameras=1 introObjectsLeft=False | playerPos=(0.00, 0.08, 33.36) fwdSpeed=19.6 gameOver=False | followEnabled=True fov=60.3 | coins before=488 after=488 timeScale=1
+[17:36:58] skip:9: outcome=skipped measuredSeconds=9.02 started=1 seen=True | activeScene=GamePlay runStarted=True suspended=False | activePlayers=1 audioListeners=1 screenCameras=1 introObjectsLeft=False | playerPos=(0.00, 0.08, 33.64) fwdSpeed=19.6 gameOver=False | followEnabled=True fov=60.3 | coins before=488 after=488 timeScale=1
+[17:37:26] skip:11.9: outcome=skipped measuredSeconds=11.93 started=1 seen=True | activeScene=GamePlay runStarted=True suspended=False | activePlayers=1 audioListeners=1 screenCameras=1 introObjectsLeft=False | playerPos=(0.00, 0.08, 33.49) fwdSpeed=19.6 gameOver=False | followEnabled=True fov=60.3 | coins before=488 after=488 timeScale=1
+[17:37:54] replay: outcome=completed measuredSeconds=12.01 started=1 seen=True | activeScene=MainMenu runStarted=False suspended=True | activePlayers=0 audioListeners=1 screenCameras=2 introObjectsLeft=False | coins before=488 after=488 timeScale=0
+[17:38:11] second: introPresent=False Active=False | outcome= measuredSeconds=0.00 started=0 seen=True | activeScene=GamePlay runStarted=True suspended=False | activePlayers=1 audioListeners=1 screenCameras=1 introObjectsLeft=False | playerPos=(0.00, 0.08, 62.80) fwdSpeed=19.7 gameOver=False | followEnabled=True fov=60.4 | coins before=488 after=488 timeScale=1
+[17:39:53] natural: outcome=completed measuredSeconds=12.01 started=1 seen=True | activeScene=GamePlay runStarted=True suspended=False | activePlayers=1 audioListeners=1 screenCameras=1 introObjectsLeft=False | playerPos=(0.00, 0.08, 33.39) fwdSpeed=19.6 gameOver=False | followEnabled=True fov=60.3 | coins before=488 after=488 timeScale=1
+
+Prefs restored=57, mismatches=0. Score database hash unchanged. Protected scene/player/camera/loading hashes unchanged.
+[17:44:02] natural: outcome=completed measuredSeconds=12.01 started=1 seen=True | activeScene=GamePlay runStarted=True suspended=False | activePlayers=1 audioListeners=1 screenCameras=1 introObjectsLeft=False | playerPos=(0.00, 0.08, 33.44) fwdSpeed=19.6 gameOver=False | followEnabled=True fov=60.3 | coins before=488 after=488 timeScale=1

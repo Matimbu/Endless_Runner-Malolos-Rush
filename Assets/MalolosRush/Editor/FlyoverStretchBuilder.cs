@@ -18,7 +18,7 @@ namespace MalolosRush.EditorTools
     /// Obstacles use the Road_Kit models with a trigger BoxCollider, tag/layer "Obstacle" (same contract as the
     /// spawned ones). Stopped vehicles are the rebranded game prefabs with their VehicleMover switched off.
     /// Everything carries HandPlacedItem, so coins and smashed obstacles come back for the next lap.
-    /// Re-run to rebuild (it replaces "_Environment/Roads/FlyoverStretch_Fixed").
+    /// Existing holders are preserved; remove them manually only after reviewing their contents.
     /// Menu: Tools/Malolos Rush/Build Flyover Stretch.
     /// </summary>
     public static class FlyoverStretchBuilder
@@ -51,10 +51,21 @@ namespace MalolosRush.EditorTools
 
         static void Build(bool batch)
         {
-            var scene = EditorSceneManager.OpenScene("Assets/Scenes/GamePlay.unity", OpenSceneMode.Single);
-            var roads = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).First(t => t.name == "Roads");
-            var old = roads.Find("FlyoverStretch_Fixed");
-            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if (!scene.IsValid() || !scene.isLoaded || EditorApplication.isPlayingOrWillChangePlaymode)
+            { Debug.LogError("Flyover stretch: open the intended scene in Edit mode first."); return; }
+            var all = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).ToArray();
+            var existing = all.Where(t => t.name == "FlyoverStretch_Fixed").ToArray();
+            if (existing.Length != 0)
+            { Debug.LogWarning("Flyover stretch: existing holders preserved; inspect before rebuilding. Count: " + existing.Length); return; }
+            var env = scene.GetRootGameObjects().Where(g => g.name == "_Environment").ToArray();
+            if (env.Length != 1) { Debug.LogError("Flyover stretch: expected one _Environment root."); return; }
+            var roadsFound = env[0].GetComponentsInChildren<Transform>(true).Where(t => t.name == "Roads" && t.parent == env[0].transform).ToArray();
+            if (roadsFound.Length != 1) { Debug.LogError("Flyover stretch: expected one Roads child."); return; }
+            var roads = roadsFound[0];
+            var paths = Layout.Select(i => i.item.StartsWith("jeep:") ? Fleet + i.item.Substring(5) + ".prefab" : i.item == "trike" ? Tricycle : Kit + i.item + "/Prefabs/" + i.item + ".prefab").Concat(new[] { CoinPrefab }).Distinct();
+            var missing = paths.Where(path => AssetDatabase.LoadAssetAtPath<GameObject>(path) == null).ToArray();
+            if (missing.Length > 0) { Debug.LogError("Flyover stretch: missing prefabs:\n" + string.Join("\n", missing)); return; }
             var holder = new GameObject("FlyoverStretch_Fixed").transform;
             holder.SetParent(roads, false);
             var log = new StringBuilder();
@@ -111,7 +122,7 @@ namespace MalolosRush.EditorTools
                 }
             log.AppendLine($"{coins} coins ({skipped} left out: they would hide an obstacle)");
             EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
+            // Leave saving to the user: the active scene can contain unrelated edits.
             Directory.CreateDirectory("Logs");
             File.WriteAllText("Logs/flyover_stretch.txt", log.ToString());
             Debug.Log("FLYOVER_STRETCH_BUILT");
@@ -141,6 +152,11 @@ namespace MalolosRush.EditorTools
         /// <summary>Runner's-eye and overhead views of the stretch (needs a batch run WITHOUT -nographics).</summary>
         public static void Capture()
         {
+            if (UnityEngine.SceneManagement.SceneManager.sceneCount > 0)
+            {
+                Debug.LogError("Flyover capture disabled: opening a scene can discard unsaved work.");
+                return;
+            }
             EditorSceneManager.OpenScene("Assets/Scenes/GamePlay.unity", OpenSceneMode.Single);
             var cam = new GameObject("CaptureCam").AddComponent<Camera>();
             cam.fieldOfView = 58; cam.farClipPlane = 1200;

@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using UnityEditor;
 using UnityEngine;
+using System.Linq;
 
 namespace MalolosRush.EditorTools
 {
@@ -8,14 +9,14 @@ namespace MalolosRush.EditorTools
     /// Permanent traffic jam on the Flyover (north-bound, z 575..645), 3 Nov 2026 (DON: "this part is no spawn zone, so make permanent obstacles - a traffic jam of e-jeeps,
     /// a bus, motorcycles, potholes and cones"). Hand-placed like the Stopped_12 jeepney: the Game prefab with its VehicleMover off, a solid BoxCollider, tag Obstacle and
     /// HandPlacedItem. Fair by construction: the centre lane only ever holds trips (potholes) and a jumpable cone line; the vehicles queue in the side lanes.
-    /// Lanes x 7.9 / 10.6 / 13.3 = the runner's lanes (centre line 10.6, lane distance 2.7). Menu: Flyover Jam: Build / Remove. Build replaces the holder, so it can be re-run.
+    /// Lanes x 7.9 / 10.6 / 13.3 = the runner's lanes (centre line 10.6, lane distance 2.7). Existing holders are preserved.
     /// </summary>
     public static class FlyoverJamBuilder
     {
         const string Holder = "FlyoverJam_Permanent_v01";
         const string Veh = "Assets/MalolosRush/Art/Vehicles/GamePrefabs/";
         const string Obs = "Assets/MalolosRush/Prefabs/Obstacles/Static/";
-        const float L = 7.9f, C = 10.6f, R = 13.3f;   // the runner's lanes: road centre x 10.6 (MalolosRoute.NorthX) +- 2.7
+        const float L = MalolosRoute.NorthX - 2.7f, C = MalolosRoute.NorthX, R = MalolosRoute.NorthX + 2.7f;
 
         // prefab, x, z, extra yaw
         static readonly (string path, float x, float z, float yaw)[] Items =
@@ -47,8 +48,16 @@ namespace MalolosRush.EditorTools
 
         public static string Build()
         {
-            var env = GameObject.Find("_Environment"); if (env == null) return "FAIL: no _Environment";
-            Remove();
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if (!scene.IsValid() || !scene.isLoaded || EditorApplication.isPlayingOrWillChangePlaymode) return "FAIL: open the intended scene in Edit mode";
+            var roots = scene.GetRootGameObjects();
+            var existing = roots.SelectMany(g => g.GetComponentsInChildren<Transform>(true)).Where(t => t.name == Holder).ToArray();
+            if (existing.Length > 0) return "Existing jam holders preserved; inspect before rebuilding. Count: " + existing.Length;
+            var envs = roots.Where(g => g.name == "_Environment").ToArray();
+            if (envs.Length != 1) return "FAIL: expected one _Environment root";
+            var missing = Items.Select(i => i.path).Distinct().Where(path => AssetDatabase.LoadAssetAtPath<GameObject>(path) == null).ToArray();
+            if (missing.Length > 0) return "FAIL: missing prefabs:\n" + string.Join("\n", missing);
+            var env = envs[0];
             var holder = new GameObject(Holder); holder.transform.SetParent(env.transform, false);
             var log = new System.Text.StringBuilder();
             foreach (var it in Items)
@@ -70,9 +79,7 @@ namespace MalolosRush.EditorTools
 
         public static string Remove()
         {
-            var h = GameObject.Find(Holder); if (h == null) return "nothing to remove";
-            Object.DestroyImmediate(h);
-            return "flyover jam removed";
+            return "Removal disabled to protect hand-authored changes; inspect before removing manually.";
         }
     }
 }

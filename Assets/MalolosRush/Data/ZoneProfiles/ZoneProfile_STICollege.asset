@@ -85,24 +85,10 @@ MonoBehaviour:
     minDistanceToUnlock: 0
     baseSpeed: 0
     heightOffset: 0
-  - prefab: {fileID: 8905788990215710935, guid: 254559dd2260a744aab6c45272872de5, type: 3}
-    category: 0
-    allowedLane: 3
-    weight: 0.6
-    minDistanceToUnlock: 0
-    baseSpeed: 0
-    heightOffset: 0
   - prefab: {fileID: 5984901965334246818, guid: ca5cd3f16939b30439b682c9f5b83f7a, type: 3}
     category: 0
     allowedLane: 3
     weight: 1
-    minDistanceToUnlock: 0
-    baseSpeed: 4
-    heightOffset: 0
-  - prefab: {fileID: 8953907828634598279, guid: f8b480c26b105c443bcf82714f72153a, type: 3}
-    category: 0
-    allowedLane: 3
-    weight: 0.6
     minDistanceToUnlock: 0
     baseSpeed: 4
     heightOffset: 0
@@ -120,10 +106,10 @@ MonoBehaviour:
     minDistanceToUnlock: 0
     baseSpeed: 0
     heightOffset: 0
-  - prefab: {fileID: 7872319973933603324, guid: 518db2df7f8ac354dab56a8965a15101, type: 3}
+  - prefab: {fileID: 6317184617181955165, guid: 4a593ee24ae732141836c910b647ddf6, type: 3}
     category: 0
     allowedLane: 3
-    weight: 1
+    weight: 1.5
     minDistanceToUnlock: 0
     baseSpeed: 0
     heightOffset: 0
@@ -208,6 +194,11 @@ MonoBehaviour:
   redirectProfile: {fileID: 0}
   redirectFromLapDistance: 0
   usePatternDirector: 1
+  patternDirectorSkipZones: 
+  directorZoneOverride: -1
+  patternRestScale: 1
+  ignoredNoSpawnVolumes: []
+  forbidMovingTraffic: 0
   overrideDifficulty: 1
   baseObstacleRowChance: 0.55
   obstacleRowChanceRampPer100Units: 0.02

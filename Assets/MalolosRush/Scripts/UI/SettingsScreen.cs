@@ -4,6 +4,7 @@ using UnityEngine;
 /// <summary>One scrolling settings sheet: connection first, then consistently spaced icon rows.</summary>
 public class SettingsScreen : MenuScreen
 {
+    public System.Action OnExitRequested;
     protected override string Title => "SETTINGS";
     protected override bool FullHeightContent => true;
     protected override bool ShowCoins => false;
@@ -73,16 +74,16 @@ public class SettingsScreen : MenuScreen
         Heading("AUDIO & HAPTICS", false);
         SliderRow("MUSIC", "M", music, v => { music = v; Apply(); });
         SliderRow("SOUND EFFECTS", "FX", sfx, v => { sfx = v; Apply(); });
-        ToggleRow("MUTE ALL", "Music and sound effects", "ALL", !muted, () => { muted = !muted; Apply(); Rebuild(); }, "SOUND ON", "OFF", onColor: MalolosUI.Green, offColor: MalolosUI.Red);
+        ToggleRow("MUTE ALL", "Music and sound effects", "ALL", muted, () => { muted = !muted; Apply(); UpdateAudioMarks(); }, "SOUND ON", "OFF", onColor: MalolosUI.Green, offColor: MalolosUI.Red);
         ToggleRow("VIBRATION & HAPTICS", "Feedback on bumps and crashes", "HAPTICS", GameHaptics.Enabled,
-            () => { GameHaptics.Enabled = !GameHaptics.Enabled; if (GameHaptics.Enabled) GameHaptics.Pulse(); Rebuild(); }, onColor: MalolosUI.Green);
+            () => { GameHaptics.Enabled = !GameHaptics.Enabled; if (GameHaptics.Enabled) GameHaptics.Pulse(); }, onColor: MalolosUI.Green);
         Heading("PERFORMANCE", true);
         FrameRateRow();
         GraphicsRow();
-        ToggleRow("SHADOWS", null, "CUBE", shadows, () => { shadows = !shadows; if (Application.isPlaying) LearningSettings.SetShadows(shadows); Rebuild(); });
+        ToggleRow("SHADOWS", ShadowDescription(), "CUBE", shadows, () => { shadows = !shadows; if (Application.isPlaying) LearningSettings.SetShadows(shadows); });
         ToggleRow("OPENING STORY", "Play story when you tap Play", "BOOK", OpeningCutscene.PlayOnMenuPlay,
-            () => { OpeningCutscene.PlayOnMenuPlay = !OpeningCutscene.PlayOnMenuPlay; Rebuild(); });
-        ToggleRow("PAUSE AT LANDMARKS", "Tap showcase to pause and read", "", pauseShowcase, () => { pauseShowcase = !pauseShowcase; if (Application.isPlaying) LearningSettings.SetPauseShowcase(pauseShowcase); Rebuild(); }, icon: Art.relic);
+            () => { OpeningCutscene.PlayOnMenuPlay = !OpeningCutscene.PlayOnMenuPlay; });
+        ToggleRow("PAUSE AT LANDMARKS", "Tap showcase to pause and read", "", pauseShowcase, () => { pauseShowcase = !pauseShowcase; if (Application.isPlaying) LearningSettings.SetPauseShowcase(pauseShowcase); }, icon: Art.relic);
         Divider();
         bool admin = HeritageReelLibrary.AdminUnlockAll;
         var adminRow = Row("DEVELOPER MODE", admin ? "FPS shown, everything unlocked" : "Enter code: FPS and unlock everything", "", Art.lockIcon);
@@ -94,12 +95,17 @@ public class SettingsScreen : MenuScreen
             });
         if (admin)
             ToggleRow("DEV HUD", "FPS counter and test status bar", "FPS", !DevFpsOverlay.Hidden,
-                () => { DevFpsOverlay.Hidden = !DevFpsOverlay.Hidden; Rebuild(); }, onColor: MalolosUI.Green);
+                () => { DevFpsOverlay.Hidden = !DevFpsOverlay.Hidden; }, onColor: MalolosUI.Green);
         Divider();
         if (!string.IsNullOrEmpty(BugReport.Recipient))
         {
             var report = Row("REPORT A BUG", "Opens your email app", "", Art.help);
             ActionButton(report, "ReportBug", "EMAIL", 550, 62, 160, MalolosUI.Sky, MalolosUI.SkyDark, BugReport.OpenEmail);
+        }
+        if (OnExitRequested != null)
+        {
+            var exit = Row("EXIT GAME", "Close Malolos Rush", "", Art.power);
+            ActionButton(exit, "ExitGame", "EXIT", 550, 62, 160, MalolosUI.Red, MalolosUI.RedDark, OnExitRequested);
         }
         var credits = Section("Credits", 230);
         Label(credits, "MALOLOS RUSH", 40, 326, 30, 600, 54);
@@ -307,49 +313,60 @@ public class SettingsScreen : MenuScreen
         string on = "ON", string off = "OFF", Sprite icon = null, Color? onColor = null, Color? offColor = null)
     {
         var row = Row(title, hint, glyph, icon);
+        if (title == "SHADOWS") { foreach (var text in row.GetComponentsInChildren<TMP_Text>(true)) if (text.text == hint) { shadowHint = text; break; } }
         Switch(row, value, on, off, onColor ?? MalolosUI.Sky, offColor ?? MalolosUI.GreyDark, action);
     }
 
-    /// <summary>Paired beveled state buttons, matching the FPS and graphics controls.</summary>
+    const float ToggleWidth = 112, ToggleHeight = 56, ToggleInset = 7, KnobSize = 42, SegmentInset = 6, ControlDuration = .18f;
+    static Sprite knobSprite;
+    TMP_Text shadowHint;
+    static Sprite KnobSprite()
+    {
+        if (knobSprite != null) return knobSprite;
+        const int n = 128; var tex = new Texture2D(n,n,TextureFormat.RGBA32,false) { hideFlags=HideFlags.HideAndDontSave, wrapMode=TextureWrapMode.Clamp };
+        var pixels = new Color32[n*n];
+        for (int y=0;y<n;y++) for (int x=0;x<n;x++) { float d=Vector2.Distance(new Vector2(x,y),new Vector2(63.5f,63.5f)); pixels[y*n+x]=new Color(1,1,1,Mathf.Clamp01(63.5f-d)); }
+        tex.SetPixels32(pixels); tex.Apply(false,true); knobSprite=Sprite.Create(tex,new Rect(0,0,n,n),new Vector2(.5f,.5f)); return knobSprite;
+    }
     void Switch(RectTransform row, bool value, string on, string off, Color onColor, Color offColor, System.Action action)
     {
-        float onWidth = on.Length > 3 ? 132 : 96;
-        float offWidth = on.Length > 3 ? 64 : 96;
-        var inactiveText = new Color(.34f, .38f, .47f);
-        ActionButton(row, "ToggleOn", on, 430 + onWidth / 2, 62, onWidth,
-            value ? onColor : MalolosUI.Grey, value ? DarkEdge(onColor) : MalolosUI.GreyDark,
-            () => { if (!value) action(); }, value ? Color.white : inactiveText);
-        ActionButton(row, "ToggleOff", off, 430 + onWidth + 12 + offWidth / 2, 62, offWidth,
-            !value ? offColor : MalolosUI.Grey, !value ? DarkEdge(offColor) : MalolosUI.GreyDark,
-            () => { if (value) action(); }, !value ? Color.white : inactiveText);
+        var hit = row.gameObject.AddComponent<UnityEngine.UI.Image>(); hit.color=Color.clear; hit.raycastTarget=true;
+        var button = row.gameObject.AddComponent<UnityEngine.UI.Button>(); button.targetGraphic=hit; button.transition=UnityEngine.UI.Selectable.Transition.None;
+        var rim=MalolosUI.Img(row,"Toggle",MalolosUI.Rounded,MalolosUI.Ink).rectTransform;
+        MalolosUI.PlaceC(rim,590,62,ToggleWidth,ToggleHeight);
+        var track=MalolosUI.Img(rim,"Track",MalolosUI.Rounded,value?MalolosUI.Sky:MalolosUI.GreyDark); MalolosUI.Stretch(track.rectTransform,2);
+        float left=ToggleInset+KnobSize*.5f, right=ToggleWidth-ToggleInset-KnobSize*.5f;
+        var shadow=MalolosUI.Img(rim,"KnobShadow",KnobSprite(),new Color(0,0,0,.18f)); MalolosUI.PlaceC(shadow.rectTransform,value?right:left,30,KnobSize,KnobSize);
+        var knob=MalolosUI.Img(rim,"Knob",KnobSprite(),Color.white); MalolosUI.PlaceC(knob.rectTransform,value?right:left,28,KnobSize,KnobSize);
+        Coroutine anim=null;
+        button.onClick.AddListener(()=>{ value=!value; action(); AudioManager.Play(AudioManager.Sfx.ButtonConfirm); if(anim!=null)StopCoroutine(anim); float target=value?right:left; if(Application.isPlaying)anim=StartCoroutine(MoveControl(knob.rectTransform,shadow.rectTransform,track,target,value?MalolosUI.Sky:MalolosUI.GreyDark)); else { knob.rectTransform.anchoredPosition=new Vector2(target,knob.rectTransform.anchoredPosition.y); shadow.rectTransform.anchoredPosition=new Vector2(target,shadow.rectTransform.anchoredPosition.y); track.color=value?MalolosUI.Sky:MalolosUI.GreyDark; } });
     }
-
-    static Color DarkEdge(Color color) => new Color(color.r * .7f, color.g * .7f, color.b * .7f, color.a);
-
+    System.Collections.IEnumerator MoveControl(RectTransform moving, RectTransform shadow, UnityEngine.UI.Image track, float target, Color color)
+    {
+        float from=moving.anchoredPosition.x; Color initial=track!=null?track.color:Color.white;
+        for(float t=0;t<ControlDuration;t+=Time.unscaledDeltaTime) { float e=1-Mathf.Pow(1-Mathf.Clamp01(t/ControlDuration),3); float x=Mathf.Lerp(from,target,e); moving.anchoredPosition=new Vector2(x,moving.anchoredPosition.y); if(shadow!=null)shadow.anchoredPosition=new Vector2(x,shadow.anchoredPosition.y); if(track!=null)track.color=Color.Lerp(initial,color,e); yield return null; }
+        moving.anchoredPosition=new Vector2(target,moving.anchoredPosition.y); if(shadow!=null)shadow.anchoredPosition=new Vector2(target,shadow.anchoredPosition.y); if(track!=null)track.color=color;
+    }
+    void Segments(RectTransform row,string[] labels,int active,System.Action<int> select)
+    {
+        float width=labels.Length==3?266:210, h=64, cell=(width-2*SegmentInset)/labels.Length;
+        var rim=MalolosUI.Img(row,"Selector",MalolosUI.Rounded,MalolosUI.Ink).rectTransform; MalolosUI.PlaceC(rim,646-width/2,62,width,h);
+        var track=MalolosUI.Img(rim,"Track",MalolosUI.Rounded,new Color32(153,174,197,255)).rectTransform; MalolosUI.Stretch(track,3);
+        var selected=MalolosUI.Img(rim,"Selected",MalolosUI.Rounded,MalolosUI.Yellow).rectTransform; MalolosUI.PlaceC(selected,SegmentInset+cell*(active+.5f),h/2,cell,h-2*SegmentInset);
+        Coroutine anim=null;
+        for(int i=0;i<labels.Length;i++) { int index=i; var button=MalolosUI.Img(rim,"Option"+i,null,Color.clear,true); MalolosUI.PlaceC(button.rectTransform,SegmentInset+cell*(i+.5f),h/2,cell,h); MalolosUI.Clickable(button,()=>{if(index==active)return;active=index;select(index);if(anim!=null)StopCoroutine(anim);float x=SegmentInset+cell*(index+.5f);if(Application.isPlaying)anim=StartCoroutine(MoveControl(selected,null,null,x,Color.white));else selected.anchoredPosition=new Vector2(x,selected.anchoredPosition.y);}); var text=MalolosUI.Text(button.transform,labels[i],28,TitleFont,MalolosUI.Ink);text.enableAutoSizing=true;text.fontSizeMin=20;text.fontSizeMax=28;MalolosUI.Fill(text,4,4); }
+    }
     void FrameRateRow()
     {
-        var row = Row("FRAME RATE", null, "FPS");
-        int[] options = { DisplaySettings.Fps30, DisplaySettings.Fps60 };
-        for (int i = 0; i < options.Length; i++)
-        {
-            int fps = options[i]; bool on = DisplaySettings.TargetFrameRate == fps;
-            ActionButton(row, "Fps" + fps, fps.ToString(), 500 + i * 92, 62, 80,
-                on ? MalolosUI.Green : MalolosUI.Grey, on ? MalolosUI.GreenDark : MalolosUI.GreyDark,
-                () => { DisplaySettings.SetTargetFrameRate(fps); Rebuild(); }, on ? Color.white : new Color(.34f, .38f, .47f));
-        }
+        var row=Row("FRAME RATE",null,"FPS");
+        Segments(row,new[]{"30 FPS","60 FPS"},DisplaySettings.TargetFrameRate==DisplaySettings.Fps30?0:1,i=>DisplaySettings.SetTargetFrameRate(i==0?DisplaySettings.Fps30:DisplaySettings.Fps60));
     }
-
     void GraphicsRow()
     {
-        var row = Row("GRAPHICS", null, "G");
-        for (int i = 0; i < 3; i++)
-        {
-            int level = i; bool on = GraphicsQuality.Level == level;
-            ActionButton(row, "Gfx" + level, GraphicsQuality.Name(level), 406 + i * 92, 62, 80,
-                on ? MalolosUI.Sky : Color.white, on ? MalolosUI.SkyDark : MalolosUI.Grey,
-                () => { GraphicsQuality.Level = level; Rebuild(); }, on ? Color.white : BlueText);
-        }
+        var row=Row("GRAPHICS",null,"G");
+        Segments(row,new[]{"LOW","MID","HIGH"},GraphicsQuality.Level,i=>{GraphicsQuality.Level=i; if(shadowHint!=null)shadowHint.text=ShadowDescription();});
     }
+    static string ShadowDescription() => GraphicsQuality.Level == 0 ? "Unavailable on Low; preference saved" : "Show environment shadows";
 
     RectTransform ActionButton(Transform parent, string name, string caption, float x, float y, float width,
         Color color, Color edge, System.Action action, Color? textColor = null, bool body = false)
@@ -395,7 +412,7 @@ public class SettingsScreen : MenuScreen
     protected override void Update()
     {
         // Account editor owns Back while it is above Settings.
-        if (AccountGate.IsOpen || SignOutPopup.IsOpen) return;
+        if (AccountGate.IsOpen || SignOutPopup.IsOpen || GetComponentInParent<Canvas>().GetComponentInChildren<ConfirmPopup>() != null) return;
         base.Update();
         if (!refreshAccount) return;
         refreshAccount = false;
