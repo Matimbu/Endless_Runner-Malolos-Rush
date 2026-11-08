@@ -660,7 +660,7 @@ MonoBehaviour:
   usePatternDirector: 1
   patternDirectorSkipZones: 
   directorZoneOverride: -1
-  patternRestScale: 1
+  patternRestScale: 0.8
   ignoredNoSpawnVolumes: []
   forbidMovingTraffic: 0
   overrideDifficulty: 0

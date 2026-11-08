@@ -427,7 +427,8 @@ public class GameOverCard : MonoBehaviour
         distanceText.text = manager != null ? "Distance: " + manager.LastDistanceScore.ToString("N0") + " m" : "Distance: 500 m";
         if (heritageText != null) heritageText.text = "HERITAGE RELICS +" + (manager != null ? manager.LastRunRelics : 5);
         summaryName.text = set != null && pieces > 0 ? set.landmarkName + "  " + pieces + "/3" : "No relics this run";
-        summaryStatus.text = passed ? "QUIZ PASSED" : pieces == 3 ? "QUIZ NOT PASSED - RESETS"
+        // 8 Nov (DON: "remove the quiz"): a complete set unlocks its story directly; no quiz wording anywhere
+        summaryStatus.text = passed ? "STORY UNLOCKED" : pieces == 3 ? "SET COMPLETE"
             : pieces > 0 ? "INCOMPLETE - RESETS" : "FIND A SET NEXT RUN";
         summaryStatus.color = passed ? MalolosUI.GreenDark : pieces == 3 ? MalolosUI.RedDark : MalolosUI.GreyDark;
         if (manager != null && manager.RunSets.Count > 1)
@@ -438,7 +439,7 @@ public class GameOverCard : MonoBehaviour
                 found += entry.CollectedCount; if (entry.IsComplete) complete++; if (entry.QuizPassed) quizzes++;
             }
             summaryName.text = found + " PIECES | " + complete + " COMPLETE SETS";
-            summaryStatus.text = quizzes + " QUIZZES PASSED | +" + manager.LastQuizBonus + " POINTS";
+            summaryStatus.text = quizzes + (quizzes == 1 ? " STORY UNLOCKED | +" : " STORIES UNLOCKED | +") + manager.LastQuizBonus + " POINTS";
         }
     }
 

@@ -89,9 +89,23 @@ public class PickupAura : MonoBehaviour
         r.SetPropertyBlock(mpb);
     }
 
+    private bool shineChecked;
+
     private void LateUpdate()
     {
         float t = Time.time + phase;
+        // 8 Nov: a pickup with the new PickupShine (gold sunburst) drops this halo and ring. Under the world bend their soft glow drew
+        // as a solid cyan square, and cyan fights the gold shine. The bounce stays.
+        if (!shineChecked)
+        {
+            shineChecked = true;
+            if (GetComponent<PickupShine>() != null)
+            {
+                if (haloR != null) haloR.enabled = false;
+                if (ringR != null) ringR.enabled = false;
+                halo = ring = null;
+            }
+        }
         if (halo != null)
         {
             if (cam == null) cam = Camera.main;

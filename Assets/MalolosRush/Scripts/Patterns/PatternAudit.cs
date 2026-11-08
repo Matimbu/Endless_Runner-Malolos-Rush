@@ -66,11 +66,13 @@ public static class PatternAudit
         // ---- 2. continuous runs per road
         var roads = new[]
         {
-            new Road { name = "MacArthur / STI (zone 0)", zone = 0, restScale = 1f,
+            new Road { name = "MacArthur / STI (zone 0)", zone = 0, restScale = .8f,   // 8 Nov: busy road (profile patternRestScale .8)
+           
                 pal = new PatternDirector.Palette { low = true, high = true, wall = true, pit = true, vehicles = true, parked = true, construction = true } },   // 8 Nov: Singkaban arch = slide
-            new Road { name = "MacArthur / Flyover (zone 1)", zone = 1, restScale = 1f,
+            new Road { name = "MacArthur / Flyover (zone 1)", zone = 1, restScale = .8f,
+           
                 pal = new PatternDirector.Palette { low = true, high = true, wall = true, pit = true, vehicles = true, parked = true, construction = true } },   // 8 Nov: Singkaban arch = slide
-            new Road { name = "Paseo del Congreso (zone 2)", zone = 2, restScale = 1f,
+            new Road { name = "Paseo del Congreso (zone 2)", zone = 2, restScale = .8f,   // 8 Nov: busy road
                 pal = new PatternDirector.Palette { low = true, high = true, pit = true, vehicles = true, construction = true } },   // 8 Nov: Singkaban arch
             new Road { name = "Heritage street (zone 6)", zone = 6, restScale = .75f,
                 pal = new PatternDirector.Palette { low = true, high = true, wall = true, pit = true, vehicles = true, parked = true, construction = true } },

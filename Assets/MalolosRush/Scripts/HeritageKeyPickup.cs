@@ -7,6 +7,10 @@ public sealed class HeritageKeyPickup : MonoBehaviour
 {
     const float FloatAmplitude = .15f, FloatHz = 1f, SpinDegPerSec = 55f;
     const float PopUp = .12f, PopTotal = .4f, ReturnAfter = .55f;
+    // 8 Nov (DON: "make the pickups bigger"): the key model 1.35x; the trigger keeps its size
+    const float KeyScale = 1.35f;
+    // 8 Nov, later (DON: "make the shine blue to be special"): the key is the one blue pickup on a road of gold coins
+    static readonly Color KeyBlue = new Color(.3f, .62f, 1f);
     const float OrbitRadius = .56f, OrbitDegPerSec = 230f, OrbitRise = .42f, OrbitRiseHz = .45f;
     static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
@@ -35,14 +39,16 @@ public sealed class HeritageKeyPickup : MonoBehaviour
         burst = b != null ? b.GetComponent<ParticleSystem>() : null;
         trigger = GetComponent<Collider>();
         mpb = new MaterialPropertyBlock();
+        // 8 Nov (DON: "bigger, gold shine"): a gold sunburst behind the key, following its float
+        if (visual != null) PickupShine.Attach(gameObject, KeyBlue, visual, 3f);
         if (auraRenderer != null)
         {
-            mpb.SetColor(BaseColorId, new Color(1f, .82f, .48f, .65f));   // warm gold halo, soft enough that the key's silhouette stays clear
+            mpb.SetColor(BaseColorId, new Color(.45f, .72f, 1f, .6f));   // 8 Nov: soft blue halo (was warm gold), soft enough that the key's silhouette stays clear
             auraRenderer.SetPropertyBlock(mpb);
         }
         if (groundRenderer != null)
         {
-            mpb.SetColor(BaseColorId, new Color(1f, .76f, .36f, .6f));   // soft warm pool of light on the road
+            mpb.SetColor(BaseColorId, new Color(.35f, .62f, 1f, .55f));   // 8 Nov: soft blue pool of light on the road (was warm gold)
             groundRenderer.SetPropertyBlock(mpb);
         }
     }
@@ -73,12 +79,13 @@ public sealed class HeritageKeyPickup : MonoBehaviour
         collected = false; collectedAt = -1;
         phase = Random.value * 10f;
         if (trigger != null) trigger.enabled = true;
-        if (visual != null) { visual.gameObject.SetActive(true); visual.localScale = Vector3.one; visual.localPosition = Vector3.zero; }
+        if (visual != null) { visual.gameObject.SetActive(true); visual.localScale = Vector3.one * KeyScale; visual.localPosition = Vector3.zero; }
         if (burst != null) burst.Clear(true);
         PlaceGround();
         ApplyQuality();
+        var shine = GetComponent<PickupShine>(); if (shine != null) shine.enabled = true;   // switched off at the last collect
         Animate(0f);
-        foreach (var t in trails) if (t != null) t.Clear();   // no streak from where the pooled key was last time
+        foreach (var t in trails) if (t != null) { t.Clear(); t.emitting = true; }   // no streak from where the pooled key was last time
     }
 
     /// <summary>Low: sparkles thinned and no trails. Medium: one trail. High: full effect. Read on every spawn, so Settings changes apply.</summary>
@@ -121,6 +128,11 @@ public sealed class HeritageKeyPickup : MonoBehaviour
         if (dots != null) dots.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         if (ground != null) ground.gameObject.SetActive(false);
         if (burst != null) burst.Play(true);
+        PickupShine.Burst(visual != null ? visual.position : transform.position, KeyBlue);   // 8 Nov: the collect flash
+        // 8 Nov, later (DON: "when hit, the key must disappear"): the key and its trails go at once; the burst and flash stay where it was
+        foreach (var t in trails) if (t != null) { t.Clear(); t.emitting = false; }
+        if (visual != null) visual.gameObject.SetActive(false);
+        var shine = GetComponent<PickupShine>(); if (shine != null) shine.enabled = false;
     }
 
     void Update()
@@ -133,7 +145,7 @@ public sealed class HeritageKeyPickup : MonoBehaviour
         {
             float s = age < PopUp ? Mathf.Lerp(1f, 1.15f, age / PopUp)
                 : Mathf.Lerp(1.15f, 0f, Mathf.SmoothStep(0f, 1f, (age - PopUp) / (PopTotal - PopUp)));
-            visual.localScale = Vector3.one * s;
+            visual.localScale = Vector3.one * s * KeyScale;
             visual.localPosition += Vector3.up * Time.deltaTime * 1.2f;
             // Spin about VisualRoot's up (the model's own Y is not "up" after FitKey turned it, which tipped the key over).
             if (key != null) key.localRotation = Quaternion.AngleAxis(600f * Time.deltaTime, Vector3.up) * key.localRotation;

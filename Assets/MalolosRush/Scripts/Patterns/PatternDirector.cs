@@ -179,6 +179,9 @@ public sealed class PatternDirector
             if (!candidates[i].breather && !TouchesCentre(candidates[i])) w[i] *= CentreFreeWeight;
             // 8 Nov (DON: "this road isn't construction"): road-works patterns stay possible on MacArthur but rare
             if (candidates[i].construction && PatternLibrary.IsMacArthur(zone)) w[i] *= RoadworksWeight;
+            // 8 Nov (DON: "our priority is a decision-making lane, not empty open lanes"): patterns whose rows block two lanes (one way
+            // through, or a jump / slide / dodge choice) are favoured; rows that leave two lanes wide open are picked less
+            if (!candidates[i].breather) w[i] *= DecisionWeight(candidates[i]);
             total += w[i];
         }
         double roll = rng.NextDouble() * total;
@@ -231,13 +234,18 @@ public sealed class PatternDirector
         PRow? ambientRow = null;
         if (palette.vehicles && EncountersStarted > 0 && !pick.breather && rest >= .9f && rng.NextDouble() < AmbientOncomingChance)
         {
-            var options = new List<PRow> { new PRow(PCell.Traffic, PCell.Open, PCell.Open, 0f), new PRow(PCell.Open, PCell.Open, PCell.Traffic, 0f) };
-            if (tier >= 2) options.Add(new PRow(PCell.Traffic, PCell.Open, PCell.Traffic, 0f));
-            for (int i = options.Count - 1; i > 0; i--) { int j = rng.Next(i + 1); var t = options[i]; options[i] = options[j]; options[j] = t; }
+            // 8 Nov (DON: "a decision-making lane, not empty open lanes"): two-lane traffic is tried first (oncoming left + slow jeep right, or on
+            // MacArthur oncoming left + a parked jeep at the curb: hold the centre), single vehicles only when no pair validates
+            var pairs = new List<PRow> { new PRow(PCell.Traffic, PCell.Open, PCell.Traffic, 0f) };
+            if (PatternLibrary.IsMacArthur(zone) && palette.parked) pairs.Add(new PRow(PCell.Traffic, PCell.Open, PCell.Column, 0f));
+            var singles = new List<PRow> { new PRow(PCell.Traffic, PCell.Open, PCell.Open, 0f), new PRow(PCell.Open, PCell.Open, PCell.Traffic, 0f) };
+            Shuffle(pairs); Shuffle(singles);
+            var options = new List<PRow>(pairs); options.AddRange(singles);
             float cl = Closure(v, true);
             foreach (var opt in options)
             {
                 if ((opt.l == PCell.Traffic && rows[0].l == PCell.Traffic) || (opt.r == PCell.Traffic && rows[0].r == PCell.Traffic)) continue;
+                if (opt.r == PCell.Column && rows[0].r == PCell.Column) continue;   // never joined onto a parked column
                 var chain = new PRow[rows.Length + 1];
                 chain[0] = opt;
                 for (int i = 0; i < rows.Length; i++) chain[i + 1] = rows[i];
@@ -298,7 +306,8 @@ public sealed class PatternDirector
                 var r = rows[i];
                 bool prevK(int lane) => i > 0 && rows[i - 1][lane] == PCell.Column;
                 bool nextK(int lane) => i + 1 < rows.Length && rows[i + 1][lane] == PCell.Column;
-                if (r.c == PCell.Low && palette.high) { rows[i].c = PCell.High; any = true; }
+                // 8 Nov, later: the cargo spill (a real jump, not road works) now stands in the centre half the time, the arch the other half
+                if (r.c == PCell.Low && palette.high && rng.NextDouble() < CentreArchShare) { rows[i].c = PCell.High; any = true; }
                 if (r.r == PCell.Low && palette.parked && r.coinLane != 2 && !(i > 0 && rows[i - 1].coinLane == 2) && !prevK(2) && !nextK(2))
                 { rows[i].r = PCell.Column; any = true; }
                 if (sides && r.l == PCell.Low && r.coinLane != 0 && !(i > 0 && rows[i - 1].coinLane == 0))
@@ -352,8 +361,28 @@ public sealed class PatternDirector
         return true;
     }
 
+    void Shuffle(List<PRow> list)
+    {
+        for (int i = list.Count - 1; i > 0; i--) { int j = rng.Next(i + 1); var t = list[i]; list[i] = list[j]; list[j] = t; }
+    }
+
     /// <summary>8 Nov: selection weight factor for a pattern with nothing in the centre lane.</summary>
     public const float CentreFreeWeight = .35f;
+    /// <summary>8 Nov: share of MacArthur centre barriers that become the Singkaban arch (the rest stay a jump: the cargo spill).</summary>
+    public const float CentreArchShare = .5f;
+    /// <summary>8 Nov: weight from the average number of blocked lanes per row (1 = one blocked lane per row, 2 = two).</summary>
+    static double DecisionWeight(PatternDef p)
+    {
+        int blocked = 0, rows = 0;
+        foreach (var r in p.rows)
+        {
+            int n = (r.l != PCell.Open ? 1 : 0) + (r.c != PCell.Open && r.c != PCell.Cover ? 1 : 0) + (r.r != PCell.Open ? 1 : 0);
+            if (n == 0) continue;   // a spacer row inside a pattern is not a choice either way
+            blocked += n; rows++;
+        }
+        float avg = rows > 0 ? (float)blocked / rows : 0f;
+        return avg >= 2f ? 1.4 : avg >= 1.5f ? 1.0 : .55;
+    }
     /// <summary>8 Nov: selection weight factor for road-works patterns on MacArthur.</summary>
     public const float RoadworksWeight = .2f;
     static bool TouchesCentre(PatternDef p)

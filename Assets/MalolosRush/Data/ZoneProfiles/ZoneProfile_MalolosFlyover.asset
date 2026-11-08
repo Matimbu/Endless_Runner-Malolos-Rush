@@ -98,21 +98,14 @@ MonoBehaviour:
     minDistanceToUnlock: 0
     baseSpeed: 0
     heightOffset: 0
-  - prefab: {fileID: 7719257094513257782, guid: 51dd5d9f3d5361e41b49f5657a11ede5, type: 3}
-    category: 0
-    allowedLane: 3
-    weight: 1
-    minDistanceToUnlock: 0
-    baseSpeed: 0
-    heightOffset: 0
-  - prefab: {fileID: 7550697684547677061, guid: 6c032c001c499ff448baa7bd68457f44, type: 3}
-    category: 0
-    allowedLane: 3
-    weight: 1
-    minDistanceToUnlock: 0
-    baseSpeed: 0
-    heightOffset: 0
   - prefab: {fileID: 6317184617181955165, guid: 4a593ee24ae732141836c910b647ddf6, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1.5
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 6814335591136848373, guid: 32fba01998c32494ea6f95583f24bf2b, type: 3}
     category: 0
     allowedLane: 3
     weight: 1.5
@@ -202,7 +195,7 @@ MonoBehaviour:
   usePatternDirector: 1
   patternDirectorSkipZones: 
   directorZoneOverride: -1
-  patternRestScale: 1
+  patternRestScale: 0.8
   ignoredNoSpawnVolumes: []
   forbidMovingTraffic: 0
   overrideDifficulty: 0

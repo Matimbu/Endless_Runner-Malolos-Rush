@@ -17,6 +17,10 @@ public sealed class RelicSetPiecePickup : MonoBehaviour
     }
     private void Reset() => GetComponent<SphereCollider>().isTrigger = true;
 
+    // 8 Nov (DON: "visualize the effect on every pickup"): a gold sunburst and a collect flash
+    static readonly Color PieceGold = new Color(1f, .78f, .35f);
+    private void Awake() => PickupShine.Attach(gameObject, PieceGold, null, 2.6f);
+
     private void OnTriggerEnter(Collider other)
     {
         var player = other.GetComponentInParent<PlayerController>();
@@ -32,6 +36,7 @@ public sealed class RelicSetPiecePickup : MonoBehaviour
         if (!progress.TryCollect(definition, pieceIndex)) return false;
 
         AudioManager.PlayRelicProgress(progress.CollectedCount);
+        PickupShine.Burst(transform.position, PieceGold);
         if (GetComponent<PooledObject>() != null && RoadSpawner.Instance != null) RoadSpawner.Instance.CollectObject(gameObject);
         else gameObject.SetActive(false);
         return true;

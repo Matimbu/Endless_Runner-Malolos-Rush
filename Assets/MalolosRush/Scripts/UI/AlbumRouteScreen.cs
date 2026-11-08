@@ -112,7 +112,7 @@ public sealed class AlbumRouteScreen : MonoBehaviour
         for (int i = 0; i < Ids.Length; i++) if (StoryPieces(i) == RelicSetDefinition.PieceCount) complete++;
         MalolosUI.PlaceC(MalolosUI.Img(design,"Book",Art("Album_Book"),Color.white).rectTransform,75,top+233,64,64);
         Label(design,$"{complete} / 7 DISCOVERED",373,top+220,500,55,43,Color.white,false,TextAlignmentOptions.Left);
-        Label(design,"Quiz unlocks + old 9/9 completions",373,top+260,500,34,25,new Color(.75f,.83f,.82f),false,TextAlignmentOptions.Left);
+        Label(design,"Story unlocks + old 9/9 completions",373,top+260,500,34,25,new Color(.75f,.83f,.82f),false,TextAlignmentOptions.Left);
         var chapter = MalolosUI.Img(design,"CompleteStories",MalolosUI.Rounded,new Color32(22,53,77,255)).rectTransform;
         MalolosUI.PlaceC(chapter,666,top+234,114,62);
         Label(chapter,$"{complete} / 7",57,31,110,52,34,Color.white);
@@ -221,7 +221,7 @@ public sealed class AlbumRouteScreen : MonoBehaviour
         var story=Story(selected);
         int count=StoryPieces(selected);
         selectedCount.text=RelicAlbumProgress.IsLegacyComplete(Ids[selected]) && !RelicAlbumProgress.HasPassedQuiz(story)
-            ? "OLD ALBUM COMPLETE: 9/9" : story==null?"STORY COMING NEXT":count==3?"3/3 + QUIZ PASSED":"0/3 - QUIZ TO UNLOCK";
+            ? "OLD ALBUM COMPLETE: 9/9" : story==null?"STORY COMING NEXT":count==3?"3/3 - STORY UNLOCKED":"0/3 - COLLECT 3 TO UNLOCK";
         if (story != null && story.roadZoneIndex < 0) selectedCount.text="WORLD PICKUPS PENDING";
         storyButton.gameObject.SetActive(story!=null);
         var fill=selectedFill.rectTransform;

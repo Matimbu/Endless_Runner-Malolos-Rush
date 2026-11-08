@@ -51,6 +51,15 @@ public class VehicleMover : MonoBehaviour
     [Tooltip("Braking used to stop at a junction or behind a car")]
     [SerializeField] private float stopDeceleration = 14f;
 
+    [Header("Objects ahead (8 Nov)")]
+    [Tooltip("DON: moving vehicles must never drive through the obstacles and props on the road. Both same-way and oncoming traffic look this far " +
+             "ahead in their own lane and brake to a stop behind anything solid (barriers, arches, parked jeeps, stalls). Flat things are ignored.")]
+    [SerializeField] private float obstacleLookAhead = 28f;
+    [Tooltip("Gap kept to the object it stops behind (m)")]
+    [SerializeField] private float obstacleGap = 2.5f;
+    private static readonly Collider[] aheadHits = new Collider[24];
+    private float obstacleRoom = float.MaxValue, nextObstacleCheck;
+
     // every vehicle currently on the road, so a crash can find the cars queued behind it
     private static readonly System.Collections.Generic.List<VehicleMover> active = new();
     private static PathTurnTrigger[] corners;
@@ -150,6 +159,7 @@ public class VehicleMover : MonoBehaviour
         SetHazardLights(false);
         braking = false;   // pooled: drive again when reused
         cruiseSpeed = -1f;
+        obstacleRoom = float.MaxValue; nextObstacleCheck = 0f;   // pooled: look again from the new spot
         active.Add(this);
         SetBrakeLights(false);
     }
@@ -192,6 +202,17 @@ public class VehicleMover : MonoBehaviour
         if (next != null) next.BrakeBehind();
     }
 
+    /// <summary>8 Nov: oncoming traffic brakes to a stop before a solid object in its lane and pulls away again once it is gone.</summary>
+    private void StopForObjectsAhead()
+    {
+        if (cruiseSpeed < 0f) cruiseSpeed = speed;
+        float room = ObstacleRoom();
+        float allowed = room <= 0f ? 0f : Mathf.Sqrt(2f * stopDeceleration * room);
+        float target = Mathf.Min(cruiseSpeed, allowed);
+        speed = target < speed ? Mathf.MoveTowards(speed, target, stopDeceleration * 1.5f * Time.deltaTime)
+                               : Mathf.MoveTowards(speed, target, 4f * Time.deltaTime);
+    }
+
     /// <summary>A car driving away from the player can't turn: instead of driving off the end of the road at a
     /// corner it brakes and waits before the junction, and cars behind it queue up (brake lights on).</summary>
     private void StopForJunctionsAndQueues()
@@ -212,6 +233,7 @@ public class VehicleMover : MonoBehaviour
             if (Vector3.Cross(pathForward, d).magnitude > 12f) continue;   // a corner on some other road
             room = Mathf.Min(room, ahead - cornerStopBefore - halfLength);
         }
+        room = Mathf.Min(room, ObstacleRoom());   // 8 Nov: never drive through the obstacle or prop ahead
         foreach (var v in active)
         {
             if (v == this || v.behavior != behavior) continue;
@@ -226,6 +248,44 @@ public class VehicleMover : MonoBehaviour
         float target = Mathf.Min(cruiseSpeed, allowed);
         speed = target < speed ? Mathf.MoveTowards(speed, target, stopDeceleration * 1.5f * Time.deltaTime)
                                : Mathf.MoveTowards(speed, target, 4f * Time.deltaTime);   // pull away gently
+    }
+
+    /// <summary>8 Nov: road the front bumper may still travel before the nearest solid object in this vehicle's lane (float.MaxValue = clear).
+    /// One overlap box a few times a second; flat hazards (potholes), pickups, coins, the runner and moving cars are ignored.</summary>
+    private float ObstacleRoom()
+    {
+        if (Time.time < nextObstacleCheck) return obstacleRoom - speed * (Time.time - (nextObstacleCheck - .12f));
+        nextObstacleCheck = Time.time + .12f;
+        Vector3 travel = pathForward * (behavior == MovementBehavior.SameDirection ? 1f : -1f);
+        Vector3 nose = transform.position + travel * halfLength;
+        float look = Mathf.Max(obstacleLookAhead, speed * speed / (2f * stopDeceleration) + obstacleGap + 4f);
+        Vector3 centre = nose + travel * (look * .5f) + Vector3.up * 1.1f;
+        int n = Physics.OverlapBoxNonAlloc(centre, new Vector3(.95f, .9f, look * .5f), aheadHits, Quaternion.LookRotation(travel), ~0, QueryTriggerInteraction.Collide);
+        float best = float.MaxValue, groundY = transform.position.y;
+        for (int i = 0; i < n; i++)
+        {
+            var c = aheadHits[i];
+            if (c == null || c.transform.IsChildOf(transform)) continue;
+            if (!IsSolidRoadObject(c, groundY)) continue;
+            Vector3 near = c.ClosestPoint(nose); near.y = nose.y;
+            float d = Vector3.Dot(near - nose, travel);
+            if (d < -1f) continue;   // already beside or behind the nose
+            best = Mathf.Min(best, Mathf.Max(0f, d) - obstacleGap);
+        }
+        obstacleRoom = best;
+        return best;
+    }
+
+    static bool IsSolidRoadObject(Collider c, float groundY)
+    {
+        if (c.bounds.max.y < groundY + .35f) return false;                              // flat: potholes, road paint, the road itself
+        if (c.GetComponentInParent<PlayerController>() != null) return false;
+        if (c.GetComponentInParent<CoinCollectible>() != null || c.GetComponentInParent<PowerUpPickup>() != null
+            || c.GetComponentInParent<HeritageKeyPickup>() != null || c.GetComponentInParent<RelicSetPiecePickup>() != null) return false;
+        var v = c.GetComponentInParent<VehicleMover>();
+        if (v != null) return v.parked;                                                  // moving cars queue by their own rule
+        if (c.CompareTag("Obstacle") || c.GetComponentInParent<StumbleHazard>() != null) return true;
+        return !c.isTrigger;                                                             // hand-placed props with a solid collider
     }
 
     private void MeasureAndBuildBrakeLights()
@@ -298,6 +358,7 @@ public class VehicleMover : MonoBehaviour
         if (parked) { SetHazardLights(Mathf.Repeat(Time.time, .8f) < .4f); return; }   // blink, never move
         if (braking) speed = Mathf.MoveTowards(speed, 0f, brakeDeceleration * Time.deltaTime);
         else if (behavior == MovementBehavior.SameDirection) StopForJunctionsAndQueues();
+        else StopForObjectsAhead();   // 8 Nov: oncoming traffic stops before an obstacle instead of driving through it
         SetBrakeLights(braking || (cruiseSpeed > 0f && speed < cruiseSpeed - .5f));
         float direction = behavior == MovementBehavior.SameDirection ? 1f : -1f;
         transform.position += pathForward * direction * speed * Time.deltaTime;
@@ -327,6 +388,7 @@ public class VehicleMover : MonoBehaviour
     public void ResetForNewRun()
     {
         StopAllCoroutines(); braking = false; parked = false; SetHazardLights(false); speed = authoredSpeed; cruiseSpeed = -1; pathForward = Vector3.forward;
+        obstacleRoom = float.MaxValue; nextObstacleCheck = 0f;
         SetBrakeLights(false);
     }
 

@@ -70,9 +70,9 @@ public sealed class StampBookScreen : MenuScreen
         }
 
         string status = stamped
-            ? (RelicAlbumProgress.HasPassedQuiz(set) ? "QUIZ PASSED  -  STAMP EARNED" : "STAMP EARNED (OLD 9/9 ALBUM)")
+            ? (RelicAlbumProgress.HasPassedQuiz(set) ? "3/3 COLLECTED  -  STAMP EARNED" : "STAMP EARNED (OLD 9/9 ALBUM)")
             : set != null && set.roadZoneIndex < 0 ? "COMING TO THE ROUTE SOON"
-            : "Collect all 3 relics, then pass the quiz";
+            : "Collect all 3 relics in one run";
         Label(paper, status, 24, 345, 486, 640, 34, stamped, stamped ? MalolosUI.GreenDark : MalolosUI.GreyDark);
 
         Label(paper, "WHAT I LEARNED", 30, 345, 540, 640, 40, true, MalolosUI.SkyDark);

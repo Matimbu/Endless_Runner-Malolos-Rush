@@ -15,7 +15,10 @@ public class PowerUpPickup : MonoBehaviour
     public PowerUpType Type => powerUpType;
     void Awake()
     {
-        string path = powerUpType == PowerUpType.Motorcycle ? "KalesaCore/Kalesa_Visual_v01"
+        // 8 Nov (DON: "there's an inipit used in the reels, use that model with the green plate"): the Inipit Rush pickup is the reel's
+        // three-stack inipit on its banana-leaf plate (Art/Reels/Resources/ReelModels), fitted to the pickup size below
+        string path = powerUpType == PowerUpType.CobraEnergyDrink ? "ReelModels/inipit_three_stack/Reel_Inipit_ThreeStack"
+            : powerUpType == PowerUpType.Motorcycle ? "KalesaCore/Kalesa_Visual_v01"
             : powerUpType == PowerUpType.Ambulance ? "SingkabanParade_v01/Singkaban_Pickup" // old band pickup kept at PowerUpThemes_v01/4
             : "PowerUpThemes_v01/" + (int)powerUpType;
         var prefab = Resources.Load<GameObject>(path);
@@ -24,6 +27,42 @@ public class PowerUpPickup : MonoBehaviour
             if (renderer is MeshRenderer || renderer is SkinnedMeshRenderer) renderer.enabled = false;
         var visual = Instantiate(prefab, transform, false); visual.name = "Malolos_ThemedVisual";
         if (powerUpType == PowerUpType.Motorcycle) visual.transform.localScale = Vector3.one * .3f;
+        if (powerUpType == PowerUpType.CobraEnergyDrink) FitInipit(visual.transform);
+        // 8 Nov (DON: "make the pickups bigger, with a gold shine"): the model 1.6x (the trigger keeps its size, so no grabbing from the
+        // next lane) and a sunburst in its own warm colour behind it
+        visual.transform.localScale *= VisualScale;
+        PickupShine.Attach(gameObject, ShineColor(powerUpType), null, 2.8f);
+    }
+
+    const float VisualScale = 1.6f;
+
+    /// <summary>The reel inipit is a real-size 0.34 m plate: grow it to about 1 m across, centred, tipped a little toward the camera
+    /// so the three pieces and the green leaf read from behind the runner.</summary>
+    void FitInipit(Transform v)
+    {
+        var rends = v.GetComponentsInChildren<Renderer>(true);
+        if (rends.Length == 0) return;
+        v.localScale = Vector3.one; v.localPosition = Vector3.zero;
+        Bounds b = rends[0].bounds; foreach (var r in rends) b.Encapsulate(r.bounds);
+        float size = Mathf.Max(b.size.x, b.size.z) / Mathf.Max(transform.lossyScale.x, 1e-4f);
+        float k = size > 1e-4f ? 1.05f / size : 1f;
+        v.localScale = Vector3.one * k;
+        Vector3 c = transform.InverseTransformPoint(b.center);
+        v.localPosition = -c * k;
+        v.localRotation = Quaternion.Euler(-28f, 0f, 0f) * v.localRotation;
+    }
+
+    /// <summary>8 Nov: each power-up's shine, a warm gold family taken from its HUD icon (Singkaban keeps its festive pink).</summary>
+    public static Color ShineColor(PowerUpType t)
+    {
+        switch (t)
+        {
+            case PowerUpType.CoinMagnet: return new Color(1f, .82f, .28f);         // ensaymada: gold
+            case PowerUpType.CobraEnergyDrink: return new Color(1f, .58f, .18f);   // inipit rush: orange gold
+            case PowerUpType.Motorcycle: return new Color(1f, .7f, .22f);          // kalesa: amber
+            case PowerUpType.CrowdEvasion: return new Color(1f, .72f, .5f);        // salakot: peach gold
+            default: return new Color(1f, .45f, .62f);                             // Singkaban festival: pink gold
+        }
     }
 
     private void Reset()
@@ -50,6 +89,7 @@ public class PowerUpPickup : MonoBehaviour
     private void Collect()
     {
         collected = true;
+        PickupShine.Burst(transform.position, ShineColor(powerUpType));   // 8 Nov: the collect flash
 
         if (PowerUpManager.Instance != null)
         {
