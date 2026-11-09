@@ -553,7 +553,7 @@ public class RoadSpawner : MonoBehaviour
             RebuildBlockingItems();
         }
         // TEST RUN when GamePlay starts on its own (the menu flow builds it in ResetForNewRun instead)
-        testRunActive = AdminMode.UnlockAll;   // Developer Mode: the power-up sequence runs; coins and saving stay normal
+        testRunActive = false;   // 9 Nov (DON): Developer Mode is unlock-all + FPS only. The old power-up test sequence cleared cars and obstacles ahead of the runner (ClearTestArea) and is dormant (see TestRun.cs)
         if (testRunActive) BuildTestSegment();
         PlaceIntroCoins();
     }
@@ -2803,7 +2803,7 @@ public class RoadSpawner : MonoBehaviour
         nextSpawnDistance = StartRunwayEnd(); coinCursor = nextSpawnDistance;
         nextCollectionDistance = playerController.SegmentDistance + 12;
         RebuildBlockingItems();
-        testRunActive = AdminMode.UnlockAll;
+        testRunActive = false;   // see the note at the first assignment: Developer Mode must not change the road
         if (testRunActive) BuildTestSegment(); else TestReset();
         PlaceIntroCoins();
     }

@@ -1,0 +1,20 @@
+WHAT STAYS ON YOUR PHONE
+Your coins, skins, relics, scores and settings are saved on this device.
+
+IF YOU SIGN IN WITH GOOGLE
+Sign-in uses Firebase (by Google) over a secure connection. Firebase keeps your Google account ID and email address so you can sign in. We also store your username, your best score and a backup of your game progress (coins, unlocked skins, relics) so it can be restored on another phone.
+
+Your username and best score appear on the public leaderboard.
+
+WHAT WE DO NOT COLLECT
+No location, contacts, photos, camera or microphone. No ads. No real-money purchases.
+
+PERMISSIONS THE APP ASKS FOR
+Internet and network state (sign-in, leaderboard, backup) and vibration (haptics).
+
+YOUR CHOICES
+You can play as a guest without signing in. You can sign out in Settings at any time.
+
+To ask the team to delete your online data, send a message with REPORT A BUG in Settings.
+
+This game is a school capstone project (Malolos Rush Team).

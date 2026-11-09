@@ -53,6 +53,7 @@ public class MainMenuManager : MonoBehaviour
 
     private void Start()
     {
+        GameManager.RecoverInterruptedRun();   // a run cut off by a call or an OS kill still banks its coins and relic keys
         SkinShop.ClaimEligibleCollections(CatalogSkins);
         SkinShop.RepairEquipped(CatalogSkins);
         ShowMainMenu();

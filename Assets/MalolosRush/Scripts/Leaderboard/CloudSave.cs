@@ -33,7 +33,7 @@ public sealed class CloudSave : MonoBehaviour
     string scope, uid = "", device;
     LocalProfile profile;
     bool ready, identityChanging, initialized, requested = true, reactivate, createApproved;
-    float nextPoll, nextAttempt;
+    float nextPoll, nextAttempt, nextAutoTakeover;
     int epoch, failures;
 #if UNITY_EDITOR
     // Explicit test transport only. Production cloud/save-profile automation is disabled in the Editor.
@@ -204,6 +204,15 @@ public sealed class CloudSave : MonoBehaviour
         nextPoll = Time.realtimeSinceStartup + 2;
         try { CaptureChanges(); }
         catch { Fail(Attention.InvalidData, "Cloud Save Needs Attention — local save preserved"); return; }
+        // Auto-sync: the two safe approvals no longer wait for a button. A brand-new account takes this device's progress, and a
+        // switch to another device restores the cloud save (this device's unconfirmed changes go to the recovery archive).
+        // Conflicts and invalid data still need the player. Takeovers are rate-limited so two open devices cannot ping-pong.
+        if (uid.Length > 0 && !RunInProgress && !Working)
+        {
+            if (NeedsAttention == Attention.NewAccount) { ApproveInitialProgress(true); return; }
+            if (NeedsAttention == Attention.AnotherDevice && Time.realtimeSinceStartup >= nextAutoTakeover)
+            { nextAutoTakeover = Time.realtimeSinceStartup + 120f; ApproveReactivation(); return; }
+        }
         if (uid.Length == 0 || RunInProgress || NeedsAttention != Attention.None) return;
         if (Application.internetReachability == NetworkReachability.NotReachable)
         { SetStatus("Saved on This Device — Offline"); return; }
@@ -220,7 +229,7 @@ public sealed class CloudSave : MonoBehaviour
             while (stack.Count > 0)
             {
                 var top = stack.Peek(); bool moved = false, error = false; object value = null;
-                try { moved = top.MoveNext(); if (moved) value = top.Current; } catch { error = true; }
+                try { moved = top.MoveNext(); if (moved) value = top.Current; } catch (Exception e) { error = true; Debug.LogException(e); }
                 if (error) { Fail(Attention.InvalidData, "Cloud Save Needs Attention — local save preserved"); yield break; }
                 if (!moved) { (stack.Pop() as IDisposable)?.Dispose(); continue; }
                 if (value is IEnumerator nested) stack.Push(nested); else yield return value;

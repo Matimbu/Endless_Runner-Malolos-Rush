@@ -17,7 +17,7 @@
       "$uid": {
         ".read": "auth != null && auth.uid == $uid",
         ".write": "auth != null && auth.uid == $uid && auth.token.email_verified == true && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email.matches(/.*@gmail.com$/) && newData.exists()",
-        ".validate": "newData.hasChildren(['username','usernameKey','score','coins','distance','playedAtUnix']) && root.child('usernames').child(newData.child('usernameKey').val()).val() == $uid && (!data.exists() || newData.child('score').val() >= data.child('score').val())",
+        ".validate": "newData.hasChildren(['username','usernameKey','score','coins','distance','playedAtUnix']) && root.child('usernames').child(newData.child('usernameKey').val()).val() == $uid && (!data.exists() || newData.child('score').val() >= data.child('score').val()) && newData.child('score').val() <= newData.child('distance').val() * 3 + newData.child('coins').val() * 200 + 100000 && newData.child('playedAtUnix').val() <= now / 1000 + 600 && (newData.child('score').val() == 0 || newData.child('playedAtUnix').val() >= 1735689600) && (!data.exists() || newData.child('playedAtUnix').val() >= data.child('playedAtUnix').val())",
         "username": {
           ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_]{3,12}$/) && newData.val().toLowerCase() == newData.parent().child('usernameKey').val()"
         },

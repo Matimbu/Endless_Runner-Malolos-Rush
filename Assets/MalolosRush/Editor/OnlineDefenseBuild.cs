@@ -9,7 +9,9 @@ using UnityEngine;
 /// <summary>Builds a sideloadable, debug-signed online test APK without changing release signing settings.</summary>
 public static class OnlineDefenseBuild
 {
-    public const string Output = "Builds/Android/MalolosRush-Capstone-Debug.apk";
+    public const string DebugOutput = "Builds/Android/MalolosRush-Capstone-Debug.apk", ReleaseOutput = "Builds/Android/MalolosRush-Capstone-Release.apk";
+    static bool development = true;
+    public static string Output => development ? DebugOutput : ReleaseOutput;
     const string StatusFile = "Builds/Android/capstone-build-status.json";
     static bool scheduled;
     [Serializable] sealed class Status
@@ -19,8 +21,15 @@ public static class OnlineDefenseBuild
         public long bytes;
     }
     [MenuItem("Tools/Malolos Rush/Build Online Test APK")]
-    public static void Start()
+    public static void Start() => Start(true);
+
+    /// <summary>The same capstone/survey APK without the Development flag (9 Nov: about 7 fps faster on the Redmi, 135 MB smaller). Developer Mode stays OFF.</summary>
+    [MenuItem("Tools/Malolos Rush/Build Online Test APK (Release, for the survey)")]
+    public static void StartRelease() => Start(false);
+
+    static void Start(bool dev)
     {
+        development = dev;
         if (scheduled || BuildPipeline.isBuildingPlayer) throw new InvalidOperationException("An APK build is already running.");
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play mode before building.");
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android) throw new InvalidOperationException("Select the Android build target first.");
@@ -51,7 +60,7 @@ public static class OnlineDefenseBuild
                 scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
                 target = BuildTarget.Android,
                 locationPathName = Output,
-                options = BuildOptions.Development
+                options = development ? BuildOptions.Development : BuildOptions.None
             });
             bool success = report.summary.result == BuildResult.Succeeded;
             var errors = report.steps.SelectMany(s => s.messages).Where(m => m.type == LogType.Error || m.type == LogType.Exception)

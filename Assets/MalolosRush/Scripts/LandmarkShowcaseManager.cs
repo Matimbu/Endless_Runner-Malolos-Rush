@@ -80,6 +80,16 @@ public class LandmarkShowcaseManager : MonoBehaviour
             if(tap) ToggleReadingPause();
         }
     }
+    /// <summary>The pause menu's CONTINUE finished while the card was frozen for reading. Resume the showcase too: otherwise
+    /// the time scale is restored to the card's frozen value (0) and the run stays frozen after the countdown (9 Nov, DON).</summary>
+    public void ResumeFromPauseMenu()
+    {
+        if (!IsShowcasing || !ReadingPaused) return;
+        ReadingPaused = false; finishReading = true;
+        ShowcaseTimeScale = beforeReading;
+        if (GameManager.Instance != null) GameManager.Instance.PausePresentation.SetReading(false, false);
+    }
+
     public void ToggleReadingPause()
     {
         if(!IsShowcasing || !readingAvailable || Paused || Over) return;

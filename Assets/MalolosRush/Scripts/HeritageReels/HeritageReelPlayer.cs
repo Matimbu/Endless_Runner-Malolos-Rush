@@ -25,6 +25,7 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
     List<HeritageReelDefinition> chain;   // Myth vs Fact reels still to play after this one
     string bumper;                         // title over the first shot of a chained reel
     bool closing, done, historic;
+    bool ready;   // false while PlayWithLoading is still building the stage (see HeritageReelPlayerLoading.cs)
     float t, flash = -1f, flashShotApplied;
     int shotIndex = -1;
 
@@ -90,6 +91,7 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
         BuildReelMusic();
         BuildMasterTimeline();
         Restart();
+        ready = true;
     }
 
     Material MakeMat(Shader shader, Color c, float smooth = .15f)
@@ -515,6 +517,7 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.Escape)) { Close(); return; }
+        if (!ready) return;
         float dt = Mathf.Min(Time.unscaledDeltaTime, .1f);
         UpdateMasterTimelinePause();
         if (!done && !Paused)
@@ -656,6 +659,7 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
 
     void OnDestroy()
     {
+        if (loadingOverlay != null) Destroy(loadingOverlay.gameObject);   // closed while still loading
         DestroyMasterTimeline();
         DestroyReelMusic();
         if (cam != null) cam.targetTexture = null;

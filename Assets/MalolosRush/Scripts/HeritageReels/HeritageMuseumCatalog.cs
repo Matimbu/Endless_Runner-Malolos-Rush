@@ -48,6 +48,7 @@ public sealed class HeritageMuseumCatalog : ScriptableObject
         {
             get
             {
+                if (AdminMode.UnlockAll) return true;   // Developer Mode always wins, including exhibits that cost Heritage Keys (AdminMode rule 2)
                 if (IsBought) return true;   // bought with relics: permanent
                 if (RelicCost > 0) return false; // Museum exhibits require their own key purchase.
                 var reel = Reel;

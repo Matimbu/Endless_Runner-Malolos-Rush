@@ -102,14 +102,21 @@ public class SettingsScreen : MenuScreen
             var report = Row("REPORT A BUG", "Opens your email app", "", Art.help);
             ActionButton(report, "ReportBug", "EMAIL", 550, 62, 160, MalolosUI.Sky, MalolosUI.SkyDark, BugReport.OpenEmail);
         }
+        var privacy = Row("PRIVACY NOTICE", "What we keep and why", "", Art.lockIcon);
+        ActionButton(privacy, "PrivacyNotice", "READ", 550, 62, 160, MalolosUI.Sky, MalolosUI.SkyDark,
+            () => InfoPopup.Show(GetComponentInParent<Canvas>(), "PRIVACY", InfoPopup.Page("Privacy", "Privacy notice not found.")));
+        var version = Row("VERSION", "Malolos Rush " + Application.version, "", Art.help);
+        ActionButton(version, "WhatsNew", "NEWS", 550, 62, 160, MalolosUI.Sky, MalolosUI.SkyDark,
+            () => InfoPopup.Show(GetComponentInParent<Canvas>(), "WHAT'S NEW", InfoPopup.Page("Changelog", "No release notes yet.")));
         if (OnExitRequested != null)
         {
             var exit = Row("EXIT GAME", "Close Malolos Rush", "", Art.power);
             ActionButton(exit, "ExitGame", "EXIT", 550, 62, 160, MalolosUI.Red, MalolosUI.RedDark, OnExitRequested);
         }
-        var credits = Section("Credits", 230);
+        var credits = Section("Credits", 330);
         Label(credits, "MALOLOS RUSH", 40, 326, 30, 600, 54);
         Label(credits, "Developed by\nRaywel Francis Martin\nDaniel Josef Tongol\nOnei De Guzman\nCharles Vincent Camua", 25, 326, 140, 600, 160, body: true);
+        Label(credits, "Menu music: \"Biyahe sa Malolos\"\nmade with Suno (herogaming444)", 22, 326, 268, 600, 70, body: true);   // docs/MUSIC_CREDITS.md
         Canvas.ForceUpdateCanvases();
         UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(rows);
         rows.anchoredPosition = new Vector2(0, Mathf.Clamp(offset, 0, Mathf.Max(0, rows.rect.height - scroll.viewport.rect.height)));

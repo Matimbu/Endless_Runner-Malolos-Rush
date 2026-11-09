@@ -62,8 +62,12 @@ public static class CloudSaveData
         if (!ValidProgress(p)) throw new InvalidDataException("Invalid progression.");
         RepairSelections(p);
         // All approved keys are replaced, including absent keys, so accounts never inherit each other's data.
+        // Developer Mode rule (see AdminMode): while it is on, a cloud restore never overwrites or repairs the local selections
+        // (equipped skin, female outfit, headwear), because those may be unowned items chosen through the unlock-all switch.
+        bool developer = AdminMode.UnlockAll;
         foreach (var k in Whitelist.keys)
         {
+            if (developer && (k.kind == "Selection" || k.kind == "Headwear")) continue;
             var v = p.values.FirstOrDefault(x => x.key == k.key);
             string local = k.key == "HighScore" ? BestKey(uid) : k.key;
             if (v == null) PlayerPrefs.DeleteKey(local);

@@ -275,8 +275,8 @@ public class LeaderboardUI : MonoBehaviour
     {
         showingOnline = true; onlineRun = justScored;
         var online = OnlineAccounts.Instance;
-        // Signed in: a full sync (upload pending best score, then download the board). Guest: download only.
-        if (fetch) { if (PlayerAccount.IsGuest) online.FetchBoard(); else online.SyncNow(); }
+        // Always download the public board first, even for a signed-in account without a username yet; then sync the account's own score.
+        if (fetch) { online.FetchBoard(); if (!PlayerAccount.IsGuest) online.SyncNow(); }
         var c = NewCard("TOP RUNNERS", MalolosUI.Green, MalolosUI.GreenDark);
         Label(c, "Online high scores" + (online.HasCachedBoard ? "  -  " + online.CachedAt.ToString("MMM d, HH:mm") : ""),
             26, bodyFont, new Color(.35f, .4f, .52f), TextAlignmentOptions.Center, 30f);

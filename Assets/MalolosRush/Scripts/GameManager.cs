@@ -118,6 +118,43 @@ public class GameManager : MonoBehaviour
         var player = FindFirstObjectByType<PlayerController>();
         if (player != null && player.gameObject.scene == gameObject.scene) RecordRunLedger(Mathf.FloorToInt(player.CurrentDistance));
     }
+    // ---------------- interrupted-run autosave ----------------
+    // Coins and relic keys are banked only when a run ends. If the phone call, home button or an OS kill interrupts a run,
+    // the run's earnings are journaled when the app is paused and banked at the next launch (once, by run ID).
+    const string PendingCoinsKey = "PendingRunCoins_v1", PendingRelicsKey = "PendingRunRelics_v1", PendingRunKey = "PendingRunId_v1";
+    private void OnApplicationPause(bool paused) { if (paused) { SaveInterruptedRun(); AutoPause(); } }
+    private void OnApplicationFocus(bool focused) { if (!focused) AutoPause(); }
+    // A call, the home button or the notification shade must not leave the run going: open the pause menu (CONTINUE counts down).
+    private void AutoPause()
+    {
+        if (Application.isEditor || TestRun.Active || !HasRunStarted || HasFinalizedScore || isGameOver || IsPaused || SceneLoader.IsGameplaySuspended) return;   // Editor focus changes must not pause tests
+        OnPauseButtonPressed();
+    }
+    private void SaveInterruptedRun()
+    {
+        if (TestRun.Active || !HasRunStarted || HasFinalizedScore || isGameOver || (coinsThisRun <= 0 && relicsThisRun <= 0)) return;
+        PlayerPrefs.SetInt(PendingCoinsKey, coinsThisRun);
+        PlayerPrefs.SetInt(PendingRelicsKey, relicsThisRun);
+        PlayerPrefs.SetString(PendingRunKey, runId);
+        PlayerPrefs.Save();
+    }
+    static void ClearPendingRun()
+    {
+        PlayerPrefs.DeleteKey(PendingCoinsKey); PlayerPrefs.DeleteKey(PendingRelicsKey); PlayerPrefs.DeleteKey(PendingRunKey);
+    }
+    /// <summary>Call once at app launch, before the city is prepared: banks the coins and relic keys of a run that was cut off.</summary>
+    public static void RecoverInterruptedRun()
+    {
+        string id = PlayerPrefs.GetString(PendingRunKey, "");
+        if (string.IsNullOrEmpty(id)) return;
+        int coins = Mathf.Max(0, PlayerPrefs.GetInt(PendingCoinsKey, 0)), relics = Mathf.Max(0, PlayerPrefs.GetInt(PendingRelicsKey, 0));
+        ClearPendingRun();
+        if (coins > 0)
+            PlayerPrefs.SetInt(TOTAL_COINS_KEY, (int)System.Math.Min(int.MaxValue, (long)PlayerPrefs.GetInt(TOTAL_COINS_KEY, 0) + coins));
+        PlayerPrefs.Save();
+        if (relics > 0) RelicWallet.TryAwardRun(id, relics);
+        CloudSave.ProgressChanged();
+    }
     private void OnDestroy() { if (Instance == this) Instance = null; }
     // the "Continue?" card counts as paused: no input, showcases wait
     public bool IsPaused => isPaused || offeringRevive || resumeCountdown != null;
@@ -406,6 +443,7 @@ public class GameManager : MonoBehaviour
     {
         if (HasFinalizedScore) return;
         HasFinalizedScore = true;
+        ClearPendingRun();   // the run ended normally: nothing left to recover
         LastQuizBonus = quizBonus;
         RecordRunLedger(distanceScore);
 
@@ -550,6 +588,7 @@ public class GameManager : MonoBehaviour
         if (AudioManager.Instance != null) AudioManager.Instance.SetMusicPaused(false);  // 8 Nov: music back with the run
         completed?.Invoke();
         var showcase=LandmarkShowcaseManager.Instance;
+        if (showcase != null) showcase.ResumeFromPauseMenu();   // CONTINUE also ends a landmark reading pause
         Time.timeScale=showcase!=null && showcase.IsShowcasing ? showcase.ShowcaseTimeScale : 1;
     }
     void CancelResumeCountdown()
@@ -651,6 +690,7 @@ public class GameManager : MonoBehaviour
                 if (behaviour is RelicQuizCard || behaviour is LeaderboardUI || behaviour is MenuScreen || behaviour is AlbumRouteScreen)
                 { behaviour.gameObject.SetActive(false); Destroy(behaviour.gameObject); }
         ActiveQuiz = null; activeRunAlbum = null; activeRunLedger = null;
+        ClearPendingRun();
         RunRelics = null; RunSets.Clear(); HasRunStarted = false; HasFinalizedScore = false;
         ledgerRecorded = false; LastLaps = 0; LastQuizBonus = 0; lastFinalScore = lastDistanceScore = 0;
         isGameOver = false; isPaused = false; offeringRevive = false; revivesThisRun = 0;

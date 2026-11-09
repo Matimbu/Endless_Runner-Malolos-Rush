@@ -179,3 +179,27 @@ Before editing, read project instructions and current session notes. Back up fil
 **Corrections to earlier entries:** my earlier remark that Editor play sessions cleared the font atlases (git shows ~5,300 deleted lines in the three `UI/Fonts/*.asset` files) is **not supported** — two full runs left those files byte-identical, so those uncommitted font changes pre-date this session and are not caused by the probe.
 
 **Remaining / next:** (a) reproduce the cold-font stall on purpose (e.g. clear a Dynamic font's glyph table in a throwaway copy, or test in a development Android build) and verify the warm-up covers it; consider also warming `LiberationSans SDF - Fallback`; (b) measure the real startup load on Android, since the Editor startup (static batching 34 s) is not representative; (c) if startup must shrink, evaluate what static batching/collision baking can be done at build time; (d) fresh-Editor repeat for a clean post-fix baseline.
+
+## Entry 2026-11-09 (Claude Code): phone gameplay measured; the Mobile render pipeline link was empty
+
+**Symptom:** DON's Redmi (MediaTek MT6789 / Helio G99, Mali-G57, 8 GB, 120 Hz screen) lagged in runs even on LOW; objects vanished in Developer Mode (separate cause, see below).
+**Platform/build:** Android development APK `MalolosRush-Tester-Debug.apk` (IL2CPP, Vulkan), graphics level 0 (LOW), 60 fps target, shadows off. Measured with `adb screenrecord` + ffmpeg `showinfo` (frame timestamps of the screen recording) and the new `[Perf]` logcat lines from `DevFpsOverlay` (FrameTimingManager + ProfilerRecorder). Editor numbers were not used.
+**Before (15:44, build 15:43):** video mean 27.6 fps, median frame gap 33.6 ms, 1,697 gaps > 34 ms; overlay 26-32 fps. `[Perf]`: CPU main 8.8-10.4 ms, render thread 1.2 ms, **GPU 24-41 ms**, DC 66-229, SP 42-62, tri 9k-230k. => GPU-bound, not geometry-bound by those counters. Menu alone held 58 fps. Log: "Vulkan: Too much vertex data per render pass...".
+**Cause (confirmed by reading and then fixing it):** `ProjectSettings/QualitySettings.asset` level "Mobile" had `customRenderPipeline: {fileID: 0}` (HEAD has `Mobile_RPAsset`). Builds fell back to default `PC_RPAsset` = Deferred, ScreenSpaceAmbientOcclusion, HDR, depth+opaque texture, 4 cascades; `GraphicsQuality` only adjusts a few of its values at runtime. Likely mechanism (hypothesis): GraphicsQuality's runtime pipeline copy was serialized when the Editor was left in Play. The link was restored to `Mobile_RPAsset` (forward, no SSAO/HDR/depth/opaque texture, 1 cascade).
+**After (16:16, build 16:14, same phone and settings):** video mean **52.7 fps**, median gap 16.7 ms, 38 gaps > 34 ms, 2 gaps > 100 ms; overlay 43-60 fps. `[Perf]`: **GPU 14-20 ms**, CPU main 11-18 ms, DC 286-816, SP 39-56, **tri 1.0-1.6 M, vert 0.6-1.0 M per frame**. One run, one phone; not repeated; no thermal data taken after.
+**Conclusion:** confirmed large improvement from the pipeline fix (about 28 -> 53 fps). The scene now draws 1-1.6 M triangles per frame, which is the next suspect for a steady 60 fps (and for weaker phones). CPU main at 11-18 ms is also near the 16.7 ms budget; this is a Development build.
+**Not done / next experiments:** find the biggest triangle contributors; LOD/far-clip/bend-subdivision changes (one at a time, measured with the same capture); Vulkan vs OpenGL ES 3; a non-Development build; a guard so the Mobile level cannot lose its pipeline again.
+**Separate finding:** `RoadSpawner.testRunActive = AdminMode.UnlockAll` made Developer Mode run a power-up test sequence that deleted cars/obstacles near its pickups (`ClearTestArea`); now false. `VehicleMover` no longer calls `Collider.ClosestPoint` on non-convex mesh colliders.
+**Evidence:** capture scripts and outputs in the Claude scratchpad (not in the repo); handoff in `docs/SESSION_ONLINE_SURVEY_FIXES_2026-11-09.md`.
+
+## Entry 2026-11-09 (Claude Code, later): LOD bias test failed; Release build reaches ~59 fps
+
+Same phone, LOW graphics, 60 fps target, Mobile pipeline, 150 s screen recording each (ffmpeg showinfo), Developer Mode FPS overlay on.
+| Build | Video mean fps | Frames > 34 ms | Notes |
+|---|---|---|---|
+| Development, LOW lodBias 0.6 (16:16) | 52.7 | 38 | [Perf] GPU 14-20 ms, CPU main 11-18 ms, 1.0-1.6 M tri |
+| Development, LOW lodBias 0.35 (16:29) | 52.4 | 52 | avg GPU 18.2 ms, CPU main 17.2 ms, 1.29 M tri: **no gain, reverted to 0.6** (hypothesis "LOD bias reduces triangles" rejected) |
+| **Release (no Development flag)** (16:48) | **58.9** | **11** | fps per 5 s mostly 59-60; [Perf] GPU 14-21 ms, CPU main 8-20 ms, 1.0-1.6 M tri; APK 425,988,118 vs 560,938,306 bytes |
+**Editor attribution** (triangles at run start, Editor, Mobile pipeline, 986 k total): hiding `_Environment/Landmarks` saves 40%, `Roads` 26%, `Backdrop` 4%, everything else ~0-1%. Landmarks and Roads already use LODGroups (1,863 in `_Environment`).
+**Conclusion (confirmed on the phone, one run each):** the Development flag costs about 6-7 fps; a release build holds ~60 fps on the Redmi (Helio G99). The Realme C100 was not tested. Survey and defense builds should be Release: new menu `Tools > Malolos Rush > Build Online Test APK (Release, for the survey)`; tester variant `Build Tester APK (Release speed test)` (Developer Mode ON by default).
+**Open:** triangle count is still 1.0-1.6 M (Landmarks and Roads are the targets) for weaker phones; Vulkan vs OpenGL ES 3 untested; the "Vulkan: Too much vertex data per render pass" warning still logs.

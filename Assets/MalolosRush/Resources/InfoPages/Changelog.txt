@@ -1,0 +1,15 @@
+VERSION 0.4.6
+
+NEW
+- WIKI MALOLOS page (stories coming soon).
+- Cloud save: your progress backs up and restores on another phone when you sign in with Google. It syncs by itself.
+- Coins and relics from a run are kept if the app is interrupted.
+
+IMPROVED
+- Back always returns to the page you came from.
+- The online leaderboard loads even before you pick a username.
+- Cleaner menus: the Home coin and best-score counters are display only.
+
+FIXED
+- Leaderboard sometimes empty when signed in.
+- Developer Mode no longer loses your chosen skin or outfit when the cloud save syncs.

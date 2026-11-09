@@ -13,8 +13,17 @@ public static class GraphicsQuality
 
     public static int Level
     {
-        get => Mathf.Clamp(PlayerPrefs.GetInt(Key, Medium), Low, High);
+        get => Mathf.Clamp(PlayerPrefs.GetInt(Key, DefaultLevel()), Low, High);
         set { PlayerPrefs.SetInt(Key, Mathf.Clamp(value, Low, High)); PlayerPrefs.Save(); Apply(); }
+    }
+
+    /// <summary>First-launch level (before the player picks one): weak mobile GPUs start on Low so the run holds 60 fps.</summary>
+    static int DefaultLevel()
+    {
+        string gpu = SystemInfo.graphicsDeviceName ?? "";
+        bool weak = gpu.Contains("Mali-G3") || gpu.Contains("Mali-G5") || gpu.Contains("Mali-T") || gpu.Contains("PowerVR")
+                    || gpu.Contains("Adreno (TM) 5") || gpu.Contains("Adreno (TM) 610") || gpu.Contains("Adreno (TM) 612") || gpu.Contains("Adreno (TM) 613");
+        return weak || SystemInfo.systemMemorySize < 4500 ? Low : Medium;
     }
 
     /// <summary>How much of the fog/draw distance is kept: Low 0.5, Mid 0.7, High 1. Fewer far triangles = the biggest FPS win on weak phones.</summary>
@@ -44,6 +53,7 @@ public static class GraphicsQuality
         runtimeCopy.supportsHDR = level == High;
         runtimeCopy.shadowDistance = level == Low ? 0f : level == Medium ? 22f : 35f;   // Low: distance 0 = no shadows at all
         runtimeCopy.mainLightShadowmapResolution = level == High ? 1024 : 512;
+        // 9 Nov: .35 on Low was tried and measured on the phone (52.4 vs 52.7 fps, 1.29 M triangles either way): no gain, so it stays at .6.
         QualitySettings.lodBias = level == Low ? .6f : level == Medium ? .8f : 1f;
         QualitySettings.anisotropicFiltering = level == Low ? AnisotropicFiltering.Disable : AnisotropicFiltering.Enable;
         QualitySettings.renderPipeline = runtimeCopy;

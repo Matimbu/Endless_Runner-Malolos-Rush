@@ -309,6 +309,7 @@ public sealed partial class HeritageReelPlayer
 
     void LateUpdate()
     {
+        if (!ready) return;
         float time = ActorTime(t);
         for (int fi = 0; fi < figures.Count + extras.Count; fi++)
         {

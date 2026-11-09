@@ -57,7 +57,7 @@ public sealed class RelicAlbumCard : MonoBehaviour
     {
         if (activeReel != null) return;
         var reel = HeritageReelLibrary.ForSet(Definition.setId);
-        if (reel != null) activeReel = HeritageReelPlayer.Play(reel, () => activeReel = null);
+        if (reel != null) activeReel = HeritageReelPlayer.PlayWithLoading(reel, () => activeReel = null);
     }
 
     private void Build()

@@ -277,6 +277,8 @@ public sealed class OnlineAccounts : MonoBehaviour
     IEnumerator SyncRoutine(int attempt = 0)
     {
         Busy = true;
+        // The top-5 board is a public read, so download it first: it must not depend on the token or profile steps below.
+        yield return FetchBoardRoutine();
         yield return EnsureToken();
         if (idToken.Length == 0) { Busy = false; Notify("Scores saved locally. Sign in with Google again to sync."); yield break; }
         string uid = PlayerAccount.UserId;
@@ -318,7 +320,7 @@ public sealed class OnlineAccounts : MonoBehaviour
         var url = settings.databaseUrl.TrimEnd('/') + "/runners.json?orderBy=%22score%22&limitToLast=5";
         yield return Request(url, "GET", null, (ok, body, tag) =>
         {
-            if (!ok) return;
+            if (!ok) { Notify("Leaderboard could not load (HTTP " + lastResponseCode + "). Check the Firebase rules are deployed."); return; }
             boardFetched = true;
             cache.rows = ParseBoard(body);
             cache.fetchedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -366,7 +368,7 @@ public sealed class OnlineAccounts : MonoBehaviour
             {
                 var next = operations.Peek(); bool moved = false; bool failed = false; object value = null;
                 try { moved = next.MoveNext(); if (moved) value = next.Current; }
-                catch (Exception) { failed = true; }
+                catch (Exception e) { failed = true; Debug.LogException(e); }
                 if (failed) { Notify("Online operation interrupted. Scores stay saved on this phone; please retry."); yield break; }
                 if (!moved) { (operations.Pop() as IDisposable)?.Dispose(); continue; }
                 if (value is IEnumerator nested) operations.Push(nested);

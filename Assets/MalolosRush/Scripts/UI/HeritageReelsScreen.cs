@@ -564,6 +564,6 @@ public sealed class HeritageReelsScreen : MenuScreen
     void Watch(HeritageReelDefinition reel)
     {
         if (active != null) return;
-        active = HeritageReelPlayer.Play(reel, () => active = null);
+        active = HeritageReelPlayer.PlayWithLoading(reel, () => active = null);
     }
 }

@@ -1,0 +1,60 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+/// <summary>Player-facing Low / Medium / High graphics. Works on a runtime copy of the URP asset, so the project's own asset file is never
+/// changed (also in the Editor). Applied at startup from PlayerPrefs; Settings changes it live.</summary>
+public static class GraphicsQuality
+{
+    public const int Low = 0, Medium = 1, High = 2;
+    const string Key = "MR_GraphicsQuality";
+    static RenderPipelineAsset original;
+    static UniversalRenderPipelineAsset runtimeCopy;
+
+    public static int Level
+    {
+        get => Mathf.Clamp(PlayerPrefs.GetInt(Key, DefaultLevel()), Low, High);
+        set { PlayerPrefs.SetInt(Key, Mathf.Clamp(value, Low, High)); PlayerPrefs.Save(); Apply(); }
+    }
+
+    /// <summary>First-launch level (before the player picks one): weak mobile GPUs start on Low so the run holds 60 fps.</summary>
+    static int DefaultLevel()
+    {
+        string gpu = SystemInfo.graphicsDeviceName ?? "";
+        bool weak = gpu.Contains("Mali-G3") || gpu.Contains("Mali-G5") || gpu.Contains("Mali-T") || gpu.Contains("PowerVR")
+                    || gpu.Contains("Adreno (TM) 5") || gpu.Contains("Adreno (TM) 610") || gpu.Contains("Adreno (TM) 612") || gpu.Contains("Adreno (TM) 613");
+        return weak || SystemInfo.systemMemorySize < 4500 ? Low : Medium;
+    }
+
+    /// <summary>How much of the fog/draw distance is kept: Low 0.5, Mid 0.7, High 1. Fewer far triangles = the biggest FPS win on weak phones.</summary>
+    public static float ViewScale => Level == Low ? .5f : Level == Medium ? .7f : 1f;
+
+    public static string Name(int level) => level == Low ? "LOW" : level == High ? "HIGH" : "MID";
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Startup() { Application.quitting += Restore; Apply(); }
+
+    static void Restore()
+    {
+        if (original != null) QualitySettings.renderPipeline = original;
+        if (runtimeCopy != null) Object.Destroy(runtimeCopy);
+        runtimeCopy = null; original = null;
+    }
+
+    public static void Apply()
+    {
+        if (original == null) original = QualitySettings.renderPipeline != null ? QualitySettings.renderPipeline : GraphicsSettings.defaultRenderPipeline;
+        var source = original as UniversalRenderPipelineAsset;
+        if (source == null) return;
+        if (runtimeCopy == null) runtimeCopy = Object.Instantiate(source);
+        int level = Level;
+        runtimeCopy.renderScale = level == Low ? .6f : level == Medium ? .75f : 1f;
+        runtimeCopy.msaaSampleCount = level == High ? 2 : 1;
+        runtimeCopy.supportsHDR = level == High;
+        runtimeCopy.shadowDistance = level == Low ? 0f : level == Medium ? 22f : 35f;   // Low: distance 0 = no shadows at all
+        runtimeCopy.mainLightShadowmapResolution = level == High ? 1024 : 512;
+        QualitySettings.lodBias = level == Low ? .6f : level == Medium ? .8f : 1f;
+        QualitySettings.anisotropicFiltering = level == Low ? AnisotropicFiltering.Disable : AnisotropicFiltering.Enable;
+        QualitySettings.renderPipeline = runtimeCopy;
+    }
+}

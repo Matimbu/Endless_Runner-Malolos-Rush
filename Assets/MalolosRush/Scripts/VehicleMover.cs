@@ -267,13 +267,21 @@ public class VehicleMover : MonoBehaviour
             var c = aheadHits[i];
             if (c == null || c.transform.IsChildOf(transform)) continue;
             if (!IsSolidRoadObject(c, groundY)) continue;
-            Vector3 near = c.ClosestPoint(nose); near.y = nose.y;
+            Vector3 near = SafeClosestPoint(c, nose); near.y = nose.y;
             float d = Vector3.Dot(near - nose, travel);
             if (d < -1f) continue;   // already beside or behind the nose
             best = Mathf.Min(best, Mathf.Max(0f, d) - obstacleGap);
         }
         obstacleRoom = best;
         return best;
+    }
+
+    // Collider.ClosestPoint only works on box, sphere, capsule and convex mesh colliders. On any other collider Unity logs a warning
+    // every call (CPU cost on phones) and returns the query point, which made the car think an obstacle sat at its nose.
+    static Vector3 SafeClosestPoint(Collider c, Vector3 point)
+    {
+        bool supported = c is BoxCollider || c is SphereCollider || c is CapsuleCollider || (c is MeshCollider m && m.convex);
+        return supported ? c.ClosestPoint(point) : c.bounds.ClosestPoint(point);
     }
 
     static bool IsSolidRoadObject(Collider c, float groundY)
