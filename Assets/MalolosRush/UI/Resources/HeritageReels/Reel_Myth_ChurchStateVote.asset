@@ -33,6 +33,9 @@ MonoBehaviour:
     oneShot: 1
     resource: ReelMusic/Fact_Royal
   separateStampSound: 1
+  musicTimeline: {fileID: 0}
+  soundtrackDuration: 0
+  isOutfitShowcase: 0
   musicVolume: 0.16
   fitSize: 0
   stageOffset: {x: 0, y: 0, z: 0}
@@ -105,11 +108,11 @@ MonoBehaviour:
     step: 
   - preset: DetailCloseUp
     duration: 1.9200001
-    camFrom: {x: 0, y: 0.35, z: -170}
-    camTo: {x: 0, y: 0.4, z: -170.6}
-    lookFrom: {x: -0.9, y: 1.2, z: -173}
-    lookTo: {x: -0.9, y: 1.3, z: -173}
-    fov: 50
+    camFrom: {x: -3.8, y: 2.5, z: -176}
+    camTo: {x: -3.5, y: 2.4, z: -175.7}
+    lookFrom: {x: -0.9, y: 1.1, z: -173}
+    lookTo: {x: -0.9, y: 1.1, z: -173}
+    fov: 44
     orbitDegrees: 0
     historic: 1
     ease: 0
@@ -189,11 +192,11 @@ MonoBehaviour:
     step: 
   - preset: SideTracking
     duration: 2
-    camFrom: {x: -4.2, y: 1.3, z: -169.5}
-    camTo: {x: -4.2, y: 1.3, z: -173}
-    lookFrom: {x: -0.9, y: 1.4, z: -169.5}
-    lookTo: {x: -0.9, y: 1.6, z: -173}
-    fov: 42
+    camFrom: {x: -4, y: 2.5, z: -176}
+    camTo: {x: -3.7, y: 2.4, z: -175.7}
+    lookFrom: {x: -0.6, y: 1.1, z: -171}
+    lookTo: {x: -0.6, y: 1.1, z: -171}
+    fov: 50
     orbitDegrees: 0
     historic: 1
     ease: 0

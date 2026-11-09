@@ -84,7 +84,7 @@ public static class PowerUpUpgrades
     {
         switch (type)
         {
-            case PowerUpType.CoinMagnet:       return "Ensaymada Magnet";
+            case PowerUpType.CoinMagnet:       return "Sticky Ensaymada";
             case PowerUpType.CobraEnergyDrink: return "Inipit Rush";
             case PowerUpType.Motorcycle:       return "Kalesa";
             case PowerUpType.CrowdEvasion:     return "Salakot Shield";
@@ -100,3 +100,4 @@ public static class PowerUpUpgrades
         PlayerPrefs.Save(); CloudSave.ProgressChanged();
     }
 }
+

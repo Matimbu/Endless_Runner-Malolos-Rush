@@ -106,9 +106,9 @@ public class GameplaySkin : MonoBehaviour
         var text = MalolosUI.Text(design, "0", 46, TitleFont, MalolosUI.Yellow);
         text.name = "HeritageRelicCount";
         text.raycastTarget = false;
-        const float w = 180f;
-        float y = QuizSettings.Enabled ? top + 204f : top + 136f;
-        Pill(text, HeritageRelicArt.Icon != null ? HeritageRelicArt.Icon : Art.relic, 632f - w, y, w, MalolosUI.Yellow);   // ends left of the pause button
+        const float w = 228f;
+        float y = top + 222f;   // 10 Nov: under the coins, clear of the coin pill (the zone counter that sat here is gone)
+        Pill(text, HeritageRelicArt.Icon != null ? HeritageRelicArt.Icon : Art.relic, 22f, y, w, MalolosUI.Yellow);
         text.transform.SetAsLastSibling();   // the number was made before its pill, so bring it in front of the glass
         design.gameObject.AddComponent<HeritageRelicHUD>().Init(gameManager, text, coinText);
     }

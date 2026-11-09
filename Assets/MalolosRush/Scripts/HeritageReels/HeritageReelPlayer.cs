@@ -342,7 +342,7 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
         endSources = Lbl(endPanel, "", 380, height * .50f + 245, 680, 40, 21, false);
         endSources.color = new Color(1, 1, 1, .8f);
         Btn(endPanel, "Replay", "REPLAY", MalolosUI.Green, MalolosUI.GreenDark, height * .50f + 320, Restart);
-        Btn(endPanel, "ReadHistory", "READ HISTORY", MalolosUI.Sky, MalolosUI.SkyDark, height * .50f + 415, Close);
+        Btn(endPanel, "ReadHistory", "READ HISTORY", MalolosUI.Sky, MalolosUI.SkyDark, height * .50f + 415, () => ShowHistory(design, top, bottom, height));   // 9 Nov: was Close
         Btn(endPanel, "BackAlbum", "BACK TO ALBUM", MalolosUI.Orange, MalolosUI.OrangeDark, height * .50f + 510, Close);
 
         flashImg = MalolosUI.Img(croot, "Flash", null, new Color(1f, .93f, .75f, 0f));

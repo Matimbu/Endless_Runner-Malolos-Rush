@@ -80,15 +80,36 @@ public class CameraFollow : MonoBehaviour
 
     public void SetViewPoint(Transform point, float followRunner = -1f)
     {
+        returningFromShowcase = false; snapBack = false;
         viewPoint = point; viewPointJustCut = true;
         viewPointFollowOverride = followRunner; viewPointDriftTime = 0f;
     }
 
     /// <summary>Back to following. The normal follow lerp glides the camera from the view point to the runner.</summary>
-    public void ClearViewPoint() { if (viewPoint != null) snapBack = true; viewPoint = null; }
+    public void ClearViewPoint(bool smoothReturn = false)
+    {
+        if (viewPoint != null)
+        {
+            if (smoothReturn)
+            {
+                returnFromPosition = transform.position; returnFromRotation = transform.rotation;
+                returnElapsed = 0f; returningFromShowcase = true; snapBack = false;
+                focusWeight = 0f;
+            }
+            else { returningFromShowcase = false; snapBack = true; }
+        }
+        viewPoint = null;
+    }
 
     // 3 Nov (DON): leaving a showcase cuts straight back to the run camera - no glide
     private bool snapBack;
+    private bool returningFromShowcase;
+    private float returnElapsed;
+    private Vector3 returnFromPosition;
+    private Quaternion returnFromRotation;
+    public const float ShowcaseReturnSeconds = .35f;
+    const float ShowcaseReturnFrameAdvance = 2f / 60f;
+    public bool IsReturningFromShowcase => returningFromShowcase;
     [Tooltip("Most the slow push-in may travel from the authored spot, metres (it used to walk into the walls)")]
     public float viewPointDriftMax = 1.0f;
 
@@ -218,6 +239,24 @@ public class CameraFollow : MonoBehaviour
             lookSmoothness * Time.deltaTime
         );
 
+        if (returningFromShowcase)
+        {
+            returnElapsed += Time.unscaledDeltaTime;
+            // Begin slightly into the blend (two 60 FPS frames), while preserving the
+            // 0.35-second return and its smooth arrival at the moving run camera.
+            float k = Mathf.Clamp01((returnElapsed + ShowcaseReturnFrameAdvance) / (ShowcaseReturnSeconds + ShowcaseReturnFrameAdvance));
+            k = k * k * (3f - 2f * k);
+            transform.position = Vector3.Lerp(returnFromPosition, desiredPosition, k);
+            KeepUnderCeiling();
+            Vector3 runLook = player.position + forward * (lookAheadDistance * duckScale);
+            runLook.y += lookHeight * duckScale;
+            if (duckUnderScale < 1f) runLook.y += duckLookUp * Mathf.Clamp01(Mathf.InverseLerp(1f, duckUnderScale, duckScale));
+            Vector3 direction = runLook - transform.position;
+            if (direction.sqrMagnitude > .0001f)
+                transform.rotation = Quaternion.Slerp(returnFromRotation, Quaternion.LookRotation(direction), k);
+            if (returnElapsed >= ShowcaseReturnSeconds) returningFromShowcase = false;
+        }
+
         ApplyJolt();
         ApplyShake();
     }
@@ -296,7 +335,7 @@ public class CameraFollow : MonoBehaviour
 
     public void ResetForNewRun()
     {
-        focusTarget = viewPoint = null; focusWeight = 0; viewPointJustCut = false; snapBack = false;
+        focusTarget = viewPoint = null; focusWeight = 0; viewPointJustCut = false; snapBack = false; returningFromShowcase = false;
         duckScale = 1; duckVelocity = joltTimeLeft = appliedJolt = shakeTimeLeft = 0;
         if (player == null) return;
         playerController = player.GetComponent<PlayerController>();

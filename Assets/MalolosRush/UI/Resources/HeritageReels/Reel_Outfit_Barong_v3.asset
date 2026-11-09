@@ -123,8 +123,7 @@ MonoBehaviour:
     sway: 0.01
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: No proof of that. Historians link the sheer cloth to our heat and to
-      showing off the embroidery.
+    caption: 'The real story: no record of that Spanish rule exists. The sheer cloth suits our hot weather and shows off the embroidery.'
     cite: 'Wikipedia: Barong tagalog; FilipiKnow (credited)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}

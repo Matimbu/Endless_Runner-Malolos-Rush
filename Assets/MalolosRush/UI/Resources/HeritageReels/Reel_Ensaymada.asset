@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
   reelId: ensaymada
   setId: 
-  title: Ensaymada de Malolos
+  title: Sticky Ensaymada
   era: Malolos, today
   stagePrefab: {fileID: 0}
   stageResource: 
@@ -449,7 +449,7 @@ MonoBehaviour:
   followUpReelIds: []
   unlockRule: 3
   unlockId: CoinMagnet
-  unlockHint: Collect the Ensaymada Magnet power-up in a run
+  unlockHint: Collect the Sticky Ensaymada power-up in a run
   shots:
   - preset: DetailCloseUp
     duration: 3.5
@@ -464,7 +464,7 @@ MonoBehaviour:
     fovTo: 30
     sway: 0.01
     tint: {r: 0, g: 0, b: 0, a: 0}
-    dateCard: ENSAYMADA DE MALOLOS
+    dateCard: STICKY ENSAYMADA
     caption: 'Two Bulacan pasalubong favourites, side by side: ensaymada and inipit.'
     cite: 'Pinoy Adventurista (2014): Eurobake ensaymada and inipit, Malolos'
     curved: 0
@@ -679,7 +679,7 @@ MonoBehaviour:
     chipAt: 0.8
     step: 
   actors: []
-  endTitle: ENSAYMADA DE MALOLOS
+  endTitle: STICKY ENSAYMADA
   endCaption: A Mallorcan bun, made Filipino with butter and cheese, and made Malolos
     with salted duck egg.
   sourceNotes: 'Cooking steps follow the FEATR Eurobake-style recipe (TikTok 2025,

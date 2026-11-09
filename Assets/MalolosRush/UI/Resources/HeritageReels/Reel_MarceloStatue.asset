@@ -23,11 +23,11 @@ MonoBehaviour:
   - shot: 1
     at: 0
     clipOffset: 0
-    duration: 14.688
-    oneShot: 1
-    resource: 
+    duration: 0
+    oneShot: 0
+    resource: ReelMusic/NamedConnections/marcelo del pilar
   separateStampSound: 0
-  musicTimeline: {fileID: 11400000, guid: f9c6ac4240f8ca141abab1d938be198d, type: 2}
+  musicTimeline: {fileID: 11400000, guid: 5d663c0edb0c6c540a4d044946a25cc0, type: 2}
   soundtrackDuration: 14.688
   isOutfitShowcase: 0
   musicVolume: 0.16
@@ -71,8 +71,9 @@ MonoBehaviour:
     sway: 0.006
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: 'Look closer: Marcelo H. del Pilar, born in Bulakan, Bulacan.'
-    cite: 'Wikipedia: Marcelo H. del Pilar'
+    caption: Marcelo H. del Pilar helped bring the women of Malolos's cause to Rizal.
+    cite: Gemma Cruz Araneta, Manila Bulletin (22 Dec 2022); Rizal's letter (22 Feb
+      1889)
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -99,8 +100,9 @@ MonoBehaviour:
     sway: 0.006
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: 
-    cite: 
+    caption: He asked Rizal to write to the women who sought access to education.
+    cite: Gemma Cruz Araneta, Manila Bulletin (22 Dec 2022); Rizal's letter (22 Feb
+      1889)
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -127,9 +129,10 @@ MonoBehaviour:
     sway: 0.006
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: 'The scroll: he fought with a pen. His pen name was Plaridel.'
-    cite: 'Philstar, ''Plaridel: shining example...'' (2008); Wikipedia: Plaridel,
-      Bulacan'
+    caption: Rizal answered with his letter to the young women of Malolos, dated
+      22 February 1889.
+    cite: Gemma Cruz Araneta, Manila Bulletin (22 Dec 2022); Rizal's letter (22 Feb
+      1889)
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -138,8 +141,7 @@ MonoBehaviour:
     transition: 6
     stamp: 0
     rewindOf: 0
-    chip: He co-founded Diariong Tagalog (1882), the first bilingual newspaper in
-      the Philippines.
+    chip: 
     chipCite: 'Wikipedia: Marcelo H. del Pilar'
     chipAt: 0.470016
     step: 
@@ -157,10 +159,9 @@ MonoBehaviour:
     sway: 0.006
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: 'WEH: ''Plaridel'' is an anagram of del Pilar, and a Bulacan town is
-      named after it.'
-    cite: 'Philstar, ''Plaridel: shining example...'' (2008); Wikipedia: Plaridel,
-      Bulacan'
+    caption: Del Pilar's Malolos connection is also a story of education and reform.
+    cite: Gemma Cruz Araneta, Manila Bulletin (22 Dec 2022); Rizal's letter (22 Feb
+      1889)
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -187,8 +188,9 @@ MonoBehaviour:
     sway: 0.006
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: MARCELO H. DEL PILAR
-    cite: 
+    caption: This monument recalls his legacy through the pen.
+    cite: Gemma Cruz Araneta, Manila Bulletin (22 Dec 2022); Rizal's letter (22 Feb
+      1889)
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -215,8 +217,9 @@ MonoBehaviour:
     sway: 0.006
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: Back at the school.
-    cite: 
+    caption: Remember the women of Malolos and their campaign for a school.
+    cite: Gemma Cruz Araneta, Manila Bulletin (22 Dec 2022); Rizal's letter (22 Feb
+      1889)
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -236,8 +239,10 @@ MonoBehaviour:
     photograph, 4 Nov 2026. References only; not shipped. Stylized Meshy scroll-holding
     character used as a static statue at DON's request. No biographical claims. Preview
     only; verify likeness and composition before catalog integration.
-  sourceUrls: []
-  sourceLine: Stylized visual reconstruction
+  sourceUrls:
+  - https://mb.com.ph/2022/12/22/rizal-wrote-to-20-women
+  sourceLine: 'Sources: Gemma Cruz Araneta, Manila Bulletin (22 Dec 2022); Rizal''s
+    letter (22 Feb 1889)'
   cinematic: 1
   historicalReviewRequired: 1
   reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

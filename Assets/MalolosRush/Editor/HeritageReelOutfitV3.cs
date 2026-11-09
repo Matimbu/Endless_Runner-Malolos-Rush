@@ -70,7 +70,7 @@ public static class HeritageReelOutfitV3
                 "People say: the Spanish made barongs see-through so Filipinos couldn't hide weapons.", "Popular story; see " + WBarong, Cut.Whip);
             s2.orbitDegrees = -110; s2.stamp = Stamp.Myth;
             var s3 = S(B + new Vector3(0, 1.4f, 5f), B + new Vector3(0, 1.45f, 1.5f), B + up * 1.4f, B + up * 1.45f, 45,
-                "No proof of that. Historians link the sheer cloth to our heat and to showing off the embroidery.", WBarong + "; FilipiKnow (credited)", Cut.Glitch, 28);
+                "The real story: no record of that Spanish rule exists. The sheer cloth suits our hot weather and shows off the embroidery.", WBarong + "; FilipiKnow (credited)", Cut.Glitch, 28);   // 9 Nov (DON): FACT now stamps the true statement, not 'no proof'
             s3.stamp = Stamp.Fact;
             s1.chip = "The finest barongs use piña: pineapple-leaf fibre woven in Aklan, UNESCO heritage since 2023.";
             s1.chipCite = "Philstar (2007); " + WBarong; s1.chipAt = .8f;

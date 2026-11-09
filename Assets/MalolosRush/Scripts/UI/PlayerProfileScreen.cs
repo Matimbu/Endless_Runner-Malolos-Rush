@@ -14,6 +14,7 @@ public sealed class PlayerProfileScreen : MenuScreen
     protected override string Title => "ME";
     const float PortraitZoom = 1.6f, PortraitTop = 0f;
     protected override bool CompactFrame => true;
+    protected override bool ShowCoins => false;   // 9 Nov: no coin pill on the ME screen
     TMP_Text playerNameLabel, initialLabel, nameValidation;
     RectTransform nameModal, nameCard;
     TMP_InputField nameInput;
@@ -28,9 +29,9 @@ public sealed class PlayerProfileScreen : MenuScreen
     {
         if (MenuPresentation.Art != null) MenuPresentation.Backdrop(Design, MenuPresentation.Art.meBackdrop);
         var items = MalolosUI.Rect(Content, "ProfileContent");
-        float fit = Mathf.Min(1, ContentH / 1000f);
+        float fit = Mathf.Min(1, ContentH / 1060f);
         // Top-anchored under the header; extra height on tall phones stays below the content.
-        MalolosUI.PlaceC(items, 350, 500 * fit + 12f, 700, 1000);
+        MalolosUI.PlaceC(items, 350, 530 * fit + 12f, 700, 1060);
         items.localScale = Vector3.one * fit;
 
         // DON 26 Oct mockup: photo + name card, Personal Best, Achievement Badge (soon), Edit Name,
@@ -38,61 +39,60 @@ public sealed class PlayerProfileScreen : MenuScreen
         var navy = new Color32(14, 38, 92, 255);
         var card = MalolosUI.Chunky(items, "ProfileCard", navy, MalolosUI.YellowDark, out var face, 10, 5, null, false);
         Ring(face, MalolosUI.Yellow, navy, 8f, 14f);
-        MalolosUI.PlaceC(card, 350, 228, 656, 455);
+        MalolosUI.PlaceC(card, 350, 206, 676, 410);
         string name = ScoreDatabase.CleanName(ScoreDatabase.LastName);
         initialLabel = null;
 
-        MalolosUI.PlaceC(MalolosUI.Img(face, "PhotoInk", MalolosUI.Rounded, MalolosUI.Ink).rectTransform, 173, 184, 322, 340);
-        MalolosUI.PlaceC(MalolosUI.Img(face, "PhotoGold", MalolosUI.Rounded, MalolosUI.Yellow).rectTransform, 173, 184, 316, 334);
+        MalolosUI.PlaceC(MalolosUI.Img(face, "PhotoInk", MalolosUI.Rounded, MalolosUI.Ink).rectTransform, 183, 170, 322, 314);
+        MalolosUI.PlaceC(MalolosUI.Img(face, "PhotoGold", MalolosUI.Rounded, MalolosUI.Yellow).rectTransform, 183, 170, 316, 308);
         var photo = MalolosUI.Img(face, "SchoolPhotoWindow", MalolosUI.Rounded, Color.white);
-        MalolosUI.PlaceC(photo.rectTransform, 173, 184, 306, 324);
+        MalolosUI.PlaceC(photo.rectTransform, 183, 170, 306, 298);
         photo.gameObject.AddComponent<Mask>().showMaskGraphic = false;
         if (MenuPresentation.Art != null && MenuPresentation.Art.schoolPhoto != null)
         {
             var school = MalolosUI.Img(photo.transform, "School", MenuPresentation.Art.schoolPhoto, Color.white);
-            float scale = Mathf.Max(306f / school.sprite.rect.width, 324f / school.sprite.rect.height);
-            MalolosUI.PlaceC(school.rectTransform, 153, 162, school.sprite.rect.width * scale, school.sprite.rect.height * scale);
+            float scale = Mathf.Max(306f / school.sprite.rect.width, 298f / school.sprite.rect.height);
+            MalolosUI.PlaceC(school.rectTransform, 153, 149, school.sprite.rect.width * scale, school.sprite.rect.height * scale);
             school.preserveAspect = false;
         }
         var portrait = MalolosUI.Img(photo.transform, "RunnerPhoto", MenuPresentation.CurrentPhoto, Color.white);
         // Chest-up crop for every skin: the photo is scaled up from the top, the window mask trims the rest.
         var pr = portrait.rectTransform; pr.anchorMin = pr.anchorMax = new Vector2(.5f, 1f); pr.pivot = new Vector2(.5f, 1f);
-        pr.sizeDelta = new Vector2(306f * PortraitZoom, 324f * PortraitZoom); pr.anchoredPosition = new Vector2(0f, PortraitTop); portrait.preserveAspect = true;
+        pr.sizeDelta = new Vector2(306f * PortraitZoom, 298f * PortraitZoom); pr.anchoredPosition = new Vector2(0f, PortraitTop); portrait.preserveAspect = true;
 
         var tag = MenuPresentation.Paper(face, "SchoolTag", out var tagFace);
-        MalolosUI.PlaceC(tag, 66, 52, 88, 48).localEulerAngles = new Vector3(0, 0, 8);
+        MalolosUI.PlaceC(tag, 76, 52, 88, 48).localEulerAngles = new Vector3(0, 0, 8);
         Text(tagFace, "STI\nMalolos", 14, 42, 23, 76, 40, false, MalolosUI.GreyDark);
-        MalolosUI.PlaceC(MalolosUI.Img(face, "NamePlateInk", MalolosUI.Rounded, MalolosUI.Ink).rectTransform, 173, 398, 322, 62);
-        MalolosUI.PlaceC(MalolosUI.Img(face, "NamePlate", MalolosUI.Rounded, new Color(1f, .97f, .9f)).rectTransform, 173, 398, 316, 56);
-        playerNameLabel = Text(face, name.ToUpperInvariant(), 36, 175, 398, 230, 48, true, MalolosUI.Ink);
+        MalolosUI.PlaceC(MalolosUI.Img(face, "NamePlateInk", MalolosUI.Rounded, MalolosUI.Ink).rectTransform, 183, 358, 322, 62);
+        MalolosUI.PlaceC(MalolosUI.Img(face, "NamePlate", MalolosUI.Rounded, new Color(1f, .97f, .9f)).rectTransform, 183, 358, 316, 56);
+        playerNameLabel = Text(face, name.ToUpperInvariant(), 36, 185, 358, 230, 48, true, MalolosUI.Ink);
         var pencil = MalolosUI.Img(face, "NamePencil", Icon("Icon_Pencil"), Color.white, true);
-        MalolosUI.PlaceC(pencil.rectTransform, 284, 398, 34, 34);
+        MalolosUI.PlaceC(pencil.rectTransform, 294, 358, 34, 34);
         MalolosUI.Clickable(pencil, OpenNameEditor);
 
         // 3 Nov: right column fills the card beside the photo (ACCOUNT button removed - sign-in lives in Settings).
         var best = MalolosUI.Card(face, "BestScore", new Color(1f, .97f, .9f), out var bestFace);
-        MalolosUI.PlaceC(best, 492, 117, 296, 190);
-        MalolosUI.PlaceC(MalolosUI.Img(bestFace, "Trophy", Art.trophy, Color.white).rectTransform, 62, 95, 90, 90);
-        Text(bestFace, "PERSONAL BEST", 24, 190, 62, 200, 32, true, MalolosUI.Ink);
-        Text(bestFace, MenuProgress.BestScore().ToString("N0"), 48, 190, 122, 200, 64, true, MalolosUI.Ink);
+        MalolosUI.PlaceC(best, 502, 92, 296, 146);
+        MalolosUI.PlaceC(MalolosUI.Img(bestFace, "Trophy", Art.trophy, Color.white).rectTransform, 62, 75, 82, 82);
+        Text(bestFace, "PERSONAL BEST", 24, 190, 46, 200, 32, true, MalolosUI.Ink);
+        Text(bestFace, MenuProgress.BestScore().ToString("N0"), 46, 190, 98, 200, 60, true, MalolosUI.Ink);
 
         // 8 Nov: Achievement Badges - the four gold items from the Heritage loading art, earned by outfits.
-        var badge = MalolosUI.Chunky(face, "AchievementBadge", new Color32(20, 52, 112, 255), new Color32(40, 110, 220, 255), out var badgeFace, 6, 4, OpenBadges, false);
-        MalolosUI.PlaceC(badge, 492, 328, 296, 204);
+        var badge = MalolosUI.Chunky(face, "AchievementBadge", new Color32(20, 52, 112, 255), new Color32(40, 110, 220, 255), out var badgeFace, 6, 4, null, false);
+        MalolosUI.PlaceC(badge, 502, 290, 296, 170);
         badgeFace.Find("Gloss").gameObject.SetActive(false);
         Ring(badgeFace, new Color32(60, 140, 255, 255), new Color32(20, 52, 112, 255), 0f, 5f);
-        var badgeTitle = Text(badgeFace, "ACHIEVEMENT BADGES", 22, 148, 34, 270, 34, true, Color.white);
+        var badgeTitle = Text(badgeFace, "ACHIEVEMENT BADGES", 22, 148, 30, 270, 34, true, Color.white);
         MalolosUI.Outlined(badgeTitle, .18f, .4f);
         var badges = AchievementBadges.All;
         for (int i = 0; i < badges.Length; i++)
-            BadgeIcon(badgeFace, badges[i], 43f + i * 70f, 100f, 58f);
-        Text(badgeFace, AchievementBadges.EarnedCount(Skins) + " / " + badges.Length + " EARNED  >", 17, 148, 164, 260, 26, true, new Color(.85f, .92f, 1f));
+            BadgeIcon(badgeFace, badges[i], 43f + i * 70f, 88f, 58f);
+        Text(badgeFace, AchievementBadges.EarnedCount(Skins) + " / " + badges.Length + " EARNED", 19, 148, 146, 260, 26, true, new Color(.85f, .92f, 1f));
 
         // Exactly three feature buttons: PROFILE & CUSTOMIZE full width, POWER-UPS and LEADERBOARDS side by side.
-        Tile(items, "Customize", "PROFILE & CUSTOMIZE", Resources.Load<Sprite>("HeritageMuseum_v01/Chrome/Icon_Outfits_Hanger") ?? Icon("Icon_Swap"), MalolosUI.Yellow, MalolosUI.YellowDark, true, 350, 565, 656, 170, OpenCustomize);
-        Tile(items, "PowerUps", "POWER-UPS", Art.PowerUp(PowerUpType.CoinMagnet), MalolosUI.Red, MalolosUI.RedDark, false, 183, 757, 321, 180, () => Leave(OnShop));
-        Tile(items, "HighScores", "LEADER-\nBOARDS", Art.trophy, MalolosUI.Green, MalolosUI.GreenDark, false, 517, 757, 321, 180, () => OnScores?.Invoke());   // popup: the profile stays open behind it
-        MuseumPass(items, 947f);
+        Tile(items, "Customize", "PROFILE & CUSTOMIZE", Resources.Load<Sprite>("HeritageMuseum_v01/Chrome/Icon_Outfits_Hanger") ?? Icon("Icon_Swap"), MalolosUI.Yellow, MalolosUI.YellowDark, true, 350, 546, 676, 166, OpenCustomize);
+        Tile(items, "PowerUps", "POWER-UPS", Art.PowerUp(PowerUpType.CoinMagnet), MalolosUI.Red, MalolosUI.RedDark, false, 350, 748, 676, 166, () => Leave(OnShop));
+        Tile(items, "HighScores", "LEADERBOARDS", Art.trophy, MalolosUI.Green, MalolosUI.GreenDark, false, 350, 950, 676, 166, () => OnScores?.Invoke());   // popup: the profile stays open behind it
     }
 
     /// <summary>Round badge: gold rim when earned, dark silhouette with a lock when not.</summary>
@@ -100,8 +100,9 @@ public sealed class PlayerProfileScreen : MenuScreen
     {
         bool earned = AchievementBadges.StateOf(b, Skins) == AchievementBadges.State.Earned;
         var sprite = b.Sprite;
-        var rim = MalolosUI.Img(parent, "Badge_" + b.id, sprite, earned ? MalolosUI.Yellow : new Color(.35f, .45f, .65f)).rectTransform;
+        var rim = MalolosUI.Img(parent, "Badge_" + b.id, sprite, earned ? MalolosUI.Yellow : new Color(.35f, .45f, .65f), true).rectTransform;
         MalolosUI.PlaceC(rim, x, y, size + 6f, size + 6f);
+        rim.gameObject.AddComponent<BadgeHold>().Init(this, b);   // tap and hold: how to unlock / unlocked by
         var art = MalolosUI.Img(rim, "Art", sprite, earned ? Color.white : new Color(.22f, .25f, .36f));
         MalolosUI.PlaceC(art.rectTransform, (size + 6f) / 2f, (size + 6f) / 2f, size, size);
         if (!earned)
@@ -113,84 +114,32 @@ public sealed class PlayerProfileScreen : MenuScreen
         return rim;
     }
 
-    RectTransform badgeModal;
+    RectTransform badgeTip;
 
-    void OpenBadges()
+    public void ShowBadgeTip(AchievementBadges.Badge b, RectTransform at)
     {
-        if (badgeModal != null) return;
-        badgeModal = MalolosUI.Img(Design, "BadgesModal", null, new Color(MalolosUI.Ink.r, MalolosUI.Ink.g, MalolosUI.Ink.b, .8f), true).rectTransform;
-        MalolosUI.Stretch(badgeModal);
-        MalolosUI.Clickable(badgeModal.GetComponent<Image>(), CloseBadges);
+        HideBadgeTip();
+        var state = AchievementBadges.StateOf(b, Skins);
+        Vector3 local = Design.InverseTransformPoint(at.position);
+        float x = local.x + Design.rect.width / 2f, y = Design.rect.height / 2f - local.y;
         var navy = new Color32(14, 38, 92, 255);
-        var badges = AchievementBadges.All;
-        float rowH = 132f, cardH = 150f + badges.Length * rowH + 120f;
-        var card = MalolosUI.Chunky(badgeModal, "BadgesCard", navy, MalolosUI.YellowDark, out var f, 10, 5, null, false);
-        MalolosUI.PlaceC(card, 380, Mathf.Clamp(H * .5f, Top + cardH / 2f + 20f, H), 680, cardH);
+        badgeTip = MalolosUI.Chunky(Design, "BadgeTip", navy, MalolosUI.YellowDark, out var f, 6, 4, null, false);
+        MalolosUI.PlaceC(badgeTip, Mathf.Clamp(x, 220f, 540f), Mathf.Min(y + 125f, H - 110f), 420f, 150f);
         f.Find("Gloss")?.gameObject.SetActive(false);
-        Ring(f, MalolosUI.Yellow, navy, 8f, 14f);
-        var faceImg = f.GetComponent<Image>(); if (faceImg != null) faceImg.raycastTarget = true;   // taps on the card do not close it
-        MalolosUI.Outlined(Text(f, "ACHIEVEMENT BADGES", 40, 340, 62, 600, 56, true, MalolosUI.Yellow), .2f, .5f);
-        Text(f, AchievementBadges.EarnedCount(Skins) + " of " + badges.Length + " earned - unlock the outfit to earn its badge", 20, 340, 108, 600, 30, false, new Color(.8f, .88f, 1f));
-
-        for (int i = 0; i < badges.Length; i++)
-        {
-            var b = badges[i];
-            float y = 150f + i * rowH + rowH / 2f;
-            var state = AchievementBadges.StateOf(b, Skins);
-            var row = MalolosUI.Img(f, "Row_" + b.id, MalolosUI.Rounded, new Color(1f, 1f, 1f, state == AchievementBadges.State.Earned ? .14f : .07f)).rectTransform;
-            MalolosUI.PlaceC(row, 340, y, 610, rowH - 14f);
-            BadgeIcon(row, b, 66f, (rowH - 14f) / 2f, 96f);
-            Text(row, b.title.ToUpperInvariant(), 30, 260, 38, 260, 40, true, Color.white, TextAlignmentOptions.Left);
-            Text(row, "Unlock the " + b.outfitName + " outfit", 21, 260, 80, 260, 50, false, new Color(.8f, .88f, 1f), TextAlignmentOptions.Left);
-            string chip = state == AchievementBadges.State.Earned ? "EARNED" : state == AchievementBadges.State.Locked ? "LOCKED" : "OUTFIT SOON";
-            Color chipC = state == AchievementBadges.State.Earned ? MalolosUI.Green : state == AchievementBadges.State.Locked ? new Color(.4f, .45f, .55f) : MalolosUI.Sky;
-            var c = MalolosUI.Img(row, "State", MalolosUI.Rounded, chipC).rectTransform;
-            MalolosUI.PlaceC(c, 528, (rowH - 14f) / 2f, 140, 44);
-            MalolosUI.Outlined(Text(c, chip, 20, 70, 22, 130, 36, true, Color.white), .2f, .4f);
-        }
-
-        var close = MalolosUI.Chunky(f, "CloseBadges", MalolosUI.Yellow, MalolosUI.YellowDark, out var closeFace, 7, 4, CloseBadges, false);
-        MalolosUI.PlaceC(close, 340, cardH - 70f, 280, 84);
-        MalolosUI.Fill(MalolosUI.Text(closeFace, "CLOSE", 36, TitleFont, MalolosUI.Ink));
+        Ring(f, MalolosUI.Yellow, navy, 0f, 4f);
+        Text(f, b.title.ToUpperInvariant(), 28, 210, 30, 380, 36, true, MalolosUI.Yellow);
+        string line = state == AchievementBadges.State.Earned ? "UNLOCKED BY: " + b.Achieved
+            : state == AchievementBadges.State.Locked ? "TO UNLOCK: " + b.Requirement
+            : b.outfitName + " outfit is coming soon";
+        Text(f, line, 22, 210, 90, 380, 70, false, Color.white);
+        foreach (var g in badgeTip.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
     }
 
-    void CloseBadges()
+    public void HideBadgeTip()
     {
-        if (badgeModal == null) return;
-        if (Application.isPlaying) Destroy(badgeModal.gameObject); else DestroyImmediate(badgeModal.gameObject);
-        badgeModal = null;
-    }
-
-    /// <summary>Small secondary strip: real museum progress from the relic catalogue (no invented numbers).</summary>
-    void MuseumPass(Transform parent, float y)
-    {
-        var navy = new Color32(14, 38, 92, 255);
-        var strip = MalolosUI.Chunky(parent, "MuseumPass", navy, new Color32(40, 110, 220, 255), out var sf, 6, 4, null, false);
-        MalolosUI.PlaceC(strip, 350, y, 656, 112);
-        sf.Find("Gloss").gameObject.SetActive(false);
-        Ring(sf, new Color32(60, 140, 255, 255), navy, 0f, 4f);
-        Text(sf, "STUDENT MUSEUM PASS", 20, 328, 20, 400, 28, true, MalolosUI.Yellow);
-
-        var catalog = RelicAlbumCatalog.Load();
-        int unlocked = catalog != null ? catalog.DiscoveredCount : 0, landmarks = catalog != null && catalog.sets != null ? catalog.sets.Length : 0;
-        string next = "All unlocked";
-        if (catalog != null && catalog.sets != null)
-            foreach (var set in catalog.sets)
-                if (set != null && !RelicAlbumProgress.IsUnlocked(set)) { next = set.landmarkName; break; }
-        string[] labels = { "RELICS", "COLLECTIONS", "NEXT UNLOCK" };
-        string[] values = { RelicsFound + "/" + RelicsTotal, landmarks > 0 ? unlocked + "/" + landmarks : unlocked.ToString(), next };
-        float[] xs = { 110f, 300f, 506f }, ws = { 160f, 170f, 230f };
-        for (int i = 0; i < 3; i++)
-        {
-            Text(sf, labels[i], 15, xs[i], 52, ws[i], 20, true, new Color(.7f, .82f, 1f));
-            Text(sf, values[i], 26, xs[i], 78, ws[i], 34, true, Color.white);
-        }
-        var track = MalolosUI.Img(sf, "Track", MalolosUI.Rounded, new Color(1f, 1f, 1f, .18f)).rectTransform;
-        MalolosUI.PlaceC(track, 328, 100, 600, 8);
-        float ratio = RelicsTotal > 0 ? Mathf.Clamp01((float)RelicsFound / RelicsTotal) : 0f;
-        var fill = MalolosUI.Img(track, "Fill", MalolosUI.Rounded, MalolosUI.Yellow).rectTransform;
-        fill.anchorMin = Vector2.zero; fill.anchorMax = new Vector2(ratio, 1f); fill.offsetMin = fill.offsetMax = Vector2.zero;
-        fill.gameObject.SetActive(ratio > .01f);
+        if (badgeTip == null) return;
+        if (Application.isPlaying) Destroy(badgeTip.gameObject); else DestroyImmediate(badgeTip.gameObject);
+        badgeTip = null;
     }
 
     /// <summary>Coloured border all round a panel: outer ring, then the inner fill, behind everything else.</summary>
@@ -332,7 +281,6 @@ public sealed class PlayerProfileScreen : MenuScreen
     protected override void Update()
     {
         if (nameModal != null && Input.GetKeyDown(KeyCode.Escape)) { CloseNameEditor(); return; }
-        if (badgeModal != null && Input.GetKeyDown(KeyCode.Escape)) { CloseBadges(); return; }
         base.Update();
         if (nameCard != null)
         {
@@ -389,5 +337,26 @@ public sealed class PlayerProfileScreen : MenuScreen
         text.textWrappingMode = TextWrappingModes.Normal;
         MalolosUI.PlaceC(text.rectTransform, x, y, w, h);
         return text;
+    }
+}
+
+/// <summary>Tap and hold on an achievement badge shows its unlock info; letting go hides it.</summary>
+public sealed class BadgeHold : MonoBehaviour, UnityEngine.EventSystems.IPointerDownHandler, UnityEngine.EventSystems.IPointerUpHandler, UnityEngine.EventSystems.IPointerExitHandler
+{
+    const float HoldSeconds = .3f;
+    PlayerProfileScreen owner;
+    AchievementBadges.Badge badge;
+    float down = -1f;
+    bool shown;
+
+    public void Init(PlayerProfileScreen screen, AchievementBadges.Badge b) { owner = screen; badge = b; }
+    public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) { down = Time.unscaledTime; shown = false; }
+    public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) { Release(); }
+    public void OnPointerExit(UnityEngine.EventSystems.PointerEventData e) { Release(); }
+    void Release() { down = -1f; if (shown && owner != null) owner.HideBadgeTip(); shown = false; }
+    void Update()
+    {
+        if (down < 0f || shown || owner == null || Time.unscaledTime - down < HoldSeconds) return;
+        shown = true; owner.ShowBadgeTip(badge, (RectTransform)transform);
     }
 }

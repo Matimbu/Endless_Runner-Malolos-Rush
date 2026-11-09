@@ -203,11 +203,18 @@ public class LandmarkShowcaseManager : MonoBehaviour
 
         // Handing the camera back: the player was watching the building, not the road, so clear the road
         // ahead before they're back in control of reading it.
-        if (cameraFollow != null) { cameraFollow.ClearViewPoint(); cameraFollow.ClearFocus(); }   // cut straight back to the run camera
+        if (cameraFollow != null) { cameraFollow.ClearViewPoint(true); cameraFollow.ClearFocus(); }   // quick blend back to the run camera
         if (RoadSpawner.Instance != null) RoadSpawner.Instance.ClearRunwayAfterShowcase();
 
-        yield return RampTimeScale(slowMoTimeScale, 1f, EaseOut, false);
+        yield return RampTimeScale(slowMoTimeScale, 1f, Mathf.Max(EaseOut, CameraFollow.ShowcaseReturnSeconds), false);
         if (aborted) yield break;
+
+        // Keep showcase protection until the camera has actually reached the run view.
+        while (cameraFollow != null && cameraFollow.IsReturningFromShowcase)
+        {
+            if (Over) { Abort(); yield break; }
+            yield return null;
+        }
 
         Cleanup();
     }

@@ -18,7 +18,7 @@ MonoBehaviour:
     category: 0
     teaser: 
     gridArt: Grid/02_Casa_Real
-    wideArt: Wide/01_Casa_Real_Card_Art
+    wideArt: Wide/02_Casa_Real_Card_Art_v2
     featureArt: Feature/02_Casa_Real
     badgeArt: Badges/Relic_Scroll
     reelId: casa_real
@@ -74,7 +74,7 @@ MonoBehaviour:
     requirement: 
     moreShelf: 0
   - id: ensaymada
-    displayName: Ensaymada
+    displayName: Sticky Ensaymada
     category: 1
     teaser: 
     gridArt: Grid/06_Ensaymada
@@ -125,9 +125,9 @@ MonoBehaviour:
     displayName: Women of Malolos House
     category: 0
     teaser: 
-    gridArt: 
-    wideArt: Wide/04_Heritage_House_Card_Art
-    featureArt: 
+    gridArt: Grid/04_Heritage_House
+    wideArt: Wide/04_Heritage_House_Card_Art_v2
+    featureArt: Feature/04_Heritage_House
     badgeArt: Badges/Relic_Quill
     reelId: women_of_malolos
     ownedSkinId: 
@@ -137,9 +137,9 @@ MonoBehaviour:
     displayName: Malolos Cathedral
     category: 0
     teaser: 
-    gridArt: 
-    wideArt: Wide/05_Malolos_Cathedral_Concept_Card_Art
-    featureArt: 
+    gridArt: Grid/05_Malolos_Cathedral
+    wideArt: Wide/05_Malolos_Cathedral_Card_Art_v2
+    featureArt: Feature/05_Malolos_Cathedral
     badgeArt: Badges/Relic_Bell
     reelId: malolos_cathedral
     ownedSkinId: 
@@ -149,7 +149,7 @@ MonoBehaviour:
     displayName: Bautista House
     category: 0
     teaser: "1877 \u2022 The Caryatid House"
-    gridArt: 
+    gridArt: Grid/10_Bautista_House
     wideArt: Wide/10_Bautista_House_Card_Art
     featureArt: Feature/10_Bautista_House
     badgeArt: Badges/Relic_Quill

@@ -28,7 +28,8 @@ public class ShopScreen : MenuScreen
         get
         {
             foreach (var t in PowerUps) if (PowerUpUpgrades.IsUpgradeable(t) && !PowerUpUpgrades.IsMaxLevel(t)) return "Upgrade your run helpers";
-            return "★ All upgrades maxed! ★";
+            // 10 Nov: the star glyph is missing from MontserratMedium-SDF and showed as empty boxes.
+            return "All upgrades maxed!";
         }
     }
 

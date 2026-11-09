@@ -37,7 +37,7 @@ public sealed class RelicSetHUD : MonoBehaviour
         if (progress == null) progress = FindFirstObjectByType<RelicRunProgress>();
         if (progress == null || progress.Definition == null || MalolosUI.Art == null) return;
         Build(); built = true; Subscribe();
-        if (Application.isPlaying) toasts.Enqueue("LET'S DISCOVER!", "Collect 3 relics of a landmark to unlock its history!", 2);
+        if (Application.isPlaying) toasts.Enqueue("LET'S DISCOVER!", "Collect relics of a landmark to unlock its history!", 2, null, -1, HeritageRelicArt.Icon);
     }
     void OnEnable() { if (built) Subscribe(); }
     void OnDisable()
@@ -116,7 +116,8 @@ public sealed class RelicSetHUD : MonoBehaviour
             var fill = MalolosUI.Img(ring, "Fill", MalolosUI.Rounded, MalolosUI.GreyDark); MalolosUI.Stretch(fill.rectTransform, 5); dots.Add(fill);
         }
         hint = Text(face, "", 432, 134, 470, 36, 26, Color.white);
-        collection = IconPill("CollectionPill", Resources.Load<Sprite>("AlbumRoute_v03/Map_Pin_Active"), 136, top + 204, 228, out _, 30);   // 3 Nov: icon + count under the coin pill, same size
+        collection = IconPill("CollectionPill", Resources.Load<Sprite>("AlbumRoute_v03/Map_Pin_Active"), 136, top + 204, 228, out var collectionPill, 30);
+        collectionPill.gameObject.SetActive(false);   // 10 Nov: DON removed the zone counter   // 3 Nov: icon + count under the coin pill, same size
         // Power-up rows stack upward from the bottom-left corner.
         foreach (PowerUpType type in new[] { PowerUpType.CobraEnergyDrink, PowerUpType.CoinMagnet, PowerUpType.Motorcycle, PowerUpType.CrowdEvasion, PowerUpType.Ambulance })
         {
@@ -209,7 +210,7 @@ public sealed class RelicSetHUD : MonoBehaviour
     public void ResetForNewRun() { queuedMasks.Clear(); foreach (var row in effects) row.fade = 0; if (built) Refresh(); }
     public void BeginPreparedRun()
     {
-        if (built && toasts != null) toasts.Enqueue("LET'S DISCOVER!", "Collect 3 relics of a landmark to unlock its history!", 2);
+        if (built && toasts != null) toasts.Enqueue("LET'S DISCOVER!", "Collect relics of a landmark to unlock its history!", 2, null, -1, HeritageRelicArt.Icon);
     }
 
 }

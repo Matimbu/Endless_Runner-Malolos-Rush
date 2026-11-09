@@ -4,17 +4,22 @@ public sealed partial class HeritageReelPlayer
 {
     AudioSource reelMusic;
     AudioClip[] reelMusicClips;
-    AudioManager reelMusicManager;
     int activeMusicCue = -1;
     bool musicPaused;
 
+
+    bool mainMusicSuppressed;
     void BuildReelMusic()
     {
+        // Keep the main track position, but mute it while the reel owns music.
+        // Closing the reel releases the shared audio manager suppression.
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayMenuMusic();
         if (def.musicTimeline != null)
         {
             reelMusic = gameObject.AddComponent<AudioSource>();
             reelMusic.playOnAwake=false;reelMusic.spatialBlend=0;reelMusic.ignoreListenerPause=true;reelMusic.pitch=1;
-            reelMusicManager=AudioManager.Instance;if(reelMusicManager!=null)reelMusicManager.SetReelMusicActive(true);
+            reelMusic.mute = false;
+        if (AudioManager.Instance != null) { AudioManager.Instance.SetReelMusicActive(true); mainMusicSuppressed=true; }
             return;
         }
         if (def.musicCues == null || def.musicCues.Length == 0) return;
@@ -35,8 +40,8 @@ public sealed partial class HeritageReelPlayer
         reelMusic.loop = true;
         reelMusic.ignoreListenerPause = true;
         if (def.separateStampSound) BuildStampSound();
-        reelMusicManager = AudioManager.Instance;
-        if (reelMusicManager != null) reelMusicManager.SetReelMusicActive(true);
+        reelMusic.mute = false;
+        if (AudioManager.Instance != null) { AudioManager.Instance.SetReelMusicActive(true); mainMusicSuppressed=true; }
     }
 
     void ResetReelMusic()
@@ -125,10 +130,9 @@ public sealed partial class HeritageReelPlayer
 
     void DestroyReelMusic()
     {
+        if (mainMusicSuppressed && AudioManager.Instance != null) { AudioManager.Instance.SetReelMusicActive(false); mainMusicSuppressed=false; }
         if (reelMusic != null) reelMusic.Stop();
         if (stampSound != null) stampSound.Stop();
-        if (reelMusicManager != null) reelMusicManager.SetReelMusicActive(false);
-        reelMusicManager = null;
     }
 }
 

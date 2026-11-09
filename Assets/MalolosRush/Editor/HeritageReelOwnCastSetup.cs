@@ -44,7 +44,7 @@ public static class HeritageReelOwnCastSetup
     a.modelResource=Cast+person+"/Reel_"+person;a.walkClip="ReelClips/Cast/"+person;
     if(person=="female")
     {
-      a.upperBodyOnly=true;a.walk=Vector3.zero;a.idleClip="ReelClips/Cast/female";
+      a.upperBodyOnly=true;a.seated=false;a.walk=Vector3.zero;a.idleClip="ReelClips/Cast/female";
       a.actions=(a.actions??new HeritageReelDefinition.ActorAction[0]).Where(x=>x.kind!=HeritageReelDefinition.ActorAction.Kind.Walk&&x.kind!=HeritageReelDefinition.ActorAction.Kind.Sit).ToArray();
     }
     changed=true;report.AppendLine(d.name+" / "+a.label+" -> "+person);

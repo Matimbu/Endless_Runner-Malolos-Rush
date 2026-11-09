@@ -136,13 +136,13 @@ public static partial class HeritageReelAssetBuilder
         var ensay = Load<GameObject>("Assets/MalolosRush/Art/PowerUps/MalolosThemes_v01/Ensaymada_Magnet_v01.fbx");
         if (ensay != null && (overwrite || !File.Exists(F("Reel_Ensaymada"))))
         {
-            var d = NewReel("ensaymada", "Ensaymada", "Filipino pastry", "ENSAYMADA", "Ensaymada: a soft, sweet pastry. (Malolos connection to be confirmed.)",
+            var d = NewReel("ensaymada", "Sticky Ensaymada", "Filipino pastry", "STICKY ENSAYMADA", "Ensaymada: a soft, sweet pastry. (Malolos connection to be confirmed.)",
                 "Source: needed", new string[0], "No source found for an Ensaymada de Malolos claim - the reel makes no origin or place claim. Add a cited food fact (NCCA / Bulacan tourism).");
             d.stagePrefab = ensay; d.fitSize = .35f; d.stageTilt = 90f; d.spinDegPerSec = 30f; d.groundColor = new Color(.42f, .27f, .18f); d.backdrop = new Color(.99f, .93f, .82f);
             d.reconstructionNotice = "GAME MODEL OF ENSAYMADA";
             d.actors = new[] { new HeritageReelDefinition.Actor { label = "Plate", plate = true } };
-            d.shots = SmallShots("ENSAYMADA", "A soft, sweet pastry", "A Filipino favorite");
-            Rule(d, HeritageReelDefinition.UnlockRule.PowerUpCollected, "CoinMagnet", "Collect the Ensaymada Magnet power-up in a run");
+            d.shots = SmallShots("STICKY ENSAYMADA", "A soft, sweet pastry", "A Filipino favorite");
+            Rule(d, HeritageReelDefinition.UnlockRule.PowerUpCollected, "CoinMagnet", "Collect the Sticky Ensaymada power-up in a run");
             Save(d, F("Reel_Ensaymada"), overwrite);
         }
 
@@ -272,3 +272,4 @@ public static partial class HeritageReelAssetBuilder
         }
     }
 }
+

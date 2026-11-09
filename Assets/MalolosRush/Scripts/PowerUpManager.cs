@@ -34,7 +34,7 @@ public class PowerUpManager : MonoBehaviour
     [Tooltip("Keep clearing traffic ahead while the dancers are out, so nothing drives through them. Off = one clear on pickup only (the old band).")]
     [SerializeField] private bool singkabanClearsWhileDancing = true;
     [SerializeField] private float singkabanClearInterval = .4f;
-    [Header("Ensaymada Magnet")]
+    [Header("Sticky Ensaymada")]
     [SerializeField] private float coinMagnetDuration = 6f;
     [SerializeField] private float coinMagnetRadius = 8f;
     [SerializeField] private float coinMagnetBehindRadius = 18f;
@@ -212,3 +212,4 @@ public class PowerUpManager : MonoBehaviour
         activePowerUpsText.text = display;
     }
 }
+

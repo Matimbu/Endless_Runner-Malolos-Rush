@@ -17,7 +17,7 @@ MonoBehaviour:
   title: Torn Down, Then Saved
   era: Casa Real, 1898 - today
   stagePrefab: {fileID: 0}
-  stageResource: ReelModels/casa_real_v2/Reel_Main_15_Casa_Real_v02
+  stageResource: ReelModels/casa_real/Reel_Main_15_Casa_Real_Shrine
   stageShots: 1-4,7-9
   musicCues:
   - shot: 1
@@ -38,7 +38,7 @@ MonoBehaviour:
   props:
   - prefab: {fileID: 0}
     resource: ReelModels/casa_real_extra/CR_HandPress/Prefabs/CR_HandPress
-    pos: {x: 0.5, y: 0, z: 8.2}
+    pos: {x: 0.5, y: 0, z: 13.2}
     yaw: 0
     fitSize: 0
     shots: 3-4
@@ -186,11 +186,11 @@ MonoBehaviour:
     step: 
   - preset: DetailCloseUp
     duration: 3.5
-    camFrom: {x: -2.9, y: 2.5, z: 9.099999}
-    camTo: {x: -2.3, y: 2.2, z: 9}
-    lookFrom: {x: 0.5, y: 1.1, z: 8.2}
-    lookTo: {x: 0.7, y: 1, z: 8.2}
-    fov: 40
+    camFrom: {x: -3.2, y: 2.5, z: 17.8}
+    camTo: {x: -2.7, y: 2.25, z: 17.3}
+    lookFrom: {x: 0.4, y: 1.1, z: 13.4}
+    lookTo: {x: 0.4, y: 1.1, z: 13.4}
+    fov: 48
     orbitDegrees: 0
     historic: 1
     ease: 0
@@ -214,11 +214,11 @@ MonoBehaviour:
     step: 
   - preset: SideTracking
     duration: 3.5
-    camFrom: {x: 2.6, y: 1.6, z: 13.2}
-    camTo: {x: 2.4, y: 1.7, z: 13}
-    lookFrom: {x: 1.8, y: 1.3, z: 8.9}
-    lookTo: {x: 1.8, y: 1.3, z: 8.9}
-    fov: 46
+    camFrom: {x: 3.6, y: 2, z: 21}
+    camTo: {x: 0.8, y: 1.9, z: 20.2}
+    lookFrom: {x: 0.5, y: 1.1, z: 15}
+    lookTo: {x: 0.5, y: 1.1, z: 15}
+    fov: 48
     orbitDegrees: 0
     historic: 1
     ease: 0
@@ -232,7 +232,7 @@ MonoBehaviour:
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
     rollTo: 0
-    follow: RUNNER
+    follow: 
     transition: 1
     stamp: 0
     rewindOf: 0
@@ -386,7 +386,7 @@ MonoBehaviour:
     step: 
   actors:
   - label: PRINTER
-    pos: {x: -0.39999998, y: 0, z: 8.9}
+    pos: {x: -1.1, y: 0, z: 13.6}
     yaw: 110
     scale: 1
     coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
@@ -410,7 +410,7 @@ MonoBehaviour:
       left: 0
       clip: 
   - label: HELPER
-    pos: {x: 1.6, y: 0, z: 7.3999996}
+    pos: {x: 2.2, y: 0, z: 13.5}
     yaw: -20
     scale: 1
     coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
@@ -430,11 +430,11 @@ MonoBehaviour:
       shot: 3
       at: 1
       duration: 1.6
-      target: {x: 0.5, y: 1, z: 8.2}
+      target: {x: 0.5, y: 1.1, z: 13.2}
       left: 0
       clip: 
   - label: RUNNER
-    pos: {x: 1.8, y: 0, z: 8.9}
+    pos: {x: 2.7, y: 0, z: 15.7}
     yaw: -90
     scale: 1
     coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
@@ -454,11 +454,11 @@ MonoBehaviour:
       shot: 4
       at: 0.2
       duration: 3.3
-      target: {x: -6.5, y: 0, z: 9}
+      target: {x: -1.4, y: 0, z: 15.7}
       left: 0
       clip: 
   - label: 'PRINTER '
-    pos: {x: -0.39999998, y: 0, z: 8.9}
+    pos: {x: -1.1, y: 0, z: 13.6}
     yaw: 70
     scale: 1
     coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
@@ -478,7 +478,7 @@ MonoBehaviour:
       shot: 4
       at: 0.6
       duration: 1.5
-      target: {x: -6.5, y: 1.3, z: 9}
+      target: {x: -1.4, y: 1.3, z: 15.7}
       left: 0
       clip: 
   - label: CITIZEN

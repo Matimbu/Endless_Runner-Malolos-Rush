@@ -23,11 +23,11 @@ MonoBehaviour:
   - shot: 1
     at: 0
     clipOffset: 0
-    duration: 18.528
-    oneShot: 1
-    resource: 
+    duration: 0
+    oneShot: 0
+    resource: ReelMusic/NamedConnections/heneral luna
   separateStampSound: 0
-  musicTimeline: {fileID: 11400000, guid: 7e782ca81258d934d95dc7f25fa71183, type: 2}
+  musicTimeline: {fileID: 11400000, guid: fea7cb5681fa2664b93deeedc09b3b46, type: 2}
   soundtrackDuration: 18.528
   isOutfitShowcase: 0
   musicVolume: 0.16
@@ -64,9 +64,10 @@ MonoBehaviour:
     fovTo: 0
     sway: 0.03
     tint: {r: 0.55, g: 0.42, b: 0.22, a: 0.24}
-    dateCard: 1866
-    caption: Antonio Luna was born in Binondo, Manila, in October 1866.
-    cite: 'Wikipedia: Antonio Luna'
+    dateCard: 
+    caption: Antonio Luna served as a delegate to the Malolos Congress in September
+      1898.
+    cite: 'NHCP: Antonio Luna marker (2016); Philippine Military Academy history'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -93,8 +94,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.2, g: 0.28, b: 0.45, a: 0.22}
     dateCard: 
-    caption: Before the war he was a pharmacist and chemist, writing for La Solidaridad.
-    cite: 'Wikipedia: Antonio Luna'
+    caption: He also served as assistant secretary of war in the revolutionary government.
+    cite: 'NHCP: Antonio Luna marker (2016); Philippine Military Academy history'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -120,10 +121,9 @@ MonoBehaviour:
     fovTo: 0
     sway: 0.03
     tint: {r: 0.5, g: 0.1, b: 0.1, a: 0.22}
-    dateCard: OCTOBER 1898
-    caption: 'WEH: in October 1898 he set up the Academia Militar in Malolos, the
-      ancestor of today''s PMA.'
-    cite: 'Wikipedia: Antonio Luna; A. Ocampo, ''PMA Foundation Day'', Inquirer'
+    dateCard: 
+    caption: In October 1898, Luna established the Academia Militar in Malolos.
+    cite: 'NHCP: Antonio Luna marker (2016); Philippine Military Academy history'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -149,9 +149,9 @@ MonoBehaviour:
     fovTo: 0
     sway: 0.03
     tint: {r: 0.3, g: 0.04, b: 0.04, a: 0.26}
-    dateCard: JUNE 5, 1899
-    caption: He was killed in Cabanatuan on 5 June 1899.
-    cite: 'Wikipedia: Antonio Luna'
+    dateCard: 
+    caption: Today's PMA traces its roots to that Malolos military academy.
+    cite: 'NHCP: Antonio Luna marker (2016); Philippine Military Academy history'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -160,7 +160,7 @@ MonoBehaviour:
     transition: 0
     stamp: 0
     rewindOf: 0
-    chip: 'He founded the newspaper La Independencia. First issue: 3 September 1898.'
+    chip: 
     chipCite: 'Wikipedia: Antonio Luna'
     chipAt: 0.6
     step: 
@@ -178,8 +178,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.3, g: 0.2, b: 0.35, a: 0.24}
     dateCard: 
-    caption: Historians still debate who was behind it.
-    cite: 'Wikipedia: Antonio Luna'
+    caption: 'Remember Luna''s Malolos connection: lawmaking, military training and
+      the Republic.'
+    cite: 'NHCP: Antonio Luna marker (2016); Philippine Military Academy history'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -223,7 +224,9 @@ MonoBehaviour:
   sourceUrls:
   - https://en.wikipedia.org/wiki/Antonio_Luna
   - https://newsinfo.inquirer.net/?p=1182804
-  sourceLine: 'Sources: Wikipedia (Antonio Luna); Inquirer'
+  - https://philhistoricsites.nhcp.gov.ph/registry_database/antonio-luna-1866-1899/
+  sourceLine: 'Sources: NHCP: Antonio Luna marker (2016); Philippine Military Academy
+    history'
   cinematic: 1
   historicalReviewRequired: 1
   reconstructionNotice: STAND-IN FIGURE - HENERAL LUNA MODEL PENDING

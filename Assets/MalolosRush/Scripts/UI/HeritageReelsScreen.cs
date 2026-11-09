@@ -427,7 +427,8 @@ public sealed class HeritageReelsScreen : MenuScreen
         float inset = entry.id == selectedId ? 5 : 4, innerW = WideW - inset * 2, innerH = rowH - inset * 2;
         var window = Window(card, "Art", WideW * .5f, rowH * .5f, innerW, innerH, 18 - inset, Navy);
         var art = HeritageMuseumCatalog.Art(entry.wideArt);
-        if (art != null) Cover(window, art, innerW, innerH, unlocked ? Color.white : Dimmed);
+        // 9 Nov (DON): zoom in a little so the frame baked into the wide art (yellow/blue edges) is cropped off
+        if (art != null) Cover(window, art, innerW, innerH, unlocked ? Color.white : Dimmed, 1.12f);
 
         // 8 Nov (DON): wide (rectangle) cards show the art only, no badge or category icon; square tiles keep theirs
         if (!unlocked) Glyph(card, "Chrome/Icon_Lock_White", WideW * .5f, rowH * .5f, 62, Color.white);
@@ -486,9 +487,9 @@ public sealed class HeritageReelsScreen : MenuScreen
     }
 
     /// <summary>Fills the window without stretching; the overflow is cropped evenly.</summary>
-    static void Cover(RectTransform window, Sprite sprite, float w, float h, Color color)
+    static void Cover(RectTransform window, Sprite sprite, float w, float h, Color color, float zoom = 1f)
     {
-        float scale = Mathf.Max(w / sprite.rect.width, h / sprite.rect.height);
+        float scale = Mathf.Max(w / sprite.rect.width, h / sprite.rect.height) * zoom;
         var image = MalolosUI.Img(window, "Picture", sprite, color);
         image.preserveAspect = false;
         MalolosUI.PlaceC(image.rectTransform, w * .5f, h * .5f, sprite.rect.width * scale, sprite.rect.height * scale);

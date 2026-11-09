@@ -48,7 +48,8 @@ public static class HeritageReelEnsaymadaV2
 
     static void Fill(HeritageReelDefinition d)
     {
-        d.title = "Ensaymada de Malolos";
+        d.title = "Sticky Ensaymada";
+        d.unlockHint = "Collect the Sticky Ensaymada power-up in a run";
         d.era = "Malolos, today";
         d.cinematic = true;
         d.filmGrain = false;
@@ -105,7 +106,7 @@ public static class HeritageReelEnsaymadaV2
         var s0 = S(3.5f, S0 + new Vector3(-.6f, 1.7f, 4.2f), S0 + new Vector3(.35f, 1.2f, 1.05f), S0 + new Vector3(0, 1.0f, 0), S0 + new Vector3(.5f, 1.0f, 0), 46,
             "Two Bulacan pasalubong favourites, side by side: ensaymada and inipit.", "Pinoy Adventurista (2014): Eurobake ensaymada and inipit, Malolos", Cut.Auto);
         s0.fovTo = 30; s0.ease = HeritageReelDefinition.Shot.EaseKind.EaseIn; s0.sway = .01f;
-        s0.dateCard = "ENSAYMADA DE MALOLOS";
+        s0.dateCard = "STICKY ENSAYMADA";
         // 1 overhead flat-lay that slowly spins
         var s1 = S(2.5f, W + new Vector3(0, 1.35f, .08f), W + new Vector3(0, 1.2f, .07f), W, W, 48,
             "Malolos has its own ensaymada: butter, cheese and a slice of salted duck egg on top.", Wiki, Cut.Whip);
@@ -147,7 +148,7 @@ public static class HeritageReelEnsaymadaV2
         s7.chipAt = .8f;
         d.shots = new[] { s0, s1, s2, s3, s4, s5, s6, s7 };
 
-        d.endTitle = "ENSAYMADA DE MALOLOS";
+        d.endTitle = "STICKY ENSAYMADA";
         d.endCaption = "A Mallorcan bun, made Filipino with butter and cheese, and made Malolos with salted duck egg.";
         d.sourceLine = "Sources: WikiMalolos; Wikipedia (Ensaïmada); SBS Food; Pinas Muna; A. Ocampo (Inquirer 2024); FEATR recipe";
         d.sourceUrls = new[]
@@ -168,3 +169,4 @@ public static class HeritageReelEnsaymadaV2
     }
 }
 #endif
+
