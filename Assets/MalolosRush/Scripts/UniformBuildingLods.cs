@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public static class UniformBuildingLods
 {
-    public static bool Enabled = true;
+    public static bool Enabled = false;   // 10 Nov: DON said revert; did not fix what he sees
     static readonly string[] BuildingNames = { "Regular_", "House", "Shop", "BahayNaBato", "Backdrop_Block", "Paseo_Calm", "Building", "Apartment", "Store" };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

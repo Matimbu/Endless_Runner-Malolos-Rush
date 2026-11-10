@@ -40,3 +40,7 @@ Backups of every edited script: `docs/backup_tester_fixes_2026-11-10/` (plus `ed
 - The Editor-only World Bend preview also edits LODs at runtime; toggling it OFF in the same Play session may show the old LOD settings.
 
 No scene save, commit or build.
+
+## Correction — backdrops (10 Nov, later)
+
+DON: "revert the random buildings", "all backdrops". What he saw was `_Environment/Backdrop/Backdrop_*` swapping models up close. `UniformBuildingLods.Enabled` is now **false** (reverted; file kept). Instead the 6 backdrop prefabs (`RoadKit/Backdrop_Block_A-D`, `Backdrop_TreeClump_Mango/Palm`) now use the LOD0 mesh and material on LOD1 and LOD2, so all 319 backdrops in GamePlay look the same at every distance (works in Scene view and Play; cull distance unchanged). Backup: `docs/backup_backdrop_lods_2026-11-10/`. LOD FBX files untouched. Checked: 319 groups, 636 LOD1/2 renderers same mesh, 0 different. Not checked: phone FPS. Not committed.
