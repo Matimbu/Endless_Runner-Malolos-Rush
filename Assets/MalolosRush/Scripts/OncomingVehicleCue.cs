@@ -99,7 +99,8 @@ public class OncomingVehicleCue : MonoBehaviour
             source = gameObject.AddComponent<AudioSource>();
             source.playOnAwake = false; source.spatialBlend = 0f;
         }
-        float vol = AudioManager.Instance != null ? AudioManager.Instance.SfxVolume : 1f;
+        float vol = AudioManager.Instance != null ? AudioManager.Instance.EffectiveSfxVolume : 1f;
+        if (vol <= 0f) return;   // Mute All / SFX mute
         source.pitch = Random.Range(.94f, 1.06f);
         source.PlayOneShot(horn, .32f * vol);
     }

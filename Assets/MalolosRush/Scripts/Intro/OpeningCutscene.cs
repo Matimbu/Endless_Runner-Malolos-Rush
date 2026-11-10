@@ -285,9 +285,9 @@ public sealed class OpeningCutscene : MonoBehaviour
         while (nextCue < cues.Count && cues[nextCue].t <= t)
         {
             var am = AudioManager.Instance;
-            bool mute = am != null && am.IsMuted;
+            bool mute = am != null && (am.IsMuted || am.SfxMuted);
             if (!mute && audioSource != null && t - cues[nextCue].t < .25f)
-                audioSource.PlayOneShot(cues[nextCue].clip, cues[nextCue].vol * (am != null ? am.SfxVolume : 1f));
+                audioSource.PlayOneShot(cues[nextCue].clip, cues[nextCue].vol * (am != null ? am.EffectiveSfxVolume : 1f));
             nextCue++;
         }
     }

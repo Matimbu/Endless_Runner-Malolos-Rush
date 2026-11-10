@@ -203,3 +203,13 @@ Same phone, LOW graphics, 60 fps target, Mobile pipeline, 150 s screen recording
 **Editor attribution** (triangles at run start, Editor, Mobile pipeline, 986 k total): hiding `_Environment/Landmarks` saves 40%, `Roads` 26%, `Backdrop` 4%, everything else ~0-1%. Landmarks and Roads already use LODGroups (1,863 in `_Environment`).
 **Conclusion (confirmed on the phone, one run each):** the Development flag costs about 6-7 fps; a release build holds ~60 fps on the Redmi (Helio G99). The Realme C100 was not tested. Survey and defense builds should be Release: new menu `Tools > Malolos Rush > Build Online Test APK (Release, for the survey)`; tester variant `Build Tester APK (Release speed test)` (Developer Mode ON by default).
 **Open:** triangle count is still 1.0-1.6 M (Landmarks and Roads are the targets) for weaker phones; Vulkan vs OpenGL ES 3 untested; the "Vulkan: Too much vertex data per render pass" warning still logs.
+
+## Entry 2026-11-10 (Claude Code): DON confirms LOW runs well on the Redmi
+
+**Result (DON's own play test, no numbers captured):** on the Redmi (Helio G99, Mali-G57) with LOW graphics, the game runs well. This matches the 9 Nov Release measurement (~59 fps).
+**Default for weaker phones:** no code change needed. `GraphicsQuality.DefaultLevel()` already starts weak GPUs (Mali-G3x/G5x/T, PowerVR, Adreno 5xx/610-613) or phones under ~4.5 GB RAM on LOW. The Redmi's Mali-G57 matches `Mali-G5`, so a fresh install picks LOW. A saved choice (`MR_GraphicsQuality`) still wins.
+**Open:** Realme C100 untested; triangle count still 1.0-1.6 M.
+
+## 10 Nov 2026 — building LODs made uniform (Claude Code, visual request, not a perf fix)
+
+DON: town buildings must not change shape when the runner gets close. New runtime `Scripts/UniformBuildingLods.cs` makes every LOD level of building LODGroups (shop rows, Old Malolos houses, market shops, Paseo/backdrop blocks, roadside homes; 318 groups in Play) use the LOD0 renderers; the far cull is unchanged. Measured whole-map totals: LOD0 1.11M vs LOD1 0.62M triangles over 404 groups, so middle-distance buildings now cost about 1.8x. One GamePlay frame at the STI start in Editor: tri 588k, DC 855, 60 FPS (not a before/after comparison). **Not measured on a phone.** If phone FPS drops, first suspect this; `UniformBuildingLods.Enabled = false` reverts.

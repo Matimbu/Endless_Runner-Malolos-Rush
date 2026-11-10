@@ -110,7 +110,9 @@ public class MainMenuManager : MonoBehaviour
     // ---------------- SETTINGS ----------------
     public void OnSettingsButtonPressed()
     {
-        if (NewUI(out var canvas)) MenuScreen.Open<SettingsScreen>(canvas, s => s.OnExitRequested = OnExitButtonPressed, RefreshHome);
+        // 10 Nov 2026 (DON, tester report #14): no EXIT GAME row any more; phones close apps themselves.
+        // OnExitButtonPressed is kept; pass it again as OnExitRequested to bring the row back.
+        if (NewUI(out var canvas)) MenuScreen.Open<SettingsScreen>(canvas, null, RefreshHome);
     }
 
     // ---------------- WIKI MALOLOS (replaces the old Album page) ----------------

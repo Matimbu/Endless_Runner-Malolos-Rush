@@ -31,10 +31,11 @@ public class PowerUpPickup : MonoBehaviour
         // 8 Nov (DON: "make the pickups bigger, with a gold shine"): the model 1.6x (the trigger keeps its size, so no grabbing from the
         // next lane) and a sunburst in its own warm colour behind it
         visual.transform.localScale *= VisualScale;
-        PickupShine.Attach(gameObject, ShineColor(powerUpType), null, 2.8f);
+        PickupShine.Attach(gameObject, ShineColor(powerUpType), null, ShineSize);
     }
 
-    const float VisualScale = 1.6f;
+    // 10 Nov 2026 (DON + tester: power-ups on the road too small to tell apart): 1.6 -> 2.2, shine 2.8 -> 3.6 m
+    const float VisualScale = 2.2f, ShineSize = 3.6f;
 
     /// <summary>The reel inipit is a real-size 0.34 m plate: grow it to about 1 m across, centred, tipped a little toward the camera
     /// so the three pieces and the green leaf read from behind the runner.</summary>

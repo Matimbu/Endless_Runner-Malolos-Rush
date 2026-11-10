@@ -35,6 +35,10 @@ public class HowToPlayScreen : MenuScreen
         // One continuous guide: large cards scroll beneath the fixed logo and Run button.
         var page = ScrollArea(Content, 0, ContentH - 126);
         page.name = "Overview";
+        // 10 Nov 2026 (tester report #17): the scroll clip reached ~9 px above the header's bottom edge, so cards drew over
+        // the blue bar while scrolling. Clip the top 10 units lower so content always passes under the header.
+        var clip = page.parent.GetComponent<UnityEngine.UI.RectMask2D>();
+        if (clip != null) clip.padding = new Vector4(0f, -4f, 0f, 10f);
         var move = Rule(page, 1, "MOVE", 6, 242);
         Copy(move, "Swipe <b>sideways</b>\nto change lanes.", 169, 159, 284, 98, 30);
         Photo(move, "Move", 511, 163, 338, 142);

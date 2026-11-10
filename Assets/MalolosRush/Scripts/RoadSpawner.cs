@@ -49,7 +49,7 @@ public class RoadSpawner : MonoBehaviour
         if (playerController != null)
         {
             bool shortStreet = TurnedIntoShortStreet();   // 8 Nov: Casa Real and Jacinto start at their corners: same short runway
-            nextSpawnDistance = playerController.SegmentDistance + (shortStreet ? shortRunwayAfterTurn : clearRunwayAfterTurn);
+            nextSpawnDistance = playerController.SegmentDistance + TurnRunway(shortStreet);   // 10 Nov: time-based minimum too
             director?.AbortEncounter(); patternCoins.Clear();
             if (shortStreet) director?.QuickStart();
             coinCursor = nextSpawnDistance;
@@ -360,7 +360,20 @@ public class RoadSpawner : MonoBehaviour
         "Turn_C4_BahayPaaralan", "Turn_C5_SouthStreet", "Turn_C6_CathedralWest", "Turn_C7_CathedralSouth", "Turn_C8_CathedralEast", "Turn_C9_LuceroMarket" };
     [Tooltip("Clear road after one of the short-street corners (m). The camera swing still has it, and the first row still passes the validator.")]
     [SerializeField, Min(15f)] private float shortRunwayAfterTurn = 20f;
+    [Tooltip("10 Nov 2026 (tester: turns felt punishing, an obstacle right after the turn): the runway is also at least this many " +
+             "seconds of running at the current speed, so it grows with speed instead of shrinking to a blink")]
+    [SerializeField, Min(.5f)] private float turnClearSeconds = 2.0f;
+    [Tooltip("Same, for the short-street corners (they stay busier, so a shorter clear time)")]
+    [SerializeField, Min(.5f)] private float shortTurnClearSeconds = 1.4f;
     private PathTurnTrigger[] cornerCache;
+
+    /// <summary>Clear road after a corner (m): the fixed runway, or the time-based one at today's speed, whichever is longer.</summary>
+    private float TurnRunway(bool shortStreet)
+    {
+        float speed = playerController != null ? Mathf.Max(8f, playerController.CurrentForwardSpeed * playerController.ActiveSpeedMultiplier) : 8f;
+        return shortStreet ? Mathf.Max(shortRunwayAfterTurn, speed * shortTurnClearSeconds)
+                           : Mathf.Max(clearRunwayAfterTurn, speed * turnClearSeconds);
+    }
 
     /// <summary>True when the corner just taken (the nearest one to the runner, within 20 m) is in shortRunwayCorners. Runs once per turn.</summary>
     private bool TurnedIntoShortStreet()
@@ -636,7 +649,8 @@ public class RoadSpawner : MonoBehaviour
         // row normally gives - so a turn could put an obstacle in the player's face before the
         // camera had even finished swinging round.
         bool shortStreet = TurnedIntoShortStreet();
-        nextSpawnDistance = playerController.SegmentDistance + (shortStreet ? shortRunwayAfterTurn : clearRunwayAfterTurn);
+        float turnRunway = TurnRunway(shortStreet);
+        nextSpawnDistance = playerController.SegmentDistance + turnRunway;
         lastObstacleRowDist = -9999f;      // a new straight: nothing behind constrains the next row
         activeSequence = null;             // a set piece never wraps round a corner
         director?.AbortEncounter(); patternCoins.Clear();   // nor does a pattern
@@ -666,7 +680,7 @@ public class RoadSpawner : MonoBehaviour
         // Anything already sitting in that runway came from the leg we just left. Near the corner
         // the two legs are close enough that an old row can end up straddling the new path, so
         // clear the window rather than trusting it to be empty.
-        ClearSpawnedWithinRunway();
+        ClearSpawnedWithinRunway(turnRunway);
 
         // lastPowerUpSegmentDistance was measured against the OLD segment's distance - left alone, it would
         // permanently block power-ups after the segment cursor resets near 0. Clear the spacing
@@ -814,22 +828,27 @@ public class RoadSpawner : MonoBehaviour
             Debug.Log($"[RoadSpawner] Showcase runway: cleared {cleared} hazards, dropped {dropped} planned.");
     }
 
-    private void ClearSpawnedWithinRunway()
+    private void ClearSpawnedWithinRunway(float runway)
     {
         Vector3 forward = playerController.ForwardDirection;
         Vector3 playerPos = player.position;
         int examined = activeObjects.Count, cleared = 0;
+        // 10 Nov 2026: oncoming vehicles close the gap themselves, so they are cleared further out (as after a showcase)
+        float oncomingRunway = runway + turnClearSeconds * 12f;
 
         for (int i = activeObjects.Count - 1; i >= 0; i--)
         {
             var obj = activeObjects[i];
+            if (obj == null) { activeObjects.RemoveAt(i); continue; }
             Vector3 offset = obj.transform.position - playerPos;
 
             // Reach slightly behind the player too. At the instant of a turn an object can be sitting
             // right on top of them - which is the most unfair hit of all, since it was never on the
             // road they were looking at - and a strict "ahead only" test skips it by a hair.
             float ahead = Vector3.Dot(offset, forward);
-            if (ahead < -6f || ahead > clearRunwayAfterTurn) continue;
+            var mover = obj.GetComponent<VehicleMover>();
+            float reach = mover != null && mover.FacesPlayer && !mover.IsParked ? oncomingRunway : runway;
+            if (ahead < -6f || ahead > reach) continue;
 
             // Far enough off to the side that it isn't on the road anyway - leave it be.
             float lateral = Mathf.Abs(Vector3.Dot(offset, playerController.RightDirection));
@@ -840,8 +859,20 @@ public class RoadSpawner : MonoBehaviour
             cleared++;
         }
 
+        // 10 Nov 2026: hand-placed in-lane obstacles (old-town sets) right after the corner step aside too; they come back next lap.
+        // Parked buses and other roadside scenery DON placed stay where they are.
+        foreach (var item in FindObjectsByType<HandPlacedItem>(FindObjectsSortMode.None))
+        {
+            if (item.GetComponentInChildren<CoinCollectible>() != null || item.GetComponentInChildren<VehicleMover>() != null) continue;
+            Vector3 offset = item.transform.position - playerPos;
+            float ahead = Vector3.Dot(offset, forward);
+            if (ahead < -2f || ahead > runway || Mathf.Abs(Vector3.Dot(offset, playerController.RightDirection)) > 4.2f) continue;
+            item.Consume();
+            cleared++;
+        }
+
         if (showDebugInfo)
-            Debug.Log($"[RoadSpawner] Corner runway: examined {examined} tracked objects, cleared {cleared}.");
+            Debug.Log($"[RoadSpawner] Corner runway {runway:0} m: examined {examined} tracked objects, cleared {cleared}.");
     }
 
     // a profile may hand the rest of its zone to a fallback profile after a lap distance (Old Malolos street -> normal outer road)

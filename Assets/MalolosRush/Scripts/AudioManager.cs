@@ -102,6 +102,9 @@ public class AudioManager : MonoBehaviour
     public bool IsMuted { get; private set; }
     public bool MusicMuted { get; private set; }
     public bool SfxMuted { get; private set; }
+    /// <summary>SFX slider level, or 0 when Mute All or the SFX mute is on. Use this for any sound played outside PlaySfx
+    /// (10 Nov 2026, tester report: the oncoming horn still played with Mute All on).</summary>
+    public float EffectiveSfxVolume => (IsMuted || SfxMuted) ? 0f : SfxVolume;
     public void SetChannelMuted(bool music, bool muted)
     {
         if ((music ? MusicMuted : SfxMuted) == muted) return;

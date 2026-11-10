@@ -306,6 +306,10 @@ public class PlayerController : MonoBehaviour
         if (ride != null) ride.EndRide();
         if (animator == null) return;
         caughtAnimationPlayed = true;
+        // 10 Nov 2026 (tester #15): the revive card freezes time 1 s after the crash, which stopped the 1.77 s fall half way.
+        // The runner's animator keeps real time until revive / the next run, so the fall always finishes behind the card.
+        if (animator.updateMode != AnimatorUpdateMode.UnscaledTime) animatorModeBeforeCrash = animator.updateMode;
+        animator.updateMode = AnimatorUpdateMode.UnscaledTime;
         animator.ResetTrigger("Jump");
         // Revive sets Restart, then cross-fades straight to Run, so the trigger is never consumed. Left set, it
         // fires Caught -> Run the instant the next fall starts and the fall never plays.
@@ -314,6 +318,7 @@ public class PlayerController : MonoBehaviour
     }
 
     private bool caughtAnimationPlayed;
+    private AnimatorUpdateMode animatorModeBeforeCrash = AnimatorUpdateMode.Normal;
     private float speedBeforeStop;
 
     /// <summary>Revive (coins spent at the "Continue?" card): back on the feet at the speed the run had, with a few
@@ -322,6 +327,7 @@ public class PlayerController : MonoBehaviour
     {
         isGameOver = false;
         caughtAnimationPlayed = false;
+        if (animator != null) animator.updateMode = animatorModeBeforeCrash;
         currentForwardSpeed = Mathf.Max(speedBeforeStop, initialForwardSpeed);
         verticalVelocity = 0f;
         stumbleTimer = 0f;
@@ -1229,6 +1235,10 @@ public class PlayerController : MonoBehaviour
         if (renderers != null) foreach (var r in renderers) if (r != null) r.enabled = true;
         StopSlide(); slideTimer = verticalVelocity = stumbleTimer = bumpCooldown = laneLockTimer = 0;
         slideOnLanding = isGameOver = isSliding = cornerPending = cornerSettle = false;
+        // 10 Nov 2026 (tester #15: "a death animation plays, but not for every obstacle"): Retry reuses this runner, and the flag
+        // stayed true, so every crash after the first run skipped the fall entirely.
+        caughtAnimationPlayed = false;
+        if (animator != null) animator.updateMode = animatorModeBeforeCrash;
         pendingOnTurn = null; isInvincible = false; reviveProtectedUntil = -1; showcaseSafe = false; showcaseSafeUntil = -1f; speedMultiplier = 1;
         IsMotorcycleRiding = false; currentForwardSpeed = speedBeforeStop = initialForwardSpeed;
         laneMoveT = 1; laneMoveFrom = laneMoveTarget = 0; laneBeforeChange = 1;
