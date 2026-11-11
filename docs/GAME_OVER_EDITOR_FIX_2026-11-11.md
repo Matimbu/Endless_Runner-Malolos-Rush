@@ -1,0 +1,7 @@
+# Game Over hidden in Unity — 11 November 2026
+
+Reproduced in Play mode: GameManager reached IsGameOver=true and HasFinalizedScore=true, but the authored root Canvas was disabled. The active Game Over buttons had screen positions (0,0), and no raycast hits. No exception was logged. Enabling that Canvas restored the screen and button raycasts; invoking RUN AGAIN through its pointer-click handler reset IsGameOver/HasFinalizedScore.
+
+The Editor UI Preview hides the real Canvas while showing disposable previews. Its remembered enabled state can be missing or already disabled across preview/reload cycles. UIPreview now clears the preview and explicitly restores the authored root Canvas and scene visibility before entering Play mode. The cleanup is limited to root objects named Canvas in MainMenu/GamePlay, consistent with SceneSaveCanvasGuard. It does not run during gameplay or interfere with the intro hiding its UI.
+
+Regression verification: deliberately disabled the source Canvas before Play. It was automatically enabled with a nonzero rect on startup. Triggered the real PlayerController crash flow; results finalized. MENU was the first button hit by the UI raycast at its center; pointer-click execution returned to MainMenu with SceneLoader ready. Zero Unity Console errors/exceptions. Unity left out of Play mode with the scene clean. No APK rebuild is required for this Editor-only change.

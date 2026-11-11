@@ -39,7 +39,7 @@ namespace MalolosRush.EditorTools
             EditorSceneManager.activeSceneChangedInEditMode += (a, b) => EditorApplication.delayCall += RestoreLive;
             EditorApplication.playModeStateChanged += s =>
             {
-                if (s == PlayModeStateChange.ExitingEditMode) Clear();
+                if (s == PlayModeStateChange.ExitingEditMode) Clean(PrepareForPlay);
                 if (s == PlayModeStateChange.EnteredEditMode) EditorApplication.delayCall += RestoreLive;
             };
             AssemblyReloadEvents.beforeAssemblyReload += Clear;
@@ -128,6 +128,25 @@ namespace MalolosRush.EditorTools
             sourceHidden = SceneVisibilityManager.instance.IsHidden(source.gameObject);
             source.enabled = false;
             SceneVisibilityManager.instance.Hide(source.gameObject, true);
+        }
+
+        // A preview can survive a domain reload with its source reference lost, or
+        // capture an already-hidden source as disabled. Never copy that editor-only
+        // state into Play mode: Game Over and Pause use this same real Canvas.
+        internal static void PrepareForPlay()
+        {
+            Clear();
+            for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
+            {
+                var scene = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i);
+                if (!scene.isLoaded || (scene.name != "GamePlay" && scene.name != "MainMenu")) continue;
+                foreach (var root in scene.GetRootGameObjects())
+                {
+                    if (root.name != "Canvas" || !root.TryGetComponent<Canvas>(out var canvas)) continue;
+                    canvas.enabled = true;
+                    SceneVisibilityManager.instance.Show(root, true);
+                }
+            }
         }
 
         static void Frame(GameObject root)

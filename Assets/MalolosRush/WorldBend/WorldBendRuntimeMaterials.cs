@@ -49,9 +49,7 @@ public sealed class WorldBendRuntimeMaterials : MonoBehaviour
             if(changed) r.sharedMaterials=mats;
             if(bent && !(r is ParticleSystemRenderer))
             {
-                var b=r.localBounds; var scale=r.transform.lossyScale;
-                float minScale=Mathf.Max(.001f,Mathf.Min(Mathf.Abs(scale.x),Mathf.Abs(scale.y),Mathf.Abs(scale.z)));
-                b.Expand(WorldBendRigid.BoundsPad/minScale); r.localBounds=b;
+                r.localBounds=WorldBendRigid.BendBounds(r,r.localBounds);
             }
         }
     }

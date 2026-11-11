@@ -175,10 +175,7 @@ public sealed class WorldBendPreview : MonoBehaviour
             r.sharedMaterials = replacement;
             // Bounds only; meshes, transforms and collider shapes remain untouched.
             if (r is ParticleSystemRenderer) return;
-            var b = r.localBounds;
-            float scale = Mathf.Max(.001f, Mathf.Min(Mathf.Abs(r.transform.lossyScale.x), Mathf.Abs(r.transform.lossyScale.y), Mathf.Abs(r.transform.lossyScale.z)));
-            b.Expand(WorldBendRigid.BoundsPad / scale);
-            r.localBounds = b;
+            r.localBounds = WorldBendRigid.BendBounds(r, r.localBounds);
     }
     void CreateGroundSupport()
     {

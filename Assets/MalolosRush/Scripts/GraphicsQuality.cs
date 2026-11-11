@@ -10,11 +10,17 @@ public static class GraphicsQuality
     const string Key = "MR_GraphicsQuality";
     static RenderPipelineAsset original;
     static UniversalRenderPipelineAsset runtimeCopy;
+    static int cachedLevel = -1;
 
     public static int Level
     {
-        get => Mathf.Clamp(PlayerPrefs.GetInt(Key, DefaultLevel()), Low, High);
-        set { PlayerPrefs.SetInt(Key, Mathf.Clamp(value, Low, High)); PlayerPrefs.Save(); Apply(); }
+        get
+        {
+            if (cachedLevel < 0)
+                cachedLevel = Mathf.Clamp(PlayerPrefs.HasKey(Key) ? PlayerPrefs.GetInt(Key) : DefaultLevel(), Low, High);
+            return cachedLevel;
+        }
+        set { cachedLevel = Mathf.Clamp(value, Low, High); PlayerPrefs.SetInt(Key, cachedLevel); PlayerPrefs.Save(); Apply(); }
     }
 
     /// <summary>First-launch level (before the player picks one): weak mobile GPUs start on Low so the run holds 60 fps.</summary>
@@ -26,13 +32,13 @@ public static class GraphicsQuality
         return weak || SystemInfo.systemMemorySize < 4500 ? Low : Medium;
     }
 
-    /// <summary>How much of the fog/draw distance is kept: Low 0.5, Mid 0.7, High 1. Fewer far triangles = the biggest FPS win on weak phones.</summary>
-    public static float ViewScale => Level == Low ? .5f : Level == Medium ? .7f : 1f;
+    /// <summary>Keep the road readable on Low too; save GPU time with resolution, lighting and scenery LODs.</summary>
+    public static float ViewScale => Level == Low ? .7f : Level == Medium ? .8f : 1f;
 
     public static string Name(int level) => level == Low ? "LOW" : level == High ? "HIGH" : "MID";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void Startup() { Application.quitting += Restore; Apply(); }
+    static void Startup() { cachedLevel = -1; Application.quitting -= Restore; Application.quitting += Restore; Apply(); }
 
     static void Restore()
     {
@@ -51,7 +57,8 @@ public static class GraphicsQuality
         runtimeCopy.renderScale = level == Low ? .6f : level == Medium ? .75f : 1f;
         runtimeCopy.msaaSampleCount = level == High ? 2 : 1;
         runtimeCopy.supportsHDR = level == High;
-        runtimeCopy.shadowDistance = level == Low ? 0f : level == Medium ? 22f : 35f;   // Low: distance 0 = no shadows at all
+        runtimeCopy.shadowDistance = level == Low ? 0f : level == Medium ? 14f : 35f;
+        runtimeCopy.shadowCascadeCount = 1;
         runtimeCopy.mainLightShadowmapResolution = level == High ? 1024 : 512;
         // 9 Nov: .35 on Low was tried and measured on the phone (52.4 vs 52.7 fps, 1.29 M triangles either way): no gain, so it stays at .6.
         QualitySettings.lodBias = level == Low ? .6f : level == Medium ? .8f : 1f;

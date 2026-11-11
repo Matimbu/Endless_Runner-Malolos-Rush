@@ -231,7 +231,9 @@ public class RoadSpawner : MonoBehaviour
     [SerializeField] private float despawnBehindDistance = 15f;
     [Tooltip("28 Oct: obstacles, traffic and coins are now built this much further ahead (1 = the old distance), so they no longer pop up close to the runner. Raise for earlier warning, lower to save spawn work.")]
     [SerializeField, Range(1f, 1.6f)] private float spawnAheadScale = 1.2f;
-    private float SpawnAhead => spawnAheadDistance * spawnAheadScale;
+    // A fixed 72m window shrinks to under two seconds at late-run speeds.
+    // Build hazards earlier on every quality level, with slack for the per-frame build budget.
+    private float SpawnAhead => Mathf.Max(spawnAheadDistance * spawnAheadScale, Mathf.Clamp(RunnerSpeed * 4f + 20f, 100f, 220f));
 
     [Header("Row Type Chances")]
     [Tooltip("Chance a row gets an obstacle/vehicle pattern, at distance 0")]
@@ -723,6 +725,15 @@ public class RoadSpawner : MonoBehaviour
         // 3. build what is now in reach
         while (plannedSpawns.Count > 0 && plannedSpawns.Peek().dist < playerS + SpawnAhead && plannedSpawns.Peek().dist < cornerLimit)
         {
+            var next = plannedSpawns.Peek();
+            // A slow frame/pool miss must never materialize a hazard in the runner's face.
+            // Keep pickups owed and the frame budget intact; only stale hazards are omitted.
+            if (IsLateHazard(next.item, next.lane, next.dist))
+            {
+                plannedSpawns.Dequeue();
+                Count("dropped: hazard too close to appear safely");
+                continue;
+            }
             if (!CanBuild(plannedSpawns.Peek().item.prefab)) break;
             var p = plannedSpawns.Dequeue();
             if (LandmarkZoneManager.Instance == null || (p.zone == LandmarkZoneManager.Instance.CurrentZoneIndex
@@ -1744,6 +1755,7 @@ public class RoadSpawner : MonoBehaviour
 
     private void SpawnItem(SpawnableItem item, LaneType lane, float segmentDist, bool fromTest = false)
     {
+        if (IsLateHazard(item, lane, segmentDist)) return;
         // TEST RUN: power-ups come only from the test sequence
         if (testRunActive && !fromTest && item.prefab != null && item.prefab.GetComponent<PowerUpPickup>() != null) return;
         Vector3 forward = playerController.ForwardDirection;
@@ -1803,6 +1815,19 @@ public class RoadSpawner : MonoBehaviour
                 obj.transform.rotation = pathRotation * Quaternion.Euler(0f, 180f, 0f) * item.prefab.transform.rotation;
             parkedMover.Park(forward);
         }
+    }
+
+    private bool IsLateHazard(SpawnableItem item, LaneType lane, float segmentDist)
+    {
+        if (playerController == null || item == null
+            || (item.category != SpawnCategory.Obstacle && item.category != SpawnCategory.Vehicle)) return false;
+        float closingSpeed = RunnerSpeed;
+        if (item.category == SpawnCategory.Vehicle && lane == LaneType.Incoming)
+        {
+            float multiplier = Mathf.Min(1f + playerController.CurrentDistance / 100f * VehicleSpeedRamp, MaxVehicleSpeedMultiplier);
+            closingSpeed += Mathf.Max(0f, item.baseSpeed * multiplier);
+        }
+        return segmentDist - playerController.SegmentDistance < closingSpeed * 2.5f + 8f;
     }
 
     // ================= PLANNING =================

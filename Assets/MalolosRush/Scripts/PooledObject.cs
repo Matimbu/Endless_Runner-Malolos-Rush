@@ -8,6 +8,7 @@ using UnityEngine;
 /// </summary>
 public class PooledObject : MonoBehaviour
 {
+    bool visibilityPrepared;
     public GameObject sourcePrefab;
     // Runtime bend hook; no work when no renderer adapter is subscribed.
     public static event System.Action<GameObject> VisualActivated;
@@ -20,6 +21,19 @@ public class PooledObject : MonoBehaviour
 #endif
     private void OnEnable()
     {
+        if (!visibilityPrepared)
+        {
+            // Keep the cheapest mesh visible at distance even when Low reduces lodBias.
+            // Only pooled gameplay objects: scenery retains its authored culling distances.
+            foreach (var group in GetComponentsInChildren<LODGroup>(true))
+            {
+                var lods = group.GetLODs();
+                if (lods.Length == 0) continue;
+                lods[lods.Length - 1].screenRelativeTransitionHeight = Mathf.Min(lods[lods.Length - 1].screenRelativeTransitionHeight, .001f);
+                group.SetLODs(lods);
+            }
+            visibilityPrepared = true;
+        }
         VisualActivated?.Invoke(gameObject);
 #if UNITY_EDITOR
         EditorVisualActivated?.Invoke(gameObject);
