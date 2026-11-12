@@ -4,34 +4,56 @@
 
 > **Run. Dodge. Survive the chase. Experience Malolos.**
 
-**Malolos Rush** is a 3D low-poly endless runner created as a capstone project. Players run through Malolos-inspired streets, dodge traffic and obstacles, collect coins and power-ups, and escape a pursuing guard while progressing through recognizable local landmarks.
+**Malolos Rush** is a 3D low-poly endless runner created as a capstone project. Players run through Malolos-inspired streets, dodge traffic and obstacles, collect coins, power-ups and Heritage Keys, and escape a pursuing guard while passing recognizable local landmarks. The Keys unlock a **Heritage Museum** of short cinematic reels about Malolos history, each with its sources shown on screen.
 
-The game combines **fast-paced endless-runner gameplay** with a stylized interpretation of **Malolos' streets, landmarks, vehicles, and local identity**.
+The game combines **fast-paced endless-runner gameplay** with a stylized interpretation of **Malolos' streets, landmarks, vehicles, food, festivals and history**.
+
+> 🎓 **Capstone final — version 0.4.8 (November 2026).** This is the version presented at the final oral defense on **14 November 2026**. See [Final state](#-final-state-capstone-v048) for what is in it and what was tested.
 
 ---
 
 ## 🎮 Game Features
 
+**Running**
 - 🏃 **3-Lane Endless Running** — eased lane changes, a designed jump with an air drop, and an animated slide.
-- 🗺️ **A Real Malolos Loop** — a ~2.7 km route following the real street order, from STI College past the flyover, Barasoain, Casa Real, the Cathedral and Bahay Paaralan.
+- 🗺️ **A Real Malolos Loop** — a ~2.7 km route following the real street order, from STI College past the flyover, Barasoain, Casa Real, the Cathedral and Bahay Paaralan, on a gently curved "world bend" road.
 - 🚗 **Living Traffic** — vehicles stop and queue at junctions with brake lights, and pile up after a crash.
-- 🪙 **Coin Trails** — continuous coin lines that steer around obstacles and never hide them.
-- ⚡ **Power-Ups & Relics** — five power-ups and eight zone relics, each with a glow so it is never mistaken for a coin.
+- 🎯 **Decision-Making Lanes** — curated row patterns force a choice of lane instead of random clutter, with one clean coin line per stretch.
 - 👮 **Guard Chase** — the guard closes in when you stumble on a pothole; stumble twice and you are caught.
-- 🏛️ **Landmark Showcases** — slow-motion moments that turn the camera onto Malolos landmarks.
-- 📈 **Distance-Based Difficulty** — the longer the run, the faster and more challenging the game becomes.
-- ♻️ **Object Pooling** — road content is reused for better runtime performance.
-- 🎯 **Pattern-Based Spawning** — obstacles, vehicles, coins, and power-ups are arranged through curated row patterns rather than uncontrolled lane randomness.
+- 🏛️ **Landmark Showcases** — slow-motion moments that turn the camera onto Malolos landmarks, with an optional reading pause.
+- 💚 **Revive** — spend coins to continue when a run ends.
+
+**Local power-ups** (each one is Malolos food, transport or culture)
+
+| Power-up | Effect |
+|---|---|
+| 🥐 **Sticky Ensaymada** | Pulls nearby coins |
+| 🍰 **Inipit Rush** | Speed + bonus points |
+| 🐴 **Kalesa** | Safe ride + coin magnet |
+| 👒 **Salakot Shield** | Blocks one hit |
+| 🎉 **Singkaban Festival** | Dancers clear traffic |
+
+**Heritage and progress**
+- 🗝️ **Heritage Keys** — picked up during runs, banked at Game Over, spent in the Museum and on outfits.
+- 🎬 **Heritage Museum & Reels** — cinematic reels about Barasoain, the Cathedral, Casa Real, Bautista House, the Women of Malolos, local food, the kalesa and the Singkaban festival. Five **Myth vs Fact** reels play after their landmark. Every factual caption shows its source (NHCP markers, laws, official city and province records, scholarly articles).
+- 👕 **Runner Outfits** — the STI uniforms plus heritage sets (Barong Tagalog, Katipunero, Farmer, Del Pilar, Singkaban Festival Barong and Traje de Mestiza, Emilio Aguinaldo 1899).
+- 📒 **My Ledger, Album & Stamp Book** — run records, explored zones and landmark stamps.
+- 🏆 **Online Leaderboard** — sign in with a Gmail account; a scrollable board of up to 50 runners, with gold, silver and bronze medals.
+- ☁️ **Cloud Save** — coins, Keys, outfits and unlocks follow the Google account to another phone. Guest play works fully offline.
+
+**Phone-friendly**
+- ⚙️ **Low / Medium / High graphics** — weaker phones start on Low automatically.
+- ♻️ **Object pooling, LODs and fog** keep the run smooth on mid-range Android phones (measured ~59 fps on a Helio G99 phone, Release build, Low).
 
 ---
 
-## 📲 Download (Development Builds)
-
-> ⚠️ **Malolos Rush is still in development.** These are test builds for the team and testers, not the finished game.
+## 📲 Download
 
 | Build | Date | Download |
 |---|---|---|
-| **v0.4.6** — Latest test build (release-signed) | October 30, 2026 | [**Download APK**](https://github.com/Matimbu/Endless_Runner-Malolos-Rush/releases/tag/v0.4.6) |
+| **v0.4.8 — Capstone final (defense build)** | November 11, 2026 | Shared by the team directly (APK file `MalolosRush_v0.4.8_FinalDefense_Nov14.apk`, ~490 MB, ARMv7 + ARM64). Details in [`docs/APK_BUILDS.md`](docs/APK_BUILDS.md). |
+| v0.4.7 — Release build for testing and survey | November 10, 2026 | See [`docs/APK_BUILDS.md`](docs/APK_BUILDS.md) |
+| v0.4.6 — Test build (release-signed) | October 30, 2026 | [Download APK](https://github.com/Matimbu/Endless_Runner-Malolos-Rush/releases/tag/v0.4.6) |
 | v0.4.5-dev — World bend + mobile LOD/fog check | October 30, 2026 | [Download APK](https://github.com/Matimbu/Endless_Runner-Malolos-Rush/releases/tag/v0.4.5-dev) |
 | v0.4.4-dev — World bend + mobile LOD/fog check | October 30, 2026 | [Download APK](https://github.com/Matimbu/Endless_Runner-Malolos-Rush/releases/tag/v0.4.4-dev) |
 | v0.4.3-dev — World bend on Android | October 30, 2026 | [Download APK](https://github.com/Matimbu/Endless_Runner-Malolos-Rush/releases/tag/v0.4.3-dev) |
@@ -53,13 +75,15 @@ APKs are large (130–500 MB), so they are attached to GitHub Releases instead o
 - **v0.4.2-dev** — per-lane corner turns, guard chase fix, camera duck and landmark showcase viewpoints. Fixes the guard starting at a random distance and rushing in too close after a stumble (see `docs/BUGS_AND_FIXES.md`).
 - **Core Test v01** — checkpoint of the core gameplay (see `docs/CODEX_CORE_CHECKPOINT_2026-10-24.md`) so the adviser and testers could try the whole loop.
 - **v0.4.3-dev to v0.4.5-dev** — Android tests of the curved world bend, farther LOD and lighter fog, which had only been seen in the Editor (see `docs/ANDROID_WORLD_BEND_AND_CONSOLE_2026-10-30.md`). Checks that the bend looks right and the game still runs smoothly on a phone.
-- **v0.4.6** — latest build with those fixes, signed as a release build.
+- **v0.4.6** — build with those fixes, signed as a release build.
+- **v0.4.7** — Release build for the user survey: How To Play, Heritage Reels, Museum art, phone performance, online and cloud-save fixes.
+- **v0.4.8** — capstone final for the oral defense: outfit renames, verified reel sources, sound preload, and 32-bit phone support after a Samsung rejected the 64-bit-only APK.
 
 > The first few rows of this list are filled in from file dates and project notes. Details for the builds marked "incremental" should be corrected by whoever released them.
 
 **→ [All releases](https://github.com/Matimbu/Endless_Runner-Malolos-Rush/releases)**
 
-To install: open the APK on an Android phone and allow installing from unknown sources when asked. Requires a 64-bit Android phone (Android 7.1 or newer). The repository is private, so downloads work only for collaborators.
+To install: open the APK on an Android phone and allow installing from unknown sources when asked. Requires Android 7.1 or newer; v0.4.8 runs on both 32-bit and 64-bit phones (earlier builds are 64-bit only). Step-by-step help: [`docs/INSTALL_GUIDE.md`](docs/INSTALL_GUIDE.md). The repository is private, so GitHub downloads work only for collaborators.
 
 ---
 
@@ -148,6 +172,16 @@ The project uses a centralized architecture so gameplay systems are extended rat
 | `RoutePlacement.cs` | Keeps hand adjustments to landmarks across map rebuilds |
 | `Editor/MalolosRoute.cs` | **The single map layout** read by every map tool |
 | `Editor/RouteBuilder.cs` and companions | Map build tools under **Tools → Malolos Rush** |
+| `LandmarkShowcaseManager.cs` | Slow-motion landmark camera moments during a run |
+| `RelicWallet.cs` | The one Heritage Key wallet: award at Game Over, purchases, never negative |
+| `SkinShop.cs` / `UI/WardrobeScreen.cs` | Outfit ownership, prices and the Runner Outfits screen |
+| `HeritageReels/HeritageReelPlayer.cs` | Plays the Museum reels (camera shots, cast, captions with sources, music) |
+| `HeritageReels/HeritageMuseumCatalog.cs` | Museum cards, their reels and Key prices |
+| `Leaderboard/OnlineAccounts.cs` | Google (Gmail) sign-in, usernames and the online leaderboard (Firebase) |
+| `Leaderboard/CloudSave.cs` | Cross-device cloud save with conflict and offline handling |
+| `Leaderboard/ScoreDatabase.cs` | Local SQLite score history on the phone |
+| `GraphicsQuality.cs` | Low / Medium / High graphics and the automatic Low default for weaker phones |
+| `UI/MalolosUI.cs` + `UI/*Screen.cs` | Every menu screen, built in code from one style kit |
 
 ### Road Spawning
 
@@ -189,9 +223,18 @@ The prioritized list of 3D assets still needed for the town streets and the flyo
 
 ---
 
-## 📈 Current Development
+## 🎓 Final State (Capstone v0.4.8)
 
-The current development focus is the game's **distance-based difficulty progression**, being rolled out in stages (player speed → guard speed → vehicle speed → road pattern gating), playtested between each stage.
+Development for the capstone ended with **v0.4.8** (built 11 Nov 2026) and the tester fixes of **12 Nov 2026**:
+
+- **Gameplay** — the full Malolos loop with corners, traffic, guard chase, five local power-ups, Heritage Keys, revive and distance-based difficulty.
+- **Heritage content** — the Heritage Museum with its reels and five Myth vs Fact reels. On 11 Nov every reel source was re-checked and blog-only claims were removed (see [`docs/REELS_SOURCE_AUDIT_2026-11-11.md`](docs/REELS_SOURCE_AUDIT_2026-11-11.md)).
+- **Online** — Gmail sign-in, unique usernames, cloud save and an online leaderboard of up to 50 runners on Firebase. The Firebase rules are in `backend/firebase-capstone/` and were last deployed 12 Nov 2026.
+- **12 Nov tester fixes** (after v0.4.8) — Museum reels play straight through (tap to pause), the leaderboard refreshes after syncing, guest scores upload when a Gmail account is linked, Keys and coins update on every screen right after a purchase, a silver/grey medal pass, and How To Play icon polish. These are in commit `5c3d9c3` and later; they are **not in the v0.4.8 APK**.
+
+**Tested:** v0.4.8 and earlier release builds on real phones (Redmi with Helio G99 at ~59 fps on Low; Realme P4 Lite reported smooth). Menu buttons were checked in the Editor with `ButtonAuditTool`. **Not tested:** the 12 Nov fixes on a phone, and older 2 GB RAM phones.
+
+**Ideas after the capstone:** a dark-suit Rizal for the reels, models for Heneral Luna and the 1899 Officer, the Saint Elizabeth church as a seventh landmark, and more shops on Lucero and School Rd.
 
 ### Progression Direction
 
@@ -212,8 +255,7 @@ Speed   Speed    Patterns
 ```
 
 As distance increases:
-- Player speed gradually increases *(distance-based curve — implemented)*.
-- Vehicle speed gradually increases *(planned)*.
+- Player speed gradually increases *(distance-based curve)*.
 - More difficult road patterns become available.
 - Coin formations can become more challenging.
 - Guard pressure increases via periodic **Zone Transition** speed step-ups, on top of the existing survival-time ramp.
@@ -245,14 +287,21 @@ A coin is never placed where it would hide an obstacle from the camera (18 m in 
 
 ### Power-Ups
 
-The game currently uses five power-ups:
-- 🧲 Coin Magnet
-- 🥤 Cobra Energy Drink
-- 🏍️ Motorcycle
-- 👥 Crowd Evasion
-- 🚑 Ambulance
+The five power-ups are Malolos food, transport and culture. Their code names come from the early prototype:
 
-Power-ups are intentionally less common than coins so collecting one feels meaningful.
+| In the game | Code name (`PowerUpType`) | Effect |
+|---|---|---|
+| Sticky Ensaymada | `CoinMagnet` | Pulls nearby coins |
+| Inipit Rush | `CobraEnergyDrink` | Speed + bonus points |
+| Kalesa | `Motorcycle` | Safe ride + coin magnet |
+| Salakot Shield | `CrowdEvasion` | Blocks one hit |
+| Singkaban Festival | `Ambulance` | Dancers clear traffic |
+
+Power-ups are intentionally less common than coins so collecting one feels meaningful. Their durations can be upgraded with coins in the Shop.
+
+### Heritage Keys
+
+Keys are picked up during a run and **banked once at Game Over**. They unlock Museum exhibits and heritage outfits. Coins and Keys are separate: coins buy revives and power-up upgrades.
 
 ---
 
@@ -284,7 +333,7 @@ Our approach is to make Malolos **come to life** around the runner. The streets 
 
 ## 🖥️ UI Asset Direction
 
-**Current UI style (18 Oct 2026): the chunky "Takbo" style.** It takes the principles of the Subway Surfers UI/UX revamp and gives them a Malolos identity: thick ink outlines, beveled sticker buttons, jeepney colours, the Philippine sun, and a home screen that *is* the game world (tap anywhere to run). Every screen is built in code from one style kit (`Assets/Scripts/UI/MalolosUI.cs`).
+**Current UI style (18 Oct 2026): the chunky "Takbo" style.** It takes the principles of the Subway Surfers UI/UX revamp and gives them a Malolos identity: thick ink outlines, beveled sticker buttons, jeepney colours, the Philippine sun, and a home screen that *is* the game world (tap anywhere to run). Every screen is built in code from one style kit (`Assets/MalolosRush/Scripts/UI/MalolosUI.cs`).
 
 **→ [`docs/UI_STYLE_GUIDE.md`](docs/UI_STYLE_GUIDE.md)** covers the screens, the reasoning, the palette and type rules, and the asset specs for Codex.
 
@@ -371,16 +420,20 @@ C# scripts merge easily and can be developed in parallel.
 | Pothole stumble + guard | 🟢 Working |
 | Power-up and relic visuals | 🟢 Working |
 | Android build (tested on Android 15) | 🟢 Working |
-| Flyover construction remodel | 🟡 Planned |
-| Distance-based difficulty | 🟡 Active development |
-| Power-up balancing | 🟡 Active development |
-| Landmark showcases | 🟡 Working, needs improvement |
-| Menus, settings, shop, tutorial, audio | 🟡 Working, needs improvement |
-| Saint Elizabeth church (Lucero St) — seventh landmark | 🟡 Planned |
-| Lucero and School Rd shops | 🟡 Planned |
-| SQLite storage / Game Over fields | ⚪ Scheduled after 3D work |
+| Distance-based difficulty | 🟢 Working |
+| Five local power-ups + Shop upgrades | 🟢 Working |
+| Landmark showcases | 🟢 Working |
+| Menus, settings, How To Play, audio | 🟢 Working |
+| Heritage Keys, Museum and reels (with sources) | 🟢 Working |
+| Runner Outfits | 🟢 Working (Heneral Luna and 1899 Officer models pending) |
+| Gmail sign-in, cloud save, online leaderboard | 🟢 Working |
+| SQLite local score history | 🟢 Working |
+| Graphics quality (Low / Medium / High) | 🟢 Working |
+| 12 Nov tester fixes on a real phone | 🟡 Not yet tested |
+| Saint Elizabeth church (Lucero St) — seventh landmark | ⚪ After the capstone |
+| Lucero and School Rd shops | ⚪ After the capstone |
 
-> Status changes as development progresses. This README is a project overview, not a replacement for the team's detailed project planner.
+> Status as of the capstone final, 12 November 2026.
 
 ---
 
@@ -397,9 +450,11 @@ C# scripts merge easily and can be developed in parallel.
 
 ## 🇵🇭 About the Project
 
-**Malolos Rush** is being developed as a capstone project with the goal of combining an engaging endless-runner experience with a stylized representation of Malolos, Bulacan.
+**Malolos Rush** was developed as a capstone project at **STI College Malolos** with the goal of combining an engaging endless-runner experience with a stylized representation of Malolos, Bulacan.
 
-The project aims to make local landmarks and surroundings part of the gameplay experience rather than simply presenting them as background scenery.
+The project makes local landmarks, food, festivals and history part of the gameplay rather than background scenery, and backs every historical claim in the Museum with a source the player can see.
+
+Brand names in the game are fictional (except STI College Malolos), and real logos are not used.
 
 ## Codex handoff — 16 October 2026
 
