@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
   reelId: outfit_presidential_v3
   setId: outfit_presidential_v3
-  title: The Presidential Outfit
+  title: Emilio Aguinaldo 1899
   era: Barasoain, 1899
   stagePrefab: {fileID: 0}
   stageResource: ReelModels/barasoain/Reel_Main_13_Barasoain_Church
@@ -63,10 +63,11 @@ MonoBehaviour:
   followUpReelIds: []
   unlockRule: 2
   unlockId: SK_Presidential_M
-  unlockHint: Unlock the Presidential outfit
+  unlockHint: Unlock the Emilio Aguinaldo 1899 outfit
   shots:
   - preset: DetailCloseUp
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 7, y: 1.6, z: 27}
     camTo: {x: 7, y: 1.6, z: 25}
     lookFrom: {x: 7, y: 1.3, z: 9}
@@ -79,8 +80,9 @@ MonoBehaviour:
     sway: 0.01
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: JANUARY 23, 1899
-    caption: '23 January 1899, Barasoain: the First Philippine Republic was inaugurated.'
-    cite: 'Wikipedia: First Philippine Republic'
+    caption: '23 January 1899: the First Philippine Republic was inaugurated at Barasoain,
+      Malolos.'
+    cite: Republic Act No. 11014 (2018), section 1
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -95,6 +97,7 @@ MonoBehaviour:
     step: 
   - preset: DetailCloseUp
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 9.4, y: 0.7, z: 10.6}
     camTo: {x: 9.4, y: 0.7, z: 10.6}
     lookFrom: {x: 7, y: 1.4, z: 9}
@@ -107,8 +110,8 @@ MonoBehaviour:
     sway: 0.01
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: 'WEH: Emilio Aguinaldo was only 29 when he took his oath.'
-    cite: 'Wikipedia: Emilio Aguinaldo (born 22 March 1869)'
+    caption: 'WEH: Aguinaldo was 29 when the First Philippine Republic was inaugurated.'
+    cite: NHCP Aguinaldo marker; PNA / NHCP (2019); RA 11014 (2018)
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -123,6 +126,7 @@ MonoBehaviour:
     step: 
   - preset: DetailCloseUp
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 7, y: 1.6, z: 11.4}
     camTo: {x: 7, y: 7, z: 23}
     lookFrom: {x: 7, y: 1.3, z: 9}
@@ -136,7 +140,7 @@ MonoBehaviour:
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
     caption: A game outfit inspired by the formal wear of the First Republic.
-    cite: Game outfit
+    cite: Game costume interpretation
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -168,14 +172,16 @@ MonoBehaviour:
     walkClip: 
     upperBodyOnly: 0
     actions: []
-  endTitle: PRESIDENTIAL OUTFIT
+  endTitle: EMILIO AGUINALDO 1899
   endCaption: Worn for a republic born in Malolos.
   sourceNotes: 'Outfit is a game design, not a replica. Score: Codex 12 s original.'
   sourceUrls:
-  - https://en.wikipedia.org/wiki/First_Philippine_Republic
-  - https://en.wikipedia.org/wiki/Emilio_Aguinaldo
-  sourceLine: 'Sources: Wikipedia (First Philippine Republic; Emilio Aguinaldo);
-    Museo ng Republika ng 1899'
+  - https://philhistoricsites.nhcp.gov.ph/registry_database/emilio-aguinaldo-y-famy-malolos/
+  - https://lawphil.net/statutes/repacts/ra2018/ra_11014_2018.html
+  - https://www.pna.gov.ph/articles/1062869
+  - https://culture360.asef.org/resources/museum-of-the-republic-of-1899-the-philippines/
+  sourceLine: 'Sources: NHCP Aguinaldo marker; Republic Act 11014 (2018); PNA / NHCP
+    (2019); museum record'
   cinematic: 1
   historicalReviewRequired: 1
   reconstructionNotice: GAME OUTFIT SHOWCASE - SET IS A RECONSTRUCTION

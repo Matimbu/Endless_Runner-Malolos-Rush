@@ -124,6 +124,7 @@ MonoBehaviour:
   shots:
   - preset: WideEstablish
     duration: 3
+    showcaseAt: 2.55
     camFrom: {x: 7, y: 1.8, z: 16.5}
     camTo: {x: 6.5, y: 1.8, z: 16}
     lookFrom: {x: 6, y: 14, z: 9.5}
@@ -136,9 +137,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: TODAY - MALOLOS
-    caption: 'In 1888, about 20 young women of Malolos asked for something women
-      were not given: a school at night.'
-    cite: 
+    caption: In 1888, young women of Malolos asked to open a school at night.
+    cite: 'NHCP: Women of Malolos schoolhouse marker (1961)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -153,6 +153,7 @@ MonoBehaviour:
     step: 
   - preset: DollyIn
     duration: 2.5
+    showcaseAt: 2.05
     camFrom: {x: 3, y: 2.4, z: 23}
     camTo: {x: 2.4, y: 2.2, z: 22.5}
     lookFrom: {x: -3, y: 1.1, z: 15.5}
@@ -166,7 +167,7 @@ MonoBehaviour:
     tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
     dateCard: DEC 12, 1888
     caption: They wrote a petition to the Governor-General himself, Valeriano Weyler.
-    cite: 'Wikipedia: Alberta Uitangcoy-Santos'
+    cite: 'NHCP: Women of Malolos schoolhouse marker (1961)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -181,6 +182,7 @@ MonoBehaviour:
     step: 
   - preset: SideTracking
     duration: 3.5
+    showcaseAt: 3.05
     camFrom: {x: 2.2, y: 2, z: 21}
     camTo: {x: 1.5, y: 2, z: 21.2}
     lookFrom: {x: -3, y: 1.1, z: 15.5}
@@ -193,8 +195,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
     dateCard: 
-    caption: 'The plan: learn Spanish at night, with Teodoro Sandiko as their teacher.'
-    cite: 'Wikipedia: Alberta Uitangcoy-Santos'
+    caption: They asked to study Spanish, paying for the school themselves.
+    cite: 'NHCP: Women of Malolos schoolhouse marker (1961)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -209,6 +211,7 @@ MonoBehaviour:
     step: 
   - preset: DollyIn
     duration: 3.5
+    showcaseAt: 3.05
     camFrom: {x: 12, y: 2.2, z: 21}
     camTo: {x: 11.5, y: 2, z: 20}
     lookFrom: {x: 7.8, y: 1.1, z: 15.3}
@@ -221,8 +224,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.35, g: 0.38, b: 0.45, a: 0.35}
     dateCard: 
-    caption: The parish priest opposed it. Their petition was turned down.
-    cite: 'Wikipedia: Alberta Uitangcoy-Santos'
+    caption: The friars opposed them. Yet they personally presented their petition
+      to Weyler.
+    cite: PIA / NHCP curator Ruel Paguiligan, 17 December 2025
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -237,6 +241,7 @@ MonoBehaviour:
     step: 
   - preset: HeroOrbit
     duration: 3.5
+    showcaseAt: 3.05
     camFrom: {x: 6.5, y: 1.2, z: 10}
     camTo: {x: 6.5, y: 1.2, z: 10}
     lookFrom: {x: 2, y: 1.3, z: 6}
@@ -249,8 +254,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.95, g: 0.75, b: 0.35, a: 0.2}
     dateCard: 1889
-    caption: They didn't give up. In 1889 they won permission to open their school.
-    cite: 'Wikipedia: Alberta Uitangcoy-Santos'
+    caption: 'Their courage became part of Malolos history: women demanding an education.'
+    cite: 'NHCP: Women of Malolos schoolhouse marker (1961)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -265,6 +270,7 @@ MonoBehaviour:
     step: 
   - preset: DetailCloseUp
     duration: 3.5
+    showcaseAt: 3.05
     camFrom: {x: 3, y: 2.4, z: 20}
     camTo: {x: 2.6, y: 2.3, z: 19.7}
     lookFrom: {x: -2.2, y: 1.1, z: 15.8}
@@ -279,7 +285,7 @@ MonoBehaviour:
     dateCard: FEB 22, 1889
     caption: 'From Europe, Jose Rizal wrote them a famous letter: ''To the Young
       Women of Malolos''.'
-    cite: Jose Rizal, letter of 22 Feb 1889
+    cite: 'NHCP: Women of Malolos schoolhouse marker (1961)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -294,6 +300,7 @@ MonoBehaviour:
     step: 
   - preset: HeroOrbit
     duration: 3
+    showcaseAt: 2.55
     camFrom: {x: 8.7, y: 1.65, z: 8.5}
     camTo: {x: 8.3, y: 1.6, z: 8.1}
     lookFrom: {x: 7, y: 1.35, z: 4.5}
@@ -306,9 +313,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
     dateCard: 
-    caption: One of their leaders, Alberta Uitangcoy-Santos. Her house still stands
-      in Malolos.
-    cite: 'Wikipedia: Uitangcoy-Santos House'
+    caption: Alberta Uitangcoy led the women as they pressed their request.
+    cite: 'Diocese of Malolos: cathedral history, R. V. Dela Vega'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -323,6 +329,7 @@ MonoBehaviour:
     step: 
   - preset: WideEstablish
     duration: 3
+    showcaseAt: 2.55
     camFrom: {x: 12, y: 1.4, z: 18.5}
     camTo: {x: 6, y: 4, z: 21.5}
     lookFrom: {x: 7, y: 1.5, z: 11.5}
@@ -337,7 +344,7 @@ MonoBehaviour:
     dateCard: TODAY
     caption: The site of their school is on Sto. Nino Street, Malolos. You can walk
       there today.
-    cite: City Government of Malolos
+    cite: 'City Government of Malolos: Instituto Mujeres'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -352,6 +359,7 @@ MonoBehaviour:
     step: 
   - preset: Pullback
     duration: 2.5
+    showcaseAt: 2.05
     camFrom: {x: 2, y: 3, z: 7.5}
     camTo: {x: 2, y: 22, z: 9}
     lookFrom: {x: 2, y: 0, z: 6}
@@ -762,25 +770,18 @@ MonoBehaviour:
   endTitle: THE WOMEN OF MALOLOS
   endCaption: About 20 young women who asked for a school in 1888 and would not take
     no for an answer.
-  sourceNotes: 'STORY v2 (2 Nov 2026); v1 (28 Oct) backed up in _Backups/2026-11-02_WomenOfMalolos_reel_v1.
-    Facts: 12 Dec 1888 petition of about 20 young women to Gov.-Gen. Valeriano Weyler
-    for a night school to study Spanish under Teodoro Sandiko (several sources);
-    the parish priest opposed and the petition was first turned down (several sources);
-    permission came in 1889 (several sources; the conditions and the exact date 20
-    Feb 1889 are single-source, left out); Rizal''s letter ''To the Young Women of
-    Malolos'', 22 Feb 1889, via Marcelo H. del Pilar (several sources); Alberta Uitangcoy-Santos
-    a leader, her house still stands (Wikipedia); school site (Instituto de Mujeres)
-    on Sto. Nino St. near Calle Pariancillo (City Government of Malolos). Count said
-    as ''about 20'' (sources say 20 or 21). Stand-ins: the women use the Singkaban
-    gown skin (its crown is part of the mesh) until a baro''t saya skin exists; the
-    priest is not shown because no fitting costume exists.'
+  sourceNotes: Evidence revision 11 Nov 2026. See docs/REELS_SOURCE_AUDIT_2026-11-11.md
+    and source links. Original production notes, reference-only photographs and previous
+    story versions are preserved in _Backups/2026-11-11_ReelSourcesShowcase/Reels.
+    Visuals are stylized reconstructions; game costumes do not identify historical
+    eyewitnesses.
   sourceUrls:
+  - https://philhistoricsites.nhcp.gov.ph/registry_database/site-of-the-schoolhouse-of-the-women-of-malolos/
+  - https://dioceseofmalolos.ph/patroness/
+  - https://pia.gov.ph/news/nhcp-edukasyon-ng-mga-kababaihan-utang-sa-mga-kadalagahan-ng-Malolos/
   - https://maloloscity.gov.ph/aboutus/
-  - https://en.wikipedia.org/wiki/Alberta_Uitangcoy-Santos
-  - https://en.wikipedia.org/wiki/Uitangcoy-Santos_House
-  - https://en.wikipedia.org/wiki/Malolos_Historic_Town_Center
-  sourceLine: 'Sources: City Government of Malolos; Wikipedia (Alberta Uitangcoy-Santos,
-    Uitangcoy-Santos House); Rizal''s letter (22 Feb 1889)'
+  sourceLine: 'Sources: NHCP schoolhouse marker (1961); Diocese of Malolos; PIA (2025);
+    City Government of Malolos'
   cinematic: 1
   historicalReviewRequired: 1
   reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

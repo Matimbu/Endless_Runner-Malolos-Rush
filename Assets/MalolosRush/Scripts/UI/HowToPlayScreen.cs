@@ -58,8 +58,10 @@ public class HowToPlayScreen : MenuScreen
         var relic = Rule(page, 3, "COLLECT RELICS", 596, 258);
         Copy(relic, "<b>Keys</b> unlock\nMuseum stories\nand outfits.", 167, 170, 270, 112, 29);
         Photo(relic, "HeritageKey", 540, 172, 276, 148);
-        var key = MalolosUI.Img(relic, "RealHeritageKeyIcon", HeritageRelicArt.Icon, Color.white);
-        MalolosUI.PlaceC(key.rectTransform, 344, 170, 50, 78);
+        // 12 Nov (DON): the key sits centred on a blue circle.
+        var keyDisc = Disc(relic, "KeyCircle", 344, 170, 96, new Color(.88f, .94f, 1f));   // same light blue as the power-up circles
+        var key = MalolosUI.Img(keyDisc, "RealHeritageKeyIcon", HeritageRelicArt.Icon, Color.white);
+        CenterIn(key, 64, 84);
 
         var power = Rule(page, 4, "USE POWER-UPS", 872, 858);
         string[] shots = { "Ensaymada", "InipitCurrent", "Kalesa", "Salakot", "Singkaban" };
@@ -72,13 +74,10 @@ public class HowToPlayScreen : MenuScreen
             var row = MalolosUI.Img(power, "PowerRow" + i, MalolosUI.Rounded, new Color(1, 1, 1, .65f)).rectTransform;
             MalolosUI.PlaceC(row, 350, y, 648, 136);
             Photo(power, shots[i], 143, y, 210, 116);
-            var iconTile = MalolosUI.Img(power, "IconTile" + i, MalolosUI.Rounded, new Color(.88f, .94f, 1f)).rectTransform;
-            MalolosUI.PlaceC(iconTile, 292, y, 72, 76);
-            // Give every pickup the same light backing and display size.
-            {
-                var icon = MalolosUI.Img(power, "Pickup" + shots[i], i == 1 ? Resources.Load<Sprite>("HowToPlay_v01/InipitIcon") : Art.PowerUp(types[i]), Color.white);
-                MalolosUI.PlaceC(icon.rectTransform, 292, y, 60, 60);
-            }
+            // 12 Nov (DON): a true circle, with each pickup centred on its visible art (not its padded image box).
+            var iconTile = Disc(power, "IconTile" + i, 292, y, 76, new Color(.88f, .94f, 1f));
+            var icon = MalolosUI.Img(iconTile, "Pickup" + shots[i], i == 1 ? Resources.Load<Sprite>("HowToPlay_v01/InipitIcon") : Art.PowerUp(types[i]), Color.white);
+            CenterIn(icon, 58, 58);
             var name = MalolosUI.Text(power, names[i], 32, TitleFont, MalolosUI.SkyDark, TextAlignmentOptions.Left);
             MalolosUI.PlaceC(name.rectTransform, 498, y - 30, 308, 44);
             Copy(power, effects[i], 498, y + 26, 308, 64, 26);
@@ -116,6 +115,29 @@ public class HowToPlayScreen : MenuScreen
         var t = Body(parent, text, size, MalolosUI.Ink, alignment);
         MalolosUI.PlaceC(t.rectTransform, x, y, w, h);
         t.raycastTarget = false;
+    }
+
+    /// <summary>A filled circle (the rounded sprite fully rounded on a square box).</summary>
+    static RectTransform Disc(Transform parent, string name, float x, float y, float size, Color color)
+    {
+        var img = MalolosUI.Img(parent, name, MalolosUI.Rounded, color);
+        img.pixelsPerUnitMultiplier = .25f;   // corner radius larger than half the box = a circle
+        return MalolosUI.PlaceC(img.rectTransform, x, y, size, size);
+    }
+
+    /// <summary>Puts an icon in the middle of its parent, shifted so its visible art (tight sprite bounds, padding ignored) is centred.</summary>
+    static void CenterIn(UnityEngine.UI.Image icon, float w, float h)
+    {
+        var rt = icon.rectTransform;
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, .5f);
+        rt.sizeDelta = new Vector2(w, h);
+        var s = icon.sprite;
+        if (s == null) { rt.anchoredPosition = Vector2.zero; return; }
+        Vector2 full = s.rect.size / s.pixelsPerUnit;                       // whole image, in sprite units
+        Vector2 middle = full * .5f - s.pivot / s.pixelsPerUnit;            // its centre, relative to the pivot
+        Vector2 art = s.bounds.center;                                      // centre of the visible pixels
+        float scale = Mathf.Min(w / full.x, h / full.y);                    // preserveAspect fit
+        rt.anchoredPosition = -(art - middle) * scale;
     }
 
     void Photo(Transform parent, string name, float x, float y, float width, float height)

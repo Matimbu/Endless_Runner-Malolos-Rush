@@ -27,6 +27,9 @@ MonoBehaviour:
     oneShot: 0
     resource: ReelMusic/Cathedral
   separateStampSound: 0
+  musicTimeline: {fileID: 0}
+  soundtrackDuration: 0
+  isOutfitShowcase: 0
   musicVolume: 0.16
   fitSize: 40
   stageOffset: {x: 0, y: 0, z: 0}
@@ -156,6 +159,7 @@ MonoBehaviour:
   shots:
   - preset: Pullback
     duration: 3
+    showcaseAt: 2.55
     camFrom: {x: -4.9, y: 5.2, z: 6.4}
     camTo: {x: -1, y: 2, z: 14}
     lookFrom: {x: -5.5, y: 1, z: 8}
@@ -184,6 +188,7 @@ MonoBehaviour:
     step: 
   - preset: DollyIn
     duration: 2.5
+    showcaseAt: 2.05
     camFrom: {x: 5.8, y: 1.8, z: 14}
     camTo: {x: 5.8, y: 2.3, z: 6.5}
     lookFrom: {x: 5.8, y: 3, z: 0.7}
@@ -197,7 +202,7 @@ MonoBehaviour:
     tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
     dateCard: SEPT 1898
     caption: Aguinaldo turned its convent into his Presidential Palace.
-    cite: 'Wikipedia: Malolos Cathedral'
+    cite: 'NHCP: Philippine Republic 1898-1901 marker (1956)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: -5
@@ -212,6 +217,7 @@ MonoBehaviour:
     step: 
   - preset: SideTracking
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 1.5, y: 1.7, z: 16}
     camTo: {x: 1.8, y: 1.8, z: 15.6}
     lookFrom: {x: -1, y: 1.4, z: 12}
@@ -224,9 +230,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
     dateCard: 
-    caption: The President of the First Republic worked and lived here until March
-      1899.
-    cite: 'Wikipedia: Malolos Cathedral'
+    caption: The NHCP marker records Aguinaldo's office here from 10 September 1898
+      to 29 March 1899.
+    cite: 'NHCP: Philippine Republic 1898-1901 marker (1956)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -241,6 +247,7 @@ MonoBehaviour:
     step: 
   - preset: HeroOrbit
     duration: 3.5
+    showcaseAt: 3.05
     camFrom: {x: -1.3000002, y: 0.8, z: 10}
     camTo: {x: -1.3000002, y: 0.8, z: 10}
     lookFrom: {x: -5.5, y: 2.2, z: 5.5}
@@ -270,6 +277,7 @@ MonoBehaviour:
     step: 
   - preset: DollyIn
     duration: 4.5
+    showcaseAt: 4.05
     camFrom: {x: 1.5, y: 3.4, z: 15}
     camTo: {x: 3, y: 3, z: 11.5}
     lookFrom: {x: 5.8, y: 3, z: 1}
@@ -282,9 +290,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.22, g: 0.05, b: 0.03, a: 0.62}
     dateCard: MARCH 31, 1899
-    caption: The Americans were coming. Retreating Filipino forces set the palace
-      on fire so nothing useful was left behind.
-    cite: 'Britannica; Wikipedia: Capture of Malolos'
+    caption: '31 March 1899: retreating Filipino soldiers burned the church as American
+      forces approached.'
+    cite: 'Diocese of Malolos: cathedral history, R. V. Dela Vega'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -299,6 +307,7 @@ MonoBehaviour:
     step: 
   - preset: Pullback
     duration: 3
+    showcaseAt: 2.55
     camFrom: {x: -6, y: 2, z: 17}
     camTo: {x: -4, y: 11, z: 22}
     lookFrom: {x: 3, y: 5, z: 0}
@@ -311,9 +320,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.4, g: 0.3, b: 0.25, a: 0.35}
     dateCard: 
-    caption: The American general who took Malolos that day? Arthur MacArthur, father
-      of Douglas MacArthur.
-    cite: 'Wikipedia: Capture of Malolos'
+    caption: Arthur MacArthur's army then used the church as its headquarters.
+    cite: 'Diocese of Malolos: cathedral history, R. V. Dela Vega'
     curved: 1
     camMid: {x: -8, y: 6, z: 20}
     rollFrom: 0
@@ -328,6 +336,7 @@ MonoBehaviour:
     step: 
   - preset: DetailCloseUp
     duration: 3
+    showcaseAt: 2.55
     camFrom: {x: -3.4, y: 0.9, z: 8.1}
     camTo: {x: -3.8, y: 1.1, z: 7.6}
     lookFrom: {x: -5.5, y: 1.2, z: 5.5}
@@ -340,8 +349,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.5, g: 0.25, b: 0.1, a: 0.35}
     dateCard: 
-    caption: The siar tree was badly burned... but it survived.
-    cite: Inquirer; Bulakenyo.ph (2020)
+    caption: The siar tree in this courtyard is commemorated as a witness to the
+      Republic.
+    cite: 'Diocese of Malolos: cathedral history, R. V. Dela Vega'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -356,6 +366,7 @@ MonoBehaviour:
     step: 
   - preset: HeroOrbit
     duration: 3.5
+    showcaseAt: 3.05
     camFrom: {x: -3, y: 3, z: 16}
     camTo: {x: -3, y: 3, z: 16}
     lookFrom: {x: -2, y: 6, z: 0}
@@ -367,10 +378,9 @@ MonoBehaviour:
     fovTo: 0
     sway: 0.03
     tint: {r: 0.62, g: 0.5, b: 0.3, a: 0.2}
-    dateCard: 1813 - 1999
-    caption: Burned in 1813, shaken in 1863 and 1880, burned in 1899. Rebuilt every
-      time. A basilica since 1999.
-    cite: 'Wikipedia: Malolos Cathedral; Diocese of Malolos'
+    dateCard: REBUILT - 1999 BASILICA
+    caption: Rebuilt after the war. Elevated to a minor basilica on 9 April 1999.
+    cite: 'Diocese of Malolos: cathedral history, R. V. Dela Vega'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -385,6 +395,7 @@ MonoBehaviour:
     step: 
   - preset: DollyIn
     duration: 2.5
+    showcaseAt: 2.05
     camFrom: {x: -3, y: 1.6, z: 0.6}
     camTo: {x: -3.4, y: 1.8, z: 3.5}
     lookFrom: {x: -5.5, y: 3, z: 5.5}
@@ -655,29 +666,17 @@ MonoBehaviour:
   endTitle: STILL STANDING
   endCaption: Malolos Cathedral (Basilica of the Immaculate Conception) and the Kalayaan
     Tree, Malolos.
-  sourceNotes: 'STORY v2 (2 Nov 2026); v1 (28 Oct) backed up in _Backups/2026-11-02_Cathedral_reel_v1.
-    Facts: convent taken by Aguinaldo as Presidential Palace Sept 1898 (10 vs 15
-    Sept differs, so the card says SEPT 1898); 31 Mar 1899 retreating Filipino forces
-    set fires as the Americans came (Britannica photo caption, Capture of Malolos,
-    diary project) - ''Luna burned it on Aguinaldo''s order'' left out (single sources);
-    Arthur MacArthur Jr.''s division took Malolos 31 Mar 1899 (Capture of Malolos);
-    Kalayaan siar tree: Aguinaldo and officials held meetings under it (City Government
-    of Malolos), badly damaged in 1899 and survived (Bulakenyo.ph, Inquirer); ''Aguinaldo
-    planted it'' is a myth (Bulakenyo, old photos) so not used; fires 1813, earthquakes
-    1863/1880, basilica 1999 (Wikipedia, diocese). Kalayaan tree is a reel-only model
-    (Town_Assets/KalayaanTree_v01).'
+  sourceNotes: Evidence revision 11 Nov 2026. See docs/REELS_SOURCE_AUDIT_2026-11-11.md
+    and source links. Original production notes, reference-only photographs and previous
+    story versions are preserved in _Backups/2026-11-11_ReelSourcesShowcase/Reels.
+    Visuals are stylized reconstructions; game costumes do not identify historical
+    eyewitnesses.
   sourceUrls:
-  - https://maloloscity.gov.ph/aboutus/
-  - https://en.wikipedia.org/wiki/Malolos_Cathedral
-  - https://en.wikipedia.org/wiki/Capture_of_Malolos
-  - https://www.britannica.com/print/article/360432
-  - https://philippinediaryproject.com/1899/03/31/friday-march-31-1899/
-  - https://newsinfo.inquirer.net/?p=228607
-  - https://www.bulakenyo.ph/kalayaan-tree-of-malolos-the-legendary-tree/
-  - https://www.atlasobscura.com/places/kalayaan-freedom-tree
+  - https://philhistoricsites.nhcp.gov.ph/registry_database/philippine-republic-1898-1901/
   - https://dioceseofmalolos.ph/patroness/
-  sourceLine: 'Sources: City Government of Malolos; Britannica; Wikipedia (Malolos
-    Cathedral, Capture of Malolos); Inquirer; Bulakenyo.ph'
+  - https://maloloscity.gov.ph/aboutus/
+  sourceLine: 'Sources: NHCP presidency marker (1956); Diocese of Malolos cathedral
+    history; City Government of Malolos'
   cinematic: 1
   historicalReviewRequired: 1
   reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

@@ -93,7 +93,7 @@ public class CameraFollow : MonoBehaviour
             if (smoothReturn)
             {
                 returnFromPosition = transform.position; returnFromRotation = transform.rotation;
-                returnElapsed = 0f; returningFromShowcase = true; snapBack = false;
+                returnElapsed = 0f; returningFromShowcase = true; snapBack = false; returnFollowInitialized = false;
                 focusWeight = 0f;
             }
             else { returningFromShowcase = false; snapBack = true; }
@@ -101,14 +101,15 @@ public class CameraFollow : MonoBehaviour
         viewPoint = null;
     }
 
-    // 3 Nov (DON): leaving a showcase cuts straight back to the run camera - no glide
+    // Landmark showcases blend back to the moving run camera.
     private bool snapBack;
     private bool returningFromShowcase;
     private float returnElapsed;
     private Vector3 returnFromPosition;
+    private Vector3 returnFollowPosition;
+    private bool returnFollowInitialized;
     private Quaternion returnFromRotation;
-    public const float ShowcaseReturnSeconds = .35f;
-    const float ShowcaseReturnFrameAdvance = 2f / 60f;
+    public const float ShowcaseReturnSeconds = .9f;
     public bool IsReturningFromShowcase => returningFromShowcase;
     [Tooltip("Most the slow push-in may travel from the authored spot, metres (it used to walk into the walls)")]
     public float viewPointDriftMax = 1.0f;
@@ -241,17 +242,18 @@ public class CameraFollow : MonoBehaviour
 
         if (returningFromShowcase)
         {
+            if (!returnFollowInitialized) { returnFollowPosition = desiredPosition; returnFollowInitialized = true; }
+            else returnFollowPosition = Vector3.Lerp(returnFollowPosition, desiredPosition, followSmoothness * Time.deltaTime);
             returnElapsed += Time.unscaledDeltaTime;
-            // Begin slightly into the blend (two 60 FPS frames), while preserving the
-            // 0.35-second return and its smooth arrival at the moving run camera.
-            float k = Mathf.Clamp01((returnElapsed + ShowcaseReturnFrameAdvance) / (ShowcaseReturnSeconds + ShowcaseReturnFrameAdvance));
+            // Ease from the exact showcase frame into the moving runner camera.
+            float k = Mathf.Clamp01(returnElapsed / ShowcaseReturnSeconds);
             k = k * k * (3f - 2f * k);
-            transform.position = Vector3.Lerp(returnFromPosition, desiredPosition, k);
+            transform.position = Vector3.Lerp(returnFromPosition, returnFollowPosition, k);
             KeepUnderCeiling();
             Vector3 runLook = player.position + forward * (lookAheadDistance * duckScale);
             runLook.y += lookHeight * duckScale;
             if (duckUnderScale < 1f) runLook.y += duckLookUp * Mathf.Clamp01(Mathf.InverseLerp(1f, duckUnderScale, duckScale));
-            Vector3 direction = runLook - transform.position;
+            Vector3 direction = runLook - returnFollowPosition;
             if (direction.sqrMagnitude > .0001f)
                 transform.rotation = Quaternion.Slerp(returnFromRotation, Quaternion.LookRotation(direction), k);
             if (returnElapsed >= ShowcaseReturnSeconds) returningFromShowcase = false;
@@ -268,8 +270,10 @@ public class CameraFollow : MonoBehaviour
     /// </summary>
     private void WatchFromViewPoint()
     {
+        if (LandmarkShowcaseManager.Instance != null && LandmarkShowcaseManager.Instance.ReadingPaused) return;
         viewPointDriftTime += Time.unscaledDeltaTime;
-        transform.position = viewPoint.position + viewPoint.forward * Mathf.Min(viewPointDriftMax, viewPointDrift * viewPointDriftTime);
+        float push = viewPoint.name == "Cathedral_SelectedReadingView" || viewPoint.name == "Women_SelectedReadingView" ? 0f : Mathf.Min(viewPointDriftMax, viewPointDrift * viewPointDriftTime);
+        transform.position = viewPoint.position + viewPoint.forward * push;
         float follow = viewPointFollowOverride >= 0f ? viewPointFollowOverride : viewPointFollowRunner;
         Vector3 toRunner = (player.position + Vector3.up * 1.2f) - transform.position;
         Vector3 dir = toRunner.sqrMagnitude > 0.01f

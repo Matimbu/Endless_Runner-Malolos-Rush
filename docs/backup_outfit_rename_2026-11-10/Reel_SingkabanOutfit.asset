@@ -1,0 +1,247 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_SingkabanOutfit
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: singkaban_outfit
+  setId: 
+  title: Singkaban Festival Outfit
+  era: Outfit showcase
+  stagePrefab: {fileID: 0}
+  stageResource: 
+  stageShots: 
+  musicCues:
+  - shot: 1
+    at: 0
+    clipOffset: 0
+    duration: 14.75
+    oneShot: 1
+    resource: ReelMusic/Excerpts/Royal_Outfits
+  separateStampSound: 0
+  musicTimeline: {fileID: 11400000, guid: a1d2faa0cd1af9f4da9ef9ce4928a93f, type: 2}
+  soundtrackDuration: 14.75
+  isOutfitShowcase: 1
+  musicVolume: 0.16
+  fitSize: 0
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 1
+  animatorController: {fileID: 0}
+  props: []
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.21, g: 0.24, b: 0.23, a: 1}
+  backdrop: {r: 0.35, g: 0.4, b: 0.43, a: 1}
+  bigGround: 0
+  actorsAlwaysVisible: 1
+  ambient: []
+  filmGrain: 0
+  nearClip: 0.03
+  followUpReelIds: []
+  unlockRule: 2
+  unlockId: SK_Festival_M
+  unlockHint: Unlock the festival outfit
+  shots:
+  - preset: WideEstablish
+    duration: 2.1
+    camFrom: {x: -0.8, y: 1.1, z: 4.9}
+    camTo: {x: -0.5, y: 1.15, z: 4.5}
+    lookFrom: {x: 0, y: 0.95, z: 0}
+    lookTo: {x: 0, y: 0.95, z: 0}
+    fov: 38
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: 
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 1
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 3.7999997
+    camFrom: {x: 0.8, y: 1.35, z: 3.5}
+    camTo: {x: 0.6, y: 1.35, z: 3.35}
+    lookFrom: {x: 0, y: 1.15, z: 0}
+    lookTo: {x: 0, y: 1.15, z: 0}
+    fov: 38
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: 
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 3.75
+    camFrom: {x: 1.8, y: 1.2, z: 3.7}
+    camTo: {x: 1.2, y: 1.3, z: 3.6}
+    lookFrom: {x: 0, y: 0.95, z: 0}
+    lookTo: {x: 0, y: 0.95, z: 0}
+    fov: 38
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: 
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: A singkaban arch is made by shaving bamboo into curls called kayas.
+    chipCite: 'Inquirer (2015); kayas detail: Ronda Balita blog (2022)'
+    chipAt: 0.6
+    step: 
+  - preset: WideEstablish
+    duration: 2.1499996
+    camFrom: {x: -0.5, y: 1, z: 3.9}
+    camTo: {x: -0.3, y: 1.05, z: 3.75}
+    lookFrom: {x: 0, y: 0.95, z: 0}
+    lookTo: {x: 0, y: 0.95, z: 0}
+    fov: 38
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: 
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 2.9500008
+    camFrom: {x: 0, y: 1.2, z: 4.7}
+    camTo: {x: 0, y: 1.25, z: 4.8}
+    lookFrom: {x: 0, y: 0.95, z: 0}
+    lookTo: {x: 0, y: 0.95, z: 0}
+    fov: 38
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: 'Singkaban Festival Outfit
+
+      Blue, green and gold festival costume'
+    cite: Game costume showcase / stylized interpretation
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  actors:
+  - label: BLUE ROYAL FESTIVAL
+    pos: {x: 0, y: 0, z: 0}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/MusicMaster/Reel_Festival_MusicMaster
+    shots: 1-5
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions: []
+  endTitle: Singkaban Festival Outfit
+  endCaption: Blue, green and gold festival costume
+  sourceNotes: 'STORY (28 Oct): Festive and bright. Second week of September; name
+    from sining + kalinangan (Bulacan gov); commemorates the Congress opening Sept
+    15 1898; ''mother of all fiestas'' is a 2024 Philstar description. Captions are
+    sourced claims; scenes are labeled game models or stand-ins, with no invented
+    dialogue. NHCP / Official Gazette pages were not reachable by the fetch tool,
+    so secondary sources were used; verify before release.
+
+    5 Nov: fixed musical
+    excerpt outfit showcase; costumes are game interpretations, not identified historical
+    eyewitnesses.
+
+    5 Nov: fixed musical excerpt outfit showcase; costumes are
+    game interpretations, not identified historical eyewitnesses.
+
+    5 Nov: fixed
+    musical excerpt outfit showcase; costumes are game interpretations, not identified
+    historical eyewitnesses.
+
+    5 Nov: fixed musical excerpt outfit showcase; costumes
+    are game interpretations, not identified historical eyewitnesses.
+
+    5 Nov:
+    fixed musical excerpt outfit showcase; costumes are game interpretations, not
+    identified historical eyewitnesses.'
+  sourceUrls:
+  - https://bulacan.gov.ph/bulacans-singkaban-festival-2023-bags-most-outstanding-festival
+  - https://newsinfo.inquirer.net/?p=1163105
+  - https://www.philstar.com/other-sections/supplements/2024/10/14/2392471/smart-supports-singkaban-festival-2024
+  sourceLine: 'Sources: Provincial Government of Bulacan; Inquirer; Philstar'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: GAME COSTUME SHOWCASE

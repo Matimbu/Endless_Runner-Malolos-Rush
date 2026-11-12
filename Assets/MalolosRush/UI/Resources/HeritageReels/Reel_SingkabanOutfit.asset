@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
   reelId: singkaban_outfit
   setId: 
-  title: Singkaban Festival Outfit
+  title: Singkaban Festival Barong
   era: Outfit showcase
   stagePrefab: {fileID: 0}
   stageResource: 
@@ -49,10 +49,11 @@ MonoBehaviour:
   followUpReelIds: []
   unlockRule: 2
   unlockId: SK_Festival_M
-  unlockHint: Unlock the festival outfit
+  unlockHint: Unlock the Singkaban Festival Barong
   shots:
   - preset: WideEstablish
     duration: 2.1
+    showcaseAt: -1
     camFrom: {x: -0.8, y: 1.1, z: 4.9}
     camTo: {x: -0.5, y: 1.15, z: 4.5}
     lookFrom: {x: 0, y: 0.95, z: 0}
@@ -81,6 +82,7 @@ MonoBehaviour:
     step: 
   - preset: WideEstablish
     duration: 3.7999997
+    showcaseAt: -1
     camFrom: {x: 0.8, y: 1.35, z: 3.5}
     camTo: {x: 0.6, y: 1.35, z: 3.35}
     lookFrom: {x: 0, y: 1.15, z: 0}
@@ -109,6 +111,7 @@ MonoBehaviour:
     step: 
   - preset: WideEstablish
     duration: 3.75
+    showcaseAt: 3.3
     camFrom: {x: 1.8, y: 1.2, z: 3.7}
     camTo: {x: 1.2, y: 1.3, z: 3.6}
     lookFrom: {x: 0, y: 0.95, z: 0}
@@ -137,6 +140,7 @@ MonoBehaviour:
     step: 
   - preset: WideEstablish
     duration: 2.1499996
+    showcaseAt: -1
     camFrom: {x: -0.5, y: 1, z: 3.9}
     camTo: {x: -0.3, y: 1.05, z: 3.75}
     lookFrom: {x: 0, y: 0.95, z: 0}
@@ -165,6 +169,7 @@ MonoBehaviour:
     step: 
   - preset: WideEstablish
     duration: 2.9500008
+    showcaseAt: 2.5000007
     camFrom: {x: 0, y: 1.2, z: 4.7}
     camTo: {x: 0, y: 1.25, z: 4.8}
     lookFrom: {x: 0, y: 0.95, z: 0}
@@ -177,7 +182,7 @@ MonoBehaviour:
     sway: 0.003
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: 'Singkaban Festival Outfit
+    caption: 'Singkaban Festival Barong
 
       Blue, green and gold festival costume'
     cite: Game costume showcase / stylized interpretation
@@ -194,7 +199,7 @@ MonoBehaviour:
     chipAt: 0.5
     step: 
   actors:
-  - label: BLUE ROYAL FESTIVAL
+  - label: SINGKABAN FESTIVAL BARONG
     pos: {x: 0, y: 0, z: 0}
     yaw: 0
     scale: 1
@@ -211,7 +216,7 @@ MonoBehaviour:
     walkClip: 
     upperBodyOnly: 0
     actions: []
-  endTitle: Singkaban Festival Outfit
+  endTitle: Singkaban Festival Barong
   endCaption: Blue, green and gold festival costume
   sourceNotes: 'STORY (28 Oct): Festive and bright. Second week of September; name
     from sining + kalinangan (Bulacan gov); commemorates the Congress opening Sept

@@ -53,6 +53,7 @@ MonoBehaviour:
   shots:
   - preset: WideEstablish
     duration: 3
+    showcaseAt: 2.55
     camFrom: {x: 14, y: 6, z: 70}
     camTo: {x: 14, y: 7, z: 54}
     lookFrom: {x: 14, y: 5, z: 0}
@@ -65,8 +66,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: Barasoain Church, Malolos, 15 September 1898.
-    cite: 'Wikipedia: Malolos Congress (citing T. Agoncillo)'
+    caption: 'Barasoain Church: seat of the Revolutionary Congress in 1898-1899.'
+    cite: 'NHCP: Church of Barasoain marker (1940)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -81,6 +82,7 @@ MonoBehaviour:
     step: 
   - preset: SideTracking
     duration: 5
+    showcaseAt: 4.55
     camFrom: {x: -16, y: 1.8, z: 26}
     camTo: {x: 14, y: 1.8, z: 26}
     lookFrom: {x: -10, y: 1.6, z: 12}
@@ -93,9 +95,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.62, g: 0.4, b: 0.14, a: 0.22}
     dateCard: SEPTEMBER 15, 1898
-    caption: Aguinaldo opened the Revolutionary Congress here. Pedro Paterno became
-      its president.
-    cite: 'Wikipedia: Malolos Congress (citing T. Agoncillo)'
+    caption: Pedro Paterno presided over the Congress here.
+    cite: 'NHCP: Church of Barasoain marker (1940)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -110,6 +111,7 @@ MonoBehaviour:
     step: 
   - preset: DetailCloseUp
     duration: 5
+    showcaseAt: 4.55
     camFrom: {x: 10, y: 1.8, z: 20}
     camTo: {x: 2, y: 1.8, z: 20}
     lookFrom: {x: 2, y: 1.5, z: 11}
@@ -122,9 +124,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.2, g: 0.28, b: 0.45, a: 0.22}
     dateCard: 
-    caption: 'Plot twist: most delegates weren''t elected. War made voting impossible,
-      so Aguinaldo appointed many.'
-    cite: 'Wikipedia: Malolos Congress (citing T. Agoncillo)'
+    caption: 'Plot twist: Congress went beyond Mabini''s original plan for an advisory
+      body.'
+    cite: F. V. Aguilar Jr., Southeast Asian Studies 4(2), 2015
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -133,12 +135,13 @@ MonoBehaviour:
     transition: 0
     stamp: 0
     rewindOf: 0
-    chip: Only about 50 delegates came to the opening session.
-    chipCite: 'Wikipedia: 1898 Philippine legislative election'
+    chip: Church-state separation won by just one vote.
+    chipCite: F. V. Aguilar Jr., Southeast Asian Studies 4(2), 2015
     chipAt: 0.6
     step: 
   - preset: LowAngleTableau
     duration: 4.5
+    showcaseAt: 4.05
     camFrom: {x: 0, y: 0.7, z: 30}
     camTo: {x: 0, y: 1.3, z: 24}
     lookFrom: {x: 0, y: 2.6, z: 12}
@@ -150,10 +153,9 @@ MonoBehaviour:
     fovTo: 0
     sway: 0.03
     tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
-    dateCard: SEPTEMBER 29, 1898
-    caption: On 29 September 1898 it ratified the Declaration of Independence proclaimed
-      in Kawit.
-    cite: 'Wikipedia: Malolos Congress (citing T. Agoncillo)'
+    dateCard: THE CONSTITUTION DEBATE
+    caption: The delegates debated whether church and state should be separate.
+    cite: F. V. Aguilar Jr., Southeast Asian Studies 4(2), 2015
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -168,6 +170,7 @@ MonoBehaviour:
     step: 
   - preset: Pullback
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 0, y: 6, z: 40}
     camTo: {x: 0, y: 22, z: 100}
     lookFrom: {x: 0, y: 9, z: 4}
@@ -180,8 +183,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.3, g: 0.2, b: 0.35, a: 0.24}
     dateCard: 
-    caption: Then it wrote the Malolos Constitution.
-    cite: 'Wikipedia: Malolos Congress (citing T. Agoncillo)'
+    caption: Congress passed the Malolos Constitution, drafted chiefly by Felipe
+      Calderon.
+    cite: 'NHCP: Church of Barasoain marker (1940)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -367,16 +371,16 @@ MonoBehaviour:
     actions: []
   endTitle: MALOLOS CONGRESS
   endCaption: The Malolos Congress met at Barasoain Church from September 1898.
-  sourceNotes: 'STORY (28 Oct): Tense and hopeful. Convened Sept 15 1898, Aguinaldo
-    presided over opening; elected and appointed delegates; Declaration ratified
-    Sept 29 1898 (Wikipedia citing Kalaw 1927). Delegate counts differ (136 / 193)
-    so none is stated. Captions are sourced claims; scenes are labeled game models
-    or stand-ins, with no invented dialogue. NHCP / Official Gazette pages were not
-    reachable by the fetch tool, so secondary sources were used; verify before release.'
+  sourceNotes: Evidence revision 11 Nov 2026. See docs/REELS_SOURCE_AUDIT_2026-11-11.md
+    and source links. Original production notes, reference-only photographs and previous
+    story versions are preserved in _Backups/2026-11-11_ReelSourcesShowcase/Reels.
+    Visuals are stylized reconstructions; game costumes do not identify historical
+    eyewitnesses.
   sourceUrls:
-  - https://en.wikipedia.org/wiki/Malolos_Congress
   - https://philhistoricsites.nhcp.gov.ph/registry_database/church-of-barasoain/
-  sourceLine: 'Sources: Wikipedia (Malolos Congress; Kalaw 1927); NHCP marker'
+  - https://englishkyoto-seas.org/2015/08/vol-4-no-2-aguilar/
+  sourceLine: 'Sources: NHCP Barasoain marker (1940); Aguilar (2015), Southeast Asian
+    Studies 4(2)'
   cinematic: 1
   historicalReviewRequired: 1
   reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

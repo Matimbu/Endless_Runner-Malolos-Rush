@@ -44,6 +44,14 @@ public class LandmarkShowcaseManager : MonoBehaviour
     bool readingAvailable, finishReading, tapArmed;
     Vector2 tapStart;
     float beforeReading;
+    Transform casaFrontView;
+    Transform cathedralReadingView;
+    Transform womenReadingView;
+    Camera cathedralCamera;
+    float cathedralPreviousFov;
+    RectTransform cathedralCard;
+    Vector2 cathedralCardPosition;
+    Vector3 cathedralCardScale;
     readonly System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult> tapHits =
         new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
 
@@ -152,6 +160,33 @@ public class LandmarkShowcaseManager : MonoBehaviour
     private IEnumerator ShowcaseRoutine(string landmarkName, string history, Transform focusTarget, float slowMoTimeScale, Transform viewPoint,
                                         LandmarkShowcaseTrigger.Shot[] shots)
     {
+        if (landmarkName == "Bahay Paaralan ng Kababaihan" && shots != null && shots.Length > 1)
+        {
+            womenReadingView = new GameObject("Women_SelectedReadingView").transform;
+            womenReadingView.SetParent(transform, false);
+            womenReadingView.SetPositionAndRotation(new Vector3(-1009.6000f, 8.3895f, 496.4313f), Quaternion.Euler(18.2551f, 289.7479f, .0856f));
+            var last = shots[shots.Length - 1];
+            shots = new[] { shots[0], new LandmarkShowcaseTrigger.Shot { viewPoint = womenReadingView, trivia = last.trivia, followRunner = 0f } };
+        }
+        if (landmarkName == "Malolos Cathedral" && shots != null && shots.Length > 1)
+        {
+            cathedralReadingView = new GameObject("Cathedral_SelectedReadingView").transform;
+            cathedralReadingView.SetParent(transform, false);
+            cathedralReadingView.SetPositionAndRotation(new Vector3(-893.5291f, 10.0186f, 546.8732f), Quaternion.Euler(353.6752f, 153.0628f, .0744f));
+            var last = shots[shots.Length - 1];
+            shots = new[] { shots[0], new LandmarkShowcaseTrigger.Shot { viewPoint = cathedralReadingView, trivia = last.trivia, followRunner = 0f } };
+        }
+        if (landmarkName == "Casa Real de Malolos" && shots != null && shots.Length > 1 && focusTarget != null)
+        {
+            // First use DON's selected oblique zoom; then face the facade from street level.
+            casaFrontView = new GameObject("CasaReal_FrontReadingView").transform;
+            casaFrontView.SetParent(transform, false);
+            Vector3 front = focusTarget.forward.normalized;
+            casaFrontView.position = new Vector3(focusTarget.position.x, 0.5f, focusTarget.position.z) + front * 20f;
+            casaFrontView.rotation = Quaternion.LookRotation(focusTarget.position - casaFrontView.position, Vector3.up);
+            casaFrontView.position -= casaFrontView.right * 5.5f;
+            shots = new[] { shots[1], new LandmarkShowcaseTrigger.Shot { viewPoint = casaFrontView, trivia = shots[1].trivia, followRunner = 0f } };
+        }
         // 3 Nov (DON): a short cinematic of several angles, one trivia line each, pausable on every angle.
         // No shots authored = the old single angle.
         int shotCount = shots != null ? Mathf.Min(shots.Length, MaxShots) : 0;
@@ -183,17 +218,38 @@ public class LandmarkShowcaseManager : MonoBehaviour
             if (shot > 0)
             {
                 var s = shots[shot];
+                if ((landmarkName == "Malolos Cathedral" || landmarkName == "Bahay Paaralan ng Kababaihan") && cameraFollow != null)
+                {
+                    cathedralCard = landmarkName == "Malolos Cathedral" && showcasePanel != null ? showcasePanel.transform as RectTransform : null;
+                    if (cathedralCard != null)
+                    {
+                        cathedralCardPosition = cathedralCard.anchoredPosition;
+                        cathedralCardScale = cathedralCard.localScale;
+                        cathedralCard.localScale = Vector3.Scale(cathedralCardScale, new Vector3(.68f, .68f, 1f));
+                        cathedralCard.anchoredPosition = cathedralCardPosition + new Vector2(-109f, -135f);
+                    }
+                    cathedralCamera = cameraFollow.GetComponent<Camera>();
+                    if (cathedralCamera != null) { cathedralPreviousFov = cathedralCamera.fieldOfView; cathedralCamera.fieldOfView = 60f; }
+                }
                 if (cameraFollow != null && s.viewPoint != null) cameraFollow.SetViewPoint(s.viewPoint, s.followRunner);
                 if (historyText != null && !string.IsNullOrEmpty(s.trivia)) historyText.text = s.trivia;
             }
             finishReading = false;
-            readingAvailable = LearningSettings.PauseShowcase;
+            // DON's selected Barasoain facade frame: hold the second authored angle for reading.
+            bool autoHold = (landmarkName == "Barasoain Church" || landmarkName == "Casa Real de Malolos" || landmarkName == "Malolos Cathedral" || landmarkName == "Bahay Paaralan ng Kababaihan") && shot == 1 && shotCount > 1;
+            bool autoHoldUsed = false;
+            readingAvailable = autoHold || LearningSettings.PauseShowcase;
             float shotHold = shotCount > 1 ? ShotHold : holdDuration;
             float held = 0f;
             while (held < shotHold && !finishReading)
             {
                 if (Over) { Abort(); yield break; }
                 if (!Paused && !ReadingPaused) held += Time.unscaledDeltaTime;
+                if (autoHold && !autoHoldUsed && held >= .4f && !Paused && !ReadingPaused)
+                {
+                    autoHoldUsed = true;
+                    ToggleReadingPause();
+                }
                 yield return null;
             }
         }
@@ -203,8 +259,11 @@ public class LandmarkShowcaseManager : MonoBehaviour
 
         // Handing the camera back: the player was watching the building, not the road, so clear the road
         // ahead before they're back in control of reading it.
-        if (cameraFollow != null) { cameraFollow.ClearViewPoint(true); cameraFollow.ClearFocus(); }   // quick blend back to the run camera
+        if (cameraFollow != null) { cameraFollow.ClearViewPoint(true); cameraFollow.ClearFocus(); }   // smooth blend back to the run camera
         if (RoadSpawner.Instance != null) RoadSpawner.Instance.ClearRunwayAfterShowcase();
+
+        float returnFov = cathedralCamera != null ? cathedralCamera.fieldOfView : 0f;
+        StartCoroutine(BlendReturnFov(returnFov));
 
         yield return RampTimeScale(slowMoTimeScale, 1f, Mathf.Max(EaseOut, CameraFollow.ShowcaseReturnSeconds), false);
         if (aborted) yield break;
@@ -215,6 +274,9 @@ public class LandmarkShowcaseManager : MonoBehaviour
             if (Over) { Abort(); yield break; }
             yield return null;
         }
+
+        // Give the runner the full clear runway after the camera has settled.
+        if (RoadSpawner.Instance != null) RoadSpawner.Instance.ClearRunwayAfterShowcase();
 
         Cleanup();
     }
@@ -240,6 +302,20 @@ public class LandmarkShowcaseManager : MonoBehaviour
         if (panelGroup != null) panelGroup.alpha = fadeCardIn ? 1f : 0f;
     }
 
+    private IEnumerator BlendReturnFov(float from)
+    {
+        if (cathedralCamera == null) yield break;
+        float elapsed = 0f;
+        while (elapsed < CameraFollow.ShowcaseReturnSeconds && cathedralCamera != null && !aborted)
+        {
+            if (!Paused && !ReadingPaused) elapsed += Time.unscaledDeltaTime;
+            float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / CameraFollow.ShowcaseReturnSeconds));
+            cathedralCamera.fieldOfView = Mathf.Lerp(from, cathedralPreviousFov, k);
+            yield return null;
+        }
+        if (cathedralCamera != null) cathedralCamera.fieldOfView = cathedralPreviousFov;
+    }
+
     /// <summary>Game over took over mid-showcase: tidy up without touching the time scale it set.</summary>
     private void Abort()
     {
@@ -249,6 +325,11 @@ public class LandmarkShowcaseManager : MonoBehaviour
 
     private void Cleanup(bool grace = true)
     {
+        RestoreCathedralCard();
+        if (cathedralCamera != null) { cathedralCamera.fieldOfView = cathedralPreviousFov; cathedralCamera = null; }
+        if (cathedralReadingView != null) { Destroy(cathedralReadingView.gameObject); cathedralReadingView = null; }
+        if (womenReadingView != null) { Destroy(womenReadingView.gameObject); womenReadingView = null; }
+        if (casaFrontView != null) { Destroy(casaFrontView.gameObject); casaFrontView = null; }
         LandmarkNightMood.End();
         if (Runner != null) Runner.SetShowcaseSafe(false, grace && !Over ? safeGraceAfter : 0f);
         ReadingPaused=false; readingAvailable=false; tapArmed=false;
@@ -268,6 +349,11 @@ public class LandmarkShowcaseManager : MonoBehaviour
 
     private void OnDisable()
     {
+        RestoreCathedralCard();
+        if (cathedralCamera != null) { cathedralCamera.fieldOfView = cathedralPreviousFov; cathedralCamera = null; }
+        if (cathedralReadingView != null) { Destroy(cathedralReadingView.gameObject); cathedralReadingView = null; }
+        if (womenReadingView != null) { Destroy(womenReadingView.gameObject); womenReadingView = null; }
+        if (casaFrontView != null) { Destroy(casaFrontView.gameObject); casaFrontView = null; }
         // Never leave the game stuck in slow motion because this object went away mid-beat.
         if (IsShowcasing && !Over && !Paused) Time.timeScale = 1f;
         LandmarkNightMood.EndNow();
@@ -278,5 +364,13 @@ public class LandmarkShowcaseManager : MonoBehaviour
     }
 
     public void ResetForNewRun() { StopAllCoroutines(); aborted = true; Cleanup(false); LandmarkNightMood.EndNow(); lastEndTime = -999f; }
+
+    private void RestoreCathedralCard()
+    {
+        if (cathedralCard == null) return;
+        cathedralCard.anchoredPosition = cathedralCardPosition;
+        cathedralCard.localScale = cathedralCardScale;
+        cathedralCard = null;
+    }
 
 }

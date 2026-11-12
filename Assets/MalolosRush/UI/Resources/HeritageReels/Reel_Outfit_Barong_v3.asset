@@ -53,6 +53,7 @@ MonoBehaviour:
   shots:
   - preset: DetailCloseUp
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 3, y: 0.3, z: 6.7}
     camTo: {x: 3, y: 1.2, z: 6.5}
     lookFrom: {x: 3, y: 0.4, z: 4.5}
@@ -75,13 +76,14 @@ MonoBehaviour:
     transition: 0
     stamp: 0
     rewindOf: 0
-    chip: "The finest barongs use pi\xF1a: pineapple-leaf fibre woven in Aklan, UNESCO
-      heritage since 2023."
-    chipCite: 'Philstar (2007); Wikipedia: Barong tagalog'
+    chip: Aklan pina handloom weaving uses pineapple-leaf fibres. UNESCO listed it
+      in 2023.
+    chipCite: 'UNESCO: Aklan pina handloom weaving (2023), file 01564'
     chipAt: 0.8
     step: 
   - preset: DetailCloseUp
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 5.4, y: 1.4, z: 6.9}
     camTo: {x: 5.4, y: 1.4, z: 6.9}
     lookFrom: {x: 3, y: 1.2, z: 4.5}
@@ -94,9 +96,8 @@ MonoBehaviour:
     sway: 0.01
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: 'People say: the Spanish made barongs see-through so Filipinos couldn''t
-      hide weapons.'
-    cite: 'Popular story; see Wikipedia: Barong tagalog'
+    caption: 'People say: every barong must be made from pineapple fibre.'
+    cite: 'SFO Museum: From Pineapple to Pina exhibition'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -111,6 +112,7 @@ MonoBehaviour:
     step: 
   - preset: DetailCloseUp
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 3, y: 1.4, z: 9.5}
     camTo: {x: 3, y: 1.45, z: 6}
     lookFrom: {x: 3, y: 1.4, z: 4.5}
@@ -123,8 +125,9 @@ MonoBehaviour:
     sway: 0.01
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: 'The real story: no record of that Spanish rule exists. The sheer cloth suits our hot weather and shows off the embroidery.'
-    cite: 'Wikipedia: Barong tagalog; FilipiKnow (credited)'
+    caption: 'Fact: barongs can use pina OR other natural fibres. The embroidery
+      is part of the craft.'
+    cite: 'SFO Museum: From Pineapple to Pina exhibition'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -161,10 +164,9 @@ MonoBehaviour:
     explanation. Score: Codex 12 s original (Skin_History_Reels_12s_v01).'
   sourceUrls:
   - https://lawphil.net/executive/proc/proc1975/proc_1374_1975.html
-  - https://en.wikipedia.org/wiki/Barong_tagalog
-  - https://filipiknow.net/barong-tagalog-history/
-  sourceLine: 'Sources: Proclamation No. 1374 (1975); Wikipedia: Barong tagalog;
-    FilipiKnow; Philstar (2007)'
+  - https://ich.unesco.org/en/RL/aklan-pina-handloom-weaving-01564
+  - https://www.sfomuseum.org/exhibitions/pineapple-pina-philippine-textile/gallery
+  sourceLine: 'Sources: Proclamation 1374 (1975); UNESCO file 01564 (2023); SFO Museum'
   cinematic: 1
   historicalReviewRequired: 1
   reconstructionNotice: GAME OUTFIT SHOWCASE - SET IS A RECONSTRUCTION

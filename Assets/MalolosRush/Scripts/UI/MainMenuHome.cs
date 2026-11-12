@@ -42,12 +42,18 @@ public class MainMenuHome : MonoBehaviour
     {
         if (!built) Build();
         Refresh();
+        // 12 Nov audit: a cloud restore or award while Home is showing used to leave old coins/Keys until another screen closed.
+        CloudSave.Changed -= Refresh; CloudSave.Changed += Refresh;
+        RelicWallet.Changed -= Refresh; RelicWallet.Changed += Refresh;
         shown = 0f;                                    // replay the entrance each time we come back
         foreach (var s in slides) s.rt.anchoredPosition = s.from;
     }
 
+    void OnDisable() { CloudSave.Changed -= Refresh; RelicWallet.Changed -= Refresh; }
+
     public void Refresh()
     {
+        if (this == null) return;
         if (!built) return;
         if (coinsText != null) coinsText.text = SkinShop.GetCoins().ToString("N0");
         if (relicsText != null) relicsText.text = RelicWallet.Balance.ToString("N0");

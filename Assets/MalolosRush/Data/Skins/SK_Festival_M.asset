@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SK_Festival_M
   m_EditorClassIdentifier: Assembly-CSharp::SkinDefinition
   skinId: SK_Festival_M
-  displayName: Festival
+  displayName: Singkaban Festival Barong
   description: Blue, green and gold full festival set with leaf shoulders.
   price: 0
   icon: {fileID: 21300000, guid: b319e92ec139dd64995c91320a21c10d, type: 3}

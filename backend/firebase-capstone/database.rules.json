@@ -13,7 +13,7 @@
       ".indexOn": [
         "score"
       ],
-      ".read": "query.orderByChild == 'score' && query.limitToLast != null && query.limitToLast <= 5",
+      ".read": "query.orderByChild == 'score' && query.limitToLast != null && query.limitToLast <= 50",
       "$uid": {
         ".read": "auth != null && auth.uid == $uid",
         ".write": "auth != null && auth.uid == $uid && auth.token.email_verified == true && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email.matches(/.*@gmail.com$/) && newData.exists()",

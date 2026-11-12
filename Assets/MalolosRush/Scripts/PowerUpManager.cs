@@ -192,6 +192,12 @@ public class PowerUpManager : MonoBehaviour
             var pooled = hit.GetComponentInParent<PooledObject>();
             var vehicle = hit.GetComponentInParent<VehicleMover>();
             var root = pooled != null ? pooled.gameObject : vehicle != null ? vehicle.gameObject : hit.gameObject;
+            // Festival clears hazards, never collectible items (including child
+            // colliders or pickups with an inherited obstacle tag/layer).
+            if (root.GetComponentInChildren<PowerUpPickup>(true) != null
+                || root.GetComponentInChildren<CoinCollectible>(true) != null
+                || root.GetComponentInChildren<RelicSetPiecePickup>(true) != null
+                || root.GetComponentInChildren<HeritageKeyPickup>(true) != null) continue;
             float ahead = Vector3.Dot(root.transform.position-position,forward);
             if (ahead < -3 || ahead > reach || !cleared.Add(root)) continue;
             if (vehicle == null && !hit.CompareTag("Obstacle") && !root.CompareTag("Obstacle")) continue;

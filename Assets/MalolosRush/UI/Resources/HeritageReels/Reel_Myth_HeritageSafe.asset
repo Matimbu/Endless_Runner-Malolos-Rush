@@ -85,6 +85,7 @@ MonoBehaviour:
   shots:
   - preset: WideEstablish
     duration: 2.48
+    showcaseAt: 2.03
     camFrom: {x: 4.9, y: 2.2, z: 44.8}
     camTo: {x: 4.9, y: 2.4, z: 42.8}
     lookFrom: {x: 4.9, y: 4, z: 6.8}
@@ -113,6 +114,7 @@ MonoBehaviour:
     step: 
   - preset: DollyIn
     duration: 1.9200001
+    showcaseAt: 1.47
     camFrom: {x: 4.9, y: 3.5, z: 14.3}
     camTo: {x: 4.9, y: 3.5, z: 14.1}
     lookFrom: {x: 4.9, y: 4.6, z: 6.9}
@@ -141,6 +143,7 @@ MonoBehaviour:
     step: 
   - preset: WideEstablish
     duration: 2
+    showcaseAt: -1
     camFrom: {x: 4.9, y: 2.4, z: 42.8}
     camTo: {x: 4.9, y: 2.2, z: 44.8}
     lookFrom: {x: 4.9, y: 4.2, z: 6.8}
@@ -169,6 +172,7 @@ MonoBehaviour:
     step: 
   - preset: Pullback
     duration: 2.1200001
+    showcaseAt: 1.6700001
     camFrom: {x: 4.9, y: 30, z: 7}
     camTo: {x: 4.9, y: 24, z: 5}
     lookFrom: {x: 4.9, y: 0, z: -0.7}
@@ -181,8 +185,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.25, g: 0.5, b: 0.55, a: 0.22}
     dateCard: 1965
-    caption: In 1965, most of Casa Real was demolished, to make room for a gas station.
-    cite: NHCP; Akyat-Bahay Gangster heritage blog (2016)
+    caption: In 1965, most of Casa Real was demolished.
+    cite: 'NHCP / Museo ng Kasaysayang Pampulitika: 4 Oct historical note'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -197,6 +201,7 @@ MonoBehaviour:
     step: 
   - preset: DollyIn
     duration: 2
+    showcaseAt: 1.55
     camFrom: {x: 4.9, y: 3, z: 28.8}
     camTo: {x: 4.9, y: 3, z: 16.8}
     lookFrom: {x: 4.9, y: 3.5, z: 6.8}
@@ -209,10 +214,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.6, g: 0.5, b: 0.3, a: 0.18}
     dateCard: 1980
-    caption: Citizens went to court. It became a National Shrine that same year,
-      and was reconstructed in 1980.
-    cite: Executive Order No. 173 (1965); NHCP; Akyat-Bahay Gangster heritage blog
-      (2016)
+    caption: Declared a National Shrine in 1965, Casa Real was reconstructed in 1980.
+    cite: Executive Order No. 173, 4 October 1965; NHCP museum historical note
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -227,6 +230,7 @@ MonoBehaviour:
     step: 
   - preset: LowAngleTableau
     duration: 2.28
+    showcaseAt: 1.8299999
     camFrom: {x: 6.5, y: 0.5, z: 10.5}
     camTo: {x: 5.5, y: 0.6, z: 10}
     lookFrom: {x: 4.9, y: 6.5, z: 6.8}
@@ -336,9 +340,9 @@ MonoBehaviour:
     stories were removed: no concrete source.'
   sourceUrls:
   - https://www.lawphil.net/executive/execord/eo1965/eo_173_1965.html
-  - https://en.wikipedia.org/wiki/Museum_of_Philippine_Political_History
-  sourceLine: 'Sources: Executive Order No. 173 (1965); NHCP / Museo ng Kasaysayang
-    Pampulitika ng Pilipinas'
+  - https://bulacan.gov.ph/vp-robredo-opens-political-history-museum-in-bulacan/
+  sourceLine: 'Sources: Executive Order 173 (1965); NHCP museum historical note;
+    Provincial Government of Bulacan (2016)'
   cinematic: 1
   historicalReviewRequired: 1
   reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
   reelId: outfit_golden_crown_v3
   setId: outfit_golden_crown_v3
-  title: Golden Crown
-  era: Festival-inspired game gown
+  title: Singkaban Festival Traje de Mestiza
+  era: Singkaban festival Filipiniana gown
   stagePrefab: {fileID: 0}
   stageResource: ReelModels/singkaban_release_v02/Reel_Singkaban_Release_v02
   stageShots: 
@@ -55,10 +55,11 @@ MonoBehaviour:
   followUpReelIds: []
   unlockRule: 2
   unlockId: Skin_Singkaban_F_Test
-  unlockHint: Unlock the Golden Crown gown
+  unlockHint: Unlock the Singkaban Festival Traje de Mestiza
   shots:
   - preset: DetailCloseUp
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 0, y: 1.5, z: 4.2}
     camTo: {x: 0, y: 1.5, z: 6.6}
     lookFrom: {x: 0, y: 1.45, z: 2}
@@ -70,10 +71,9 @@ MonoBehaviour:
     fovTo: 48
     sway: 0.01
     tint: {r: 0, g: 0, b: 0, a: 0}
-    dateCard: GOLDEN CROWN
-    caption: 'Golden Crown: a game-designed gown, inspired by Philippine festival
-      pageantry.'
-    cite: Game outfit (not a historical costume)
+    dateCard: TRAJE DE MESTIZA
+    caption: 'Traje de Mestiza: a Filipiniana gown for Bulacan''s Singkaban fiesta.'
+    cite: Game outfit inspired by the traje de mestiza
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -88,6 +88,7 @@ MonoBehaviour:
     step: 
   - preset: DetailCloseUp
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 2.2, y: 1.2, z: 3.5}
     camTo: {x: 2.2, y: 1.2, z: 3.5}
     lookFrom: {x: 0, y: 1.1, z: 2}
@@ -116,6 +117,7 @@ MonoBehaviour:
     step: 
   - preset: DetailCloseUp
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 0, y: 1.5, z: 4.5}
     camTo: {x: 0, y: 7, z: 9}
     lookFrom: {x: 0, y: 1.2, z: 2}
@@ -144,14 +146,13 @@ MonoBehaviour:
     chipAt: 0.5
     step: 
   actors: []
-  endTitle: GOLDEN CROWN
-  endCaption: A game gown with a real Filipino sleeve story.
-  sourceNotes: 'Golden Crown is a game-created gown; no royal regalia or Malolos
-    monarchy is claimed. Score: Codex 12 s original.'
+  endTitle: SINGKABAN FESTIVAL TRAJE DE MESTIZA
+  endCaption: A Filipiniana gown with a real sleeve story.
+  sourceNotes: 'Singkaban Festival Traje de Mestiza is a game outfit inspired by
+    the Filipiniana traje de mestiza, not a replica. Score: Codex 12 s original.'
   sourceUrls:
   - https://lifestyle.inquirer.net/211948/what-you-didnt-know-about-the-terno/
   - https://www.bworldonline.com/arts-and-leisure/2023/10/16/551623/the-terno-keeps-its-relevance-through-the-centuries
-  - https://ncca.gov.ph/?p=6753
   sourceLine: 'Sources: Inquirer (terno history); BusinessWorld (2023); NCCA (Ramon
     Valera)'
   cinematic: 1

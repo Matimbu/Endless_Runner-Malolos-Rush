@@ -39,7 +39,8 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
     GameObject churchInstance;
 
     Image sepia, flashImg;
-    TMP_Text citeText;
+    TMP_Text citeText, playbackHint;
+    readonly HashSet<int> showcasedShots = new HashSet<int>();
     TMP_Text dateText, captionText, noticeText, endTitle, endCaption, endSources;
     RectTransform captionPill, skipButton, endPanel;
     CanvasGroup dateGroup, captionGroup;
@@ -272,6 +273,10 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
         view.transform.SetParent(croot, false);
         MalolosUI.Stretch((RectTransform)view.transform);
         var raw = view.GetComponent<RawImage>(); raw.texture = rt; raw.raycastTarget = true;
+        var playbackButton = view.AddComponent<UnityEngine.UI.Button>();
+        playbackButton.transition = UnityEngine.UI.Selectable.Transition.None;
+        playbackButton.navigation = new UnityEngine.UI.Navigation { mode = UnityEngine.UI.Navigation.Mode.None };
+        playbackButton.onClick.AddListener(TogglePlayback);
 
         sepia = MalolosUI.Img(croot, "Sepia", null, new Color(.55f, .36f, .12f, 0f));
         MalolosUI.Stretch(sepia.rectTransform);
@@ -300,6 +305,8 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
         var design = MalolosUI.DesignRoot(croot, "ReelUI", out float height);
         float top = Screen.height > 0 ? (Screen.height - Screen.safeArea.yMax) / Screen.height * height : 0;
         float bottom = Screen.height > 0 ? Screen.safeArea.yMin / Screen.height * height : 0;
+        playbackHint = Lbl(design, "TAP TO PAUSE", 340, top + 132, 420, 50, 32, true);   // 12 Nov: bigger so testers notice it
+        playbackHint.raycastTarget = false;
 
         MenuNavigation.Back(design, top, Close);
 
@@ -432,6 +439,9 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
     void Restart()
     {
         done = false; t = 0f; shotIndex = -1; flash = -1f;
+        Paused = false;
+        showcasedShots.Clear();
+        UpdatePlaybackHint();
         ResetReelMusic();
         RestartMasterTimeline();
         foreach (var f in figures) f.root.localPosition = f.start;
@@ -445,12 +455,62 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
 
     /// <summary>Validation helper: freezes playback so a frame can be captured.</summary>
     public bool Paused;
+    // 12 Nov (DON, tester report "reels keep pausing"): Museum reels no longer stop by themselves at the authored reading
+    // holds (showcaseAt still shapes the camera). Tap to pause stays. The in-run landmark showcase (LandmarkShowcaseManager) is separate.
+    const bool AutoReadingPauses = false;
+
+    public void TogglePlayback()
+    {
+        if (!ready || done) return;
+        Paused = !Paused;
+        UpdateMasterTimelinePause();
+        TickReelMusic(false);
+        TickStampSound(false);
+        UpdatePlaybackHint();
+    }
+
+    void UpdatePlaybackHint()
+    {
+        if (playbackHint == null) return;
+        playbackHint.gameObject.SetActive(!done);
+        playbackHint.text = Paused ? "TAP TO CONTINUE" : "TAP TO PAUSE";
+    }
+
+    float HoldAtShowcase(float previous, float next)
+    {
+        float start = 0f;
+        for (int i = 0; i < def.shots.Length; i++)
+        {
+            var shot = def.shots[i];
+            float hold = start + shot.showcaseAt;
+            if (shot.showcaseAt >= 0f && shot.showcaseAt < shot.duration &&
+                !showcasedShots.Contains(i) && previous <= hold && next >= hold)
+            {
+                showcasedShots.Add(i);
+                if (!AutoReadingPauses) return next;   // 12 Nov (DON): reels play straight through; pausing is the viewer's tap only
+                Paused = true;
+                SeekMasterTimeline(hold);
+                UpdateMasterTimelinePause();
+                return hold;
+            }
+            start += shot.duration;
+        }
+        return next;
+    }
 
     /// <summary>Validation helper: jump to a time and apply that shot's look immediately.</summary>
     public void Seek(float time)
     {
         if (done) Restart();
         t = Mathf.Clamp(time, 0f, def.TotalDuration - .01f);
+        // Seeking past a hold consumes it; seeking before it arms it again.
+        showcasedShots.Clear();
+        float start = 0f;
+        for (int i = 0; i < def.shots.Length; i++)
+        {
+            if (def.shots[i].showcaseAt >= 0f && start + def.shots[i].showcaseAt <= t) showcasedShots.Add(i);
+            start += def.shots[i].duration;
+        }
         SeekMasterTimeline(t);
         seekingCamera = true;
         flash = -1f; Evaluate(t);
@@ -490,6 +550,7 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
             return;
         }
         done = true;
+        UpdatePlaybackHint();
         PauseMasterTimeline();
         endCameraPosition = cam.transform.position;
         endCameraRotation = cam.transform.rotation;
@@ -522,26 +583,27 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
         UpdateMasterTimelinePause();
         if (!done && !Paused)
         {
-            t = masterDirector != null ? (float)masterDirector.time : t + dt * ReelRate;
+            t = HoldAtShowcase(t, masterDirector != null ? (float)masterDirector.time : t + dt * ReelRate);
             if (t >= def.TotalDuration - (masterDirector != null ? .001f : 0f)) { Evaluate(def.TotalDuration); Finish(); }
             else Evaluate(t);
         }
         if (flash >= 0f)
         {
-            flash += dt * ReelRate;
+            flash += Paused ? 0f : dt * ReelRate;
             float a = 1f - Mathf.Abs(flash - FlashTime * .5f) / (FlashTime * .5f);
             flashImg.color = new Color(1f, .93f, .75f, Mathf.Clamp01(a));
             if (flash >= FlashTime * .5f && flashShotApplied < 0f) { flashShotApplied = 1f; ApplyLook(pendingHistoric); }
             if (flash >= FlashTime) { flash = -1f; flashImg.color = new Color(1f, .93f, .75f, 0f); }
         }
-        if (def.spinDegPerSec != 0f && churchInstance != null && !done) churchInstance.transform.RotateAround(stage.position + def.stageOffset + Vector3.up * .1f, Vector3.up, def.spinDegPerSec * dt * ReelRate);
+        if (def.spinDegPerSec != 0f && churchInstance != null && !done && !Paused) churchInstance.transform.RotateAround(stage.position + def.stageOffset + Vector3.up * .1f, Vector3.up, def.spinDegPerSec * dt * ReelRate);
         float time = t;
         for (int i = 0; i < idles.Count; i++) idles[i].Tick(time);
         AnimateTitle();
         TickFigures(t);
         TickAmbient(t);
         if (singkabanDance != null) singkabanDance.Tick(t);
-        TickOverlays(dt * ReelRate);
+        if (!Paused) TickOverlays(dt * ReelRate);
+        UpdatePlaybackHint();
         if (done && !Paused)
         {
             endCameraTime += dt * ReelRate;
@@ -565,7 +627,8 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
         }
         var shot = def.shots[idx];
         // Retain a small path velocity at the ends instead of easing into a frozen frame.
-        float e = Mathf.Lerp(Ease(shot, local), local, .1f);
+        float cameraLocal = shot.showcaseAt > 0f ? Mathf.Clamp01(local * shot.duration / shot.showcaseAt) : local;
+        float e = Mathf.Lerp(Ease(shot, cameraLocal), cameraLocal, .1f);
         ShotCamera(shot, idx, e, time, out var pos, out var look, out float roll);
         if (Mathf.Abs(shot.orbitDegrees) > .01f) pos = look + Quaternion.Euler(0, shot.orbitDegrees * e, 0) * (pos - look);
         if (shot.sway > 0f)   // gentle handheld drift so the camera feels operated, not mechanical (fades out as the shot ends)

@@ -1,0 +1,231 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3f1c7d2e4b84f6c9d015e7b2c6a8f41, type: 3}
+  m_Name: HeritageMuseumCatalog
+  m_EditorClassIdentifier: 
+  entries:
+  - id: casa_real
+    displayName: Casa Real
+    category: 0
+    teaser: 
+    gridArt: Grid/02_Casa_Real
+    wideArt: Wide/02_Casa_Real_Card_Art_v2
+    featureArt: Feature/02_Casa_Real
+    badgeArt: Badges/Relic_Scroll
+    reelId: casa_real
+    ownedSkinId: 
+    requirement: 
+    moreShelf: 0
+  - id: golden_crown
+    displayName: Golden Crown
+    category: 2
+    teaser: Female royal festival gown
+    gridArt: Grid/Outfit_00_Golden_Crown
+    wideArt: Outfits/00_Golden_Crown
+    featureArt: Featured/00_Golden_Crown
+    badgeArt: 
+    reelId: outfit_golden_crown_v3
+    ownedSkinId: Skin_Singkaban_F_Test
+    requirement: Unlock the Golden Crown gown
+    moreShelf: 0
+  - id: presidential_suit
+    displayName: Presidential Suit
+    category: 2
+    teaser: 
+    gridArt: Grid/Outfit_06_Presidential
+    wideArt: Outfits/00_Presidential
+    featureArt: Featured/06_Presidential
+    badgeArt: 
+    reelId: outfit_presidential_v3
+    ownedSkinId: 
+    requirement: 
+    moreShelf: 0
+  - id: singkaban_suit
+    displayName: Singkaban Festival Outfit
+    category: 2
+    teaser: Blue royal festival male outfit
+    gridArt: Grid/Outfit_05_Singkaban
+    wideArt: Outfits/06_Singkaban
+    featureArt: Featured/05_Singkaban
+    badgeArt: 
+    reelId: outfit_blue_royal_v3
+    ownedSkinId: 
+    requirement: 
+    moreShelf: 0
+  - id: silver_karatig
+    displayName: Silver Karatig
+    category: 1
+    teaser: 
+    gridArt: Grid/05_Silver_Karatig
+    wideArt: Wide/05_Silver_Karatig_Wide
+    featureArt: Feature/05_Silver_Karatig
+    badgeArt: 
+    reelId: karatig
+    ownedSkinId: 
+    requirement: 
+    moreShelf: 0
+  - id: ensaymada
+    displayName: Sticky Ensaymada
+    category: 1
+    teaser: 
+    gridArt: Grid/06_Ensaymada
+    wideArt: Wide/06_Ensaymada_Wide
+    featureArt: Feature/06_Ensaymada
+    badgeArt: 
+    reelId: ensaymada
+    ownedSkinId: 
+    requirement: 
+    moreShelf: 0
+  - id: barong_tagalog
+    displayName: Barong Tagalog
+    category: 2
+    teaser: Filipino formal wear
+    gridArt: Grid/Outfit_02_Barong_Tagalog
+    wideArt: Outfits/03_Barong_Tagalog
+    featureArt: Featured/02_Barong_Tagalog
+    badgeArt: 
+    reelId: outfit_barong_v3
+    ownedSkinId: SK_Barong_M
+    requirement: Unlock the Barong outfit
+    moreShelf: 0
+  - id: barasoain_church
+    displayName: Barasoain Church
+    category: 0
+    teaser: "1898-1899 \u2022 Cradle of Democracy"
+    gridArt: Grid/08_Barasoain_Church
+    wideArt: Wide/02_Barasoain_Church_Card_Art
+    featureArt: Feature/08_Barasoain_Church
+    badgeArt: Badges/Relic_Chalice
+    reelId: barasoain
+    ownedSkinId: 
+    requirement: 
+    moreShelf: 0
+  - id: kalesa
+    displayName: Kalesa
+    category: 1
+    teaser: 
+    gridArt: Grid/09_Kalesa
+    wideArt: Wide/09_Kalesa_Wide
+    featureArt: Feature/09_Kalesa
+    badgeArt: 
+    reelId: kalesa
+    ownedSkinId: 
+    requirement: 
+    moreShelf: 0
+  - id: heritage_house
+    displayName: Women of Malolos House
+    category: 0
+    teaser: 
+    gridArt: Grid/04_Heritage_House
+    wideArt: Wide/04_Heritage_House_Card_Art_v2
+    featureArt: Feature/04_Heritage_House
+    badgeArt: Badges/Relic_Quill
+    reelId: women_of_malolos
+    ownedSkinId: 
+    requirement: 
+    moreShelf: 0
+  - id: malolos_cathedral
+    displayName: Malolos Cathedral
+    category: 0
+    teaser: 
+    gridArt: Grid/05_Malolos_Cathedral
+    wideArt: Wide/05_Malolos_Cathedral_Card_Art_v2
+    featureArt: Feature/05_Malolos_Cathedral
+    badgeArt: Badges/Relic_Bell
+    reelId: malolos_cathedral
+    ownedSkinId: 
+    requirement: 
+    moreShelf: 0
+  - id: bautista_house
+    displayName: Bautista House
+    category: 0
+    teaser: "1877 \u2022 The Caryatid House"
+    gridArt: Grid/10_Bautista_House
+    wideArt: Wide/10_Bautista_House_Card_Art
+    featureArt: Feature/10_Bautista_House
+    badgeArt: Badges/Relic_Quill
+    reelId: bautista_house
+    ownedSkinId: 
+    requirement: 
+    moreShelf: 0
+  - id: heneral_luna
+    displayName: Heneral Luna
+    category: 2
+    teaser: 
+    gridArt: Grid/Outfit_10_Heneral_Luna
+    wideArt: Outfits/11_Heneral_Luna
+    featureArt: Featured/10_Heneral_Luna
+    badgeArt: 
+    reelId: heneral_luna
+    ownedSkinId: 
+    requirement: 
+    moreShelf: 0
+  - id: katipunero
+    displayName: Katipunero & Farmer
+    category: 2
+    teaser: Two outfits / shared resistance
+    gridArt: Combined/KatipuneroFarmer_Square
+    wideArt: Combined/KatipuneroFarmer_Wide
+    featureArt: Combined/KatipuneroFarmer_Square
+    badgeArt: 
+    reelId: katipunero
+    ownedSkinId: 
+    requirement: 
+    moreShelf: 0
+  - id: del_pilar
+    displayName: Del Pilar
+    category: 2
+    teaser: Bulacan writer
+    gridArt: Grid/Outfit_01_Del_Pilar_Writer
+    wideArt: Outfits/02_Del_Pilar_Writer
+    featureArt: Featured/01_Del_Pilar_Writer
+    badgeArt: 
+    reelId: marcelo_statue
+    ownedSkinId: SK_DelPilar_M
+    requirement: Unlock the Del Pilar outfit
+    moreShelf: 0
+  - id: officer_1899
+    displayName: Pedro Paterno
+    category: 2
+    teaser: President of the Malolos Congress
+    gridArt: Grid/Outfit_09_1899_Officer
+    wideArt: Outfits/09_1899_Officer
+    featureArt: Featured/09_1899_Officer
+    badgeArt: 
+    reelId: pedro_paterno
+    ownedSkinId: SK_Officer1899_M
+    requirement: Unlock the 1899 Officer outfit
+    moreShelf: 0
+  - id: singkaban_powerup
+    displayName: Singkaban Festival Power-up
+    category: 1
+    teaser: 
+    gridArt: Grid/12_Singkaban_Arch
+    wideArt: Wide/12_Singkaban_Arch_Wide
+    featureArt: Feature/12_Singkaban_Arch
+    badgeArt: 
+    reelId: singkaban_powerup
+    ownedSkinId: 
+    requirement: 
+    moreShelf: 0
+  - id: inipit
+    displayName: Inipit
+    category: 1
+    teaser: 
+    gridArt: Grid/13_Inipit
+    wideArt: Wide/13_Inipit_Wide
+    featureArt: Feature/13_Inipit
+    badgeArt: 
+    reelId: inipit
+    ownedSkinId: 
+    requirement: 
+    moreShelf: 0

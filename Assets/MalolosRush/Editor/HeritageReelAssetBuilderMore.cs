@@ -88,8 +88,8 @@ public static partial class HeritageReelAssetBuilder
         string F(string n) => Folder + "/" + n + ".asset";
 
         // --- outfits (skins in Data/Skins that have a visual prefab)
-        SkinReel(F("Reel_PresidentialOutfit"), overwrite, "SK_Presidential_M", "presidential_outfit", "Presidential Outfit", "1899 inspired", 2,
-            "PRESIDENTIAL OUTFIT", "Formal wear preview", "Detail preview", "Emilio Aguinaldo: first President of the First Philippine Republic",
+        SkinReel(F("Reel_PresidentialOutfit"), overwrite, "SK_Presidential_M", "presidential_outfit", "Emilio Aguinaldo 1899", "1899 inspired", 2,
+            "EMILIO AGUINALDO 1899", "Formal wear preview", "Detail preview", "Emilio Aguinaldo: first President of the First Philippine Republic",
             "PRESIDENTIAL", "Emilio Aguinaldo was proclaimed President of the First Philippine Republic in 1899.",
             "Source: NHCP", new[] { "https://nhcp.gov.ph/the-first-philippine-republic/" },
             "Generic game outfit - not claimed as Aguinaldo's historical dress. Confirm what the Presidential outfit is meant to depict before adding costume captions.");

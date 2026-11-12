@@ -33,6 +33,9 @@ MonoBehaviour:
     oneShot: 1
     resource: ReelMusic/Fact_Royal
   separateStampSound: 1
+  musicTimeline: {fileID: 0}
+  soundtrackDuration: 0
+  isOutfitShowcase: 0
   musicVolume: 0.16
   fitSize: 0
   stageOffset: {x: 0, y: 0, z: 0}
@@ -70,6 +73,7 @@ MonoBehaviour:
   shots:
   - preset: LowAngleTableau
     duration: 2.48
+    showcaseAt: 2.03
     camFrom: {x: 7, y: 0.3, z: 7}
     camTo: {x: 7.6, y: 0.35, z: 7.5}
     lookFrom: {x: 7, y: 1.7, z: 10.5}
@@ -82,9 +86,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
     dateCard: 
-    caption: Some people say 'Barasoain' comes from 'baras ng suwail', the dungeon
-      of the defiant.
-    cite: Barasoain Church parish history
+    caption: Does 'Barasoain' mean 'dungeon of the defiant'? A memorable story needs
+      evidence.
+    cite: Etymology question; not an established historical claim
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -99,6 +103,7 @@ MonoBehaviour:
     step: 
   - preset: Pullback
     duration: 1.9200001
+    showcaseAt: 1.47
     camFrom: {x: 7, y: 3, z: 10.5}
     camTo: {x: 7, y: 3, z: 22.5}
     lookFrom: {x: 7, y: 4.5, z: 2.5}
@@ -127,6 +132,7 @@ MonoBehaviour:
     step: 
   - preset: LowAngleTableau
     duration: 2
+    showcaseAt: -1
     camFrom: {x: 7.6, y: 0.35, z: 7.5}
     camTo: {x: 7, y: 0.3, z: 7}
     lookFrom: {x: 7.3, y: 1.9, z: 10.5}
@@ -155,6 +161,7 @@ MonoBehaviour:
     step: 
   - preset: Pullback
     duration: 2.1200001
+    showcaseAt: 1.6700001
     camFrom: {x: 12, y: 2, z: 15}
     camTo: {x: 12, y: 15, z: 15}
     lookFrom: {x: 21.5, y: 4, z: -1}
@@ -167,15 +174,16 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
     dateCard: 
-    caption: The name comes from Barasoain, a town in Navarre, Spain.
-    cite: Barasoain Church parish history (J. P. W. Tantoco); Wikipedia
+    caption: The NHCP church marker does not explain the name. It cannot prove that
+      story.
+    cite: 'NHCP: Church of Barasoain marker (1940)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
     rollTo: 0
     follow: 
     transition: 7
-    stamp: 2
+    stamp: 0
     rewindOf: 0
     chip: 
     chipCite: 
@@ -183,6 +191,7 @@ MonoBehaviour:
     step: 
   - preset: WideEstablish
     duration: 2
+    showcaseAt: 1.55
     camFrom: {x: -30, y: 10, z: 60}
     camTo: {x: -28, y: 10.5, z: 58}
     lookFrom: {x: 21.5, y: 18.5, z: -1}
@@ -195,9 +204,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
     dateCard: 
-    caption: 'Bulacan historian Jose P. W. Tantoco: the missionaries named it after
-      a town of the same name back home.'
-    cite: Barasoain Church parish history
+    caption: 'What it DOES record: Barasoain hosted the Revolutionary Congress led
+      by Pedro Paterno.'
+    cite: 'NHCP: Church of Barasoain marker (1940)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -212,6 +221,7 @@ MonoBehaviour:
     step: 
   - preset: DollyIn
     duration: 2.28
+    showcaseAt: 1.8299999
     camFrom: {x: -7, y: 1.6, z: 9}
     camTo: {x: -4.5, y: 1.7, z: 8}
     lookFrom: {x: 7, y: 4, z: 2.5}
@@ -224,8 +234,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: TODAY
-    caption: A Spanish town's name, on the most famous church in Malolos.
-    cite: 
+    caption: Ask for evidence behind a good story. Read the historical marker at
+      Barasoain.
+    cite: 'NHCP: Church of Barasoain marker (1940)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -314,17 +325,17 @@ MonoBehaviour:
       left: 0
       clip: 
   endTitle: MYTH vs FACT
-  endCaption: Barasoain is named after a town in Navarre, Spain - not 'baras ng suwail'.
-  sourceNotes: 'Myth vs Fact M3 (2 Nov 2026, source audit). The parish history page
-    records both readings: some link the name to ''Baras ng Suwail'' (dungeon of
-    the defiant); Jose P. W. Tantoco, former president of Bulacan Historical, Inc.,
-    says the missionaries named it after Barasoain in Navarre, Spain. Wikipedia agrees
-    with Navarre. Aranguren hometown detail removed (Wikipedia only).'
+  endCaption: The NHCP marker documents the church and Congress, but gives no etymology.
+    The name story remains unverified here.
+  sourceNotes: Evidence revision 11 Nov 2026. See docs/REELS_SOURCE_AUDIT_2026-11-11.md
+    and source links. Original production notes, reference-only photographs and previous
+    story versions are preserved in _Backups/2026-11-11_ReelSourcesShowcase/Reels.
+    Visuals are stylized reconstructions; game costumes do not identify historical
+    eyewitnesses.
   sourceUrls:
-  - https://en.wikipedia.org/wiki/Barasoain_Church
-  - https://barasoainchurch.org/about-us/history
-  sourceLine: 'Sources: Barasoain Church parish history (J. P. W. Tantoco); Wikipedia
-    (Barasoain Church)'
+  - https://philhistoricsites.nhcp.gov.ph/registry_database/church-of-barasoain/
+  sourceLine: 'Sources: NHCP Church of Barasoain historical marker (1940); etymology
+    left unverified'
   cinematic: 1
   historicalReviewRequired: 1
   reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

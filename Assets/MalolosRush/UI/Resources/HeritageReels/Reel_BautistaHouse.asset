@@ -192,6 +192,7 @@ MonoBehaviour:
   shots:
   - preset: WideEstablish
     duration: 3
+    showcaseAt: 2.55
     camFrom: {x: -7, y: 1.1, z: 15}
     camTo: {x: -1, y: 4.2, z: 13}
     lookFrom: {x: -2, y: 2.2, z: 0}
@@ -220,6 +221,7 @@ MonoBehaviour:
     step: 
   - preset: DetailCloseUp
     duration: 3
+    showcaseAt: 2.55
     camFrom: {x: -2.65, y: 2, z: 6}
     camTo: {x: -2.65, y: 3.2, z: 5}
     lookFrom: {x: -2.65, y: 4.2, z: 0.9}
@@ -248,6 +250,7 @@ MonoBehaviour:
     step: 
   - preset: DollyIn
     duration: 3
+    showcaseAt: 2.55
     camFrom: {x: 0, y: 2, z: 18}
     camTo: {x: 0, y: 3, z: 11}
     lookFrom: {x: 0, y: 5, z: 0}
@@ -261,7 +264,7 @@ MonoBehaviour:
     tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.25}
     dateCard: 1877
     caption: They're called caryatids. Very rare on a Filipino colonial house.
-    cite: 'Bluprint; Wikipedia: Malolos Historic Town Center'
+    cite: R. Canete, BluPrint, 20 March 2020
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: -6
@@ -276,6 +279,7 @@ MonoBehaviour:
     step: 
   - preset: DetailCloseUp
     duration: 3
+    showcaseAt: 2.55
     camFrom: {x: -4.2, y: 1.3, z: 4.5}
     camTo: {x: -3.6, y: 1.6, z: 3.8}
     lookFrom: {x: -3.6, y: 2.6, z: 0.2}
@@ -305,6 +309,7 @@ MonoBehaviour:
     step: 
   - preset: DollyIn
     duration: 3
+    showcaseAt: 2.55
     camFrom: {x: -1.8, y: 1.7, z: 9.5}
     camTo: {x: -1.2, y: 1.7, z: 8.6}
     lookFrom: {x: 3.6, y: 1.3, z: 4.4}
@@ -333,6 +338,7 @@ MonoBehaviour:
     step: 
   - preset: HeroOrbit
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 3, y: 1.8, z: 5.5}
     camTo: {x: 3, y: 1.8, z: 5.5}
     lookFrom: {x: 0, y: 1.4, z: 1.4}
@@ -361,6 +367,7 @@ MonoBehaviour:
     step: 
   - preset: DetailCloseUp
     duration: 2.5
+    showcaseAt: 2.05
     camFrom: {x: -7.35, y: 6, z: 3}
     camTo: {x: -7.6499996, y: 6.1, z: 2.2}
     lookFrom: {x: -7.95, y: 6.25, z: 0.9}
@@ -373,8 +380,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.6, g: 0.05, b: 0.05, a: 0.5}
     dateCard: JULY 1892
-    caption: Days later, Rizal was arrested and exiled to Dapitan.
-    cite: 'Wikipedia: La Liga Filipina'
+    caption: That visit is remembered in a painting inside the house.
+    cite: R. Canete, BluPrint, 20 March 2020
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 8
@@ -389,6 +396,7 @@ MonoBehaviour:
     step: 
   - preset: WideEstablish
     duration: 2.5
+    showcaseAt: 2.05
     camFrom: {x: 6, y: 0.9, z: 9}
     camTo: {x: -2, y: 1.6, z: 9}
     lookFrom: {x: 1.5, y: 1.8, z: 1}
@@ -418,6 +426,7 @@ MonoBehaviour:
     step: 
   - preset: Pullback
     duration: 3
+    showcaseAt: 2.55
     camFrom: {x: 10.8, y: 1.6, z: 3.2}
     camTo: {x: -2, y: 4, z: 20}
     lookFrom: {x: 10.8, y: 1.6, z: 0.75}
@@ -603,7 +612,7 @@ MonoBehaviour:
   - https://bluprint-onemega.com/bautista-santos-ancestral-houses-malolos/
   - https://traveleronfoot.wordpress.com/2011/10/19/jose-bautista-house-of-malolos/
   - https://lifestyle.inquirer.net/?p=230187
-  - https://en.wikipedia.org/wiki/Malolos_Historic_Town_Center
+  - https://bluprint-onemega.com/architecture/heritage/bautista-santos-ancestral-houses-malolos/
   sourceLine: 'Sources: City of Malolos marker ''Secretaria de Fomento'' (2014);
     Bluprint (Bautista & Santos houses); Inquirer Lifestyle.'
   cinematic: 1

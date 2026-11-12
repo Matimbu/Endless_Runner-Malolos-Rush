@@ -115,7 +115,7 @@ public class SettingsScreen : MenuScreen
         }
         var credits = Section("Credits", 330);
         Label(credits, "MALOLOS RUSH", 40, 326, 30, 600, 54);
-        Label(credits, "Developed by\nRaywel Francis Martin\nDaniel Josef Tongol\nOnei De Guzman\nCharles Vincent Camua", 25, 326, 140, 600, 160, body: true);
+        Label(credits, "Developed by\nRaywel Francis Martin\nDaniel Josef Tongol\nOneil De Guzman\nCharles Vincent Camua", 25, 326, 140, 600, 160, body: true);
         Label(credits, "Menu music: \"Biyahe sa Malolos\"\nmade with Suno (herogaming444)", 22, 326, 268, 600, 70, body: true);   // docs/MUSIC_CREDITS.md
         Canvas.ForceUpdateCanvases();
         UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(rows);

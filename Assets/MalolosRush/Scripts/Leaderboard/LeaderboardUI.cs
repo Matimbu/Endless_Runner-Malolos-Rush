@@ -16,7 +16,9 @@ public class LeaderboardUI : MonoBehaviour
     static readonly Color Dim = new Color(.03f, .06f, .15f, .72f);
     static readonly Color RowA = new Color32(0xEE, 0xF4, 0xFF, 0xFF);
     static readonly Color RowB = Color.white;
-    static readonly Color[] Medal = { new Color32(0xFF, 0xC4, 0x30, 0xFF), new Color32(0xC9, 0xD2, 0xE0, 0xFF), new Color32(0xE0, 0x95, 0x5A, 0xFF) };
+    // 12 Nov (DON): 2nd is a clearer metallic silver (was a pale blue-white); 4th and below are plain grey.
+    static readonly Color[] Medal = { new Color32(0xFF, 0xC4, 0x30, 0xFF), new Color32(0xA7, 0xAF, 0xB9, 0xFF), new Color32(0xE0, 0x95, 0x5A, 0xFF) };
+    static readonly Color RankGrey = new Color32(0x8C, 0x8F, 0x94, 0xFF);
     const float DesignWidth = 760f;
 
     TMP_FontAsset titleFont, bodyFont;
@@ -236,10 +238,17 @@ public class LeaderboardUI : MonoBehaviour
             var rr = (RectTransform)row.transform;
 
             // rank medal
-            Color medal = i < 3 ? Medal[i] : new Color(.8f, .85f, .93f);
+            Color medal = i < 3 ? Medal[i] : RankGrey;
             var m = MalolosUI.Chunky(rr, "Rank", medal, Color.Lerp(medal, Ink, .35f), out var mf, 4f, 4f);
+            if (i == 1)   // silver shine: a soft white band across the top of the medal
+            {
+                var shine = MalolosUI.Img(mf, "Shine", MalolosUI.Rounded, new Color(1f, 1f, 1f, .45f)).rectTransform;
+                shine.anchorMin = new Vector2(.1f, .55f); shine.anchorMax = new Vector2(.9f, .9f); shine.offsetMin = shine.offsetMax = Vector2.zero;
+                shine.GetComponent<Image>().raycastTarget = false;
+            }
+            int digits = (i + 1).ToString().Length;   // 2-digit ranks (10+) shrink to fit the medal
             m.anchorMin = m.anchorMax = new Vector2(0f, .5f); m.sizeDelta = new Vector2(58f, 54f); m.anchoredPosition = new Vector2(44f, 3f);
-            MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(mf, (i + 1).ToString(), 38, titleFont, Color.white), .24f, 0f));
+            MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(mf, (i + 1).ToString(), digits > 1 ? 30 : 38, titleFont, Color.white), .24f, 0f));
 
             var nm = MalolosUI.Text(rr, name, 40, titleFont, Ink, TextAlignmentOptions.Left);
             var nr = nm.rectTransform; nr.anchorMin = Vector2.zero; nr.anchorMax = Vector2.one; nr.offsetMin = new Vector2(96f, 0f); nr.offsetMax = new Vector2(-210f, 0f);
@@ -252,6 +261,40 @@ public class LeaderboardUI : MonoBehaviour
                 MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(yf, "YOU", 26, titleFont, Color.white), .2f, 0f));
             }
         }
+    }
+
+    const float RowH = 78f, RowGap = 8f;
+
+    /// <summary>A vertical drag-to-scroll list inside the card, <paramref name="visibleRows"/> rows tall. Rows go in the returned content.</summary>
+    Transform ScrollList(Transform c, int visibleRows)
+    {
+        var holder = new GameObject("BoardScroll", typeof(RectTransform), typeof(Image), typeof(ScrollRect), typeof(RectMask2D), typeof(LayoutElement));
+        holder.transform.SetParent(c, false);
+        holder.GetComponent<LayoutElement>().preferredHeight = visibleRows * RowH + (visibleRows - 1) * RowGap;
+        holder.GetComponent<Image>().color = Color.clear;   // catches the drag between rows
+        var content = new GameObject("Rows", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+        content.transform.SetParent(holder.transform, false);
+        var cr = (RectTransform)content.transform;
+        cr.anchorMin = new Vector2(0f, 1f); cr.anchorMax = Vector2.one; cr.pivot = new Vector2(.5f, 1f);
+        cr.offsetMin = cr.offsetMax = Vector2.zero;
+        var v = content.GetComponent<VerticalLayoutGroup>();
+        v.spacing = RowGap; v.childControlWidth = true; v.childControlHeight = true; v.childForceExpandWidth = true; v.childForceExpandHeight = false;
+        content.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        var scroll = holder.GetComponent<ScrollRect>();
+        scroll.content = cr; scroll.viewport = (RectTransform)holder.transform;
+        scroll.horizontal = false; scroll.vertical = true;
+        scroll.movementType = ScrollRect.MovementType.Elastic; scroll.scrollSensitivity = 30f;
+        return content.transform;
+    }
+
+    System.Collections.IEnumerator ScrollTo(Transform rows, int index)
+    {
+        yield return null;   // let the layout size the rows first
+        if (rows == null) yield break;
+        var cr = (RectTransform)rows;
+        var view = (RectTransform)cr.parent;
+        float y = Mathf.Max(0f, index * (RowH + RowGap) - (view.rect.height - RowH) / 2f);
+        cr.anchoredPosition = new Vector2(0f, Mathf.Min(y, Mathf.Max(0f, cr.rect.height - view.rect.height)));
     }
 
     void PersonalBest(Transform c)
@@ -280,10 +323,17 @@ public class LeaderboardUI : MonoBehaviour
         var c = NewCard("TOP RUNNERS", MalolosUI.Green, MalolosUI.GreenDark);
         Label(c, "Online high scores" + (online.HasCachedBoard ? "  -  " + online.CachedAt.ToString("MMM d, HH:mm") : ""),
             26, bodyFont, new Color(.35f, .4f, .52f), TextAlignmentOptions.Center, 30f);
-        int rank = 0;
+        int rank = 0, myRank = -1;
         string myKey = PlayerAccount.UsernameKey(PlayerAccount.Username);
+        // 12 Nov (DON): the whole downloaded board in a scroll list (5 rows tall), so smaller scores show too.
+        var list = online.CachedBoard.Count > 0 ? ScrollList(c, Mathf.Min(online.CachedBoard.Count, 5)) : null;
         foreach (var runner in online.CachedBoard)
-            ScoreRow(c, rank++, runner.username, runner.score, !PlayerAccount.IsGuest && runner.usernameKey == myKey);
+        {
+            bool mine = !PlayerAccount.IsGuest && runner.usernameKey == myKey;
+            if (mine) myRank = rank;
+            ScoreRow(list, rank++, runner.username, runner.score, mine);
+        }
+        if (myRank >= 5 && list != null) StartCoroutine(ScrollTo(list, myRank));   // jump to the player's own row
         if (rank == 0) Label(c, online.HasCachedBoard ? "No scores yet - be the first!" : "No online scores downloaded yet.", 30, bodyFont, Ink, TextAlignmentOptions.Center, 100f);
         PersonalBest(c);
         if (justScored >= 0) Label(c, $"This run: <b>{justScored:N0}</b>", 30, bodyFont, Ink, TextAlignmentOptions.Center, 40f);

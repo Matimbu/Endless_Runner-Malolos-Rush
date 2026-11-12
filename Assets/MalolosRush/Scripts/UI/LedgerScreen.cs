@@ -9,6 +9,7 @@ public sealed partial class LedgerScreen : MenuScreen
     protected override bool CompactFrame => true;
     protected override bool FullHeightContent => true;
     protected override bool ShowCoins => false;
+    protected override bool RebuildOnReturn => true;   // 12 Nov: Keys/stamps update after buying in the Museum
     protected override void BuildContent()
     {
         var wallet = MalolosUI.Img(Design, "RelicBalance", MalolosUI.Rounded, MalolosUI.Glass).rectTransform;

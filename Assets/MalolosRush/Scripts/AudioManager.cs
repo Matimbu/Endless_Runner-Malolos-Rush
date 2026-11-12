@@ -141,6 +141,19 @@ public class AudioManager : MonoBehaviour
         }
 
         LoadSettings();
+        WarmSfx();
+    }
+
+    // 11 Nov (DON: runs felt smooth only with Mute All on): every effect used to load from storage on its first play,
+    // mid-run (first coin, lane swap, relic...). Load them all here, at startup, so nothing loads during a run.
+    private void WarmSfx()
+    {
+        foreach (Sfx which in System.Enum.GetValues(typeof(Sfx)))
+        {
+            var clip = ClipFor(which);
+            if (clip != null && clip.loadState != AudioDataLoadState.Loaded) clip.LoadAudioData();
+        }
+        if (cleanPass != null && cleanPass.loadState != AudioDataLoadState.Loaded) cleanPass.LoadAudioData();
     }
 
     // After an Editor script reload during Play the static Instance is wiped but this object (and its

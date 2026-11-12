@@ -53,6 +53,7 @@ MonoBehaviour:
   shots:
   - preset: DollyIn
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 14, y: 2, z: 34}
     camTo: {x: 14, y: 2, z: 26}
     lookFrom: {x: 14, y: 2, z: 10}
@@ -64,10 +65,9 @@ MonoBehaviour:
     fovTo: 0
     sway: 0.03
     tint: {r: 0.62, g: 0.4, b: 0.14, a: 0.22}
-    dateCard: 1885
-    caption: 'WEH: in 1885 Pedro Paterno wrote Ninay, the first novel by a Filipino,
-      two years before Rizal''s Noli.'
-    cite: 'Wikipedia: Ninay; E. Matibag, Humanities Diliman'
+    dateCard: MALOLOS CONGRESS, 1898-1899
+    caption: Pedro Paterno presided over the Revolutionary Congress at Barasoain.
+    cite: 'NHCP: Church of Barasoain marker (1940)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -82,6 +82,7 @@ MonoBehaviour:
     step: 
   - preset: HeroOrbit
     duration: 5
+    showcaseAt: 4.55
     camFrom: {x: 14, y: 2.2, z: 21}
     camTo: {x: 14, y: 2.2, z: 21}
     lookFrom: {x: 14, y: 1.2, z: 14}
@@ -93,10 +94,9 @@ MonoBehaviour:
     fovTo: 0
     sway: 0.03
     tint: {r: 0.55, g: 0.42, b: 0.22, a: 0.24}
-    dateCard: DECEMBER 1897
-    caption: 'In 1897 he was the go-between for Aguinaldo and the Spanish: the Pact
-      of Biak-na-Bato.'
-    cite: 'Wikipedia: Pedro Paterno'
+    dateCard: MALOLOS CONGRESS, 1898-1899
+    caption: This church served as its seat from September 1898 to February 1899.
+    cite: 'NHCP: Church of Barasoain marker (1940)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -105,13 +105,13 @@ MonoBehaviour:
     transition: 0
     stamp: 0
     rewindOf: 0
-    chip: Ninay first came out in Spanish, in Madrid. English and Tagalog versions
-      followed in 1907-08.
-    chipCite: 'Wikipedia: Ninay'
+    chip: The NHCP marker names Paterno as president of this Congress.
+    chipCite: 'NHCP: Church of Barasoain marker (1940)'
     chipAt: 0.6
     step: 
   - preset: DetailCloseUp
     duration: 4.5
+    showcaseAt: 4.05
     camFrom: {x: 16, y: 2.2, z: 19}
     camTo: {x: 15, y: 1.9, z: 17.5}
     lookFrom: {x: 14, y: 1.2, z: 12.5}
@@ -123,9 +123,9 @@ MonoBehaviour:
     fovTo: 0
     sway: 0.03
     tint: {r: 0.2, g: 0.28, b: 0.45, a: 0.22}
-    dateCard: SEPTEMBER 1898
-    caption: In 1898 he became president of the Malolos Congress at Barasoain.
-    cite: 'Wikipedia: Malolos Congress (citing T. Agoncillo)'
+    dateCard: MALOLOS CONGRESS, 1898-1899
+    caption: 'WEH: Congress went beyond the advisory role Mabini originally imagined.'
+    cite: F. V. Aguilar Jr., Southeast Asian Studies 4(2), 2015
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -140,6 +140,7 @@ MonoBehaviour:
     step: 
   - preset: DollyIn
     duration: 4.5
+    showcaseAt: 4.05
     camFrom: {x: 14, y: 1.6, z: 26}
     camTo: {x: 14, y: 1.5, z: 19}
     lookFrom: {x: 14, y: 1.5, z: 14}
@@ -151,9 +152,9 @@ MonoBehaviour:
     fovTo: 0
     sway: 0.03
     tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
-    dateCard: JANUARY 23, 1899
-    caption: He administered Aguinaldo's oath as President.
-    cite: 'Wikipedia: First Philippine Republic'
+    dateCard: MALOLOS CONGRESS, 1898-1899
+    caption: Its debates included the difficult question of church-state separation.
+    cite: F. V. Aguilar Jr., Southeast Asian Studies 4(2), 2015
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -168,6 +169,7 @@ MonoBehaviour:
     step: 
   - preset: Pullback
     duration: 4.5
+    showcaseAt: 4.05
     camFrom: {x: 14, y: 3, z: 24}
     camTo: {x: 14, y: 12, z: 60}
     lookFrom: {x: 14, y: 1.5, z: 12}
@@ -179,9 +181,9 @@ MonoBehaviour:
     fovTo: 0
     sway: 0.03
     tint: {r: 0.3, g: 0.2, b: 0.35, a: 0.24}
-    dateCard: 1899
-    caption: Later he served as the Republic's prime minister.
-    cite: 'Wikipedia: Pedro Paterno'
+    dateCard: MALOLOS CONGRESS, 1898-1899
+    caption: The Congress passed a constitution drafted chiefly by Felipe Calderon.
+    cite: 'NHCP: Church of Barasoain marker (1940)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -264,8 +266,7 @@ MonoBehaviour:
     upperBodyOnly: 0
     actions: []
   endTitle: PEDRO PATERNO
-  endCaption: 'Pedro Paterno: peace go-between in 1897, president of the Malolos
-    Congress, later prime minister.'
+  endCaption: Pedro Paterno presided over the Malolos Congress at Barasoain.
   sourceNotes: 'STORY (28 Oct): A diplomat''s portrait. Biak-na-Bato mediator, pact
     finalized Dec 1897 (sources say Dec 14 or 15, so the month only); Congress president
     from Sept 1898; administered the oath Jan 23 1899. Prime-minister start differs
@@ -274,10 +275,10 @@ MonoBehaviour:
     NHCP / Official Gazette pages were not reachable by the fetch tool, so secondary
     sources were used; verify before release.'
   sourceUrls:
-  - https://en.wikipedia.org/wiki/Pedro_Paterno
-  - https://en.wikipedia.org/wiki/Malolos_Congress
-  - https://en.wikipedia.org/wiki/First_Philippine_Republic
-  sourceLine: 'Sources: Wikipedia (Pedro Paterno; Malolos Congress)'
+  - https://philhistoricsites.nhcp.gov.ph/registry_database/church-of-barasoain/
+  - https://englishkyoto-seas.org/2015/08/vol-4-no-2-aguilar/
+  sourceLine: 'Sources: NHCP Barasoain marker (1940); Aguilar (2015), Southeast Asian
+    Studies 4(2)'
   cinematic: 1
   historicalReviewRequired: 1
   reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

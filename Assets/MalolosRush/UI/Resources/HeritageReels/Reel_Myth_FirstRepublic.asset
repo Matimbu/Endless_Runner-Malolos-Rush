@@ -33,6 +33,9 @@ MonoBehaviour:
     oneShot: 1
     resource: ReelMusic/Fact_Royal
   separateStampSound: 1
+  musicTimeline: {fileID: 0}
+  soundtrackDuration: 0
+  isOutfitShowcase: 0
   musicVolume: 0.16
   fitSize: 0
   stageOffset: {x: 0, y: 0, z: 0}
@@ -76,6 +79,7 @@ MonoBehaviour:
   shots:
   - preset: SideTracking
     duration: 2.48
+    showcaseAt: 2.03
     camFrom: {x: -2, y: 1.2, z: 22}
     camTo: {x: 12, y: 1.3, z: 22}
     lookFrom: {x: 3, y: 1.4, z: 18.5}
@@ -104,6 +108,7 @@ MonoBehaviour:
     step: 
   - preset: DetailCloseUp
     duration: 1.9200001
+    showcaseAt: 1.47
     camFrom: {x: 8.6, y: 1.7, z: 20.4}
     camTo: {x: 8.5, y: 1.65, z: 20}
     lookFrom: {x: 8.5, y: 1.5, z: 18.5}
@@ -132,6 +137,7 @@ MonoBehaviour:
     step: 
   - preset: SideTracking
     duration: 2
+    showcaseAt: -1
     camFrom: {x: 12, y: 1.3, z: 22}
     camTo: {x: -2, y: 1.2, z: 22}
     lookFrom: {x: 8, y: 1.5, z: 18.5}
@@ -160,6 +166,7 @@ MonoBehaviour:
     step: 
   - preset: Pullback
     duration: 2.1200001
+    showcaseAt: 1.6700001
     camFrom: {x: 7, y: 46, z: 17}
     camTo: {x: 7, y: 38, z: 12}
     lookFrom: {x: 7, y: 0, z: 9}
@@ -172,9 +179,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
     dateCard: 1777 / 1895
-    caption: 'Older republics existed in Asia: the Lanfang Republic in Borneo (1777)
-      and the Republic of Formosa (1895).'
-    cite: Manila Bulletin (2022); Wikipedia
+    caption: 'Even Bulacan had earlier republics: Kakarong in 1896 and Biak-na-Bato
+      in 1897.'
+    cite: Provincial Government of Bulacan, 12 October 2016
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -189,6 +196,7 @@ MonoBehaviour:
     step: 
   - preset: DollyIn
     duration: 2
+    showcaseAt: 1.55
     camFrom: {x: 0, y: 3.6, z: -179.5}
     camTo: {x: 0, y: 3, z: -174}
     lookFrom: {x: 0, y: 3, z: -152}
@@ -201,9 +209,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
     dateCard: 1899
-    caption: 'What made Malolos special: its constitution was approved by a congress,
-      meeting right here in Barasoain.'
-    cite: Manila Bulletin, 'Asia's first republic' (2022)
+    caption: The 1899 Republic was inaugurated at Barasoain under the Malolos Constitution.
+    cite: Republic Act No. 11014 (2018), section 1
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -218,6 +225,7 @@ MonoBehaviour:
     step: 
   - preset: SideTracking
     duration: 2.28
+    showcaseAt: 1.8299999
     camFrom: {x: -20, y: 1.4, z: 38}
     camTo: {x: -4, y: 1.4, z: 38}
     lookFrom: {x: 0, y: 3, z: 10}
@@ -230,9 +238,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: TODAY
-    caption: Not Asia's first republic, but its first CONSTITUTIONAL one. Barasoain,
-      Malolos.
-    cite: 
+    caption: 'What matters here: a congress, a constitution and a republic. Barasoain,
+      Malolos.'
+    cite: 'NHCP: Church of Barasoain marker (1940)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -319,19 +327,18 @@ MonoBehaviour:
       left: 0
       clip: 
   endTitle: MYTH vs FACT
-  endCaption: 'Malolos: the first CONSTITUTIONAL republic in Asia, not the first
-    republic.'
+  endCaption: Barasoain hosted the inauguration of the First Philippine Republic
+    on 23 January 1899.
   sourceNotes: Myth vs Fact M1 (2 Nov 2026). Lanfang 1777 and Formosa 1895 predate
     the 1899 republic; Malolos's distinction is a constitution approved by a national
     congress (Manila Bulletin 2022 editorial). Interior is the 1898 session-hall
     set.
   sourceUrls:
-  - https://mb.com.ph/2022/01/23/asias-first-republic-2
-  - https://en.wikipedia.org/wiki/First_Philippine_Republic
-  - https://en.wikipedia.org/wiki/Lanfang_Republic
-  - https://en.wikipedia.org/wiki/Republic_of_Formosa
-  sourceLine: 'Sources: Manila Bulletin ''Asia''s first republic'' (2022); Wikipedia
-    (First Philippine Republic, Lanfang Republic, Republic of Formosa)'
+  - https://bulacan.gov.ph/vp-robredo-opens-political-history-museum-in-bulacan/
+  - https://lawphil.net/statutes/repacts/ra2018/ra_11014_2018.html
+  - https://philhistoricsites.nhcp.gov.ph/registry_database/church-of-barasoain/
+  sourceLine: 'Sources: Provincial Government of Bulacan (2016); Republic Act 11014
+    (2018); NHCP Barasoain marker'
   cinematic: 1
   historicalReviewRequired: 1
   reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

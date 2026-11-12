@@ -79,12 +79,19 @@ public class PowerUpPickup : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (collected) return;
+        TryCollect(other);
+    }
 
-        if (other.CompareTag("Player") || other.GetComponent<PlayerController>() != null)
-        {
-            Collect();
-        }
+    // Pooled pickups may activate while already overlapping the runner. Also
+    // accept colliders on the player's children, not just the tagged root.
+    private void OnTriggerStay(Collider other) => TryCollect(other);
+
+    private void TryCollect(Collider other)
+    {
+        if (collected || other == null || Time.timeScale <= 0f || SceneLoader.IsGameplaySuspended) return;
+        var player = other.GetComponentInParent<PlayerController>();
+        if (player == null || player.IsGameOver) return;
+        Collect();
     }
 
     private void Collect()

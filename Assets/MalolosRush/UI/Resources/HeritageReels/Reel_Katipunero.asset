@@ -53,6 +53,7 @@ MonoBehaviour:
   shots:
   - preset: WideEstablish
     duration: 2.3
+    showcaseAt: 1.8499999
     camFrom: {x: -0.8, y: 1.1, z: 4.9}
     camTo: {x: -0.5, y: 1.15, z: 4.5}
     lookFrom: {x: 0, y: 0.95, z: 0}
@@ -81,6 +82,7 @@ MonoBehaviour:
     step: 
   - preset: WideEstablish
     duration: 2.7999995
+    showcaseAt: 2.3499994
     camFrom: {x: 0.8, y: 1.35, z: 3.5}
     camTo: {x: 0.6, y: 1.35, z: 3.35}
     lookFrom: {x: 0, y: 1.15, z: 0}
@@ -110,6 +112,7 @@ MonoBehaviour:
     step: 
   - preset: WideEstablish
     duration: 3.4000006
+    showcaseAt: 2.9500005
     camFrom: {x: 1.8, y: 1.2, z: 3.7}
     camTo: {x: 1.2, y: 1.3, z: 3.6}
     lookFrom: {x: 0, y: 0.95, z: 0}
@@ -133,11 +136,12 @@ MonoBehaviour:
     stamp: 0
     rewindOf: 0
     chip: 
-    chipCite: 'Wikipedia: Republic of Biak-na-Bato'
+    chipCite: 
     chipAt: 0.6
     step: 
   - preset: WideEstablish
     duration: 1.6999998
+    showcaseAt: 1.2499998
     camFrom: {x: -0.5, y: 1, z: 3.9}
     camTo: {x: -0.3, y: 1.05, z: 3.75}
     lookFrom: {x: 0, y: 0.95, z: 0}
@@ -166,6 +170,7 @@ MonoBehaviour:
     step: 
   - preset: WideEstablish
     duration: 2.8500004
+    showcaseAt: 2.4000003
     camFrom: {x: 0, y: 1.2, z: 4.7}
     camTo: {x: 0, y: 1.25, z: 4.8}
     lookFrom: {x: 0, y: 0.95, z: 0}
@@ -253,10 +258,8 @@ MonoBehaviour:
     5 Nov: fixed musical excerpt outfit
     showcase; costumes are game interpretations, not identified historical eyewitnesses.'
   sourceUrls:
-  - https://philhistoricsites.nhcp.gov.ph/registry_database/ang-sigaw-ng-pugadlawin-1896/
-  - https://ncca.gov.ph/about-culture-and-arts/in-focus/andres-bonifacio-and-the-1896-revolution/
   - https://philhistoricsites.nhcp.gov.ph/registry_database/heneral-isidoro-d-torres/
-  sourceLine: 'Sources: NHCP: Heneral Isidoro D. Torres historical marker'
+  sourceLine: 'Sources: NHCP Heneral Isidoro D. Torres historical marker'
   cinematic: 1
   historicalReviewRequired: 1
   reconstructionNotice: GAME COSTUME SHOWCASE

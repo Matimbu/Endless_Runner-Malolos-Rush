@@ -179,8 +179,7 @@ public static class HeritageReelBarasoainV2
         d.sourceUrls = new[]
         {
             "https://englishkyoto-seas.org/2015/08/vol-4-no-2-aguilar",
-            "https://barasoainchurch.org/about-us/history",
-            "https://barasoainchurch.org/about-us/malolos-congress",
+            "https://en.wikipedia.org/wiki/Barasoain_Church",
             "https://en.wikipedia.org/wiki/Malolos_Congress",
             "https://en.wikipedia.org/wiki/First_Philippine_Republic",
             "https://en.wikipedia.org/wiki/Universidad_Literaria_y_Cientifica_de_Filipinas",

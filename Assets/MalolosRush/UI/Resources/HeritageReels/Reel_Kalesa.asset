@@ -53,6 +53,7 @@ MonoBehaviour:
   shots:
   - preset: DetailCloseUp
     duration: 3.5
+    showcaseAt: 3.05
     camFrom: {x: 1.2, y: 0.9, z: 2.6}
     camTo: {x: 0.8, y: 0.8, z: 2.1}
     lookFrom: {x: 0, y: 1, z: 0}
@@ -65,9 +66,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.62, g: 0.4, b: 0.14, a: 0.22}
     dateCard: SPANISH ERA
-    caption: The kalesa came with the Spanish in the 1700s. For two centuries it
-      was how Filipinos got around.
-    cite: 'Wikipedia: Kalesa'
+    caption: 'The kalesa: a horse-drawn coach introduced during the Spanish colonial
+      period.'
+    cite: 'Renacimiento Manila: Angela AP, 26 July 2020'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -82,6 +83,7 @@ MonoBehaviour:
     step: 
   - preset: HeroOrbit
     duration: 5
+    showcaseAt: 4.55
     camFrom: {x: 0, y: 1.6, z: 5.2}
     camTo: {x: 0, y: 1.6, z: 5.2}
     lookFrom: {x: 0, y: 1, z: 0}
@@ -94,8 +96,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
     dateCard: 
-    caption: 'Small ones are karomata. Big six-seaters are karitela. In Cebu: tartanilla.'
-    cite: 'Wikipedia: Kalesa'
+    caption: Its driver is called a kutsero. The driver sits at the front to guide
+      the horse.
+    cite: 'Renacimiento Manila: Angela AP, 26 July 2020'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -111,6 +114,7 @@ MonoBehaviour:
     step: 
   - preset: SideTracking
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: -6, y: 1.4, z: 5}
     camTo: {x: 6, y: 1.4, z: 5}
     lookFrom: {x: 0, y: 1, z: 0}
@@ -123,9 +127,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.3, g: 0.2, b: 0.35, a: 0.24}
     dateCard: 
-    caption: 'WEH: Aguinaldo''s own carriage from the Malolos Congress opening is
-      still on display at the Barasoain museum.'
-    cite: Museo ng Republika ng 1899 (Benjie Layug, 2015); ASEF culture360
+    caption: 'WEH: Aguinaldo''s carriage is preserved at the Barasoain museum.'
+    cite: 'ASEF culture360: Museo ng Republika ng 1899'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -140,6 +143,7 @@ MonoBehaviour:
     step: 
   - preset: Pullback
     duration: 4.5
+    showcaseAt: 4.05
     camFrom: {x: 4.5, y: 2, z: 5}
     camTo: {x: 7, y: 2.6, z: 8}
     lookFrom: {x: 0, y: 1, z: 0}
@@ -152,8 +156,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: TODAY
-    caption: After World War II, cars took over. Today kalesas mostly carry tourists.
-    cite: 'Wikipedia: Kalesa'
+    caption: 'From a daily ride to a museum object: transport carries memories too.'
+    cite: 'Renacimiento Manila: Angela AP, 26 July 2020'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -178,9 +182,10 @@ MonoBehaviour:
     Gazette pages were not reachable by the fetch tool, so secondary sources were
     used; verify before release.'
   sourceUrls:
-  - https://en.wikipedia.org/wiki/Kalesa
   - https://renacimientomanila.org/2020/07/26/trivia-no-13-mass-transit-in-the-philippines-during-the-spanish-era/
-  sourceLine: 'Sources: Wikipedia (Kalesa); Renacimiento Manila'
+  - https://culture360.asef.org/resources/museum-of-the-republic-of-1899-the-philippines/
+  sourceLine: 'Sources: Renacimiento Manila (Angela AP, 2020); ASEF culture360 museum
+    record'
   cinematic: 1
   historicalReviewRequired: 1
   reconstructionNotice: GAME MODEL OF THE KALESA POWER-UP

@@ -36,7 +36,7 @@ public static class HeritageReelKatipuneroFarmer
  Shot(5,new Vector3(0,8,37),new Vector3(5,12,48),new Vector3(0,5,0),"Continue the story at Barasoain in Malolos.","NHCP: Barasoain Church",R.Shot.Cut.TimeShift)};
  r.shots[0].historic=false;r.shots[2].dateCard="AUGUST 1896";r.shots[5].historic=false;
  r.endTitle="KATIPUNERO & FARMER";r.endCaption="Symbolic figures, shared resistance. Explore the history of Malolos.";
- r.sourceUrls=new[]{"https://philhistoricsites.nhcp.gov.ph/registry_database/ang-sigaw-ng-pugadlawin-1896/","https://ncca.gov.ph/about-culture-and-arts/in-focus/andres-bonifacio-and-the-1896-revolution/"};
+ r.sourceUrls=new[]{"https://philhistoricsites.nhcp.gov.ph/registry_database/ang-sigaw-ng-pugadlawin-1896/","https://en.wikipedia.org/wiki/Katipunan"};
  r.sourceLine="NHCP Pugadlawin marker; NCCA (2003)";
  r.sourceNotes="Generic Katipunero and farmer outfits symbolize participation, not named witnesses or verified Cry uniforms. Marker attribution used for 23 August; other historical accounts differ on date/location. Paper is an unlettered symbolic prop, not a facsimile. Cry is not relocated to Malolos. Existing Katipunero unlock retained; both playable skins untouched.";
  EditorUtility.SetDirty(r);

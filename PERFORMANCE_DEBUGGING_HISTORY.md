@@ -210,6 +210,14 @@ Same phone, LOW graphics, 60 fps target, Mobile pipeline, 150 s screen recording
 **Default for weaker phones:** no code change needed. `GraphicsQuality.DefaultLevel()` already starts weak GPUs (Mali-G3x/G5x/T, PowerVR, Adreno 5xx/610-613) or phones under ~4.5 GB RAM on LOW. The Redmi's Mali-G57 matches `Mali-G5`, so a fresh install picks LOW. A saved choice (`MR_GraphicsQuality`) still wins.
 **Open:** Realme C100 untested; triangle count still 1.0-1.6 M.
 
+## 11 Nov 2026 (Claude Code): sound effects loaded mid-run; preload fix installed (NOT measured)
+
+**Symptom (DON, own feel test, no numbers):** runs feel smooth with Mute All on, laggy with sound on. Phone not stated (Redmi / Samsung).
+**What Mute All changes (code read):** `AudioManager.PlaySfx` returns early, so no effect plays; music keeps playing at volume 0 (streaming Vorbis, unchanged by mute). The procedural jeepney horn is static and built once; it is not the cause.
+**Found:** all 18 clips in `Resources/Sfx` had `preloadAudioData: 0` and were loaded lazily by `AudioManager.Slot()` on their first play, i.e. during a run (first coin, lane swap, slide, power-up, relic, game over). Load type was already DecompressOnLoad, so later plays cost nothing; only the first one per clip loaded and decoded on the main thread (largest: `relic_pickup.wav`, 460 KB, also used for the three relic pieces).
+**Change:** preload ON, load-in-background OFF for every clip in `Resources/Sfx` (format unchanged); `AudioManager.WarmSfx()` in Awake loads every effect at startup. Editor Play check: all 18 clips `Loaded` on the main menu before any run. Backups: `docs/backup_sfx_preload_2026-11-11/`.
+**Status:** HYPOTHESIS. Not measured on a phone; one-time mid-run hitches would fit "smoother when muted", a steady FPS difference would not. If DON still feels a difference with sound on, measure with the phone connected (adb screenrecord + `[Perf]` logcat) with Mute All on vs off.
+
 ## 10 Nov 2026 — building LODs made uniform (Claude Code, visual request, not a perf fix)
 
 DON: town buildings must not change shape when the runner gets close. New runtime `Scripts/UniformBuildingLods.cs` makes every LOD level of building LODGroups (shop rows, Old Malolos houses, market shops, Paseo/backdrop blocks, roadside homes; 318 groups in Play) use the LOD0 renderers; the far cull is unchanged. Measured whole-map totals: LOD0 1.11M vs LOD1 0.62M triangles over 404 groups, so middle-distance buildings now cost about 1.8x. One GamePlay frame at the STI start in Editor: tri 588k, DC 855, 60 FPS (not a before/after comparison). **Not measured on a phone.** If phone FPS drops, first suspect this; `UniformBuildingLods.Enabled = false` reverts.

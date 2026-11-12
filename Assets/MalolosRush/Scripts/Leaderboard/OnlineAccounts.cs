@@ -114,6 +114,7 @@ public sealed class OnlineAccounts : MonoBehaviour
     }
     void Update()
     {
+        if (fetchRequested && !Busy && Configured && HasNetwork) { fetchRequested = false; StartCoroutine(Guarded(FetchBoardOnly())); return; }
         if (!syncRequested || Busy || !Configured || !HasNetwork || PlayerAccount.IsGuest || string.IsNullOrEmpty(PlayerAccount.Username)) return;
         syncRequested = false;
         StartCoroutine(Guarded(SyncRoutine()));
@@ -194,12 +195,13 @@ public sealed class OnlineAccounts : MonoBehaviour
             PlayerPrefs.Save();
         }
         Busy = false;
+        if (profile != null) SyncNow();   // 12 Nov: upload this phone's best and refresh the board right after sign-in
         Notify(!loaded ? "Signed in. Profile could not load; reconnect and retry before choosing a name."
             : profile == null ? "Signed in! Choose a unique username (3–12 letters, numbers or _)." : "Signed in as " + profile.username + ".");
     }
     public void CancelWork()
     {
-        StopAllCoroutines(); syncRequested = false; Busy = waitingForGoogle = false;
+        StopAllCoroutines(); syncRequested = fetchRequested = false; Busy = waitingForGoogle = false;
 #if UNITY_ANDROID && !UNITY_EDITOR
         try { using (var bridge = new AndroidJavaClass("com.malolosrush.identity.GoogleIdentity")) bridge.CallStatic("cancel"); } catch { }
 #endif
@@ -265,6 +267,7 @@ public sealed class OnlineAccounts : MonoBehaviour
                 yield return Request(DbUrl("usernames/" + previousKey), "DELETE", null, (ok, body, tag) => { });
         }
         Busy = false;
+        if (saved) SyncNow();   // 12 Nov: a new username can upload waiting scores immediately
         Notify(saved ? "Username saved: " + name : "Could not save your username. Please retry.");
         done?.Invoke(saved);
     }
@@ -311,22 +314,35 @@ public sealed class OnlineAccounts : MonoBehaviour
     }
     public void FetchBoard()
     {
-        if (!Busy && Configured && HasNetwork) StartCoroutine(Guarded(FetchBoardOnly()));
+        // 12 Nov (tester: "says sync but doesn't refresh"): while a cloud save holds Busy this request used to be dropped.
+        // Now it is queued and Update runs it as soon as the connection is free.
+        if (!Configured || !HasNetwork) return;
+        if (Busy) { fetchRequested = true; return; }
+        StartCoroutine(Guarded(FetchBoardOnly()));
     }
+    bool fetchRequested;
     IEnumerator FetchBoardOnly() { Busy = true; yield return FetchBoardRoutine(); Busy = false; Changed?.Invoke(); }
     IEnumerator FetchBoardRoutine()
     {
         boardFetched = false;
-        var url = settings.databaseUrl.TrimEnd('/') + "/runners.json?orderBy=%22score%22&limitToLast=5";
-        yield return Request(url, "GET", null, (ok, body, tag) =>
+        // 12 Nov (DON): a longer, scrollable board. Ask for BoardSize; if the deployed rules still cap the query at 5, the server
+        // refuses (401/403) and we fall back to the old Top 5 so the board never breaks.
+        string body = null; bool ok = false;
+        foreach (int size in new[] { BoardSize, 5 })
         {
-            if (!ok) { Notify("Leaderboard could not load (HTTP " + lastResponseCode + "). Check the Firebase rules are deployed."); return; }
+            var url = settings.databaseUrl.TrimEnd('/') + "/runners.json?orderBy=%22score%22&limitToLast=" + size;
+            yield return Request(url, "GET", null, (good, text, tag) => { ok = good; body = text; });
+            if (ok || (lastResponseCode != 401 && lastResponseCode != 403)) break;
+        }
+        {
+            if (!ok) { Notify("Leaderboard could not load (HTTP " + lastResponseCode + "). Check the Firebase rules are deployed."); yield break; }
             boardFetched = true;
             cache.rows = ParseBoard(body);
             cache.fetchedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             PlayerPrefs.SetString("OnlineBoardCache_v1", JsonUtility.ToJson(cache)); PlayerPrefs.Save();
-        });
+        }
     }
+    public const int BoardSize = 50;
     // Server rules restrict profiles to flat fields and usernames to ASCII, so nested objects are invalid.
     public static List<Runner> ParseBoard(string json)
     {
@@ -337,7 +353,7 @@ public sealed class OnlineAccounts : MonoBehaviour
             if (row == null || !PlayerAccount.ValidUsername(row.username) || row.score <= 0) continue;
             row.uid = match.Groups["uid"].Value; rows.Add(row);
         }
-        return rows.OrderByDescending(r => r.score).ThenBy(r => r.uid, StringComparer.Ordinal).Take(5).ToList();
+        return rows.OrderByDescending(r => r.score).ThenBy(r => r.uid, StringComparer.Ordinal).Take(BoardSize).ToList();
     }
     // Cloud saves share the existing token refresh and authenticated ETag request pipeline.
     // Busy serializes them with leaderboard/profile requests; UID is checked again after token refresh.
@@ -354,7 +370,7 @@ public sealed class OnlineAccounts : MonoBehaviour
             yield return Request(DbUrl("saves/" + uid), method, body,
                 (ok, data, tag) => done(ok, data, tag, lastResponseCode), getEtag: method == "GET", ifMatch: etag);
         }
-        finally { Busy = false; }
+        finally { Busy = false; Changed?.Invoke(); }   // 12 Nov: let an open leaderboard redraw (spinner off, queued refresh)
     }
     string AuthUrl(string operation) => "https://identitytoolkit.googleapis.com/v1/accounts:" + operation + "?key=" + Uri.EscapeDataString(settings.firebaseApiKey);
     string DbUrl(string path) => settings.databaseUrl.TrimEnd('/') + "/" + path + ".json?auth=" + Uri.EscapeDataString(idToken);

@@ -53,6 +53,7 @@ MonoBehaviour:
   shots:
   - preset: DetailCloseUp
     duration: 3.5
+    showcaseAt: 3.05
     camFrom: {x: 0.45, y: 0.35, z: 1}
     camTo: {x: 0.35, y: 0.3, z: 0.8}
     lookFrom: {x: 0, y: 0.1, z: 0}
@@ -65,9 +66,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.95, g: 0.78, b: 0.45, a: 0.16}
     dateCard: MALOLOS, BULACAN
-    caption: '''Inipit'' means ''pressed in between'': two soft sponge layers with
-      a sweet filling.'
-    cite: 'Wikipedia: Inipit'
+    caption: '''Inipit'' means pressed: a chiffon sandwich with sweet custard in
+      between.'
+    cite: 'Provincial Government of Bulacan: Tatak Bulakenyo Products'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -82,6 +83,7 @@ MonoBehaviour:
     step: 
   - preset: HeroOrbit
     duration: 5
+    showcaseAt: 4.55
     camFrom: {x: 0, y: 0.55, z: 1.5}
     camTo: {x: 0, y: 0.55, z: 1.5}
     lookFrom: {x: 0, y: 0.12, z: 0}
@@ -94,8 +96,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.62, g: 0.4, b: 0.14, a: 0.22}
     dateCard: 
-    caption: Malolos and Guiguinto, Bulacan, are known for it.
-    cite: 'Wikipedia: Inipit; Malolos City Government'
+    caption: Bulacan lists inipit among its signature local products.
+    cite: 'Provincial Government of Bulacan: Tatak Bulakenyo Products'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -104,13 +106,14 @@ MonoBehaviour:
     transition: 0
     stamp: 0
     rewindOf: 0
-    chip: Inipit is made of flour, milk, lard and sugar, with the filling pressed
-      in between.
-    chipCite: 'Wikipedia: Inipit'
+    chip: Bulacan's product record lists eggs, milk, sugar and butter in the chiffon
+      sandwich.
+    chipCite: 'Provincial Government of Bulacan: Tatak Bulakenyo Products'
     chipAt: 0.6
     step: 
   - preset: DollyIn
     duration: 4.5
+    showcaseAt: 4.05
     camFrom: {x: 0, y: 0.45, z: 2.4}
     camTo: {x: 0, y: 0.25, z: 1.3}
     lookFrom: {x: 0, y: 0.1, z: 0}
@@ -123,9 +126,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.95, g: 0.78, b: 0.45, a: 0.16}
     dateCard: 
-    caption: 'WEH: the first mass-produced inipit came from a Bulacan brand, Lemon
-      Square of Meycauayan.'
-    cite: 'Wikipedia: Inipit'
+    caption: 'WEH: it is the custard filling that makes this simple sandwich special.'
+    cite: 'Provincial Government of Bulacan: Tatak Bulakenyo Products'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -140,6 +142,7 @@ MonoBehaviour:
     step: 
   - preset: Pullback
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 0, y: 0.7, z: 2}
     camTo: {x: 0, y: 0.9, z: 3}
     lookFrom: {x: 0, y: 0.1, z: 0}
@@ -152,8 +155,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
     dateCard: 
-    caption: A Bulacan pasalubong you can still buy in Malolos today.
-    cite: Malolos City Government (maloloscity.gov.ph)
+    caption: Look for inipit on your next Malolos pasalubong stop.
+    cite: 'Provincial Government of Bulacan: Tatak Bulakenyo Products'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -185,18 +188,15 @@ MonoBehaviour:
     upperBodyOnly: 0
     actions: []
   endTitle: INIPIT
-  endCaption: 'Inipit: a sandwiched sponge pastry that Malolos is most often credited
-    with.'
-  sourceNotes: 'STORY (28 Oct): Warm and cosy macro. Origin credit differs (Eurobake
-    of Malolos vs Salome de Ramos of Pulilan), so the reel says ''most often credited'',
-    not who. Sponge/custard filling per Wikipedia. Captions are sourced claims; scenes
-    are labeled game models or stand-ins, with no invented dialogue. NHCP / Official
-    Gazette pages were not reachable by the fetch tool, so secondary sources were
-    used; verify before release.'
+  endCaption: 'Inipit: Bulacan''s custard-filled chiffon sandwich.'
+  sourceNotes: Evidence revision 11 Nov 2026. See docs/REELS_SOURCE_AUDIT_2026-11-11.md
+    and source links. Original production notes, reference-only photographs and previous
+    story versions are preserved in _Backups/2026-11-11_ReelSourcesShowcase/Reels.
+    Visuals are stylized reconstructions; game costumes do not identify historical
+    eyewitnesses.
   sourceUrls:
-  - https://en.wikipedia.org/wiki/Inipit
-  - https://www.pinasmuna.com/2014/05/eurobake-original-inipit-of-malolos-bulacan.html
-  sourceLine: 'Sources: Wikipedia (Inipit); Pinas Muna (Eurobake)'
+  - https://bulacan.gov.ph/tatak-bulakenyo-products/
+  sourceLine: 'Sources: Provincial Government of Bulacan, Tatak Bulakenyo Products'
   cinematic: 1
   historicalReviewRequired: 1
   reconstructionNotice: GAME MODEL OF INIPIT

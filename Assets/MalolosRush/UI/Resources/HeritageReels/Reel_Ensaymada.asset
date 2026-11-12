@@ -453,6 +453,7 @@ MonoBehaviour:
   shots:
   - preset: DetailCloseUp
     duration: 3.5
+    showcaseAt: 3.05
     camFrom: {x: -4, y: 1.7, z: 5.3999996}
     camTo: {x: -3.0500002, y: 1.2, z: 2.25}
     lookFrom: {x: -3.4, y: 1, z: 1.2}
@@ -465,8 +466,8 @@ MonoBehaviour:
     sway: 0.01
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: STICKY ENSAYMADA
-    caption: 'Two Bulacan pasalubong favourites, side by side: ensaymada and inipit.'
-    cite: 'Pinoy Adventurista (2014): Eurobake ensaymada and inipit, Malolos'
+    caption: 'Two Bulacan specialities, side by side: ensaymada and inipit.'
+    cite: 'Provincial Government of Bulacan: Tatak Bulakenyo Products'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -481,6 +482,7 @@ MonoBehaviour:
     step: 
   - preset: DetailCloseUp
     duration: 2.5
+    showcaseAt: 2.05
     camFrom: {x: 0, y: 2.26, z: 0.13}
     camTo: {x: 0, y: 2.1100001, z: 0.120000005}
     lookFrom: {x: 0, y: 0.91, z: 0.05}
@@ -493,9 +495,8 @@ MonoBehaviour:
     sway: 0.004
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: 'Malolos has its own ensaymada: butter, cheese and a slice of salted
-      duck egg on top.'
-    cite: 'WikiMalolos: Ensaymada de Malolos'
+    caption: 'A soft, buttery spiral, topped with sugar and cheese: Bulacan''s ensaymada.'
+    cite: 'Provincial Government of Bulacan: Tatak Bulakenyo Products'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -510,6 +511,7 @@ MonoBehaviour:
     step: STEP 1/6
   - preset: DetailCloseUp
     duration: 3.5
+    showcaseAt: 3.05
     camFrom: {x: 0, y: 1.23, z: 0.55}
     camTo: {x: 0, y: 1.08, z: 0.33}
     lookFrom: {x: 0, y: 0.97, z: 0.05}
@@ -532,12 +534,13 @@ MonoBehaviour:
     transition: 3
     stamp: 0
     rewindOf: 0
-    chip: "It began as Mallorca's ensa\xEFmada. 'Sa\xEFm' means lard in Catalan."
-    chipCite: "Wikipedia: Ensa\xEFmada (Mallorca)"
+    chip: Mallorca's protected ensaimada recipe uses pork lard in its spiral dough.
+    chipCite: 'Spain MAPA: Ensaimada de Mallorca PGI specification, pp. 1-4'
     chipAt: 0.5
     step: STEP 2/6
   - preset: DetailCloseUp
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 0.75, y: 1.01, z: 0.45000002}
     camTo: {x: 0.58, y: 0.99, z: 0.55}
     lookFrom: {x: 0, y: 0.94, z: 0.05}
@@ -560,12 +563,14 @@ MonoBehaviour:
     transition: 1
     stamp: 0
     rewindOf: 0
-    chip: Spain brought it here. Filipino bakers swapped the lard for butter.
-    chipCite: SBS Food (2023)
+    chip: Bulacan's official food list describes ensaymada as buttery, milky and
+      rich.
+    chipCite: 'Provincial Government of Bulacan: Tatak Bulakenyo Products'
     chipAt: 0.5
     step: STEP 3/6
   - preset: DetailCloseUp
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 0, y: 1.46, z: 0.07}
     camTo: {x: 0, y: 1.33, z: 0.065}
     lookFrom: {x: 0, y: 0.91, z: 0.05}
@@ -594,6 +599,7 @@ MonoBehaviour:
     step: STEP 4/6
   - preset: DetailCloseUp
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 2.6, y: 1.14, z: 1.48}
     camTo: {x: 2.6, y: 1.09, z: 1.24}
     lookFrom: {x: 2.6, y: 1, z: 0.86}
@@ -622,6 +628,7 @@ MonoBehaviour:
     step: STEP 5/6
   - preset: DetailCloseUp
     duration: 4.5
+    showcaseAt: 4.05
     camFrom: {x: 0, y: 1.23, z: 0.45000002}
     camTo: {x: 0, y: 1.15, z: 0.31}
     lookFrom: {x: 0, y: 0.98, z: 0.05}
@@ -634,9 +641,8 @@ MonoBehaviour:
     sway: 0.004
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: SLOW-MO
-    caption: 'The Malolos twist: grated cheese, sugar, and slices of salted duck
-      egg on a sweet bun.'
-    cite: 'WikiMalolos: Ensaymada de Malolos; Pinas Muna (2014)'
+    caption: Finish this recipe with grated cheese, sugar and salted duck egg.
+    cite: 'Recipe: FEATR, Eurobake-style ensaymada (2025)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -651,6 +657,7 @@ MonoBehaviour:
     step: STEP 6/6
   - preset: DetailCloseUp
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 0, y: 1.13, z: 0.47}
     camTo: {x: 0.3, y: 1.55, z: 2.3}
     lookFrom: {x: 0, y: 0.96000004, z: 0.05}
@@ -663,8 +670,8 @@ MonoBehaviour:
     sway: 0.004
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: 
-    caption: Malolos bakeries still bake and sell their own ensaymada today.
-    cite: 'WikiMalolos: Ensaymada de Malolos'
+    caption: Ensaymada remains one of Bulacan's well-known bakery products.
+    cite: 'Provincial Government of Bulacan: Major Industries'
     curved: 1
     camMid: {x: 0.55, y: 1.21, z: 0.6}
     rollFrom: 0
@@ -690,15 +697,13 @@ MonoBehaviour:
     at the 1898 Congress. Bakery name ''Panaderia Kalayaan'' is fictional; no real
     bakery logo.'
   sourceUrls:
-  - https://wikimalolos.com/wikimalolos/index.php/Ensaymada_de_Malolos
-  - https://en.wikipedia.org/wiki/Ensa%C3%AFmada
-  - https://www.sbs.com.au/food/article/fall-in-love-with-this-sweet-soft-spiral-shaped-filipino-pastry/3p77alw6i
-  - https://www.pinasmuna.com/2014/05/eurobake-ensaymada-of-malolos-bulacan.html
-  - https://opinion.inquirer.net/170249/menus-as-historical-sources
+  - https://bulacan.gov.ph/tatak-bulakenyo-products/
+  - https://bulacan.gov.ph/major-industries/
+  - https://www.caib.es/sites/qualitatagroalimentaria/es/ensaimada_de_mallorca-46243/
   - https://www.tiktok.com/@featrmedia/video/7553227442974919944
-  - https://www.pinoyadventurista.com/2014/05/ensaymada-and-inipit-from-eurobake-bulacan.html
-  sourceLine: "Sources: WikiMalolos; Wikipedia (Ensa\xEFmada); SBS Food; Pinas Muna;
-    A. Ocampo (Inquirer 2024); FEATR recipe"
+  - https://opinion.inquirer.net/170249/menus-as-historical-sources
+  sourceLine: 'Sources: Bulacan Provincial Government; Spain MAPA PGI specification;
+    FEATR recipe (2025); A. Ocampo (2024)'
   cinematic: 1
   historicalReviewRequired: 1
   reconstructionNotice: RECIPE RECONSTRUCTION - FICTIONAL BAKERY NAME

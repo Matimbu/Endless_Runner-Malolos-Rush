@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
   reelId: outfit_blue_royal_v3
   setId: outfit_blue_royal_v3
-  title: Blue Royal Festival
-  era: Singkaban-inspired game outfit
+  title: Singkaban Festival Barong
+  era: Singkaban festival barong
   stagePrefab: {fileID: 0}
   stageResource: ReelModels/singkaban_release_v02/Reel_Singkaban_Release_v02
   stageShots: 
@@ -49,10 +49,11 @@ MonoBehaviour:
   followUpReelIds: []
   unlockRule: 2
   unlockId: SK_Festival_M
-  unlockHint: Unlock the festival outfit
+  unlockHint: Unlock the Singkaban Festival Barong
   shots:
   - preset: DetailCloseUp
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 0, y: 6, z: 6.5}
     camTo: {x: 0, y: 1.8, z: 5}
     lookFrom: {x: 0, y: 4, z: -3}
@@ -65,7 +66,7 @@ MonoBehaviour:
     sway: 0.01
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: SINGKABAN
-    caption: 'Blue Royal Festival: a game-designed outfit for Bulacan''s Singkaban
+    caption: 'Singkaban Festival Barong: a barong-style outfit for Bulacan''s Singkaban
       fiesta.'
     cite: Game outfit
     curved: 0
@@ -82,6 +83,7 @@ MonoBehaviour:
     step: 
   - preset: DetailCloseUp
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: -3, y: 1.3, z: 3.4}
     camTo: {x: 3, y: 1.3, z: 3.4}
     lookFrom: {x: 0, y: 1.2, z: 2}
@@ -110,6 +112,7 @@ MonoBehaviour:
     step: 
   - preset: DetailCloseUp
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 0.6, y: 0.25, z: 3.6}
     camTo: {x: 0.3, y: 0.3, z: 3.9}
     lookFrom: {x: 0, y: 1.7, z: 2}
@@ -137,7 +140,7 @@ MonoBehaviour:
     chipAt: 0.5
     step: 
   actors:
-  - label: BLUE ROYAL
+  - label: SINGKABAN BARONG
     pos: {x: 0, y: 0, z: 2}
     yaw: 0
     scale: 1
@@ -154,9 +157,10 @@ MonoBehaviour:
     walkClip: 
     upperBodyOnly: 0
     actions: []
-  endTitle: BLUE ROYAL FESTIVAL
+  endTitle: SINGKABAN FESTIVAL BARONG
   endCaption: Dressed for Bulacan's biggest fiesta.
-  sourceNotes: 'Blue Royal Festival is a game-created outfit. Score: Codex 12 s original.'
+  sourceNotes: 'Singkaban Festival Barong is a game outfit, not a replica. Score:
+    Codex 12 s original.'
   sourceUrls:
   - https://bulacan.gov.ph/bulacans-singkaban-festival-2023-bags-most-outstanding-festival
   - https://newsinfo.inquirer.net/721130/singkaban-bulacans-way-of-celebrating-history-art

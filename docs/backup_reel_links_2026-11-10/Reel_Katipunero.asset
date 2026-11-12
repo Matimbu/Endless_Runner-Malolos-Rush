@@ -1,0 +1,262 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_Katipunero
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: katipunero
+  setId: 
+  title: Katipunero & Farmer
+  era: Outfit showcase
+  stagePrefab: {fileID: 0}
+  stageResource: 
+  stageShots: 
+  musicCues:
+  - shot: 1
+    at: 0
+    clipOffset: 0
+    duration: 0
+    oneShot: 0
+    resource: ReelMusic/NamedConnections/katipunero
+  separateStampSound: 0
+  musicTimeline: {fileID: 11400000, guid: 8436a4afcd02df447b5e416c884a4df6, type: 2}
+  soundtrackDuration: 13.05
+  isOutfitShowcase: 1
+  musicVolume: 0.16
+  fitSize: 40
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 1
+  animatorController: {fileID: 0}
+  props: []
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.21, g: 0.24, b: 0.23, a: 1}
+  backdrop: {r: 0.35, g: 0.4, b: 0.43, a: 1}
+  bigGround: 0
+  actorsAlwaysVisible: 1
+  ambient: []
+  filmGrain: 0
+  nearClip: 0.03
+  followUpReelIds: []
+  unlockRule: 2
+  unlockId: Skin_Katipunero
+  unlockHint: Unlock the Katipunero outfit
+  shots:
+  - preset: WideEstablish
+    duration: 2.3
+    camFrom: {x: -0.8, y: 1.1, z: 4.9}
+    camTo: {x: -0.5, y: 1.15, z: 4.5}
+    lookFrom: {x: 0, y: 0.95, z: 0}
+    lookTo: {x: 0, y: 0.95, z: 0}
+    fov: 45
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: The Katipunan also had roots here in Malolos.
+    cite: 'NHCP: Heneral Isidoro D. Torres historical marker'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 1
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 2.7999995
+    camFrom: {x: 0.8, y: 1.35, z: 3.5}
+    camTo: {x: 0.6, y: 1.35, z: 3.35}
+    lookFrom: {x: 0, y: 1.15, z: 0}
+    lookTo: {x: 0, y: 1.15, z: 0}
+    fov: 45
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: Isidoro Torres of Matimbo joined the Katipunan in 1892, using the name
+      Matang Lawin.
+    cite: 'NHCP: Heneral Isidoro D. Torres historical marker'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 3.4000006
+    camFrom: {x: 1.8, y: 1.2, z: 3.7}
+    camTo: {x: 1.2, y: 1.3, z: 3.6}
+    lookFrom: {x: 0, y: 0.95, z: 0}
+    lookTo: {x: 0, y: 0.95, z: 0}
+    fov: 45
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: He fought at Barasoain and later served in the Malolos Congress.
+    cite: 'NHCP: Heneral Isidoro D. Torres historical marker'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 'Wikipedia: Republic of Biak-na-Bato'
+    chipAt: 0.6
+    step: 
+  - preset: WideEstablish
+    duration: 1.6999998
+    camFrom: {x: -0.5, y: 1, z: 3.9}
+    camTo: {x: -0.3, y: 1.05, z: 3.75}
+    lookFrom: {x: 0, y: 0.95, z: 0}
+    lookTo: {x: 0, y: 0.95, z: 0}
+    fov: 45
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: This outfit represents revolutionaries; it is not a portrait of Torres.
+    cite: 'NHCP: Heneral Isidoro D. Torres historical marker'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 2.8500004
+    camFrom: {x: 0, y: 1.2, z: 4.7}
+    camTo: {x: 0, y: 1.25, z: 4.8}
+    lookFrom: {x: 0, y: 0.95, z: 0}
+    lookTo: {x: 0, y: 0.95, z: 0}
+    fov: 45
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.003
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: Malolos remembers Torres through a historical marker at his birthplace.
+    cite: 'NHCP: Heneral Isidoro D. Torres historical marker'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  actors:
+  - label: KATIPUNERO
+    pos: {x: -0.55, y: 0, z: 0}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_Skin_Katipunero_SK_Katipunero_Mixamo_RideSkin
+      1
+    shots: 1-5
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions: []
+  - label: FARMER
+    pos: {x: 0.55, y: 0, z: 0}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista
+    shots: 1-5
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions: []
+  endTitle: Katipunero & Farmer
+  endCaption: Game costume interpretation
+  sourceNotes: 'Generic Katipunero and farmer outfits symbolize participation, not
+    named witnesses or verified Cry uniforms. Marker attribution used for 23 August;
+    other historical accounts differ on date/location. Paper is an unlettered symbolic
+    prop, not a facsimile. Cry is not relocated to Malolos. Existing Katipunero unlock
+    retained; both playable skins untouched.
+
+    5 Nov: fixed musical excerpt outfit
+    showcase; costumes are game interpretations, not identified historical eyewitnesses.
+
+    5
+    Nov: fixed musical excerpt outfit showcase; costumes are game interpretations,
+    not identified historical eyewitnesses.
+
+    5 Nov: fixed musical excerpt outfit
+    showcase; costumes are game interpretations, not identified historical eyewitnesses.
+
+    5
+    Nov: fixed musical excerpt outfit showcase; costumes are game interpretations,
+    not identified historical eyewitnesses.
+
+    5 Nov: fixed musical excerpt outfit
+    showcase; costumes are game interpretations, not identified historical eyewitnesses.'
+  sourceUrls:
+  - https://philhistoricsites.nhcp.gov.ph/registry_database/ang-sigaw-ng-pugadlawin-1896/
+  - https://ncca.gov.ph/about-culture-and-arts/in-focus/andres-bonifacio-and-the-1896-revolution/
+  - https://philhistoricsites.nhcp.gov.ph/registry_database/heneral-isidoro-d-torres/
+  sourceLine: 'Sources: NHCP: Heneral Isidoro D. Torres historical marker'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: GAME COSTUME SHOWCASE

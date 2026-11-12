@@ -53,6 +53,7 @@ MonoBehaviour:
   shots:
   - preset: WideEstablish
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: -18, y: 2.4, z: 32}
     camTo: {x: -10, y: 2.4, z: 26}
     lookFrom: {x: 0, y: 3, z: 0}
@@ -66,7 +67,7 @@ MonoBehaviour:
     tint: {r: 0.62, g: 0.4, b: 0.14, a: 0.22}
     dateCard: BAHAY NA BATO
     caption: 'Stone below, timber above: the bahay na bato.'
-    cite: 'Wikipedia: Bahay na bato'
+    cite: 'Museo del Ejercito: E. Rodriguez Lopez (7 Feb 2023)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -81,6 +82,7 @@ MonoBehaviour:
     step: 
   - preset: DollyIn
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 0, y: 2.2, z: 22}
     camTo: {x: 0, y: 2.2, z: 13}
     lookFrom: {x: 0, y: 3.5, z: 0}
@@ -93,8 +95,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.55, g: 0.42, b: 0.22, a: 0.24}
     dateCard: 
-    caption: The ground floor held storage and shops. The family lived upstairs.
-    cite: 'Wikipedia: Bahay na bato'
+    caption: Its materials bring stonework and wooden construction together.
+    cite: 'Museo del Ejercito: E. Rodriguez Lopez (7 Feb 2023)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -109,6 +111,7 @@ MonoBehaviour:
     step: 
   - preset: DetailCloseUp
     duration: 4.5
+    showcaseAt: 4.05
     camFrom: {x: 6, y: 3.6, z: 10}
     camTo: {x: -6, y: 3.6, z: 10}
     lookFrom: {x: 0, y: 4, z: 0}
@@ -121,9 +124,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.95, g: 0.72, b: 0.25, a: 0.24}
     dateCard: 
-    caption: 'WEH: those windows aren''t glass. They''re shells of the windowpane
-      oyster: capiz!'
-    cite: 'Wikipedia: Capiz shell window; Windowpane oyster'
+    caption: 'WEH: traditional window panels can be made from translucent capiz shells.'
+    cite: 'DTI-CITEM, FAME+: Capiz (2021)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -132,12 +134,13 @@ MonoBehaviour:
     transition: 0
     stamp: 0
     rewindOf: 0
-    chip: The shell is named after Capiz province, where it is abundant.
-    chipCite: 'Wikipedia: Windowpane oyster'
+    chip: Capiz is the shell of the windowpane oyster, used as a substitute for glass.
+    chipCite: 'DTI-CITEM, FAME+: Capiz (2021)'
     chipAt: 0.6
     step: 
   - preset: Pullback
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 0, y: 4, z: 15}
     camTo: {x: 10, y: 9, z: 34}
     lookFrom: {x: 0, y: 4, z: 0}
@@ -150,9 +153,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.95, g: 0.78, b: 0.45, a: 0.16}
     dateCard: 
-    caption: 'Writers called it ''arquitectura mestiza'': mixed architecture, half
-      stone, half wood.'
-    cite: 'Wikipedia: Bahay na bato'
+    caption: Look for these house features in Malolos's heritage district.
+    cite: R. Canete, BluPrint, 20 March 2020
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -167,8 +169,7 @@ MonoBehaviour:
     step: 
   actors: []
   endTitle: OLD MALOLOS
-  endCaption: 'A representative bahay na bato: a heavy ground floor with a light
-    timber upper floor.'
+  endCaption: 'Stone, timber and capiz: look closer at Malolos''s heritage houses.'
   sourceNotes: 'STORY (28 Oct): Light and air, documentary. General bahay na bato
     features only; not a named Malolos house. Sources are general-architecture pages
     - find an NHCP/Bulacan heritage source. Captions are sourced claims; scenes are
@@ -176,10 +177,11 @@ MonoBehaviour:
     Gazette pages were not reachable by the fetch tool, so secondary sources were
     used; verify before release.'
   sourceUrls:
-  - https://en.wikipedia.org/wiki/Jose_P._Laurel_Ancestral_House_(Manila)
-  - https://bluprint-onemega.com/modern-bahay-na-bato-architecture-300-years-in-the-making/
-  sourceLine: 'Sources: Wikipedia (Jose P. Laurel Ancestral House); heritage architecture
-    pages'
+  - https://ejercito.defensa.gob.es/museo/comun/EL_MUSEO_DEL_EJERCITO_ES_NOTICIA/piezas/2023.02.07_Las_Casas_de_Nipa_del_Museo_del_Ejercito.html
+  - https://fameplus.com/touchpoint/capiz
+  - https://bluprint-onemega.com/architecture/heritage/bautista-santos-ancestral-houses-malolos/
+  sourceLine: 'Sources: Museo del Ejercito (E. Rodriguez Lopez, 2023); DTI-CITEM
+    FAME+ (2021); R. Canete, BluPrint (2020)'
   cinematic: 1
   historicalReviewRequired: 1
   reconstructionNotice: REPRESENTATIVE HOUSE STYLE - NOT A NAMED HISTORIC HOME

@@ -198,7 +198,7 @@ public static class HeritageReelMythsV2
         d.endTitle = "MYTH vs FACT";
         d.endCaption = "Barasoain is named after a town in Navarre, Spain - not 'baras ng suwail'.";
         d.sourceLine = "Sources: Barasoain Church parish history (J. P. W. Tantoco); Wikipedia (Barasoain Church)";
-        d.sourceUrls = new[] { "https://en.wikipedia.org/wiki/Barasoain_Church", "https://barasoainchurch.org/about-us/history" };
+        d.sourceUrls = new[] { "https://en.wikipedia.org/wiki/Barasoain_Church" };
         d.sourceNotes = "Myth vs Fact M3 (2 Nov 2026, source audit). The parish history page records both readings: some link the name to 'Baras ng Suwail' (dungeon of the defiant); Jose P. W. Tantoco, former president of Bulacan Historical, Inc., says the missionaries named it after Barasoain in Navarre, Spain. Wikipedia agrees with Navarre. Aranguren hometown detail removed (Wikipedia only).";
     }
 

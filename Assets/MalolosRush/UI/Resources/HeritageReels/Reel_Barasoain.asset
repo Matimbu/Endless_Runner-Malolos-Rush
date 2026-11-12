@@ -33,6 +33,9 @@ MonoBehaviour:
     oneShot: 1
     resource: ReelMusic/Barasoain_2
   separateStampSound: 0
+  musicTimeline: {fileID: 0}
+  soundtrackDuration: 0
+  isOutfitShowcase: 0
   musicVolume: 0.16
   fitSize: 0
   stageOffset: {x: 0, y: 0, z: 0}
@@ -157,6 +160,7 @@ MonoBehaviour:
   shots:
   - preset: WideEstablish
     duration: 3
+    showcaseAt: 2.55
     camFrom: {x: 7, y: 40, z: 30}
     camTo: {x: 6, y: 4, z: 24}
     lookFrom: {x: 7, y: 0, z: 14}
@@ -169,8 +173,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: TODAY - MALOLOS
-    caption: You've seen this church. It's on the 200-peso bill.
-    cite: 'Wikipedia: Barasoain Church'
+    caption: You've seen Barasoain. But did you know what Congress debated inside?
+    cite: 'NHCP: Church of Barasoain marker (1940)'
     curved: 1
     camMid: {x: 7, y: 22, z: 31}
     rollFrom: 0
@@ -185,6 +189,7 @@ MonoBehaviour:
     step: 
   - preset: DollyIn
     duration: 2.5
+    showcaseAt: 2.05
     camFrom: {x: 7, y: 1.8, z: 26}
     camTo: {x: 7, y: 2.4, z: 13}
     lookFrom: {x: 7, y: 4, z: 2}
@@ -213,6 +218,7 @@ MonoBehaviour:
     step: 
   - preset: SideTracking
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: -2.5, y: 1.6, z: 23}
     camTo: {x: -2, y: 1.8, z: 23}
     lookFrom: {x: 2, y: 1.4, z: 20}
@@ -226,7 +232,7 @@ MonoBehaviour:
     tint: {r: 0.7, g: 0.48, b: 0.2, a: 0.2}
     dateCard: SEPT 15, 1898
     caption: Filipino delegates met here to write the country's constitution.
-    cite: 'Wikipedia: Malolos Congress (Kalaw, 1927)'
+    cite: 'NHCP: Church of Barasoain marker (1940)'
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -241,6 +247,7 @@ MonoBehaviour:
     step: 
   - preset: OverShoulder
     duration: 3.5
+    showcaseAt: 3.05
     camFrom: {x: -5.87, y: 1.85, z: 3.51}
     camTo: {x: -6.1, y: 1.8, z: 3.75}
     lookFrom: {x: -10.5, y: 1.15, z: 7}
@@ -253,9 +260,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.35, g: 0.4, b: 0.5, a: 0.22}
     dateCard: 
-    caption: 'Plot twist: Aguinaldo''s own adviser, Apolinario Mabini, said Congress
-      had no right to write one.'
-    cite: 'Wikipedia: Malolos Constitution; Philippine History'
+    caption: 'Plot twist: Mabini originally wanted Congress to advise the government,
+      not write a constitution.'
+    cite: F. V. Aguilar Jr., Southeast Asian Studies 4(2), 2015
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -270,6 +277,7 @@ MonoBehaviour:
     step: 
   - preset: DollyIn
     duration: 4.5
+    showcaseAt: 4.05
     camFrom: {x: 0, y: 7.2, z: -151.5}
     camTo: {x: 3.6, y: 2.6, z: -167.5}
     lookFrom: {x: 0, y: 1, z: -171}
@@ -284,7 +292,7 @@ MonoBehaviour:
     dateCard: LATE 1898
     caption: 'Inside, the hardest question: should church and state be separate?
       The vote... was a tie.'
-    cite: Aguilar (2015), Southeast Asian Studies, Kyoto Univ.
+    cite: F. V. Aguilar Jr., Southeast Asian Studies 4(2), 2015
     curved: 1
     camMid: {x: 2, y: 6, z: -157.5}
     rollFrom: 0
@@ -299,6 +307,7 @@ MonoBehaviour:
     step: 
   - preset: DetailCloseUp
     duration: 3
+    showcaseAt: 2.55
     camFrom: {x: -2.4, y: 0.9, z: -175.4}
     camTo: {x: -1.9, y: 1, z: -175}
     lookFrom: {x: -0.9, y: 1.2, z: -173}
@@ -312,7 +321,7 @@ MonoBehaviour:
     tint: {r: 1, g: 0.82, b: 0.35, a: 0.25}
     dateCard: 
     caption: They voted again. Separation won by ONE vote.
-    cite: Aguilar (2015), Southeast Asian Studies, Kyoto Univ.
+    cite: F. V. Aguilar Jr., Southeast Asian Studies 4(2), 2015
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -327,6 +336,7 @@ MonoBehaviour:
     step: 
   - preset: WideEstablish
     duration: 3
+    showcaseAt: 2.55
     camFrom: {x: 4, y: 2.5, z: 16}
     camTo: {x: -14, y: 2.2, z: 13}
     lookFrom: {x: 2, y: 4, z: 3}
@@ -339,8 +349,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
     dateCard: OCT 19, 1898
-    caption: And the convent next door? It became a Filipino-run university.
-    cite: 'Barasoain Church parish; Wikipedia: Universidad Literaria'
+    caption: The constitution was drafted chiefly by Felipe Calderon. Congress debated
+      its articles here.
+    cite: 'NHCP: Church of Barasoain marker (1940)'
     curved: 1
     camMid: {x: -6, y: 3.2, z: 18}
     rollFrom: 0
@@ -355,6 +366,7 @@ MonoBehaviour:
     step: 
   - preset: LowAngleTableau
     duration: 4
+    showcaseAt: 3.55
     camFrom: {x: 9.6, y: 1, z: 29.5}
     camTo: {x: 9.2, y: 1.1, z: 29}
     lookFrom: {x: 7, y: 2, z: 21}
@@ -367,9 +379,8 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 1, g: 0.78, b: 0.3, a: 0.22}
     dateCard: JAN 23, 1899
-    caption: Aguinaldo came in procession from the Cathedral and took his oath here.
-      The First Philippine Republic was born.
-    cite: 'NHCP; Wikipedia: First Philippine Republic'
+    caption: On 23 January 1899, the First Philippine Republic was inaugurated here.
+    cite: Republic Act No. 11014 (2018), section 1
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -384,6 +395,7 @@ MonoBehaviour:
     step: 
   - preset: SideTracking
     duration: 2.4
+    showcaseAt: 1.95
     camFrom: {x: -10, y: 0.9, z: 12}
     camTo: {x: 20, y: 0.9, z: 12}
     lookFrom: {x: -4, y: 4, z: 2}
@@ -396,9 +408,9 @@ MonoBehaviour:
     sway: 0.03
     tint: {r: 0, g: 0, b: 0, a: 0}
     dateCard: TODAY
-    caption: Not Asia's first republic, but its first constitutional one. Still standing
-      in Malolos.
-    cite: Manila Bulletin, 'Asia's first republic' (2022)
+    caption: A constitution, a republic, and a debate decided by one vote. Barasoain,
+      Malolos.
+    cite: F. V. Aguilar Jr., Southeast Asian Studies 4(2), 2015
     curved: 0
     camMid: {x: 0, y: 0, z: 0}
     rollFrom: 0
@@ -1103,36 +1115,19 @@ MonoBehaviour:
       left: 0
       clip: 
   endTitle: BORN BY ONE VOTE
-  endCaption: 'Barasoain Church, Malolos: seat of the Malolos Congress and of the
-    First Philippine Republic.'
-  sourceNotes: 'STORY v2 (2 Nov 2026, docs/REELS_STORYBOARDS.md ''Born by One Vote'');
-    v1 (28 Oct) backed up in _Backups/2026-11-02_Barasoain_reel_v1. Facts: Congress
-    convened 15 Sep 1898 (Kalaw 1927 via Wikipedia); Mabini questioned the Congress''s
-    power to write a constitution (several sources); church-state separation: tie,
-    then passed by one vote (Aguilar 2015; exact count left out); Universidad Literaria
-    de Filipinas created 19 Oct 1898, housed in the Barasoain convent (parish history,
-    Wikipedia); 23 Jan 1899 procession from Malolos Cathedral and oath, First Republic
-    inaugurated (Wikipedia, NHCP); ''first constitutional republic in Asia'' wording
-    because Lanfang (1777) and Formosa (1895) were earlier republics (Manila Bulletin
-    2022). Staging: Mabini (who could not walk) is shown seated outside the convent.
-    Shots 5-6 use the reel-only 1898 session-hall set (Blender Town_Assets/BarasoainInterior_v01_claude_version),
-    modelled from these reference photos (not shipped, cited only): 1898 Malolos
-    Congress session photo and 1929 interior (Antigua Bulacan / T.A. Cruz Collections
-    comparison image); 8 Dec 1929 photo of Aguinaldo with delegates of the first
-    assembly at Barasoain (Alamy image 745317646); interior and ceiling photos (husayno.com);
-    NHCP restoration render; old ''Malolos Church'' facade photo ((c) John Tewell
-    collection). Stand-in figures use runner skins; women in baro''t saya.'
+  endCaption: The Malolos Congress wrote a constitution here. Separation of church
+    and state won by one vote.
+  sourceNotes: Evidence revision 11 Nov 2026. See docs/REELS_SOURCE_AUDIT_2026-11-11.md
+    and source links. Original production notes, reference-only photographs and previous
+    story versions are preserved in _Backups/2026-11-11_ReelSourcesShowcase/Reels.
+    Visuals are stylized reconstructions; game costumes do not identify historical
+    eyewitnesses.
   sourceUrls:
-  - https://englishkyoto-seas.org/2015/08/vol-4-no-2-aguilar
-  - https://barasoainchurch.org/about-us/history
-  - https://barasoainchurch.org/about-us/malolos-congress
-  - https://en.wikipedia.org/wiki/Malolos_Congress
-  - https://en.wikipedia.org/wiki/First_Philippine_Republic
-  - https://en.wikipedia.org/wiki/Universidad_Literaria_y_Cientifica_de_Filipinas
-  - https://mb.com.ph/2022/01/23/asias-first-republic-2
   - https://philhistoricsites.nhcp.gov.ph/registry_database/church-of-barasoain/
-  sourceLine: 'Sources: Aguilar (2015) Southeast Asian Studies, Kyoto Univ.; Barasoain
-    Church parish history; NHCP; Wikipedia'
+  - https://englishkyoto-seas.org/2015/08/vol-4-no-2-aguilar/
+  - https://lawphil.net/statutes/repacts/ra2018/ra_11014_2018.html
+  sourceLine: 'Sources: NHCP Barasoain marker (1940); Aguilar (2015), Southeast Asian
+    Studies 4(2); Republic Act 11014 (2018)'
   cinematic: 1
   historicalReviewRequired: 1
   reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

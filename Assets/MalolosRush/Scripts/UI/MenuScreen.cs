@@ -125,6 +125,25 @@ public abstract class MenuScreen : MonoBehaviour
 
         BuildContent();
         RefreshCoins();
+        builtRelics = RelicWallet.Balance; builtCoins = SkinShop.GetCoins();
+    }
+
+    // 12 Nov (DON): a screen left underneath another (e.g. the Ledger under the Museum) kept showing the old Keys/coins until it
+    // was reopened from the main menu. Screens that opt in rebuild once when they are back on top and a balance changed.
+    protected virtual bool RebuildOnReturn => false;
+    int builtRelics, builtCoins;
+    bool wasTopmost = true;
+    void RebuildIfBalancesChanged()
+    {
+        bool top = IsTopmost();
+        bool returned = top && !wasTopmost;
+        wasTopmost = top;
+        if (!returned) return;
+        if (RelicWallet.Balance == builtRelics && SkinShop.GetCoins() == builtCoins) return;
+        if (!RebuildOnReturn) { RefreshCoins(); builtCoins = SkinShop.GetCoins(); return; }
+        if (Design != null) Destroy(Design.gameObject);
+        BuildFrame();
+        animatedGroup.alpha = 1f; animated = null;   // no fade on a silent refresh
     }
 
     /// <summary>Dark-blue sign hanging from the top bar on two straps, with rivets, the title and a gold subtitle.</summary>
@@ -206,6 +225,7 @@ public abstract class MenuScreen : MonoBehaviour
     protected virtual void Update()
     {
         if (Input.GetKeyDown(KeyCode.Escape) && IsTopmost()) { Close(); return; }
+        RebuildIfBalancesChanged();
         // content slides up into place
         shown += Mathf.Min(Time.unscaledDeltaTime, .05f);
         if (animated != null)

@@ -1,3 +1,24 @@
+VERSION 0.4.8
+
+NEW
+- Outfits renamed to their real Filipino names: Singkaban Festival Traje de Mestiza, Singkaban Festival Barong and Emilio Aguinaldo 1899.
+- New How To Play pages with pictures for every move and pickup.
+- New Museum card art for Heritage House, Malolos Cathedral, Casa Real and Bautista House.
+- New roadside homes near the Cathedral and a food row on Mabini.
+
+IMPROVED
+- Heritage Reels: source links now open working pages.
+- Road power-ups are bigger and shine brighter.
+- A clear stretch of road after every turn.
+- Far-away backdrop buildings keep the same shape as you run closer.
+- Shop: the "All upgrades maxed!" message shows properly.
+
+FIXED
+- Mute All now also silences the jeepney horn and the opening story sounds.
+- The crash fall now plays every time, including after Retry and behind the revive card.
+- How To Play cards no longer scroll over the title bar.
+- The Exit Game button was removed from Settings.
+
 VERSION 0.4.6
 
 NEW

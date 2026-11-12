@@ -24,11 +24,11 @@ public static class HeritageReelMusicMasterSetup
   string royalResource=Excerpt("Royal_Outfits",Root+"ReelMusic/Fact_Royal.mp3",report);
   var kat=Get("Reel_Katipunero");
   Showcase(kat,"Katipunero & Farmer",katResource,new[]{new HeritageReelDefinition.Actor{label="KATIPUNERO",modelResource="ReelModels/_cast/Reel_Skin_Katipunero_SK_Katipunero_Mixamo_RideSkin 1",pos=new Vector3(-.55f,0,0)},new HeritageReelDefinition.Actor{label="FARMER",modelResource="ReelModels/_cast/Mixamo_20261104/bautista/Reel_bautista",pos=new Vector3(.55f,0,0)}},"Game costume interpretation",report);
-  var golden=Get("Reel_GoldenCrown","golden_crown");golden.unlockRule=HeritageReelDefinition.UnlockRule.SkinOwned;golden.unlockId="Skin_Singkaban_F_Test";golden.unlockHint="Unlock the Golden Crown gown";
-  Showcase(golden,"Golden Crown",royalResource,new[]{new HeritageReelDefinition.Actor{label="GOLDEN CROWN",modelResource="ReelModels/_cast/Reel_Skin_Singkaban_F_Test_Player_Singkaban_F_Royal_v01"}},"Festival-inspired game gown",report);
+  var golden=Get("Reel_GoldenCrown","golden_crown");golden.unlockRule=HeritageReelDefinition.UnlockRule.SkinOwned;golden.unlockId="Skin_Singkaban_F_Test";golden.unlockHint="Unlock the Singkaban Festival Traje de Mestiza";
+  Showcase(golden,"Singkaban Festival Traje de Mestiza",royalResource,new[]{new HeritageReelDefinition.Actor{label="SINGKABAN FESTIVAL TRAJE DE MESTIZA",modelResource="ReelModels/_cast/Reel_Skin_Singkaban_F_Test_Player_Singkaban_F_Royal_v01"}},"Singkaban festival Filipiniana gown",report);
   string festival=CopySkin("SK_Festival_M","Reel_Festival_MusicMaster");
-  var sing=Get("Reel_SingkabanOutfit");sing.unlockRule=HeritageReelDefinition.UnlockRule.SkinOwned;sing.unlockId="SK_Festival_M";sing.unlockHint="Unlock the festival outfit";
-  Showcase(sing,"Singkaban Festival Outfit",royalResource,new[]{new HeritageReelDefinition.Actor{label="BLUE ROYAL FESTIVAL",modelResource=festival}},"Blue, green and gold festival costume",report);
+  var sing=Get("Reel_SingkabanOutfit");sing.unlockRule=HeritageReelDefinition.UnlockRule.SkinOwned;sing.unlockId="SK_Festival_M";sing.unlockHint="Unlock the Singkaban Festival Barong";
+  Showcase(sing,"Singkaban Festival Barong",royalResource,new[]{new HeritageReelDefinition.Actor{label="SINGKABAN FESTIVAL BARONG",modelResource=festival}},"Blue, green and gold festival costume",report);
   Historical("Reel_HeneralLuna","Assets/MalolosRush/Art/Reels/AudioSources/Luna_Full.mp3",report);
   Historical("Reel_PresidentialOutfit","Assets/MalolosRush/Art/Reels/AudioSources/Aguinaldo_Full.mp3",report);
   var president=Get("Reel_PresidentialOutfit");if(president.shots.Length>2){var close=president.shots[2];close.camFrom=new Vector3(.2f,1.45f,2.2f);close.camTo=new Vector3(0,1.4f,1.9f);close.lookFrom=new Vector3(0,1.15f,0);close.lookTo=new Vector3(0,1.15f,0);EditorUtility.SetDirty(president);}
@@ -37,8 +37,8 @@ public static class HeritageReelMusicMasterSetup
   var catalog=HeritageMuseumCatalog.Load();Back(AssetDatabase.GetAssetPath(catalog));
   foreach(var e in catalog.entries)
   {
-   if(e.id=="golden_crown"){e.displayName="Golden Crown";e.reelId="golden_crown";e.ownedSkinId="Skin_Singkaban_F_Test";e.requirement="Unlock the Golden Crown gown";e.teaser="Female royal festival gown";}
-   if(e.id=="singkaban_suit"){e.displayName="Singkaban Festival Outfit";e.reelId="singkaban_outfit";e.teaser="Blue royal festival male outfit";}
+   if(e.id=="golden_crown"){e.displayName="Singkaban Festival Traje de Mestiza";e.reelId="golden_crown";e.ownedSkinId="Skin_Singkaban_F_Test";e.requirement="Unlock the Singkaban Festival Traje de Mestiza";e.teaser="Female Singkaban Filipiniana gown";}
+   if(e.id=="singkaban_suit"){e.displayName="Singkaban Festival Barong";e.reelId="singkaban_outfit";e.teaser="Male Singkaban festival barong";}
   }
   EditorUtility.SetDirty(catalog);AssetDatabase.SaveAssets();report.AppendLine("Pedro Paterno / Officer card unchanged: DON deferred naming and scene.");
   File.WriteAllText("Logs/ReelCastInspection/music_master_setup.txt",report.ToString());Debug.Log(report.ToString());
@@ -62,7 +62,7 @@ public static class HeritageReelMusicMasterSetup
  {
   var audio=Resources.Load<AudioClip>(resource);var plan=JsonUtility.FromJson<Plan>(File.ReadAllText(Root+resource+".plan.json"));
   d.title=title;d.era="Outfit showcase";d.isOutfitShowcase=true;d.stagePrefab=null;d.stageResource="";d.stageShots="";d.props=new HeritageReelDefinition.Prop[0];d.ambient=new HeritageReelDefinition.Ambient[0];d.actors=actors;d.actorsAlwaysVisible=true;d.animatorController=null;d.nearClip=.03f;d.bigGround=false;d.groundColor=new Color(.21f,.24f,.23f);d.backdrop=new Color(.35f,.4f,.43f);d.cinematic=true;d.filmGrain=false;d.reconstructionNotice="GAME COSTUME SHOWCASE";
-  float x=title=="Golden Crown"?-1:1;float previous=0;var ends=plan.cuts.Concat(new[]{audio.length}).ToArray();
+  float x=title=="Singkaban Festival Traje de Mestiza"?-1:1;float previous=0;var ends=plan.cuts.Concat(new[]{audio.length}).ToArray();
   var from=new[]{new Vector3(-x*.8f,1.1f,4.9f),new Vector3(x*.8f,1.35f,3.5f),new Vector3(x*1.8f,1.2f,3.7f),new Vector3(-x*.5f,1.0f,3.9f),new Vector3(0,1.2f,4.7f)};
   var to=new[]{new Vector3(-x*.5f,1.15f,4.5f),new Vector3(x*.6f,1.35f,3.35f),new Vector3(x*1.2f,1.3f,3.6f),new Vector3(-x*.3f,1.05f,3.75f),new Vector3(0,1.25f,4.8f)};
   d.shots=new HeritageReelDefinition.Shot[5];for(int i=0;i<5;i++){d.shots[i]=new HeritageReelDefinition.Shot{duration=ends[i]-previous,camFrom=from[i],camTo=to[i],lookFrom=new Vector3(0,i==1?1.15f:.95f,0),lookTo=new Vector3(0,i==1?1.15f:.95f,0),fov=actors.Length>1?45:38,sway=.003f,ease=HeritageReelDefinition.Shot.EaseKind.Smooth,caption=i==4?title+"\n"+label:"",cite=i==4?"Game costume showcase / stylized interpretation":"",transition=i==0?HeritageReelDefinition.Shot.Cut.Hard:HeritageReelDefinition.Shot.Cut.Dissolve};previous=ends[i];}

@@ -396,11 +396,19 @@ public sealed class CloudSave : MonoBehaviour
             profile.progress = CloudSaveData.MergePermanent(Load("").progress, profile.progress);
             profile.importedGuest = true;
             PutLocal(scope + "GuestAssociated", uid);
+            ClaimGuestScores();
         }
         else if (!useLocalOrGuest) profile.progress = new CloudSaveData.Progress();
         CloudSaveData.Apply(profile.progress, uid);
         profile.mutation++; profile.dirty = true; Persist();
         createApproved = true; NeedsAttention = Attention.None; RequestSync();
+    }
+    // 12 Nov (DON): when this phone's guest progress joins the Gmail account, its guest runs join too, so a 30k guest best reaches
+    // the online board right away. Same approval moment as the progress import; it happens once per phone (GuestAssociated).
+    void ClaimGuestScores()
+    {
+        try { ScoreDatabase.ClaimGuestRuns(uid); } catch (System.Exception e) { Debug.LogException(e); return; }
+        OnlineAccounts.Instance.SyncNow();   // uploads once a username exists, then refreshes the board
     }
     public void ApproveReactivation()
     {
@@ -416,6 +424,7 @@ public sealed class CloudSave : MonoBehaviour
         profile.importedGuest = true; profile.dirty = true; profile.mutation++;
         // Preserve the guest wallet in its isolated guest profile. Never transfer/add/max it here.
         PutLocal(scope + "GuestAssociated", uid);
+        ClaimGuestScores();
         CloudSaveData.Apply(profile.progress, uid); Persist(); RequestSync();
         SetStatus("Guest unlocks imported — guest currency kept in the guest save");
     }

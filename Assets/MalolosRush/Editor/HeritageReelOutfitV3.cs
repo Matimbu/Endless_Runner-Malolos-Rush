@@ -50,7 +50,7 @@ public static class HeritageReelOutfitV3
         d.unlockRule = src.unlockRule; d.unlockId = src.unlockId; d.unlockHint = src.unlockHint;
     }
 
-    [MenuItem("Tools/Malolos Rush/Heritage Reels/Apply Outfit Reels v3 (Barong, Presidential, Golden Crown, Blue Royal)")]
+    [MenuItem("Tools/Malolos Rush/Heritage Reels/Apply Outfit Reels v3 (Barong, Presidential, Singkaban Festival Traje de Mestiza, Blue Royal)")]
     public static void Apply()
     {
         var up = Vector3.up;
@@ -77,7 +77,7 @@ public static class HeritageReelOutfitV3
             d.shots = new[] { s1, s2, s3 };
             d.endTitle = "BARONG TAGALOG"; d.endCaption = "Sheer, embroidered, and made for the tropics.";
             d.sourceLine = "Sources: Proclamation No. 1374 (1975); Wikipedia: Barong tagalog; FilipiKnow; Philstar (2007)";
-            d.sourceUrls = new[] { "https://lawphil.net/executive/proc/proc1975/proc_1374_1975.html", "https://en.wikipedia.org/wiki/Barong_tagalog", "https://filipiknow.net/barong-tagalog-history/" };
+            d.sourceUrls = new[] { "https://lawphil.net/executive/proc/proc1975/proc_1374_1975.html", "https://en.wikipedia.org/wiki/Barong_tagalog" };
             d.sourceNotes = "Weapons story is shown as a myth: sources call it an unproven popular explanation. Score: Codex 12 s original (Skin_History_Reels_12s_v01).";
             Music(d, "BarongTagalog_Score_12s");
             d.unlockRule = HeritageReelDefinition.UnlockRule.SkinOwned; d.unlockId = "SK_Barong_M"; d.unlockHint = "Unlock the Barong outfit";
@@ -86,7 +86,7 @@ public static class HeritageReelOutfitV3
 
         // ---------------------------------------------------------------- Presidential at Barasoain
         {
-            var d = Get("Reel_Outfit_Presidential_v3", "outfit_presidential_v3", "The Presidential Outfit");
+            var d = Get("Reel_Outfit_Presidential_v3", "outfit_presidential_v3", "Emilio Aguinaldo 1899");
             d.era = "Barasoain, 1899"; d.stageResource = "ReelModels/barasoain/Reel_Main_13_Barasoain_Church"; d.fitSize = 0;
             d.backdrop = new Color(.6f, .78f, .95f); d.groundColor = new Color(.55f, .6f, .45f); d.bigGround = true;
             var P = new Vector3(7f, 0, 9f);
@@ -102,7 +102,7 @@ public static class HeritageReelOutfitV3
                 "A game outfit inspired by the formal wear of the First Republic.", "Game outfit", Cut.Dissolve);
             s3.chip = "Aguinaldo's carriage from the Congress opening is still at the Barasoain museum."; s3.chipCite = Museo;
             d.shots = new[] { s1, s2, s3 };
-            d.endTitle = "PRESIDENTIAL OUTFIT"; d.endCaption = "Worn for a republic born in Malolos.";
+            d.endTitle = "EMILIO AGUINALDO 1899"; d.endCaption = "Worn for a republic born in Malolos.";
             d.sourceLine = "Sources: Wikipedia (First Philippine Republic; Emilio Aguinaldo); Museo ng Republika ng 1899";
             d.sourceUrls = new[] { "https://en.wikipedia.org/wiki/First_Philippine_Republic", "https://en.wikipedia.org/wiki/Emilio_Aguinaldo" };
             d.sourceNotes = "Outfit is a game design, not a replica. Score: Codex 12 s original.";
@@ -110,18 +110,18 @@ public static class HeritageReelOutfitV3
             EditorUtility.SetDirty(d);
         }
 
-        // ---------------------------------------------------------------- Golden Crown on the Singkaban parade street
+        // ---------------------------------------------------------------- Singkaban Festival Traje de Mestiza on the Singkaban parade street
         {
-            var d = Get("Reel_Outfit_GoldenCrown_v3", "outfit_golden_crown_v3", "Golden Crown");
-            d.era = "Festival-inspired game gown"; d.stageResource = "ReelModels/singkaban_release_v02/Reel_Singkaban_Release_v02"; d.fitSize = 0;
+            var d = Get("Reel_Outfit_GoldenCrown_v3", "outfit_golden_crown_v3", "Singkaban Festival Traje de Mestiza");
+            d.era = "Singkaban festival Filipiniana gown"; d.stageResource = "ReelModels/singkaban_release_v02/Reel_Singkaban_Release_v02"; d.fitSize = 0;
             d.backdrop = new Color(.98f, .86f, .6f); d.groundColor = new Color(.6f, .55f, .48f); d.bigGround = false;
             var G = new Vector3(0, 0, 2f);
             // 9 Nov (DON): the fixed, posed model from the outfit preview (Skin_Singkaban_F_Test.previewResourcePath), not the cast copy
             d.actors = new HeritageReelDefinition.Actor[0];
             d.props = new[] { new HeritageReelDefinition.Prop { resource = "SingkabanSkinPreview_v01/Singkaban_SkinPreview_Static", pos = G, yaw = 0, fitSize = 1.75f } };
             var s1 = S(G + new Vector3(0, 1.5f, 2.2f), G + new Vector3(0, 1.5f, 4.6f), G + up * 1.45f, G + up * 1.4f, 30,
-                "Golden Crown: a game-designed gown, inspired by Philippine festival pageantry.", "Game outfit (not a historical costume)", Cut.Auto, 48);
-            s1.dateCard = "GOLDEN CROWN";
+                "Traje de Mestiza: a Filipiniana gown for Bulacan's Singkaban fiesta.", "Game outfit inspired by the traje de mestiza", Cut.Auto, 48);
+            s1.dateCard = "TRAJE DE MESTIZA";
             var s2 = S(G + new Vector3(2.2f, 1.2f, 1.5f), G + new Vector3(2.2f, 1.2f, 1.5f), G + up * 1.1f, G + up * 1.2f, 40,
                 "Its big sleeves echo the terno's famous butterfly sleeves.", Terno, Cut.Dissolve);
             s2.orbitDegrees = -120;
@@ -129,34 +129,34 @@ public static class HeritageReelOutfitV3
                 "WEH: Ramon Valera didn't invent the butterfly sleeve. It already existed; he made it famous.", "Inquirer, 'What you didn't know about the terno'", Cut.Whip);
             s3.chip = "Ramon Valera was named National Artist for Fashion Design in 2006."; s3.chipCite = "NCCA";
             d.shots = new[] { s1, s2, s3 };
-            d.endTitle = "GOLDEN CROWN"; d.endCaption = "A game gown with a real Filipino sleeve story.";
+            d.endTitle = "SINGKABAN FESTIVAL TRAJE DE MESTIZA"; d.endCaption = "A Filipiniana gown with a real sleeve story.";
             d.sourceLine = "Sources: Inquirer (terno history); BusinessWorld (2023); NCCA (Ramon Valera)";
-            d.sourceUrls = new[] { "https://lifestyle.inquirer.net/211948/what-you-didnt-know-about-the-terno/", "https://www.bworldonline.com/arts-and-leisure/2023/10/16/551623/the-terno-keeps-its-relevance-through-the-centuries", "https://ncca.gov.ph/?p=6753" };
-            d.sourceNotes = "Golden Crown is a game-created gown; no royal regalia or Malolos monarchy is claimed. Score: Codex 12 s original.";
+            d.sourceUrls = new[] { "https://lifestyle.inquirer.net/211948/what-you-didnt-know-about-the-terno/", "https://www.bworldonline.com/arts-and-leisure/2023/10/16/551623/the-terno-keeps-its-relevance-through-the-centuries", "https://en.wikipedia.org/wiki/Maria_Clara_gown" };
+            d.sourceNotes = "Singkaban Festival Traje de Mestiza is a game outfit inspired by the Filipiniana traje de mestiza, not a replica. Score: Codex 12 s original.";
             Music(d, "Singkaban_Female_BGM_12s");   // 8 Nov: DON's Singkaban BGM (cut to 12 s) + parade dance
             CopyUnlock(d, "Reel_GoldenCrown");
             EditorUtility.SetDirty(d);
         }
 
-        // ---------------------------------------------------------------- Blue Royal Festival on the Singkaban parade street
+        // ---------------------------------------------------------------- Singkaban Festival Barong on the Singkaban parade street
         {
-            var d = Get("Reel_Outfit_BlueRoyal_v3", "outfit_blue_royal_v3", "Blue Royal Festival");
-            d.era = "Singkaban-inspired game outfit"; d.stageResource = "ReelModels/singkaban_release_v02/Reel_Singkaban_Release_v02"; d.fitSize = 0;
+            var d = Get("Reel_Outfit_BlueRoyal_v3", "outfit_blue_royal_v3", "Singkaban Festival Barong");
+            d.era = "Singkaban festival barong"; d.stageResource = "ReelModels/singkaban_release_v02/Reel_Singkaban_Release_v02"; d.fitSize = 0;
             d.backdrop = new Color(.6f, .8f, .98f); d.groundColor = new Color(.6f, .55f, .48f); d.bigGround = false;
             var F = new Vector3(0, 0, 2f);
-            d.actors = new[] { Person("BLUE ROYAL", "MusicMaster/Reel_Festival_MusicMaster", F, 0) };
+            d.actors = new[] { Person("SINGKABAN BARONG", "MusicMaster/Reel_Festival_MusicMaster", F, 0) };
             var s1 = S(new Vector3(0, 6, 6.5f), F + new Vector3(0, 1.8f, 3f), new Vector3(0, 4, -3), F + up * 1.3f, 50,
-                "Blue Royal Festival: a game-designed outfit for Bulacan's Singkaban fiesta.", "Game outfit", Cut.Auto, 36);
+                "Singkaban Festival Barong: a barong-style outfit for Bulacan's Singkaban fiesta.", "Game outfit", Cut.Auto, 36);
             s1.dateCard = "SINGKABAN";
             var s2 = S(F + new Vector3(-3f, 1.3f, 1.4f), F + new Vector3(3f, 1.3f, 1.4f), F + up * 1.2f, F + up * 1.2f, 40,
                 "A singkaban arch is made by shaving bamboo into curls called kayas.", "Inquirer (2015); kayas detail: Ronda Balita blog (2022)", Cut.Whip);
             var s3 = S(F + new Vector3(.6f, .25f, 1.6f), F + new Vector3(.3f, .3f, 1.9f), F + up * 1.7f, F + up * 1.7f, 50,
                 "WEH: Bulacan's Singkaban won Most Outstanding Festival in 2023.", "Provincial Government of Bulacan (2023)", Cut.Flash);
             d.shots = new[] { s1, s2, s3 };
-            d.endTitle = "BLUE ROYAL FESTIVAL"; d.endCaption = "Dressed for Bulacan's biggest fiesta.";
+            d.endTitle = "SINGKABAN FESTIVAL BARONG"; d.endCaption = "Dressed for Bulacan's biggest fiesta.";
             d.sourceLine = "Sources: Provincial Government of Bulacan (2023); Inquirer (2015)";
             d.sourceUrls = new[] { "https://bulacan.gov.ph/bulacans-singkaban-festival-2023-bags-most-outstanding-festival", "https://newsinfo.inquirer.net/721130/singkaban-bulacans-way-of-celebrating-history-art" };
-            d.sourceNotes = "Blue Royal Festival is a game-created outfit. Score: Codex 12 s original.";
+            d.sourceNotes = "Singkaban Festival Barong is a game outfit, not a replica. Score: Codex 12 s original.";
             Music(d, "BlueRoyalFestival_Score_12s"); CopyUnlock(d, "Reel_SingkabanOutfit");
             EditorUtility.SetDirty(d);
         }

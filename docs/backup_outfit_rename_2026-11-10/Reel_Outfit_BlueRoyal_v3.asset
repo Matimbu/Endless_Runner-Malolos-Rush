@@ -1,0 +1,166 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_Outfit_BlueRoyal_v3
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: outfit_blue_royal_v3
+  setId: outfit_blue_royal_v3
+  title: Blue Royal Festival
+  era: Singkaban-inspired game outfit
+  stagePrefab: {fileID: 0}
+  stageResource: ReelModels/singkaban_release_v02/Reel_Singkaban_Release_v02
+  stageShots: 
+  musicCues:
+  - shot: 1
+    at: 0
+    clipOffset: 0
+    duration: 12
+    oneShot: 0
+    resource: ReelMusic/Outfits12s/BlueRoyalFestival_Score_12s
+  separateStampSound: 0
+  musicTimeline: {fileID: 0}
+  soundtrackDuration: 0
+  isOutfitShowcase: 0
+  musicVolume: 0.4
+  fitSize: 0
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 0
+  animatorController: {fileID: 0}
+  props: []
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.6, g: 0.55, b: 0.48, a: 1}
+  backdrop: {r: 0.6, g: 0.8, b: 0.98, a: 1}
+  bigGround: 0
+  actorsAlwaysVisible: 1
+  ambient: []
+  filmGrain: 0
+  nearClip: 0
+  followUpReelIds: []
+  unlockRule: 2
+  unlockId: SK_Festival_M
+  unlockHint: Unlock the festival outfit
+  shots:
+  - preset: DetailCloseUp
+    duration: 4
+    camFrom: {x: 0, y: 6, z: 6.5}
+    camTo: {x: 0, y: 1.8, z: 5}
+    lookFrom: {x: 0, y: 4, z: -3}
+    lookTo: {x: 0, y: 1.3, z: 2}
+    fov: 50
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 36
+    sway: 0.01
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: SINGKABAN
+    caption: 'Blue Royal Festival: a game-designed outfit for Bulacan''s Singkaban
+      fiesta.'
+    cite: Game outfit
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DetailCloseUp
+    duration: 4
+    camFrom: {x: -3, y: 1.3, z: 3.4}
+    camTo: {x: 3, y: 1.3, z: 3.4}
+    lookFrom: {x: 0, y: 1.2, z: 2}
+    lookTo: {x: 0, y: 1.2, z: 2}
+    fov: 40
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.01
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: A singkaban arch is made by shaving bamboo into curls called kayas.
+    cite: 'Inquirer (2015); kayas detail: Ronda Balita blog (2022)'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 3
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DetailCloseUp
+    duration: 4
+    camFrom: {x: 0.6, y: 0.25, z: 3.6}
+    camTo: {x: 0.3, y: 0.3, z: 3.9}
+    lookFrom: {x: 0, y: 1.7, z: 2}
+    lookTo: {x: 0, y: 1.7, z: 2}
+    fov: 50
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.01
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: 'WEH: Bulacan''s Singkaban won Most Outstanding Festival in 2023.'
+    cite: Provincial Government of Bulacan (2023)
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 2
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  actors:
+  - label: BLUE ROYAL
+    pos: {x: 0, y: 0, z: 2}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/MusicMaster/Reel_Festival_MusicMaster
+    shots: 
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions: []
+  endTitle: BLUE ROYAL FESTIVAL
+  endCaption: Dressed for Bulacan's biggest fiesta.
+  sourceNotes: 'Blue Royal Festival is a game-created outfit. Score: Codex 12 s original.'
+  sourceUrls:
+  - https://bulacan.gov.ph/bulacans-singkaban-festival-2023-bags-most-outstanding-festival
+  - https://newsinfo.inquirer.net/721130/singkaban-bulacans-way-of-celebrating-history-art
+  sourceLine: 'Sources: Provincial Government of Bulacan (2023); Inquirer (2015)'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: GAME OUTFIT SHOWCASE - SET IS A RECONSTRUCTION

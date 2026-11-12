@@ -12,6 +12,8 @@ public sealed class HeritageReelDefinition : ScriptableObject
     {
         public string preset = "WideEstablish";
         [Min(.5f)] public float duration = 3f;
+        [Tooltip("Seconds into this shot to hold its final camera framing until tapped. Negative disables the hold.")]
+        public float showcaseAt = -1f;
         [Tooltip("Camera path, in stage space (facade centre at origin, plaza towards +Z).")]
         public Vector3 camFrom, camTo, lookFrom, lookTo;
         [Range(20, 70)] public float fov = 48f;

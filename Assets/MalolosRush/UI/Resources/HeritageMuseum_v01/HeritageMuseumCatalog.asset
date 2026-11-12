@@ -26,19 +26,19 @@ MonoBehaviour:
     requirement: 
     moreShelf: 0
   - id: golden_crown
-    displayName: Golden Crown
+    displayName: Singkaban Festival Traje de Mestiza
     category: 2
-    teaser: Female royal festival gown
+    teaser: Female Singkaban Filipiniana gown
     gridArt: Grid/Outfit_00_Golden_Crown
     wideArt: Outfits/00_Golden_Crown
     featureArt: Featured/00_Golden_Crown
     badgeArt: 
     reelId: outfit_golden_crown_v3
     ownedSkinId: Skin_Singkaban_F_Test
-    requirement: Unlock the Golden Crown gown
+    requirement: Unlock the Singkaban Festival Traje de Mestiza
     moreShelf: 0
   - id: presidential_suit
-    displayName: Presidential Suit
+    displayName: Emilio Aguinaldo 1899
     category: 2
     teaser: 
     gridArt: Grid/Outfit_06_Presidential
@@ -50,9 +50,9 @@ MonoBehaviour:
     requirement: 
     moreShelf: 0
   - id: singkaban_suit
-    displayName: Singkaban Festival Outfit
+    displayName: Singkaban Festival Barong
     category: 2
-    teaser: Blue royal festival male outfit
+    teaser: Male Singkaban festival barong
     gridArt: Grid/Outfit_05_Singkaban
     wideArt: Outfits/06_Singkaban
     featureArt: Featured/05_Singkaban
@@ -73,15 +73,15 @@ MonoBehaviour:
     ownedSkinId: 
     requirement: 
     moreShelf: 0
-  - id: ensaymada
-    displayName: Sticky Ensaymada
+  - id: kalesa
+    displayName: Kalesa
     category: 1
     teaser: 
-    gridArt: Grid/06_Ensaymada
-    wideArt: Wide/06_Ensaymada_Wide
-    featureArt: Feature/06_Ensaymada
+    gridArt: Grid/09_Kalesa
+    wideArt: Wide/09_Kalesa_Wide
+    featureArt: Feature/09_Kalesa
     badgeArt: 
-    reelId: ensaymada
+    reelId: kalesa
     ownedSkinId: 
     requirement: 
     moreShelf: 0
@@ -109,15 +109,15 @@ MonoBehaviour:
     ownedSkinId: 
     requirement: 
     moreShelf: 0
-  - id: kalesa
-    displayName: Kalesa
+  - id: ensaymada
+    displayName: Sticky Ensaymada
     category: 1
     teaser: 
-    gridArt: Grid/09_Kalesa
-    wideArt: Wide/09_Kalesa_Wide
-    featureArt: Feature/09_Kalesa
+    gridArt: Grid/06_Ensaymada
+    wideArt: Wide/06_Ensaymada_Wide
+    featureArt: Feature/06_Ensaymada
     badgeArt: 
-    reelId: kalesa
+    reelId: ensaymada
     ownedSkinId: 
     requirement: 
     moreShelf: 0
@@ -182,7 +182,7 @@ MonoBehaviour:
     requirement: 
     moreShelf: 0
   - id: del_pilar
-    displayName: Del Pilar
+    displayName: Marcelo H. del Pilar
     category: 2
     teaser: Bulacan writer
     gridArt: Grid/Outfit_01_Del_Pilar_Writer

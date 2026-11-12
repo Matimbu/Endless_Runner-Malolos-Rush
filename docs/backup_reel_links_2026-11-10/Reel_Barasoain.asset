@@ -1,0 +1,1138 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_Barasoain
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: barasoain
+  setId: barasoain_three_piece_v1
+  title: Born by One Vote
+  era: Barasoain Church, 1898-1899
+  stagePrefab: {fileID: 0}
+  stageResource: ReelModels/barasoain/Reel_Main_13_Barasoain_Church
+  stageShots: 
+  musicCues:
+  - shot: 1
+    at: 0
+    clipOffset: 0
+    duration: 0
+    oneShot: 0
+    resource: ReelMusic/Barasoain_1
+  - shot: 5
+    at: 0
+    clipOffset: 0
+    duration: 0
+    oneShot: 1
+    resource: ReelMusic/Barasoain_2
+  separateStampSound: 0
+  musicVolume: 0.16
+  fitSize: 0
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 0
+  animatorController: {fileID: 0}
+  props:
+  - prefab: {fileID: 0}
+    resource: ReelModels/barasoain_interior/BarasoainInterior1898/Prefabs/BarasoainInterior1898
+    pos: {x: 0, y: 0, z: -150}
+    yaw: 0
+    fitSize: 0
+    shots: 5-6
+  - prefab: {fileID: 0}
+    resource: ReelModels/_cast/Mabini_Wheelchair_v01/Reel_Mabini_Wheelchair_v01
+    pos: {x: -10.5, y: 0, z: 7}
+    yaw: 135
+    fitSize: 1.35
+    shots: 4
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.52, g: 0.62, b: 0.38, a: 1}
+  backdrop: {r: 0.55, g: 0.78, b: 0.95, a: 1}
+  bigGround: 1
+  actorsAlwaysVisible: 0
+  ambient:
+  - kind: 4
+    pos: {x: 4, y: 0, z: 24}
+    to: {x: 0, y: 0, z: 0}
+    size: 11
+    count: 6
+    resource: ReelModels/_cast/Reel_SK_Street_M_Player_Street_M,ReelModels/_cast/Reel_SK_Farmer_M_SK_Farmer_Mixamo_RideSkin
+      1
+    shots: 1,9
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 2
+    pos: {x: 21.5, y: 0, z: -1}
+    to: {x: 0, y: 0, z: 0}
+    size: 5
+    count: 8
+    resource: 
+    shots: 1,9
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 3
+    pos: {x: 0, y: 0, z: -168}
+    to: {x: 0, y: 0, z: 0}
+    size: 6
+    count: 40
+    resource: 
+    shots: 5-6
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 1
+    pos: {x: 13, y: 0, z: 8}
+    to: {x: 0, y: 0, z: 0}
+    size: 7
+    count: 12
+    resource: 
+    shots: 2-8
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 5
+    pos: {x: -30, y: 0, z: 25}
+    to: {x: 28, y: 0, z: 25}
+    size: 4.2
+    count: 12
+    resource: ReelModels/kalesa/Reel_Main_Kalesa_Visual_v01
+    shots: 2
+    travelTime: 2.5
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  - kind: 4
+    pos: {x: 7, y: 0, z: 27}
+    to: {x: 0, y: 0, z: 0}
+    size: 9
+    count: 8
+    resource: ReelModels/_cast/Reel_SK_Farmer_M_SK_Farmer_Mixamo_RideSkin 1,ReelModels/_cast/Reel_BaroSaya_F_v01,ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M,ReelModels/_cast/Reel_BaroSaya_F_v01,ReelModels/_cast/Reel_Skin_Katipunero_SK_Katipunero_Mixamo_RideSkin
+      1
+    shots: 3,8
+    travelTime: 8
+    color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
+    delay: 0
+    color2: {r: 0.86, g: 0.55, b: 0.22, a: 1}
+    rise: 0
+    riseTime: 1
+    yaw: 0
+  filmGrain: 1
+  nearClip: 0
+  followUpReelIds:
+  - myth_first_republic
+  - myth_church_state_vote
+  - myth_baras_ng_suwail
+  unlockRule: 1
+  unlockId: 
+  unlockHint: Complete the Barasoain set and quiz to unlock
+  shots:
+  - preset: WideEstablish
+    duration: 3
+    camFrom: {x: 7, y: 40, z: 30}
+    camTo: {x: 6, y: 4, z: 24}
+    lookFrom: {x: 7, y: 0, z: 14}
+    lookTo: {x: 7, y: 6, z: 2}
+    fov: 50
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: TODAY - MALOLOS
+    caption: You've seen this church. It's on the 200-peso bill.
+    cite: 'Wikipedia: Barasoain Church'
+    curved: 1
+    camMid: {x: 7, y: 22, z: 31}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DollyIn
+    duration: 2.5
+    camFrom: {x: 7, y: 1.8, z: 26}
+    camTo: {x: 7, y: 2.4, z: 13}
+    lookFrom: {x: 7, y: 4, z: 2}
+    lookTo: {x: 7, y: 3.4, z: 2}
+    fov: 48
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
+    dateCard: 1898
+    caption: But what happened here?
+    cite: 
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: -6
+    rollTo: 0
+    follow: 
+    transition: 5
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: SideTracking
+    duration: 4
+    camFrom: {x: -2.5, y: 1.6, z: 23}
+    camTo: {x: -2, y: 1.8, z: 23}
+    lookFrom: {x: 2, y: 1.4, z: 20}
+    lookTo: {x: 2, y: 1.4, z: 20}
+    fov: 46
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.7, g: 0.48, b: 0.2, a: 0.2}
+    dateCard: SEPT 15, 1898
+    caption: Filipino delegates met here to write the country's constitution.
+    cite: 'Wikipedia: Malolos Congress (Kalaw, 1927)'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: DELEGATE A
+    transition: 1
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: OverShoulder
+    duration: 3.5
+    camFrom: {x: -5.87, y: 1.85, z: 3.51}
+    camTo: {x: -6.1, y: 1.8, z: 3.75}
+    lookFrom: {x: -10.5, y: 1.15, z: 7}
+    lookTo: {x: -10.5, y: 1.15, z: 7}
+    fov: 40
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.35, g: 0.4, b: 0.5, a: 0.22}
+    dateCard: 
+    caption: 'Plot twist: Aguinaldo''s own adviser, Apolinario Mabini, said Congress
+      had no right to write one.'
+    cite: 'Wikipedia: Malolos Constitution; Philippine History'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 3
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DollyIn
+    duration: 4.5
+    camFrom: {x: 0, y: 7.2, z: -151.5}
+    camTo: {x: 3.6, y: 2.6, z: -167.5}
+    lookFrom: {x: 0, y: 1, z: -171}
+    lookTo: {x: 0, y: 1.3, z: -171.5}
+    fov: 46
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.6, g: 0.08, b: 0.06, a: 0.3}
+    dateCard: LATE 1898
+    caption: 'Inside, the hardest question: should church and state be separate?
+      The vote... was a tie.'
+    cite: Aguilar (2015), Southeast Asian Studies, Kyoto Univ.
+    curved: 1
+    camMid: {x: 2, y: 6, z: -157.5}
+    rollFrom: 0
+    rollTo: -9
+    follow: 
+    transition: 3
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DetailCloseUp
+    duration: 3
+    camFrom: {x: -2.4, y: 0.9, z: -175.4}
+    camTo: {x: -1.9, y: 1, z: -175}
+    lookFrom: {x: -0.9, y: 1.2, z: -173}
+    lookTo: {x: -0.9, y: 1.6, z: -173}
+    fov: 42
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 1, g: 0.82, b: 0.35, a: 0.25}
+    dateCard: 
+    caption: They voted again. Separation won by ONE vote.
+    cite: Aguilar (2015), Southeast Asian Studies, Kyoto Univ.
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 2
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: WideEstablish
+    duration: 3
+    camFrom: {x: 4, y: 2.5, z: 16}
+    camTo: {x: -14, y: 2.2, z: 13}
+    lookFrom: {x: 2, y: 4, z: 3}
+    lookTo: {x: -14, y: 2.4, z: 2}
+    fov: 48
+    orbitDegrees: 0
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0.62, g: 0.42, b: 0.16, a: 0.22}
+    dateCard: OCT 19, 1898
+    caption: And the convent next door? It became a Filipino-run university.
+    cite: 'Barasoain Church parish; Wikipedia: Universidad Literaria'
+    curved: 1
+    camMid: {x: -6, y: 3.2, z: 18}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 6
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: LowAngleTableau
+    duration: 4
+    camFrom: {x: 9.6, y: 1, z: 29.5}
+    camTo: {x: 9.2, y: 1.1, z: 29}
+    lookFrom: {x: 7, y: 2, z: 21}
+    lookTo: {x: 7, y: 2, z: 20.5}
+    fov: 46
+    orbitDegrees: 18
+    historic: 1
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 1, g: 0.78, b: 0.3, a: 0.22}
+    dateCard: JAN 23, 1899
+    caption: Aguinaldo came in procession from the Cathedral and took his oath here.
+      The First Philippine Republic was born.
+    cite: 'NHCP; Wikipedia: First Philippine Republic'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: AGUINALDO
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: SideTracking
+    duration: 2.4
+    camFrom: {x: -10, y: 0.9, z: 12}
+    camTo: {x: 20, y: 0.9, z: 12}
+    lookFrom: {x: -4, y: 4, z: 2}
+    lookTo: {x: 16, y: 6, z: 1}
+    fov: 40
+    orbitDegrees: 0
+    historic: 0
+    ease: 0
+    fovTo: 0
+    sway: 0.03
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: TODAY
+    caption: Not Asia's first republic, but its first constitutional one. Still standing
+      in Malolos.
+    cite: Manila Bulletin, 'Asia's first republic' (2022)
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 5
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  actors:
+  - label: DELEGATE A
+    pos: {x: 2, y: 0, z: 20}
+    yaw: 160
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 3
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 0
+      shot: 3
+      at: 0
+      duration: 3.8
+      target: {x: 6.2, y: 0, z: 4}
+      left: 0
+      clip: 
+  - label: DELEGATE B
+    pos: {x: 8.5, y: 0, z: 22.5}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 3
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 0
+      shot: 3
+      at: 0.3
+      duration: 3.7
+      target: {x: 7.6, y: 0, z: 4.7}
+      left: 0
+      clip: 
+  - label: DELEGATE C
+    pos: {x: 11.5, y: 0, z: 17}
+    yaw: 200
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 3
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 0
+      shot: 3
+      at: 0.6
+      duration: 3.2
+      target: {x: 8.4, y: 0, z: 5.5}
+      left: 0
+      clip: 
+  - label: GUARD
+    pos: {x: 4.6, y: 0, z: 4.4}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_Skin_Katipunero_SK_Katipunero_Mixamo_RideSkin
+      1
+    shots: 3,8
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions: []
+  - label: GUARD 2
+    pos: {x: 9.4, y: 0, z: 4.4}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_Skin_Katipunero_SK_Katipunero_Mixamo_RideSkin
+      1
+    shots: 3,8
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions: []
+  - label: AGUINALDO
+    pos: {x: -8, y: 0, z: 4.5}
+    yaw: -45
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Presidential_M_Player_Presidential_M
+    shots: 4,8
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions:
+    - kind: 0
+      shot: 7
+      at: 0.1
+      duration: 0.05
+      target: {x: 7, y: 0, z: 24}
+      left: 0
+      clip: 
+    - kind: 1
+      shot: 7
+      at: 0.2
+      duration: 0.05
+      target: {x: 7, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 0
+      shot: 8
+      at: 0.2
+      duration: 3.6
+      target: {x: 7, y: 0, z: 9}
+      left: 0
+      clip: 
+  - label: STUDENT
+    pos: {x: -9, y: 0, z: 15}
+    yaw: 200
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 7
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 0
+      shot: 7
+      at: 0
+      duration: 3
+      target: {x: -11, y: 0, z: 3}
+      left: 0
+      clip: 
+  - label: STUDENT 2
+    pos: {x: -12.5, y: 0, z: 14}
+    yaw: 190
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Farmer_M_SK_Farmer_Mixamo_RideSkin 1
+    shots: 7
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions:
+    - kind: 0
+      shot: 7
+      at: 0.4
+      duration: 2.6
+      target: {x: -14, y: 0, z: 3}
+      left: 0
+      clip: 
+  - label: TOWNSPERSON
+    pos: {x: 3.8, y: 0, z: 14}
+    yaw: 90
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Farmer_M_SK_Farmer_Mixamo_RideSkin 1
+    shots: 8
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions:
+    - kind: 4
+      shot: 8
+      at: 0.8
+      duration: 3
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: TOWNSWOMAN
+    pos: {x: 12.4, y: 0, z: 16.5}
+    yaw: -100
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/female/Reel_female
+    shots: 8
+    seated: 0
+    idleClip: ReelClips/Cast/female
+    walkClip: ReelClips/Cast/female
+    upperBodyOnly: 1
+    actions:
+    - kind: 8
+      shot: 8
+      at: 0.5
+      duration: 3.3
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: TOWNSPERSON 3
+    pos: {x: 3.6, y: 0, z: 11}
+    yaw: 80
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_Skin_Katipunero_SK_Katipunero_Mixamo_RideSkin
+      1
+    shots: 8
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions:
+    - kind: 4
+      shot: 8
+      at: 1.2
+      duration: 2.6
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: TOWNSPERSON 4
+    pos: {x: 10.6, y: 0, z: 11.5}
+    yaw: -100
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Farmer_M_SK_Farmer_Mixamo_RideSkin 1
+    shots: 8
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions:
+    - kind: 8
+      shot: 8
+      at: 1
+      duration: 2.8
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 1
+    pos: {x: 1.9, y: 0, z: -169}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 5-6
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 5
+      at: 1.3
+      duration: 1.5
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 6
+      at: 0.15
+      duration: 2.8
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 2
+    pos: {x: 0.9, y: 0, z: -169}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 5-6
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 5
+      at: 1.3
+      duration: 1.5
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 6
+      at: 0.15
+      duration: 2.8
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 3
+    pos: {x: -0.9, y: 0, z: -169}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 5-6
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 5
+      at: 2.7
+      duration: 1.5
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 4
+    pos: {x: -1.9, y: 0, z: -169}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 5-6
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 5
+      at: 2.7
+      duration: 1.5
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 6
+      at: 0.15
+      duration: 2.8
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 5
+    pos: {x: 1.9, y: 0, z: -171}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 5-6
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 5
+      at: 1.3
+      duration: 1.5
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 6
+      at: 0.15
+      duration: 2.8
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 6
+    pos: {x: 0.9, y: 0, z: -171}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 5-6
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 5
+      at: 1.3
+      duration: 1.5
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 6
+      at: 0.15
+      duration: 2.8
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 7
+    pos: {x: -0.9, y: 0, z: -171}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 5-6
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 5
+      at: 2.7
+      duration: 1.5
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 6
+      at: 0.15
+      duration: 2.8
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 8
+    pos: {x: -1.9, y: 0, z: -171}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 5-6
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 5
+      at: 2.7
+      duration: 1.5
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 9
+    pos: {x: 1.9, y: 0, z: -173}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 5-6
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 5
+      at: 1.3
+      duration: 1.5
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 6
+      at: 0.15
+      duration: 2.8
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 10
+    pos: {x: 0.9, y: 0, z: -173}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 5-6
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 5
+      at: 1.3
+      duration: 1.5
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 6
+      at: 0.15
+      duration: 2.8
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: LAST VOTE
+    pos: {x: -0.9, y: 0, z: -173}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 5-6
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 5
+      at: 2.7
+      duration: 1.5
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+    - kind: 2
+      shot: 6
+      at: 1.1
+      duration: 1.9
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: DELEGATE 11
+    pos: {x: -1.9, y: 0, z: -173}
+    yaw: 180
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 5-6
+    seated: 1
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 2
+      shot: 5
+      at: 2.7
+      duration: 1.5
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: PATERNO
+    pos: {x: 0, y: 0.45, z: -180.95}
+    yaw: 0
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Mixamo_20261104/pedro/Reel_pedro
+    shots: 5-6
+    seated: 0
+    idleClip: 
+    walkClip: ReelClips/Cast/pedro
+    upperBodyOnly: 0
+    actions:
+    - kind: 6
+      shot: 5
+      at: 0
+      duration: 4.5
+      target: {x: 0, y: 0, z: 0}
+      left: 0
+      clip: 
+  - label: SECRETARY
+    pos: {x: 1.4, y: 0.45, z: -180.95}
+    yaw: 10
+    scale: 1
+    coat: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    accent: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    skin: {r: 0.78, g: 0.55, b: 0.38, a: 1}
+    walk: {x: 0, y: 0, z: 0}
+    desk: 0
+    plate: 0
+    modelResource: ReelModels/_cast/Reel_SK_Barong_M_Player_Barong_M
+    shots: 5-6
+    seated: 0
+    idleClip: 
+    walkClip: 
+    upperBodyOnly: 0
+    actions:
+    - kind: 1
+      shot: 5
+      at: 2.6
+      duration: 0.5
+      target: {x: -1.9, y: 0, z: -171}
+      left: 0
+      clip: 
+  endTitle: BORN BY ONE VOTE
+  endCaption: 'Barasoain Church, Malolos: seat of the Malolos Congress and of the
+    First Philippine Republic.'
+  sourceNotes: 'STORY v2 (2 Nov 2026, docs/REELS_STORYBOARDS.md ''Born by One Vote'');
+    v1 (28 Oct) backed up in _Backups/2026-11-02_Barasoain_reel_v1. Facts: Congress
+    convened 15 Sep 1898 (Kalaw 1927 via Wikipedia); Mabini questioned the Congress''s
+    power to write a constitution (several sources); church-state separation: tie,
+    then passed by one vote (Aguilar 2015; exact count left out); Universidad Literaria
+    de Filipinas created 19 Oct 1898, housed in the Barasoain convent (parish history,
+    Wikipedia); 23 Jan 1899 procession from Malolos Cathedral and oath, First Republic
+    inaugurated (Wikipedia, NHCP); ''first constitutional republic in Asia'' wording
+    because Lanfang (1777) and Formosa (1895) were earlier republics (Manila Bulletin
+    2022). Staging: Mabini (who could not walk) is shown seated outside the convent.
+    Shots 5-6 use the reel-only 1898 session-hall set (Blender Town_Assets/BarasoainInterior_v01_claude_version),
+    modelled from these reference photos (not shipped, cited only): 1898 Malolos
+    Congress session photo and 1929 interior (Antigua Bulacan / T.A. Cruz Collections
+    comparison image); 8 Dec 1929 photo of Aguinaldo with delegates of the first
+    assembly at Barasoain (Alamy image 745317646); interior and ceiling photos (husayno.com);
+    NHCP restoration render; old ''Malolos Church'' facade photo ((c) John Tewell
+    collection). Stand-in figures use runner skins; women in baro''t saya.'
+  sourceUrls:
+  - https://englishkyoto-seas.org/2015/08/vol-4-no-2-aguilar
+  - https://barasoainchurch.org/about-us/history
+  - https://barasoainchurch.org/about-us/malolos-congress
+  - https://en.wikipedia.org/wiki/Malolos_Congress
+  - https://en.wikipedia.org/wiki/First_Philippine_Republic
+  - https://en.wikipedia.org/wiki/Universidad_Literaria_y_Cientifica_de_Filipinas
+  - https://mb.com.ph/2022/01/23/asias-first-republic-2
+  - https://philhistoricsites.nhcp.gov.ph/registry_database/church-of-barasoain/
+  sourceLine: 'Sources: Aguilar (2015) Southeast Asian Studies, Kyoto Univ.; Barasoain
+    Church parish history; NHCP; Wikipedia'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: STAND-IN FIGURES - HISTORICAL RECONSTRUCTION

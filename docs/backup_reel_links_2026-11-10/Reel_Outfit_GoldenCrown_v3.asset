@@ -1,0 +1,159 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7f368e106e81d46805459db1608942, type: 3}
+  m_Name: Reel_Outfit_GoldenCrown_v3
+  m_EditorClassIdentifier: Assembly-CSharp::HeritageReelDefinition
+  reelId: outfit_golden_crown_v3
+  setId: outfit_golden_crown_v3
+  title: Singkaban Festival Traje de Mestiza
+  era: Singkaban festival Filipiniana gown
+  stagePrefab: {fileID: 0}
+  stageResource: ReelModels/singkaban_release_v02/Reel_Singkaban_Release_v02
+  stageShots: 
+  musicCues:
+  - shot: 1
+    at: 0
+    clipOffset: 0
+    duration: 12
+    oneShot: 0
+    resource: ReelMusic/Outfits12s/Singkaban_Female_BGM_12s
+  separateStampSound: 0
+  musicTimeline: {fileID: 0}
+  soundtrackDuration: 0
+  isOutfitShowcase: 0
+  musicVolume: 0.4
+  fitSize: 0
+  stageOffset: {x: 0, y: 0, z: 0}
+  stripScripts: 0
+  animatorController: {fileID: 0}
+  props:
+  - prefab: {fileID: 0}
+    resource: SingkabanSkinPreview_v01/Singkaban_SkinPreview_Static
+    pos: {x: 0, y: 0, z: 2}
+    yaw: 0
+    fitSize: 1.75
+    shots: 
+  stageYaw: 0
+  stageTilt: 0
+  spinDegPerSec: 0
+  groundColor: {r: 0.6, g: 0.55, b: 0.48, a: 1}
+  backdrop: {r: 0.98, g: 0.86, b: 0.6, a: 1}
+  bigGround: 0
+  actorsAlwaysVisible: 1
+  ambient: []
+  filmGrain: 0
+  nearClip: 0
+  followUpReelIds: []
+  unlockRule: 2
+  unlockId: Skin_Singkaban_F_Test
+  unlockHint: Unlock the Singkaban Festival Traje de Mestiza
+  shots:
+  - preset: DetailCloseUp
+    duration: 4
+    camFrom: {x: 0, y: 1.5, z: 4.2}
+    camTo: {x: 0, y: 1.5, z: 6.6}
+    lookFrom: {x: 0, y: 1.45, z: 2}
+    lookTo: {x: 0, y: 1.4, z: 2}
+    fov: 30
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 48
+    sway: 0.01
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: TRAJE DE MESTIZA
+    caption: 'Traje de Mestiza: a Filipiniana gown for Bulacan''s Singkaban
+      fiesta.'
+    cite: Game outfit inspired by the traje de mestiza
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 0
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DetailCloseUp
+    duration: 4
+    camFrom: {x: 2.2, y: 1.2, z: 3.5}
+    camTo: {x: 2.2, y: 1.2, z: 3.5}
+    lookFrom: {x: 0, y: 1.1, z: 2}
+    lookTo: {x: 0, y: 1.2, z: 2}
+    fov: 40
+    orbitDegrees: -120
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.01
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: Its big sleeves echo the terno's famous butterfly sleeves.
+    cite: Inquirer, 'What you didn't know about the terno'; BusinessWorld (2023)
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 4
+    stamp: 0
+    rewindOf: 0
+    chip: 
+    chipCite: 
+    chipAt: 0.5
+    step: 
+  - preset: DetailCloseUp
+    duration: 4
+    camFrom: {x: 0, y: 1.5, z: 4.5}
+    camTo: {x: 0, y: 7, z: 9}
+    lookFrom: {x: 0, y: 1.2, z: 2}
+    lookTo: {x: 0, y: 1, z: -4}
+    fov: 44
+    orbitDegrees: 0
+    historic: 0
+    ease: 1
+    fovTo: 0
+    sway: 0.01
+    tint: {r: 0, g: 0, b: 0, a: 0}
+    dateCard: 
+    caption: 'WEH: Ramon Valera didn''t invent the butterfly sleeve. It already existed;
+      he made it famous.'
+    cite: Inquirer, 'What you didn't know about the terno'
+    curved: 0
+    camMid: {x: 0, y: 0, z: 0}
+    rollFrom: 0
+    rollTo: 0
+    follow: 
+    transition: 3
+    stamp: 0
+    rewindOf: 0
+    chip: Ramon Valera was named National Artist for Fashion Design in 2006.
+    chipCite: NCCA
+    chipAt: 0.5
+    step: 
+  actors: []
+  endTitle: SINGKABAN FESTIVAL TRAJE DE MESTIZA
+  endCaption: A Filipiniana gown with a real sleeve story.
+  sourceNotes: 'Singkaban Festival Traje de Mestiza is a game outfit inspired by the
+    Filipiniana traje de mestiza, not a replica. Score: Codex 12 s original.'
+  sourceUrls:
+  - https://lifestyle.inquirer.net/211948/what-you-didnt-know-about-the-terno/
+  - https://www.bworldonline.com/arts-and-leisure/2023/10/16/551623/the-terno-keeps-its-relevance-through-the-centuries
+  - https://ncca.gov.ph/?p=6753
+  sourceLine: 'Sources: Inquirer (terno history); BusinessWorld (2023); NCCA (Ramon
+    Valera)'
+  cinematic: 1
+  historicalReviewRequired: 1
+  reconstructionNotice: GAME OUTFIT SHOWCASE - SET IS A RECONSTRUCTION

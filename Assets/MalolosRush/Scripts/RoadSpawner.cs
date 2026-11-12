@@ -697,6 +697,8 @@ public class RoadSpawner : MonoBehaviour
     bool CanBuild(GameObject prefab) => BuildBudgetAvailable && (freshInstancesThisFrame < 1
         || (pools.TryGetValue(prefab, out var queue) && queue.Count > 0));
 
+    float showcaseClearUntilDistance;
+
     private void Update()
     {
         if (SceneLoader.IsGameplaySuspended) return;
@@ -705,6 +707,14 @@ public class RoadSpawner : MonoBehaviour
         buildStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         // Keep generating rows while we're within the look-ahead window
         float playerS = playerController.SegmentDistance;
+        float remainingShowcaseClear = Mathf.Max(0f, showcaseClearUntilDistance - playerController.CurrentDistance);
+        if (remainingShowcaseClear > 0f)
+        {
+            float clearTo = playerS + remainingShowcaseClear;
+            nextSpawnDistance = Mathf.Max(nextSpawnDistance, clearTo);
+            coinCursor = Mathf.Max(coinCursor, clearTo);
+            nextCollectionDistance = Mathf.Max(nextCollectionDistance, clearTo);
+        }
         // Nothing is built past the next corner: on the old straight line it would sit off the bent road.
         // What was planned there is dropped when the turn fires.
         float cornerLimit = PathTurnTrigger.NextCornerSegmentDistance(playerController) - cornerBuildMargin;
@@ -754,8 +764,7 @@ public class RoadSpawner : MonoBehaviour
         }
 
         DespawnBehindPlayer();
-        UpdateLandmarkCollections();
-        UpdateTestSequence();
+        if (remainingShowcaseClear <= 0f) { UpdateLandmarkCollections(); UpdateTestSequence(); }
     }
 
     /// <summary>
@@ -785,7 +794,7 @@ public class RoadSpawner : MonoBehaviour
 
     /// <summary>Called by LandmarkShowcaseManager as the camera comes back to the run: removes every obstacle and
     /// vehicle within clearRunwayAfterShowcase ahead, built or still planned, so the player isn't handed an unfair
-    /// hit after watching the landmark. Coins and power-ups stay.</summary>
+    /// hit after watching the landmark. Pickups and planned rewards are cleared too.</summary>
     public void ClearRunwayAfterShowcase()
     {
         if (playerController == null) return;
@@ -796,14 +805,28 @@ public class RoadSpawner : MonoBehaviour
         float runway = Mathf.Max(clearRunwayAfterShowcase, speed * showcaseClearSeconds);
         float oncomingRunway = runway + showcaseClearSeconds * 12f;
         float limit = playerController.SegmentDistance + runway;
+        showcaseClearUntilDistance = Mathf.Max(showcaseClearUntilDistance, playerController.CurrentDistance + runway);
         int dropped = 0;
         for (int n = plannedSpawns.Count; n > 0; n--)
         {
             var p = plannedSpawns.Dequeue();
             bool oncoming = p.item.category == SpawnCategory.Vehicle && p.lane == LaneType.Incoming;
-            if (p.dist < (oncoming ? playerController.SegmentDistance + oncomingRunway : limit)) { dropped++; continue; }
+            if (p.dist < (oncoming ? playerController.SegmentDistance + oncomingRunway : limit)) { RestorePendingPowerUp(p); dropped++; continue; }
             plannedSpawns.Enqueue(p);   // queue stays in distance order: only the near end is removed
         }
+        for (int n = plannedCoins.Count; n > 0; n--)
+        {
+            var coin = plannedCoins.Dequeue();
+            if (coin.dist >= limit) plannedCoins.Enqueue(coin);
+        }
+        for (int n = patternCoins.Count; n > 0; n--)
+        {
+            var coin = patternCoins.Dequeue();
+            if (coin.dist >= limit) patternCoins.Enqueue(coin);
+        }
+        nextSpawnDistance = Mathf.Max(nextSpawnDistance, limit);
+        coinCursor = Mathf.Max(coinCursor, limit);
+        nextCollectionDistance = Mathf.Max(nextCollectionDistance, limit);
 
         Vector3 forward = playerController.ForwardDirection;
         Vector3 playerPos = player.position;
@@ -811,13 +834,15 @@ public class RoadSpawner : MonoBehaviour
         for (int i = activeObjects.Count - 1; i >= 0; i--)
         {
             var obj = activeObjects[i];
-            if (obj.GetComponentInChildren<CoinCollectible>() != null || obj.GetComponentInChildren<PowerUpPickup>() != null || obj.GetComponentInChildren<RelicSetPiecePickup>() != null || obj.GetComponent<HeritageKeyPickup>() != null) continue;
+            if (obj == null) { activeObjects.RemoveAt(i); continue; }
             Vector3 offset = obj.transform.position - playerPos;
             float ahead = Vector3.Dot(offset, forward);
             var mover = obj.GetComponent<VehicleMover>();
             float reach = mover != null && mover.FacesPlayer && !mover.IsParked ? oncomingRunway : runway;
             if (ahead < -2f || ahead > reach) continue;
             if (Mathf.Abs(Vector3.Dot(offset, playerController.RightDirection)) > 8f) continue;
+            if (obj.GetComponentInChildren<PowerUpPickup>() != null && !testRunActive) Rewards.PowerUpLost(playerController.CurrentDistance);
+            if (obj == testPickup) testPickup = null;
             activeObjects.RemoveAt(i);
             ReturnToPool(obj);
             cleared++;
@@ -827,7 +852,7 @@ public class RoadSpawner : MonoBehaviour
         foreach (var item in FindObjectsByType<HandPlacedItem>(FindObjectsSortMode.None))
         {
             // only what stands in the three lanes: parked buses and other roadside scenery stay where DON put them
-            if (item.GetComponentInChildren<CoinCollectible>() != null || item.GetComponentInChildren<VehicleMover>() != null) continue;
+            if (item.GetComponentInChildren<VehicleMover>() != null) continue;
             Vector3 offset = item.transform.position - playerPos;
             float ahead = Vector3.Dot(offset, forward);
             if (ahead < -2f || ahead > runway || Mathf.Abs(Vector3.Dot(offset, playerController.RightDirection)) > 4.2f) continue;
@@ -2844,6 +2869,7 @@ public class RoadSpawner : MonoBehaviour
 
     public void ResetForNewRun()
     {
+        showcaseClearUntilDistance = 0f;
         foreach (var obj in hiddenSceneObjects) if (obj != null) obj.SetActive(true);
         hiddenSceneObjects.Clear();
         foreach (var obj in activeObjects) if (obj != null) ReturnToPool(obj);

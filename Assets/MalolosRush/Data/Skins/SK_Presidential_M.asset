@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SK_Presidential_M
   m_EditorClassIdentifier: Assembly-CSharp::SkinDefinition
   skinId: SK_Presidential_M
-  displayName: Presidential
+  displayName: Emilio Aguinaldo 1899
   description: Navy and gold full ceremonial set with sash, epaulettes and boots.
   price: 0
   icon: {fileID: 21300000, guid: d9c31d99af1d62f488e93d0e55289b9b, type: 3}
