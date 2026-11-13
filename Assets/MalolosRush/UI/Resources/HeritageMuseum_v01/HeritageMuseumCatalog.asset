@@ -122,7 +122,7 @@ MonoBehaviour:
     requirement: 
     moreShelf: 0
   - id: heritage_house
-    displayName: Women of Malolos House
+    displayName: Bahay Paaralan ng Kababaihan
     category: 0
     teaser: 
     gridArt: Grid/04_Heritage_House

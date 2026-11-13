@@ -62,7 +62,8 @@ public class PowerUpManager : MonoBehaviour
     public bool IsActive(PowerUpType type) => type == PowerUpType.CrowdEvasion ? shieldCharged : activeTimers.ContainsKey(type);
     public float GetRemainingDuration(PowerUpType type) => activeTimers.TryGetValue(type,out float time) ? time : 0;
     public float GetFullDuration(PowerUpType type) => fullDurations.TryGetValue(type,out float time) ? time : 0;
-    public float GetDurationFor(PowerUpType type) => GetBaseDurationFor(type) * PowerUpUpgrades.GetDurationMultiplier(type);
+    // 13 Nov (DON): upgradeable power-ups use the level table (3-6 s); the Singkaban parade keeps its own fixed time.
+    public float GetDurationFor(PowerUpType type) => PowerUpUpgrades.IsUpgradeable(type) ? PowerUpUpgrades.GetDurationSeconds(type) : GetBaseDurationFor(type);
 
     void Awake()
     {

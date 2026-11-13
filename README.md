@@ -16,7 +16,7 @@ The game combines **fast-paced endless-runner gameplay** with a stylized interpr
 
 **Running**
 - 🏃 **3-Lane Endless Running** — eased lane changes, a designed jump with an air drop, and an animated slide.
-- 🗺️ **A Real Malolos Loop** — a ~2.7 km route following the real street order, from STI College past the flyover, Barasoain, Casa Real, the Cathedral and Bahay Paaralan, on a gently curved "world bend" road.
+- 🗺️ **A Real Malolos Loop** — a ~2.7 km route following the real street order, from STI College past the flyover, Barasoain, Casa Real, the Cathedral and the Bahay Paaralan ng Kababaihan, on a gently curved "world bend" road.
 - 🚗 **Living Traffic** — vehicles stop and queue at junctions with brake lights, and pile up after a crash.
 - 🎯 **Decision-Making Lanes** — curated row patterns force a choice of lane instead of random clutter, with one clean coin line per stretch.
 - 👮 **Guard Chase** — the guard closes in when you stumble on a pothole; stumble twice and you are caught.

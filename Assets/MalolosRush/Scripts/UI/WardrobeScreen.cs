@@ -499,7 +499,7 @@ public sealed class WardrobeScreen : MenuScreen
         var body = Label(outer.rectTransform, about, 24, cardW * .5f, 205, cardW - 90, 92, false, new Color32(19, 38, 94, 255));
         body.fontSizeMin = 15;
 
-        if (Female)
+        if (Female && HeadwearSelection.Enabled)
         {
             // The female Flowers accessory stays available here.
             bool on = draftHair == HeadwearSelection.SingkabanFlowers;

@@ -11,8 +11,8 @@ public sealed class AlbumRouteScreen : MonoBehaviour
     public const string ResourceFolder = "AlbumRoute_v03/";
     public const string PieceMaskPrefix = RelicAlbumProgress.LegacyPieceMaskPrefix;
     static readonly string[] Ids = { "sti_student_id", "barasoain_church", "casa_real_shrine", "malolos_cathedral", "bahay_paaralan", "marcelo_del_pilar", "santa_isabel" };
-    static readonly string[] Names = { "STI Malolos", "Barasoain Church", "Casa Real Shrine", "Malolos Cathedral", "Women of Malolos", "Marcelo H. del Pilar", "Santa Isabel Church" };
-    static readonly string[] ShortNames = { "STI MALOLOS", "BARASOAIN", "CASA REAL", "CATHEDRAL", "WOMEN OF MALOLOS", "MARCELO / PENDING", "STA. ISABEL / PENDING" };
+    static readonly string[] Names = { "STI Malolos", "Barasoain Church", "Casa Real Shrine", "Malolos Cathedral", "Bahay Paaralan ng Kababaihan", "Marcelo H. del Pilar", "Santa Isabel Church" };
+    static readonly string[] ShortNames = { "STI MALOLOS", "BARASOAIN", "CASA REAL", "CATHEDRAL", "BAHAY PAARALAN", "MARCELO / PENDING", "STA. ISABEL / PENDING" };
     // Existing trail is an illustrative collection map. Pending stops are an inset, not invented world locations.
     static readonly Vector2[] PinPoints = { new(278,270), new(151,46), new(59,46), new(104,125), new(36,166), new(112,284), new(112,364) };
     static readonly Vector2[] RouteAnchors = { new(287.3f,289.11f), new(144.79f,46), new(75.86f,46), new(64.39f,103.2f), new(30,116.2f), new(112,284), new(112,364) };

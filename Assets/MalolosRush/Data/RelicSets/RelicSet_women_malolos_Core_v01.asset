@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RelicSet_women_malolos_Core_v01
   m_EditorClassIdentifier: Assembly-CSharp::RelicSetDefinition
   setId: women_malolos_three_piece_v1
-  landmarkName: Women of Malolos
+  landmarkName: Bahay Paaralan ng Kababaihan
   roadZoneIndex: 6
   hasCollectionWindow: 1
   collectionCenter: {x: -1010, y: 1.2, z: 505}

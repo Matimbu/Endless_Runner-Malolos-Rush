@@ -42,7 +42,7 @@ public class PowerUpEntryUI : MonoBehaviour
             }
             else
             {
-                float current = baseDuration * PowerUpUpgrades.GetDurationMultiplier(type);
+                float current = PowerUpUpgrades.GetDurationSeconds(type);
                 detailText.text = "Level " + level + " / " + PowerUpUpgrades.MaxLevel
                                 + "   -   " + current.ToString("0.0") + "s";
             }

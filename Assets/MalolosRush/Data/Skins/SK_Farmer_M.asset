@@ -23,7 +23,7 @@ MonoBehaviour:
   gender: 1
   setId: farmer
   unlockLandmarkId: bahay_paaralan
-  unlockLandmarkName: Women of Malolos
+  unlockLandmarkName: Bahay Paaralan ng Kababaihan
   needsRiderRefit: 0
   unlockMethod: 1
   relicTokenCost: 0

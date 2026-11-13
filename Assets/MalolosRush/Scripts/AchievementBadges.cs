@@ -36,7 +36,7 @@ public static class AchievementBadges
         new Badge { id = "rizal",      title = "Noli Scholar",   icon = "Badge_Book",   skinId = "SK_Rizal_M",      outfitName = "Jose Rizal" },
         new Badge { id = "katipunero", title = "Sealed Oath",    icon = "Badge_Scroll", skinId = "Skin_Katipunero", outfitName = "Katipunero" },
         new Badge { id = "aguinaldo",  title = "First Republic", icon = "Badge_Coin",   rule = Rule.AllReels },
-        new Badge { id = "women",      title = "Pen of the 20",  icon = "Badge_Ink",    rule = Rule.MuseumEntry, museumEntryId = "heritage_house", museumName = "Women of Malolos House (Bahay Paaralan)" },
+        new Badge { id = "women",      title = "Pen of the 20",  icon = "Badge_Ink",    rule = Rule.MuseumEntry, museumEntryId = "heritage_house", museumName = "Bahay Paaralan ng Kababaihan" },
     };
 
     public static State StateOf(Badge badge, IReadOnlyList<SkinDefinition> skins)

@@ -281,7 +281,7 @@ public class ShopScreen : MenuScreen
             float after = InfoX + 20f + (max - 1) * 40f + 26f;
             var lv = MalolosUI.Text(rf, "LV " + level + "/" + max, 20, TitleFont, MalolosUI.Ink, TextAlignmentOptions.Left);
             MalolosUI.PlaceC(lv.rectTransform, after + 36f, infoY, 72f, 28f);
-            Chip(rf, $"{baseDur * PowerUpUpgrades.GetDurationMultiplier(type):0.0}s", after + 72f + 36f, infoY, 72f);
+            Chip(rf, $"{PowerUpUpgrades.GetDurationSeconds(type):0}s", after + 72f + 36f, infoY, 72f);
         }
         else
         {

@@ -5,7 +5,7 @@ using UnityEngine;
 /// spend from the same coin bank.
 ///
 /// Levels start at 1 and go to MaxLevel. Each level past the first extends the power-up's duration
-/// by DurationBonusPerLevel, applied in PowerUpManager.GetDurationFor - one place, so an upgraded
+/// by SecondsPerLevel (3, 4, 5, 6 s), applied in PowerUpManager.GetDurationFor - one place, so an upgraded
 /// duration can never disagree with the duration actually used.
 ///
 /// Ambulance is deliberately not upgradeable. Its effect is instant - it clears the road once and
@@ -18,10 +18,11 @@ public static class PowerUpUpgrades
 
     public const int MaxLevel = 4;
 
-    /// <summary>Extra duration per level above the first, as a fraction. 0.35 = +35% per level.</summary>
-    public const float DurationBonusPerLevel = 0.35f;
-    /// <summary>Longest a Kalesa ride can last, upgrades included (seconds).</summary>
-    public const float KalesaMaxDuration = 9f;
+    /// <summary>13 Nov (DON): every upgradeable power-up (Sticky Ensaymada, Inipit Rush, Kalesa) lasts BaseSeconds at
+    /// level 1 and gains SecondsPerLevel per upgrade: 3, 4, 5, 6 s. MaxSeconds caps it so no power-up runs too long.</summary>
+    public const float BaseSeconds = 3f;
+    public const float SecondsPerLevel = 1f;
+    public const float MaxSeconds = 6f;
 
     /// <summary>Ambulance has no duration to extend - see the class summary.</summary>
     public static bool IsUpgradeable(PowerUpType type) => type != PowerUpType.Ambulance && type != PowerUpType.CrowdEvasion;
@@ -35,16 +36,13 @@ public static class PowerUpUpgrades
     public static bool IsMaxLevel(PowerUpType type) => GetLevel(type) >= MaxLevel;
 
     /// <summary>
-    /// Multiplier applied to a power-up's base duration. Level 1 returns exactly 1, so an
-    /// un-upgraded game plays identically to before this existed.
+    /// Duration in seconds of an upgradeable power-up at its current level (3, 4, 5, 6 s). The one place gameplay,
+    /// the Shop and the power-up info all read, so they can never disagree. Non-upgradeable types return -1.
     /// </summary>
-    public static float GetDurationMultiplier(PowerUpType type)
+    public static float GetDurationSeconds(PowerUpType type)
     {
-        if (!IsUpgradeable(type)) return 1f;
-        float mult = 1f + (GetLevel(type) - 1) * DurationBonusPerLevel;
-        // The Kalesa ride never exceeds KalesaMaxDuration, however far it is upgraded (shop and gameplay both read this).
-        if (type == PowerUpType.Motorcycle) mult = Mathf.Min(mult, KalesaMaxDuration / PowerUpManager.KalesaBaseDuration);
-        return mult;
+        if (!IsUpgradeable(type)) return -1f;
+        return Mathf.Min(MaxSeconds, BaseSeconds + (GetLevel(type) - 1) * SecondsPerLevel);
     }
 
     /// <summary>
