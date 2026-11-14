@@ -1,3 +1,5 @@
+> **Redmi name/session recovery — 14 Nov 2026 (Codex):** Phone showed “Could not restore your session” before any name write. Added direct SIGN IN AGAIN recovery in the name popup and Settings, preserved drafts, and separated credential failures from temporary connection errors. Unity compile and 16 fake-transport checks passed. Patched release APK: `Builds/Android/MalolosRush_v0.4.8_NameSessionFix.apk`, signature matches original. Not installed: DON says the phone is unavailable. [Handoff](NAME_SESSION_REDMi_2026-11-13.md). No live backend writes, commit or push.
+
 > **Tester report fixes — 10 Nov 2026 (Claude Code):** From the Eunalink alpha report, DON's picks: Mute All now silences the oncoming horn (`AudioManager.EffectiveSfxVolume`), Settings EXIT row removed, How To Play scroll no longer draws over the header, time-based clear runway after turns (+ hand-placed/oncoming cleared), road power-ups 2.2x, town buildings keep their LOD0 model at every LOD (`UniformBuildingLods.cs`, runtime, cull distance unchanged), crash fall fixed after Retry and no longer frozen half way by the revive card. Checked in Unity Play (crash test 120/120 falls, screenshots, saves identical); not checked: full lap, phone FPS with the LOD change. Details: [TESTER_FIXES_2026-11-10.md](TESTER_FIXES_2026-11-10.md). Old code: `docs/backup_tester_fixes_2026-11-10/`. No commit or build.
 
 > **Showcase return timing — 9 Nov 2026:** Restored 0.35-second return per DON and advanced blend start by two 60 FPS frames; synchronized protection retained. Unity compilation passed; live showcase and phone feel untested. Backup: `docs/backup_showcase_frame_advance_2026-11-09/`. No commit or build.
@@ -296,5 +298,6 @@ Save the scene between steps.
 
 
 > Consistent menu navigation - 22 Oct: all eight menu pages now share MenuNavigation.Back, one blue arrow at top left (x64, safeTop+54, 80x72). Bottom X/splat removed, cream Album arrow and Customize exception replaced. Tutorial card BACK renamed PREVIOUS. Home EXIT remains a red confirmed quit action. Native 1920/2340 renders and return callbacks passed; existing saves preserved. Read [navigation handoff](CODEX_MENU_NAVIGATION_2026-10-22.md). No scenes saved, commits or builds.
+
 
 

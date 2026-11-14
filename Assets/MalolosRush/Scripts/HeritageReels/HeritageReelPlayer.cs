@@ -577,7 +577,12 @@ public sealed partial class HeritageReelPlayer : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape)) { Close(); return; }
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            // Back on the history card returns to the end card; only Back on the end card (or mid-reel) leaves the reel.
+            if (historyPanel != null && historyPanel.gameObject.activeSelf) { HideHistory(); return; }
+            Close(); return;
+        }
         if (!ready) return;
         float dt = Mathf.Min(Time.unscaledDeltaTime, .1f);
         UpdateMasterTimelinePause();

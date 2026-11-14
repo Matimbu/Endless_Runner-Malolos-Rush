@@ -134,7 +134,8 @@ public class SettingsScreen : MenuScreen
     void ConnectSection()
     {
         bool guest = PlayerAccount.IsGuest;
-        renderedIdentity = PlayerAccount.OwnerId + ":" + PlayerAccount.Username;
+        bool reconnect = !guest && accounts != null && accounts.RequiresSignIn;
+        renderedIdentity = PlayerAccount.OwnerId + ":" + PlayerAccount.Username + ":" + reconnect;
         var section = Section("Connect", guest ? 350 : 550);
         var card = MalolosUI.Img(section, "ConnectionCard", MalolosUI.Rounded, new Color(1, 1, 1, .48f));
         MalolosUI.Stretch(card.rectTransform);
@@ -142,7 +143,7 @@ public class SettingsScreen : MenuScreen
         Label(section, "Connect with Google for progress and high scores.", 26, 326, 90, 620, 50, body: true);
         // DON's 1 Nov design: white icon block + SIGN IN WITH GOOGLE; once linked, tapping the green account pill offers sign-out.
         var button = MalolosUI.Chunky(section, guest ? "GoogleSignIn" : "Connected", MalolosUI.Green, MalolosUI.GreenDark, out var face, 8, 4,
-            guest ? (System.Action)(() => { if (accounts != null) accounts.SignInWithGoogle(); }) : ConfirmSignOut, false);
+            guest || reconnect ? (System.Action)(() => { if (accounts != null) accounts.SignInWithGoogle(); }) : ConfirmSignOut, false);
         MalolosUI.PlaceC(button, 326, 186, 620, 96);
         if (guest)
         {
@@ -153,7 +154,7 @@ public class SettingsScreen : MenuScreen
         var pad = MalolosUI.Img(face, "Gamepad", SignOutPopup.Icon("Gamepad"), guest ? MalolosUI.Green : Color.white);
         pad.preserveAspect = true;
         MalolosUI.PlaceC(pad.rectTransform, 60, 48, 76, 76);
-        var caption = MalolosUI.Text(face, guest ? "SIGN IN WITH GOOGLE" : "CONNECTED AS " + PlayerAccount.Username.ToUpperInvariant(), 46, TitleFont, Color.white);
+        var caption = MalolosUI.Text(face, guest ? "SIGN IN WITH GOOGLE" : reconnect ? "SIGN IN AGAIN" : "CONNECTED AS " + PlayerAccount.Username.ToUpperInvariant(), 46, TitleFont, Color.white);
         caption.enableAutoSizing = true; caption.fontSizeMin = 26; caption.fontSizeMax = 46;
         MalolosUI.Outlined(caption, .2f, .5f);
         MalolosUI.PlaceC(caption.rectTransform, 372, 48, 470, 70);
@@ -423,7 +424,7 @@ public class SettingsScreen : MenuScreen
         base.Update();
         if (!refreshAccount) return;
         refreshAccount = false;
-        string identity = PlayerAccount.OwnerId + ":" + PlayerAccount.Username;
+        string identity = PlayerAccount.OwnerId + ":" + PlayerAccount.Username + ":" + (!PlayerAccount.IsGuest && accounts != null && accounts.RequiresSignIn);
         bool identityChanged = identity != renderedIdentity;
         if (identityChanged || renderedCloud != CloudControlsKey()) Rebuild(); else RefreshAccountStatus();
         if (identityChanged && !PlayerAccount.IsGuest && string.IsNullOrEmpty(PlayerAccount.Username) && accounts != null && !accounts.Busy)

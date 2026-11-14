@@ -55,7 +55,7 @@ public class HowToPlayScreen : MenuScreen
         Gesture(jump, "UP", 180, 277, 150);
         Gesture(jump, "DOWN", 520, 277, 150);
 
-        var relic = Rule(page, 3, "COLLECT RELICS", 596, 258);
+        var relic = Rule(page, 3, "COLLECT KEYS", 596, 258);
         Copy(relic, "<b>Keys</b> unlock\nMuseum stories\nand outfits.", 167, 170, 270, 112, 29);
         Photo(relic, "HeritageKey", 540, 172, 276, 148);
         // 12 Nov (DON): the key sits centred on a blue circle.

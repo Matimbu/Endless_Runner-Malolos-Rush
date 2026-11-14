@@ -19,8 +19,12 @@ public sealed class AccountGate : MonoBehaviour
     RectTransform content;
     TMP_InputField username;
     TMP_Text message;
+    TMP_Text saveCaption;
+    UnityEngine.UI.Image saveIcon;
+    UnityEngine.UI.Button saveButton;
     Action closed;
     bool saving;
+    bool reconnecting;
 
     public static void Show(Action onClosed = null)
     {
@@ -35,7 +39,29 @@ public sealed class AccountGate : MonoBehaviour
         current.Build();
     }
     void OnDestroy() { if (service != null) service.Changed -= Refresh; if (current == this) current = null; }
-    void Refresh() { if (saving && message != null) Say(service.Status, true); }
+    void Refresh()
+    {
+        RefreshSaveAction();
+        if (reconnecting)
+        {
+            if (service.Busy) Say(service.Status, false);
+            else
+            {
+                reconnecting = false;
+                Say(service.RequiresSignIn ? service.Status : "Signed in. Tap SAVE to apply your name.", service.RequiresSignIn);
+            }
+        }
+        else if (saving && message != null) Say(service.Status, true);
+    }
+    void RefreshSaveAction()
+    {
+        if (saveCaption == null) return;
+        bool reconnect = !PlayerAccount.IsGuest && service.RequiresSignIn;
+        saveCaption.text = reconnect ? "SIGN IN AGAIN" : "SAVE";
+        if (saveIcon != null) saveIcon.gameObject.SetActive(!reconnect);
+        MalolosUI.Fill(saveCaption, !reconnect && saveIcon != null ? 50f : 0f, 0f);
+        if (saveButton != null) saveButton.interactable = !saving && !reconnecting;
+    }
 
     void Say(string text, bool error)
     {
@@ -93,6 +119,9 @@ public sealed class AccountGate : MonoBehaviour
 
         ActionButton(face, "SAVE", MalolosUI.Green, MalolosUI.GreenDark, SaveY, Save, MalolosUI.Art != null ? MalolosUI.Art.check : null);
         ActionButton(face, "CANCEL", MalolosUI.Sky, MalolosUI.SkyDark, CancelY, Close, null);
+        RefreshSaveAction();
+        if (!PlayerAccount.IsGuest && service.RequiresSignIn)
+            Say("Sign in again to save your name. Your progress stays on this phone.", true);
         if (Application.isPlaying) username.ActivateInputField();
     }
 
@@ -101,10 +130,12 @@ public sealed class AccountGate : MonoBehaviour
         var button = MalolosUI.Chunky(parent, label, color, edge, out var face, 8, 5, onClick, false);
         MalolosUI.PlaceC(button, PopupW / 2f - 8f, y, FieldW, ButtonH);
         var text = MalolosUI.Text(face, label, 40, MalolosUI.TitleFont, Color.white);
+        if (label == "SAVE") { saveCaption = text; saveButton = button.GetComponent<UnityEngine.UI.Button>(); }
         MalolosUI.Outlined(text, .24f, .7f); MalolosUI.Fill(text, icon != null ? 50f : 0f, 0f);
         if (icon != null)
         {
             var ic = MalolosUI.Img(face, "Icon", icon, Color.white).rectTransform;
+            if (label == "SAVE") saveIcon = ic.GetComponent<UnityEngine.UI.Image>();
             ic.anchorMin = ic.anchorMax = new Vector2(.5f, .5f); ic.sizeDelta = new Vector2(46f, 46f);
             ic.anchoredPosition = new Vector2(-text.GetPreferredValues(label).x / 2f - 8f, 0f);
         }
@@ -112,16 +143,27 @@ public sealed class AccountGate : MonoBehaviour
 
     void Save()
     {
-        if (saving) return;
+        if (saving || reconnecting) return;
+        if (!PlayerAccount.IsGuest && service.RequiresSignIn)
+        {
+            if (service.Busy) { Say("Sync is in progress. Please try again in a moment.", true); return; }
+            username.DeactivateInputField();
+            reconnecting = true;
+            service.SignInWithGoogle();
+            Refresh();
+            return;
+        }
         string name = (username.text ?? "").Trim();
         if (name.Length < 3 || name.Length > 12) { Say("Name must be 3–12 characters.", true); return; }
         if (!PlayerAccount.ValidUsername(name)) { Say("Only letters, numbers, and underscores.", true); return; }
         if (PlayerAccount.IsGuest) { service.PlayGuest(name); Close(); return; }   // guest: stays on this phone
-        saving = true; Say("Saving...", false);
+        saving = true; RefreshSaveAction(); Say("Saving...", false);
         // Google account: the existing unique-name check runs online; the old name is kept if it fails.
         service.ChangeUsername(name, ok =>
         {
             saving = false;
+            if (this == null) return;
+            RefreshSaveAction();
             if (ok) Close(); else Say(string.IsNullOrEmpty(service.Status) ? "Could not save the name." : service.Status, true);
         });
     }

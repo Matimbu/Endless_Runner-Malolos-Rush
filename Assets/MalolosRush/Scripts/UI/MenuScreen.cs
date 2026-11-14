@@ -200,6 +200,7 @@ public abstract class MenuScreen : MonoBehaviour
     /// ever closes the top layer (a popup on a page must not also close the page, or jump to the menu behind it).</summary>
     protected bool IsTopmost()
     {
+        if (AccountGate.IsOpen) return false;   // the name/account popup lives on its own canvas, so it is not a sibling
         var parent = transform.parent;
         if (parent == null) return true;
         for (int i = transform.GetSiblingIndex() + 1; i < parent.childCount; i++)
@@ -210,7 +211,7 @@ public abstract class MenuScreen : MonoBehaviour
             {
                 if (b == null) continue;
                 string n = b.GetType().Name;
-                if (b is MenuScreen || n.EndsWith("Popup") || n.EndsWith("Card") || n.EndsWith("Screen") || n == "LeaderboardUI") return false;
+                if (b is MenuScreen || b is HeritageReelPlayer || n.EndsWith("Popup") || n.EndsWith("Card") || n.EndsWith("Screen") || n == "LeaderboardUI") return false;
             }
         }
         return true;

@@ -334,7 +334,7 @@ public sealed class WardrobeScreen : MenuScreen
         var icon = MalolosUI.Img(relics, "Icon", HeritageRelicArt.Icon != null ? HeritageRelicArt.Icon : Art.relic, Color.white);   // 3 Nov: the Heritage Key
         icon.preserveAspect = true;
         MalolosUI.PlaceC(icon.rectTransform, 36, 29, 52, 52);
-        var word = MalolosUI.Text(relics, "Relics", 34, TitleFont, Color.white);
+        var word = MalolosUI.Text(relics, "Keys", 34, TitleFont, Color.white);
         MalolosUI.PlaceC(word.rectTransform, 112, 29, 90, 40);
         var amount = MalolosUI.Text(relics, RelicWallet.Balance.ToString("N0"), 46, TitleFont, MalolosUI.Yellow, TextAlignmentOptions.Right);
         amount.enableAutoSizing = true; amount.fontSizeMin = 26; amount.fontSizeMax = 46;
@@ -394,10 +394,10 @@ public sealed class WardrobeScreen : MenuScreen
         if (SkinShop.UsesRelics(skin))
         {
             int short_ = SkinShop.RelicCost(skin) - RelicWallet.Balance;
-            return short_ > 0 ? $"Need {short_} more relics." : "Enough relics - tap UNLOCK.";
+            return short_ > 0 ? $"Need {short_} more Keys." : "Enough Keys - tap UNLOCK.";
         }
         if (skin != null && skin.unlockMethod == SkinDefinition.UnlockMethod.LegacyCoins && skin.price > 0) return "Collect more coins to unlock.";
-        return "Collect more relics to unlock.";
+        return "Collect more Keys to unlock.";
     }
 
     string ProgressLabel(SkinDefinition skin)
@@ -405,7 +405,7 @@ public sealed class WardrobeScreen : MenuScreen
         if (SkinShop.UsesRelics(skin))
         {
             int cost = SkinShop.RelicCost(skin);
-            return $"{Mathf.Min(RelicWallet.Balance, cost)} / {cost} RELICS";
+            return $"{Mathf.Min(RelicWallet.Balance, cost)} / {cost} KEYS";
         }
         if (skin != null && skin.unlockMethod == SkinDefinition.UnlockMethod.RelicTokens) return "COMING SOON";
         if (skin != null && skin.unlockMethod == SkinDefinition.UnlockMethod.CollectionCompletion) return "7 LANDMARKS";
@@ -414,7 +414,7 @@ public sealed class WardrobeScreen : MenuScreen
 
     string NeedLabel(SkinDefinition skin)
     {
-        if (SkinShop.UsesRelics(skin)) return $"NEED {SkinShop.RelicCost(skin)} RELICS";
+        if (SkinShop.UsesRelics(skin)) return $"NEED {SkinShop.RelicCost(skin)} KEYS";
         if (skin != null && skin.unlockMethod == SkinDefinition.UnlockMethod.RelicTokens) return "COMING SOON";
         return SkinShop.ActionLabel(skin);
     }
@@ -606,7 +606,7 @@ public sealed class WardrobeScreen : MenuScreen
                 Draw();
             }
             if (canvas == null) { Buy(); return; }
-            buyPrompt = ConfirmPopup.Show(canvas, "UNLOCK OUTFIT?", $"Spend {cost} Heritage Relics on {CharacterName(target)}?\nYou have {RelicWallet.Balance}.",
+            buyPrompt = ConfirmPopup.Show(canvas, "UNLOCK OUTFIT?", $"Spend {cost} Heritage Keys on {CharacterName(target)}?\nYou have {RelicWallet.Balance}.",
                 "UNLOCK", "CANCEL", Buy, () => buyPrompt = null, false);
             return;
         }

@@ -100,7 +100,7 @@ public class ShopScreen : MenuScreen
             requirement.enableAutoSizing = true; requirement.fontSizeMin = 17; requirement.fontSizeMax = 20;
         }
         ActionButton(hf, 520f, heroH - 44f);
-        var wallet = MalolosUI.Text(items, $"HERITAGE RELICS: {RelicWallet.Balance}", 26, TitleFont, MalolosUI.Yellow);
+        var wallet = MalolosUI.Text(items, $"HERITAGE KEYS: {RelicWallet.Balance}", 26, TitleFont, MalolosUI.Yellow);
         MalolosUI.PlaceC(wallet.rectTransform, 350, heroH + 44, 680, 42);
 
         // grid

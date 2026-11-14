@@ -27,6 +27,8 @@ public sealed class OnlineAccounts : MonoBehaviour
     }
     [Serializable] sealed class AuthReply { public string idToken, refreshToken, localId; }
     [Serializable] sealed class RefreshReply { public string id_token, refresh_token, user_id; }
+    [Serializable] sealed class AuthFailure { public AuthError error; }
+    [Serializable] sealed class AuthError { public string message; }
     [Serializable] sealed class LookupRequest { public string idToken; }
     [Serializable] sealed class LookupReply { public User[] users; }
     [Serializable] sealed class User { public string localId, email; public bool emailVerified; }
@@ -52,6 +54,8 @@ public sealed class OnlineAccounts : MonoBehaviour
 #endif
     Coroutine googleTimeout;
     public bool Busy { get; private set; }
+    public bool RequiresSignIn { get; private set; }
+    string sessionError;
     public string Status { get; private set; } = "Play offline, or sign in to sync your best score.";
     public bool Configured => settings != null && !string.IsNullOrWhiteSpace(settings.firebaseApiKey)
         && !string.IsNullOrWhiteSpace(settings.googleWebClientId) && Uri.TryCreate(settings.databaseUrl, UriKind.Absolute, out var uri)
@@ -92,6 +96,7 @@ public sealed class OnlineAccounts : MonoBehaviour
         if (cache == null) cache = new Cache();
         if (cache.rows == null) cache.rows = new List<Runner>();
         refreshToken = SecureToken("loadRefreshToken");
+        RequiresSignIn = !PlayerAccount.IsGuest && string.IsNullOrEmpty(refreshToken);
         StartCoroutine(RetryLoop());
     }
     void OnDestroy() { if (instance == this) instance = null; }
@@ -182,6 +187,7 @@ public sealed class OnlineAccounts : MonoBehaviour
         });
         if (!verified) { Busy = false; Notify("Please choose a verified Gmail Google account (@gmail.com)."); yield break; }
         idToken = auth.idToken; refreshToken = auth.refreshToken; expiresAt = Time.realtimeSinceStartup + 3300;
+        RequiresSignIn = false; sessionError = null;
         SecureToken("saveRefreshToken", refreshToken);
         PlayerAccount.SetAccount(auth.localId, "");
         Runner profile = null;
@@ -211,6 +217,7 @@ public sealed class OnlineAccounts : MonoBehaviour
     public void PlayGuest(string name)
     {
         CancelWork(); idToken = refreshToken = ""; SecureToken("saveRefreshToken", "");
+        RequiresSignIn = false; sessionError = null;
         PlayerAccount.PlayGuest(name); Notify("Guest — scores stay on this phone.");
     }
     public void ContinueAccount()
@@ -223,29 +230,54 @@ public sealed class OnlineAccounts : MonoBehaviour
         name = (name ?? "").Trim();
         if (!PlayerAccount.ValidUsername(name)) { Notify("Use 3–12 letters, numbers or underscores."); done?.Invoke(false); return; }
         if (PlayerAccount.IsGuest) { ScoreDatabase.LastName = name; done?.Invoke(true); return; }
-        if (Busy || !Configured || !HasNetwork) { Notify("Connect to the internet to reserve or change your username."); done?.Invoke(false); return; }
+        if (Busy) { Notify("Sync is in progress. Please try saving again in a moment."); done?.Invoke(false); return; }
+        if (!Configured || !HasNetwork) { Notify("Connect to the internet to reserve or change your username."); done?.Invoke(false); return; }
         StartCoroutine(Guarded(ReserveName(name, done)));
     }
     IEnumerator EnsureToken()
     {
         if (idToken.Length > 0 && Time.realtimeSinceStartup < expiresAt) yield break;
-        idToken = "";
-        if (string.IsNullOrEmpty(refreshToken)) { Notify("Sign in with Google again to resume syncing."); yield break; }
+        idToken = ""; sessionError = null;
+        string uid = PlayerAccount.UserId;
+        if (string.IsNullOrEmpty(refreshToken)) refreshToken = SecureToken("loadRefreshToken");
+        if (string.IsNullOrEmpty(refreshToken))
+        {
+            RequiresSignIn = true;
+            sessionError = "Your session expired. Tap SIGN IN AGAIN, then save your name.";
+            Notify(sessionError); yield break;
+        }
         var form = "grant_type=refresh_token&refresh_token=" + Uri.EscapeDataString(refreshToken);
         yield return Request("https://securetoken.googleapis.com/v1/token?key=" + Uri.EscapeDataString(settings.firebaseApiKey), "POST", form,
             (ok, body, tag) =>
             {
-                if (!ok) return;
+                if (!ok)
+                {
+                    string code = null;
+                    try { code = JsonUtility.FromJson<AuthFailure>(body)?.error?.message; } catch { }
+                    RequiresSignIn = code == "TOKEN_EXPIRED" || code == "INVALID_REFRESH_TOKEN"
+                        || code == "USER_DISABLED" || code == "USER_NOT_FOUND";
+                    sessionError = RequiresSignIn ? "Your session expired. Tap SIGN IN AGAIN, then save your name."
+                        : "Could not refresh your session (HTTP " + lastResponseCode + "). Check your connection and retry.";
+                    return;
+                }
                 var auth = JsonUtility.FromJson<RefreshReply>(body);
-                if (auth == null || auth.user_id != PlayerAccount.UserId) return;
-                idToken = auth.id_token ?? ""; refreshToken = auth.refresh_token ?? refreshToken;
+                if (PlayerAccount.UserId != uid) { sessionError = "Account changed. Please try again."; return; }
+                if (auth == null || auth.user_id != uid || string.IsNullOrEmpty(auth.id_token))
+                {
+                    RequiresSignIn = true;
+                    sessionError = "Your session could not be restored. Tap SIGN IN AGAIN.";
+                    return;
+                }
+                RequiresSignIn = false;
+                idToken = auth.id_token;
+                if (!string.IsNullOrEmpty(auth.refresh_token)) refreshToken = auth.refresh_token;
                 expiresAt = Time.realtimeSinceStartup + 3300; SecureToken("saveRefreshToken", refreshToken);
             }, form: true);
     }
     IEnumerator ReserveName(string name, Action<bool> done)
     {
         Busy = true; yield return EnsureToken();
-        if (idToken.Length == 0) { Busy = false; Notify("Could not restore your session. Try Google sign-in again."); done?.Invoke(false); yield break; }
+        if (idToken.Length == 0) { Busy = false; Notify(sessionError ?? "Could not restore your session. Try Google sign-in again."); done?.Invoke(false); yield break; }
         string uid = PlayerAccount.UserId, key = PlayerAccount.UsernameKey(name);
         Runner profile = null; string etag = null; bool read = false;
         yield return Request(DbUrl("runners/" + uid), "GET", null, (ok, body, tag) =>
@@ -283,7 +315,7 @@ public sealed class OnlineAccounts : MonoBehaviour
         // The top-5 board is a public read, so download it first: it must not depend on the token or profile steps below.
         yield return FetchBoardRoutine();
         yield return EnsureToken();
-        if (idToken.Length == 0) { Busy = false; Notify("Scores saved locally. Sign in with Google again to sync."); yield break; }
+        if (idToken.Length == 0) { Busy = false; Notify(sessionError ?? "Scores saved locally. Sign in with Google again to sync."); yield break; }
         string uid = PlayerAccount.UserId;
         Runner remote = null; string etag = null; bool read = false; long readStatus = 0;
         yield return Request(DbUrl("runners/" + uid), "GET", null, (ok, body, tag) =>
