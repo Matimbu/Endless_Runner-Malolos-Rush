@@ -84,12 +84,14 @@ public static class NameSessionSelfTest
             var input=(TMP_InputField)typeof(AccountGate).GetField("username", Private).GetValue(gate);
             var caption=(TMP_Text)typeof(AccountGate).GetField("saveCaption", Private).GetValue(gate);
             input.text="DraftName";
-            Check(caption.text=="SIGN IN AGAIN", "Expired-session popup offers recovery instead of a dead SAVE action");
+            var hint=(TMP_Text)typeof(AccountGate).GetField("message", Private).GetValue(gate);
+            Check(caption.text=="SAVE", "Expired-session popup keeps SAVE instead of a SIGN IN AGAIN button");
             typeof(AccountGate).GetMethod("Save", Private).Invoke(gate, null);
-            Check(input.text=="DraftName" && PlayerAccount.Username=="NewRunner", "Recovery keeps the typed draft and does not silently rename the account");
+            Check(hint.text.Contains("Settings"), "SAVE with an expired session points to Settings below the button");
+            Check(input.text=="DraftName" && PlayerAccount.Username=="NewRunner", "SAVE with an expired session keeps the draft, shows the Settings hint and does not rename");
             typeof(OnlineAccounts).GetProperty("RequiresSignIn").SetValue(service, false);
             typeof(AccountGate).GetMethod("Refresh", Private).Invoke(gate, null);
-            Check(caption.text=="SAVE" && input.text=="DraftName", "Successful reauthentication restores SAVE with the draft intact");
+            Check(caption.text=="SAVE" && input.text=="DraftName", "After signing in again from Settings, SAVE works with the draft intact");
             Debug.Log("NAME SESSION SELF TEST: " + checks + " PASSED (fake transport, no backend writes).");
         }
         finally

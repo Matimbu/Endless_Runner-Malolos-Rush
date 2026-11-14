@@ -243,7 +243,7 @@ public sealed class OnlineAccounts : MonoBehaviour
         if (string.IsNullOrEmpty(refreshToken))
         {
             RequiresSignIn = true;
-            sessionError = "Your session expired. Tap SIGN IN AGAIN, then save your name.";
+            sessionError = "Your session expired. Sign in again from Settings, then save your name.";
             Notify(sessionError); yield break;
         }
         var form = "grant_type=refresh_token&refresh_token=" + Uri.EscapeDataString(refreshToken);
@@ -256,7 +256,7 @@ public sealed class OnlineAccounts : MonoBehaviour
                     try { code = JsonUtility.FromJson<AuthFailure>(body)?.error?.message; } catch { }
                     RequiresSignIn = code == "TOKEN_EXPIRED" || code == "INVALID_REFRESH_TOKEN"
                         || code == "USER_DISABLED" || code == "USER_NOT_FOUND";
-                    sessionError = RequiresSignIn ? "Your session expired. Tap SIGN IN AGAIN, then save your name."
+                    sessionError = RequiresSignIn ? "Your session expired. Sign in again from Settings, then save your name."
                         : "Could not refresh your session (HTTP " + lastResponseCode + "). Check your connection and retry.";
                     return;
                 }
@@ -265,7 +265,7 @@ public sealed class OnlineAccounts : MonoBehaviour
                 if (auth == null || auth.user_id != uid || string.IsNullOrEmpty(auth.id_token))
                 {
                     RequiresSignIn = true;
-                    sessionError = "Your session could not be restored. Tap SIGN IN AGAIN.";
+                    sessionError = "Your session could not be restored. Sign in again from Settings.";
                     return;
                 }
                 RequiresSignIn = false;

@@ -25,6 +25,7 @@ public sealed class AccountGate : MonoBehaviour
     Action closed;
     bool saving;
     bool reconnecting;
+    const string NeedsSettingsSignIn = "Session expired. Sign in again from Settings, then save your name.";
 
     public static void Show(Action onClosed = null)
     {
@@ -56,10 +57,10 @@ public sealed class AccountGate : MonoBehaviour
     void RefreshSaveAction()
     {
         if (saveCaption == null) return;
-        bool reconnect = !PlayerAccount.IsGuest && service.RequiresSignIn;
-        saveCaption.text = reconnect ? "SIGN IN AGAIN" : "SAVE";
-        if (saveIcon != null) saveIcon.gameObject.SetActive(!reconnect);
-        MalolosUI.Fill(saveCaption, !reconnect && saveIcon != null ? 50f : 0f, 0f);
+        // 14 Nov (DON): no SIGN IN AGAIN button here. The button always says SAVE; an expired session shows a hint below it.
+        saveCaption.text = "SAVE";
+        if (saveIcon != null) saveIcon.gameObject.SetActive(true);
+        MalolosUI.Fill(saveCaption, saveIcon != null ? 50f : 0f, 0f);
         if (saveButton != null) saveButton.interactable = !saving && !reconnecting;
     }
 
@@ -121,7 +122,7 @@ public sealed class AccountGate : MonoBehaviour
         ActionButton(face, "CANCEL", MalolosUI.Sky, MalolosUI.SkyDark, CancelY, Close, null);
         RefreshSaveAction();
         if (!PlayerAccount.IsGuest && service.RequiresSignIn)
-            Say("Sign in again to save your name. Your progress stays on this phone.", true);
+            Say(NeedsSettingsSignIn, true);
         if (Application.isPlaying) username.ActivateInputField();
     }
 
@@ -146,11 +147,7 @@ public sealed class AccountGate : MonoBehaviour
         if (saving || reconnecting) return;
         if (!PlayerAccount.IsGuest && service.RequiresSignIn)
         {
-            if (service.Busy) { Say("Sync is in progress. Please try again in a moment.", true); return; }
-            username.DeactivateInputField();
-            reconnecting = true;
-            service.SignInWithGoogle();
-            Refresh();
+            Say(NeedsSettingsSignIn, true);
             return;
         }
         string name = (username.text ?? "").Trim();
