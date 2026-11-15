@@ -258,6 +258,7 @@ public sealed class RelicSetHUD : MonoBehaviour
         goalBar = MalolosUI.Img(goalTrack, "GoalFill", MalolosUI.Rounded, MalolosUI.Yellow); MalolosUI.Stretch(goalBar.rectTransform);
         goalBar.rectTransform.pivot = new Vector2(0, .5f);
         goalTitle.text = "GOAL";
+        goalRoot.gameObject.SetActive(false);   // 15 Nov (DON): the goal now lives in the pause menu; the goals still run and still celebrate on the screen
         foreach (var graphic in design.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
         toasts = RelicToastUI.GetOrCreate(canvas);
     }

@@ -1245,7 +1245,7 @@ public class RoadSpawner : MonoBehaviour
     {
         if (tanongGatePrefab == null || playerController == null || testRunActive) return;
         float run = RowRunDistance(segmentDist);
-        if (nextTanongAt < 0f || nextTanongAt > run + tanongGapMax + 50f) { nextTanongAt = run + tanongFirstAt * Random.Range(.85f, 1.15f); gateZones.Clear(); }   // a new run starts the distance over
+        if (nextTanongAt < 0f || nextTanongAt > run + tanongGapMax + 50f) { nextTanongAt = run + tanongFirstAt * Random.Range(.85f, 1.15f); gateZones.Clear(); lastGateRun = lastPowerUpEffectEndRun = lastPowerUpRun = -1f; }   // a new run starts the distance over
         if (run < nextTanongAt) return;
         Count("gate: due row");
         var pm = PowerUpManager.Instance;
@@ -1262,20 +1262,38 @@ public class RoadSpawner : MonoBehaviour
         foreach (var h in laneHazards)
         {
             if (h.dist > segmentDist - GateCleanBefore && h.dist < segmentDist + GateCleanAfter) { Count("gate: hazard nearby"); return; }
-            if (h.incoming && h.dist > segmentDist - GateCleanBefore && h.dist < segmentDist + 170f) { Count("gate: oncoming vehicle"); return; }
+            if (h.incoming && h.dist > segmentDist - GateCleanBefore && h.dist < segmentDist + 90f) { Count("gate: oncoming vehicle"); return; }
         }
         foreach (var z in padZones) if (z.from < segmentDist + 30f && z.to > segmentDist - GateCleanBefore) { Count("gate: jump pad near"); return; }
+        // the last planned power-up's effect (and any running one) must be over, with PowerUpGateGap metres of calm, before the gate
+        if (lastPowerUpEffectEndRun > 0f && lastPowerUpRun < run && lastPowerUpEffectEndRun + PowerUpGateGap > run - GateCleanBefore) { Count("gate: power-up effect not over"); return; }
+        var activePm = PowerUpManager.Instance;
+        if (activePm != null && activePm.LongestTimedRemaining() * Mathf.Max(14f, RunnerSpeed) * 1.25f + PowerUpGateGap > run - playerController.CurrentDistance - GateCleanBefore) { Count("gate: a power-up is running"); return; }
         var item = new SpawnableItem { prefab = tanongGatePrefab, category = SpawnCategory.Feature, allowedLane = LaneType.Any, weight = 1f };
         if (!Plan(item, LaneType.Center, segmentDist)) { Count("gate: plan refused"); return; }
         Count("gate: placed");
         // keep vehicles and obstacles out of the gate's space, and ground coins out of the signs
         gateZones.Add(new PadZone { lane = -1, from = segmentDist - GateCleanBefore, to = segmentDist + GateCleanAfter });
+        lastGateRun = run;
         for (int li = 0; li < 3; li++)
             coinBlocks.Add(new CoinBlock { lane = li, at = segmentDist, from = segmentDist - GateCleanBefore, to = segmentDist + 8f });
         nextTanongAt = run + Random.Range(tanongGapMin, tanongGapMax);
     }
 
     private const float GateCleanBefore = 45f, GateCleanAfter = 22f;
+    // power-ups and gates keep apart: a gate waits until the last power-up's effect has ended, and a power-up is not planned where it would still run at a gate
+    private const float PowerUpGateGap = 60f;
+    private float lastGateRun = -1f, lastPowerUpEffectEndRun = -1f, lastPowerUpRun = -1f;
+
+    /// <summary>Metres the runner covers while this power-up lasts (a boost makes it a little further).</summary>
+    private float PowerUpEffectLength(SpawnableItem item)
+    {
+        var pk = item != null && item.prefab != null ? item.prefab.GetComponent<PowerUpPickup>() : null;
+        var pm = PowerUpManager.Instance;
+        if (pk == null || pm == null) return 0f;
+        if (pk.Type == PowerUpType.HintCandle) return 0f;   // it exists FOR the gate
+        return Mathf.Max(pm.GetDurationFor(pk.Type), 3f) * Mathf.Max(14f, RunnerSpeed) * 1.25f;
+    }
     private readonly List<PadZone> gateZones = new List<PadZone>();
     /// <summary>True when anything but a coin planned at 'dist' would land inside a Tanong Gate's clean zone (all lanes).</summary>
     private bool InGateZone(float dist)
@@ -1331,7 +1349,14 @@ public class RoadSpawner : MonoBehaviour
         if (openLanes.Count == 0) return;   // still pending: the next safe row tries again
         LaneType pick = openLanes[Random.Range(0, openLanes.Count)];
         var item = useLegacyPowerUpChance ? PickWeightedItem(PowerUpItems, null, distance, pick) : PickScheduledPowerUp(distance, pick);
-        if (item == null || !Plan(item, pick, segmentDist)) return;
+        if (item == null) return;
+        // 15 Nov (DON: "the power-up distance ends before the gates and the patterns spawn"): a power-up is not planned where its effect would still be running when a gate
+        // arrives. L = how far the runner travels while it lasts; PowerUpGateGap more metres of calm after it.
+        float puRun = RowRunDistance(segmentDist), puLen = PowerUpEffectLength(item);
+        if (nextTanongAt > 0f && puRun + puLen + PowerUpGateGap > nextTanongAt) { Count("power-up: waits for the gate"); return; }   // also while a due gate is still waiting for a safe row, or the gate would never find a window
+        if (lastGateRun > 0f && puRun < lastGateRun && puRun + puLen + PowerUpGateGap > lastGateRun - GateCleanBefore) { Count("power-up: would run into a gate"); return; }
+        if (!Plan(item, pick, segmentDist)) return;
+        lastPowerUpEffectEndRun = puRun + puLen; lastPowerUpRun = puRun;
         lastPowerUpSegmentDistance = segmentDist;
         debugPowerUpRows++;
         Rewards.PowerUpPlaced(RowRunDistance(segmentDist));   // a missed one is not replaced
@@ -1408,6 +1433,7 @@ public class RoadSpawner : MonoBehaviour
                 if (it.allowedLane != LaneType.Any && it.allowedLane != lane) continue;
                 if (it.minDistanceToUnlock > distance || IsUnavailableKalesa(it)) continue;
                 var pu = it.prefab.GetComponent<PowerUpPickup>();
+                if (pu != null && pu.Type == PowerUpType.SiestaTime) continue;   // 15 Nov (DON: "the time power-up looks like nonsense"): Siesta Time no longer spawns (code kept)
                 if (pu != null && pm != null && pm.IsActive(pu.Type)) continue;
                 if (pu != null && pu.Type == PowerUpType.Motorcycle && pm != null && pm.IsCobraActive) continue;
                 bool repeat = pu != null && lastPowerUpType.HasValue && pu.Type == lastPowerUpType.Value;
@@ -2098,7 +2124,7 @@ public class RoadSpawner : MonoBehaviour
 
     // 29 Oct: a Karatig (or any moving vehicle) must never drive through a static obstacle in its own lane. Every planned vehicle and
     // obstacle is remembered per lane; a pairing that would overlap is refused (the vehicle - or the obstacle behind a slow car - is left out).
-    private struct LaneHazard { public int lane; public float dist; public bool vehicle, incoming, uturn; }
+    private struct LaneHazard { public int lane; public float dist; public bool vehicle, incoming, uturn, blocker; }   // blocker (15 Nov): cannot be jumped or slid under
     private readonly List<LaneHazard> laneHazards = new List<LaneHazard>();
     [Tooltip("A same-direction vehicle drives away at a crawl; a static obstacle this close ahead of it in its lane would be driven through (m)")]
     [SerializeField] private float vehicleObstacleClearAhead = 50f;
@@ -2349,6 +2375,14 @@ public class RoadSpawner : MonoBehaviour
         return PermanentHazardIn(centre, new Vector3(halfX, 1.2f, (to - from) * .5f));
     }
 
+    /// <summary>True for anything the runner can neither jump over nor slide under: any vehicle, or an obstacle taller than the jump.</summary>
+    private bool IsBlockerItem(SpawnableItem item)
+    {
+        if (item == null || item.prefab == null) return false;
+        if (item.category == SpawnCategory.Vehicle) return true;
+        return item.category == SpawnCategory.Obstacle && TopHeight(item.prefab) > jumpableMaxHeight && SlideUnderClearance(item.prefab) < slideClearanceNeeded;
+    }
+
     private bool Plan(SpawnableItem item, LaneType lane, float dist)
     {
         if (item == null || item.prefab == null) return false;
@@ -2374,10 +2408,23 @@ public class RoadSpawner : MonoBehaviour
             if (showDebugInfo) Debug.Log("[RoadSpawner] left out " + (item.prefab != null ? item.prefab.name : "?") + " (a vehicle and an obstacle would overlap in this lane)");
             return Refuse(isVehicle ? "vehicle would hit obstacle" : "obstacle in vehicle path");
         }
+        // 15 Nov (DON: "a jeep, an oncoming vehicle on the left and parked ones in the centre and right: how do I get away, I can't jump over them"):
+        // never let all three lanes hold something that cannot be jumped or slid under at about the same place. An oncoming vehicle covers a longer stretch.
+        if (hazard && IsBlockerItem(item))
+        {
+            int mine = LaneIndex(lane), blockedOthers = 0;
+            for (int l = 0; l < 3 && blockedOthers < 2; l++)
+            {
+                if (l == mine) continue;
+                foreach (var h in laneHazards)
+                    if (h.blocker && h.lane == l && Mathf.Abs(h.dist - dist) < (h.incoming || lane == LaneType.Incoming ? 30f : 12f)) { blockedOthers++; break; }
+            }
+            if (blockedOthers >= 2) return Refuse("all three lanes would be blocked");
+        }
         if (hazard) Count(isVehicle ? "planned vehicle" : "planned obstacle");
         if (isVehicle || item.category == SpawnCategory.Obstacle)
         {
-            laneHazards.Add(new LaneHazard { lane = LaneIndex(lane), dist = dist, vehicle = isVehicle, incoming = lane == LaneType.Incoming, uturn = uturnItem });
+            laneHazards.Add(new LaneHazard { lane = LaneIndex(lane), dist = dist, vehicle = isVehicle, incoming = lane == LaneType.Incoming, uturn = uturnItem, blocker = IsBlockerItem(item) });
             if (uturnItem) laneHazards.Add(new LaneHazard { lane = 1, dist = dist, vehicle = false, incoming = false, uturn = true });   // it also sweeps the middle lane
         }
         if (IsStumbleHazard(item))

@@ -58,6 +58,13 @@ public class PowerUpManager : MonoBehaviour
     public bool IsJumpBootsActive => activeTimers.ContainsKey(PowerUpType.JumpBoots);
     public bool IsSiestaActive => activeTimers.ContainsKey(PowerUpType.SiestaTime);
     public bool IsMotorbikeActive => activeTimers.ContainsKey(PowerUpType.Motorbike);
+    /// <summary>Seconds left on the longest running timed power-up (the Hint Candle does not count: it waits FOR a gate). 0 = none.</summary>
+    public float LongestTimedRemaining()
+    {
+        float best = 0f;
+        foreach (var pair in activeTimers) if (pair.Key != PowerUpType.HintCandle && IsTimed(pair.Key)) best = Mathf.Max(best, pair.Value);
+        return best;
+    }
     public bool IsHintActive => activeTimers.ContainsKey(PowerUpType.HintCandle);
     /// <summary>The Hint Candle is used up by the next Tanong Gate it lights (or runs out by itself after 25 s).</summary>
     public void ConsumeHint() { if (activeTimers.Remove(PowerUpType.HintCandle)) { fullDurations.Remove(PowerUpType.HintCandle); UpdateHudDisplay(); } }

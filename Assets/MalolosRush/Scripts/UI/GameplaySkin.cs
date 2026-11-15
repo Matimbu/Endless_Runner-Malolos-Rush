@@ -308,7 +308,7 @@ public class PauseCard : MonoBehaviour
         if (MalolosUI.Art == null) return;
         if (root != null) Destroy(root.parent.gameObject);
         root = GameplaySkin.PanelDesign(gameObject, out float H);
-        float w = 620f, h = 640f;
+        float w = 620f, h = 815f;   // 15 Nov (DON: "put the goal in the pause menu under the volume, just extend the card"): 640 -> 790 for the run goal
         card = MalolosUI.Card(root, "Pause", Color.white, out var cf);
         MalolosUI.PlaceC(card, 380f, H / 2f, w, h);
         GameplaySkin.Header(card, "PAUSED", MalolosUI.Sky, MalolosUI.SkyDark, w);
@@ -319,17 +319,37 @@ public class PauseCard : MonoBehaviour
         Slider("MUSIC", cf, 160f, music, v => { music = v; audio?.SetVolumes(music, sfx, muted); });
         Slider("SOUND FX", cf, 285f, sfx, v => { sfx = v; audio?.SetVolumes(music, sfx, muted); });
 
-        GameplaySkin.BigButton(cf, "CONTINUE", w / 2f, 430f, 460f, MalolosUI.Green, MalolosUI.GreenDark, () =>
+        BuildGoal(cf, 372f, w);
+        GameplaySkin.BigButton(cf, "CONTINUE", w / 2f, 612f, 460f, MalolosUI.Green, MalolosUI.GreenDark, () =>
         {
             audio?.SaveSettings();
             if (gm != null) gm.OnResumeButtonPressed();
         });
-        GameplaySkin.BigButton(cf, "MAIN MENU", w / 2f, 550f, 460f, MalolosUI.Red, MalolosUI.RedDark, () =>
+        GameplaySkin.BigButton(cf, "MAIN MENU", w / 2f, 730f, 460f, MalolosUI.Red, MalolosUI.RedDark, () =>
         {
             audio?.SaveSettings();
             if (gm != null) gm.OnPauseMainMenuButtonPressed();
         });
         shown = 0f;
+    }
+
+    /// <summary>The current run goal, under the volume sliders (15 Nov, DON). Read once when the pause card opens: the game is paused, so it cannot change while it is up.</summary>
+    void BuildGoal(RectTransform parent, float y, float w)
+    {
+        var goalCard = MalolosUI.Card(parent, "RunGoal", MalolosUI.Cream, out var gf);
+        MalolosUI.PlaceC(goalCard, w / 2f, y + 70f, 540f, 150f);
+        var title = MalolosUI.Text(gf, "RUN GOAL", 30, MalolosUI.TitleFont, MalolosUI.SkyDark, TextAlignmentOptions.Left); MalolosUI.PlaceC(title.rectTransform, 160f, 26f, 270f, 36f);
+        var g = RunGoals.Current; bool has = RunGoals.HasGoal;
+        var count = MalolosUI.Text(gf, has ? Mathf.Min(RunGoals.Progress, g.target) + " / " + g.target : "", 30, MalolosUI.TitleFont, MalolosUI.SkyDark, TextAlignmentOptions.Right); MalolosUI.PlaceC(count.rectTransform, 400f, 26f, 190f, 36f);
+        var text = MalolosUI.Text(gf, has ? g.text : "Start running to get a goal", 36, MalolosUI.TitleFont, MalolosUI.Ink); MalolosUI.PlaceC(text.rectTransform, 270f, 72f, 500f, 46f);
+        text.enableAutoSizing = true; text.fontSizeMin = 24; text.fontSizeMax = 36;
+        var track = MalolosUI.Img(gf, "GoalTrack", MalolosUI.Rounded, MalolosUI.GreyDark).rectTransform; MalolosUI.PlaceC(track, 270f, 112f, 480f, 12f);
+        if (has)
+        {
+            var fill = MalolosUI.Img(track, "GoalFill", MalolosUI.Rounded, MalolosUI.Yellow); MalolosUI.Stretch(fill.rectTransform);
+            fill.rectTransform.pivot = new Vector2(0f, .5f); fill.rectTransform.localScale = new Vector3(Mathf.Clamp01(RunGoals.Progress / (float)Mathf.Max(1, g.target)), 1f, 1f);
+            var reward = MalolosUI.Text(gf, "REWARD +" + g.reward + " COINS", 24, MalolosUI.BodyFont, MalolosUI.GreyDark); reward.fontStyle = FontStyles.Bold; MalolosUI.PlaceC(reward.rectTransform, 270f, 134f, 480f, 24f);
+        }
     }
 
     void Slider(string label, RectTransform parent, float y, float value, System.Action<float> onChange)

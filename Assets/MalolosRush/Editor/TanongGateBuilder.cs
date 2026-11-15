@@ -19,12 +19,12 @@ public static class TanongGateBuilder
     {
         Directory.CreateDirectory(Dir);
         // 15 Nov (DON: "bigger so I can read them, and match our game theme"): cream face, navy frame, gold strip, chunky Barlow text - the same palette as the menus
-        var cream = Mat("Gate_Cream", new Color32(250, 244, 230, 255));
+        var cream = Unlit("Gate_CreamU", new Color32(250, 244, 230, 255));   // 15 Nov (DON: "zoom a little and make the cards clear and bright"): the faces are Unlit, so haze and shade never dull them
         var faces = new[] { cream, cream, cream };
         var navy = Mat("Gate_Navy", new Color32(14, 22, 34, 255));
         var gold = Mat("Gate_Gold", new Color32(244, 196, 80, 255));
-        var right = Mat("Gate_Right", new Color(.45f, .88f, .52f));
-        var wrong = Mat("Gate_Wrong", new Color(.93f, .45f, .45f));
+        var right = Unlit("Gate_RightU", new Color(.45f, .88f, .52f));
+        var wrong = Unlit("Gate_WrongU", new Color(.93f, .45f, .45f));
         var post = Mat("Gate_Post", new Color(.2f, .24f, .34f));
         var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
 
@@ -72,6 +72,18 @@ public static class TanongGateBuilder
         var r = go.GetComponent<Renderer>(); r.sharedMaterial = mat;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
         return go.transform;
+    }
+
+    static Material Unlit(string name, Color c)
+    {
+        string path = Dir + "/" + name + ".mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m != null) return m;
+        var shader = Shader.Find("Universal Render Pipeline/Unlit");
+        if (shader == null) return Mat(name, c);
+        m = new Material(shader); m.SetColor("_BaseColor", c); m.color = c;
+        AssetDatabase.CreateAsset(m, path);
+        return m;
     }
 
     static Material Mat(string name, Color c)

@@ -116,11 +116,14 @@ public class TanongGate : MonoBehaviour
         }
     }
 
-    float nextSparkAt;
+    float nextSparkAt, zoomK;
     void Alert()
     {
         // signs breathe a little and throw gold sparkles while the gate is the thing to look at
-        float pulse = 1f + .035f * Mathf.Sin(Time.unscaledTime * 7f);
+        // DON: when the slow-mo starts the cards zoom in a little (about 15%, eased over 0.45 s real time)
+        zoomK = Mathf.MoveTowards(zoomK, slowActive ? 1f : 0f, Time.unscaledDeltaTime / .45f);
+        float zoom = Mathf.Lerp(1f, 1.15f, zoomK * zoomK * (3f - 2f * zoomK));
+        float pulse = zoom * (1f + .03f * Mathf.Sin(Time.unscaledTime * 7f));
         for (int i = 0; i < 3; i++) if (boards[i] != null) boards[i].localScale = new Vector3(pulse, pulse, 1f);
         if (Time.unscaledTime >= nextSparkAt)
         {
@@ -133,7 +136,7 @@ public class TanongGate : MonoBehaviour
 
     void OnEnable()
     {
-        answered = false; bannerShown = false;
+        answered = false; bannerShown = false; zoomK = 0f;
         for (int i = 0; i < 3; i++) if (boards[i] != null) boards[i].localScale = Vector3.one;
         player =FindFirstObjectByType<PlayerController>();
         if (player != null) lane = player.LaneDistance;
