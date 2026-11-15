@@ -315,6 +315,7 @@ public sealed class RelicSetHUD : MonoBehaviour
         if (powers != null && !hooked) { powers.PowerUpCollected += OnCollected; hooked = true; }
         UpdateFlyers();
         UpdateGoals();
+        SingkabanBeat.Ensure();   // 15 Nov: the Singkaban Beat rhythm taps (only plays while the Singkaban Festival power-up is active)
         streak.text = "KNOWLEDGE x" + RunLedger.DelicacyMultiplier;
         var catalog = RelicAlbumCatalog.Load(); collection.text = (catalog != null ? catalog.DiscoveredCount : 0) + "/7";
         // 3 Nov: DON removed the big goal card (distracting in the middle of the screen).
