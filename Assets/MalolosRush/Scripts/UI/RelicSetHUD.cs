@@ -42,7 +42,7 @@ public sealed class RelicSetHUD : MonoBehaviour
         // the three 15 Nov power-ups have no art yet: a rounded badge in their pickup colour with a short word
         var bg = MalolosUI.Img(parent, "Icon", MalolosUI.Rounded, PowerUpPickup.ShineColor(type));
         var rt = MalolosUI.PlaceC(bg.rectTransform, cx, cy, size, size);
-        string glyph = type == PowerUpType.JumpBoots ? "UP" : type == PowerUpType.DoublePera ? "x2" : type == PowerUpType.Motorbike ? "2UP" : "Zzz";
+        string glyph = type == PowerUpType.JumpBoots ? "UP" : type == PowerUpType.DoublePera ? "x2" : type == PowerUpType.Motorbike ? "2UP" : type == PowerUpType.HintCandle ? "?" : "Zzz";
         var t = MalolosUI.Text(bg.transform, glyph, size * .46f, MalolosUI.TitleFont, MalolosUI.Ink); MalolosUI.Stretch(t.rectTransform); t.raycastTarget = false;
         return rt;
     }
@@ -205,7 +205,7 @@ public sealed class RelicSetHUD : MonoBehaviour
         collectionPill.gameObject.SetActive(false);   // 10 Nov: DON removed the zone counter   // 3 Nov: icon + count under the coin pill, same size
         // Power-up rows stack upward from the bottom-left corner.
         foreach (PowerUpType type in new[] { PowerUpType.CobraEnergyDrink, PowerUpType.CoinMagnet, PowerUpType.Motorcycle, PowerUpType.CrowdEvasion, PowerUpType.Ambulance,
-                                             PowerUpType.JumpBoots, PowerUpType.DoublePera, PowerUpType.SiestaTime, PowerUpType.Motorbike })
+                                             PowerUpType.JumpBoots, PowerUpType.DoublePera, PowerUpType.SiestaTime, PowerUpType.Motorbike, PowerUpType.HintCandle })
         {
             var row = new EffectRow { type = type };
             row.root = MalolosUI.Chunky(design, "Effect" + type, MalolosUI.Cream, MalolosUI.SkyDark, out var paper, 2, 2, null, false);

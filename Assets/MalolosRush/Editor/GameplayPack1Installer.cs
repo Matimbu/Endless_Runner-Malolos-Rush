@@ -53,6 +53,15 @@ public static class GameplayPack1Installer
         AssetDatabase.SaveAssets();
     }
 
+    /// <summary>Pack 2: Hint Candle pickup prefab (lights up the right answer of the next Tanong Gate). The scene list is edited separately.</summary>
+    [MenuItem("Tools/Malolos Rush/Gameplay Pack 1/Create Hint Candle Pickup Prefab")]
+    public static void InstallHintCandle()
+    {
+        var c = MakePrefab("PowerUp_HintCandle", PowerUpType.HintCandle);
+        Debug.Log(c != null ? "[Pack2] Hint Candle prefab ready: " + AssetDatabase.GetAssetPath(c) + " guid=" + AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(c)) : "[Pack2] Could not create the Hint Candle prefab.");
+        AssetDatabase.SaveAssets();
+    }
+
     static GameObject MakePrefab(string name, PowerUpType type)
     {
         string dest = Folder + name + ".prefab";

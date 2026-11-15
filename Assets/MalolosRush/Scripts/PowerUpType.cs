@@ -13,5 +13,6 @@ public enum PowerUpType
     DoublePera,         // Double Pera: every coin counts x2 for a few seconds
     // 15 Nov 2026 (pack 2): appended again so saved values never shift
     SiestaTime,         // Siesta Time: the runner slows down for a few seconds (calmer, easier to dodge and to read a Tanong Gate)
-    Motorbike           // Motorbike (NOT the Kalesa, which is the old "Motorcycle" entry): a faster ride with a DOUBLE JUMP to hop over the top of vehicles
+    Motorbike,          // Motorbike (NOT the Kalesa, which is the old "Motorcycle" entry): a faster ride with a DOUBLE JUMP to hop over the top of vehicles
+    HintCandle          // Hint Candle: the next Tanong Gate lights up the right answer (lasts until that gate or 60 s)
 }

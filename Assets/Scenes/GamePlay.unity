@@ -16093,6 +16093,13 @@ MonoBehaviour:
     minDistanceToUnlock: 2
     baseSpeed: 0
     heightOffset: 1
+  - prefab: {fileID: 2605201036763443049, guid: 515c4cc7a634fb14da9fd7b6eeeb7ca8, type: 3}
+    category: 3
+    allowedLane: 3
+    weight: 1
+    minDistanceToUnlock: 2
+    baseSpeed: 0
+    heightOffset: 1
   vehicleSpeedRampPer100Units: 0.3
   maxVehicleSpeedMultiplier: 1.8
   oncomingCue: 1
@@ -16159,8 +16166,8 @@ MonoBehaviour:
   padRoofBusChance: 0.6
   roofComboCentreVehicle: 0
   useLegacyPowerUpChance: 0
-  powerUpGapMin: 250
-  powerUpGapMax: 400
+  powerUpGapMin: 230
+  powerUpGapMax: 360
   keyPriorityWindow: 150
   rewardSeparation: 20
   recordDirectorLog: 1

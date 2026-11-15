@@ -58,6 +58,9 @@ public class PowerUpManager : MonoBehaviour
     public bool IsJumpBootsActive => activeTimers.ContainsKey(PowerUpType.JumpBoots);
     public bool IsSiestaActive => activeTimers.ContainsKey(PowerUpType.SiestaTime);
     public bool IsMotorbikeActive => activeTimers.ContainsKey(PowerUpType.Motorbike);
+    public bool IsHintActive => activeTimers.ContainsKey(PowerUpType.HintCandle);
+    /// <summary>The Hint Candle is used up by the next Tanong Gate it lights (or runs out by itself after 25 s).</summary>
+    public void ConsumeHint() { if (activeTimers.Remove(PowerUpType.HintCandle)) { fullDurations.Remove(PowerUpType.HintCandle); UpdateHudDisplay(); } }
     [Tooltip("Motorcycle power-up (15 Nov, not the Kalesa): running speed multiplier while it lasts. It also allows ONE extra jump in mid-air")]
     [SerializeField] private float motorbikeSpeedMultiplier = 1.25f;
     [Tooltip("Siesta Time: running speed multiplier while active (0.65 = 35% slower). Inipit Rush or the Kalesa win if they are active too")]
@@ -86,7 +89,7 @@ public class PowerUpManager : MonoBehaviour
     void OnDestroy() { if (Instance == this) Instance = null; }
     public void ClearActivePowerUps()
     {
-        bool hadRide = IsMotorcycleActive;
+        bool hadRide = IsMotorcycleActive || IsMotorbikeActive;
         activeTimers.Clear(); fullDurations.Clear(); shieldCharged = false; shieldContactGraceUntil = -1;
         if (hadRide && motorcycleRideController != null) motorcycleRideController.EndRide();
         SingkabanParade.Stop(true);
@@ -107,7 +110,11 @@ public class PowerUpManager : MonoBehaviour
         {
             activeTimers.Remove(type); fullDurations.Remove(type);
             if (type == PowerUpType.JumpBoots && playerController != null) playerController.SetJumpHeightBoost(1f);
-            if (type == PowerUpType.Motorbike && playerController != null) playerController.SetAirJumpEnabled(false);
+            if (type == PowerUpType.Motorbike)
+            {
+                if (playerController != null) playerController.SetAirJumpEnabled(false);
+                if (!IsMotorcycleActive && motorcycleRideController != null) motorcycleRideController.EndRide();   // the real motorcycle goes away (a Kalesa ride keeps going)
+            }
             if (type == PowerUpType.Ambulance) SingkabanParade.Stop(false);
             if (type == PowerUpType.Motorcycle)
             {
@@ -138,7 +145,11 @@ public class PowerUpManager : MonoBehaviour
             case PowerUpType.CobraEnergyDrink: RecalculateSpeedMultiplier(); break;
             case PowerUpType.JumpBoots: if (playerController != null) playerController.SetJumpHeightBoost(jumpBootsHeightMultiplier); break;
             case PowerUpType.SiestaTime: RecalculateSpeedMultiplier(); break;
-            case PowerUpType.Motorbike: RecalculateSpeedMultiplier(); if (playerController != null) playerController.SetAirJumpEnabled(true); break;
+            case PowerUpType.Motorbike:
+                RecalculateSpeedMultiplier();
+                if (playerController != null) playerController.SetAirJumpEnabled(true);
+                if (motorcycleRideController != null) motorcycleRideController.BeginRide(true);   // 15 Nov: the real motorcycle with the runner riding it
+                break;
             case PowerUpType.Motorcycle:
                 RecalculateSpeedMultiplier();
                 if (playerController != null) playerController.SetInvincible(true);
@@ -179,6 +190,7 @@ public class PowerUpManager : MonoBehaviour
             case PowerUpType.Motorcycle: return KalesaBaseDuration;   // not the old serialized 10 s
             case PowerUpType.CoinMagnet: return coinMagnetDuration;
             case PowerUpType.Ambulance: return singkabanParadeDuration;
+            case PowerUpType.HintCandle: return 60f;   // long enough to reach the next gate (a gate comes every ~25-48 s)
             default: return 0; // Shield has a charge, not a duration.
         }
     }

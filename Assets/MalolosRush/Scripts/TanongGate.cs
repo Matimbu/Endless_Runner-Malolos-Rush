@@ -16,33 +16,80 @@ public class TanongGate : MonoBehaviour
 {
     public struct Q
     {
-        public string question, source; public string[] a;   // a[0] is the right answer; shuffled onto the signs when the gate appears
-        public Q(string question, string source, params string[] a) { this.question = question; this.source = source; this.a = a; }
+        public string tag, question, source; public string[] a;   // a[0] is the right answer; shuffled onto the signs when the gate appears
+        public Q(string tag, string question, string source, params string[] a) { this.tag = tag; this.question = question; this.source = source; this.a = a; }
     }
 
-    // Only OK items from docs/REELS_LANDMARK_RESEARCH.md. Keep every answer under about 18 characters.
+    // Only OK items from docs/REELS_LANDMARK_RESEARCH.md (15 Nov: 39 questions across Barasoain, the Cathedral, Casa Real, the Bautista House, the Women of Malolos
+    // and Malolos itself; DON: "make the mix not only Barasoain, and don't reduce, add more"). Keep every answer under about 18 characters.
+    // The mix never asks the same landmark twice in a row (see NextQuestion).
     public static readonly Q[] Pool =
     {
-        new Q("Who took the oath as President at Barasoain?", "Wikipedia: Barasoain Church", "Aguinaldo", "Mabini", "Luna"),
-        new Q("The 1898 Malolos Congress met in which church?", "barasoainchurch.org", "Barasoain", "San Agustin", "Manila Cathedral"),
-        new Q("Barasoain is named after a town in which country?", "Wikipedia: Barasoain Church", "Spain", "Mexico", "Portugal"),
-        new Q("Which bill once showed Barasoain's facade?", "Wikipedia: Barasoain Church", "200 pesos", "20 pesos", "1000 pesos"),
-        new Q("What did the Republic open at Barasoain in 1898?", "Wikipedia: Universidad Literaria de Filipinas", "A university", "A hospital", "A market"),
-        new Q("The Malolos Congress separated church and state by how many votes?", "Aguilar 2015, Kyoto SEAS", "One vote", "Ten votes", "Twenty votes"),
-        new Q("How many times did Barasoain burn before today's church?", "Wikipedia: Barasoain Church (parish history)", "Twice", "Never", "Five times"),
-        new Q("Malolos is called the Banking Capital of what?", "Malolos city government", "Bulacan", "Pampanga", "Cavite"),
-        new Q("\"Malolos\" probably comes from \"paluslos\", which means?", "Malolos city government", "Downstream", "Mountain", "Market"),
-        new Q("The Kalayaan tree stands in front of which landmark?", "Malolos city government", "The Cathedral", "Barasoain", "Casa Real"),
-        new Q("\"Kalayaan\" means what?", "Filipino word", "Freedom", "Harvest", "Friendship"),
-        new Q("Who was Aguinaldo's chief adviser, with an office in Malolos?", "Malolos city government", "Mabini", "Rizal", "Del Pilar"),
-        new Q("In 1888 the Malolos women asked for a night school to learn which language?", "Women of Malolos exhibit, Casa Real", "Spanish", "English", "Latin"),
-        new Q("Rizal's letter to the women of Malolos was sent through whom?", "Women of Malolos exhibit, Casa Real", "Del Pilar", "Luna", "Mabini"),
-        new Q("Whose division entered Malolos on 31 March 1899?", "Britannica; Wikipedia", "MacArthur's", "Dewey's", "Aguinaldo's"),
+        // ---- Barasoain
+        new Q("barasoain", "Who took the oath as President at Barasoain?", "Wikipedia: Barasoain Church", "Aguinaldo", "Mabini", "Luna"),
+        new Q("barasoain", "The 1898 Malolos Congress met in which church?", "barasoainchurch.org", "Barasoain", "San Agustin", "Manila Cathedral"),
+        new Q("barasoain", "Barasoain is named after a town in which country?", "Wikipedia: Barasoain Church", "Spain", "Mexico", "Portugal"),
+        new Q("barasoain", "Which bill once showed Barasoain's facade?", "Wikipedia: Barasoain Church", "200 pesos", "20 pesos", "1000 pesos"),
+        new Q("barasoain", "What did the Republic open at Barasoain in 1898?", "Wikipedia: Universidad Literaria de Filipinas", "A university", "A hospital", "A market"),
+        new Q("barasoain", "The Malolos Congress separated church and state by how many votes?", "Aguilar 2015, Kyoto SEAS", "One vote", "Ten votes", "Twenty votes"),
+        new Q("barasoain", "How many times did Barasoain burn before today's church?", "Wikipedia: Barasoain Church (parish history)", "Twice", "Never", "Five times"),
+        new Q("barasoain", "Who wrote the draft of the Malolos Constitution?", "Aguilar 2015, Kyoto SEAS", "Felipe Calderon", "Emilio Jacinto", "Del Pilar"),
+        new Q("barasoain", "Who argued that the Congress had no power to write a constitution?", "Aguilar 2015, Kyoto SEAS", "Mabini", "Aguinaldo", "Luna"),
+        new Q("barasoain", "The Malolos Republic is called the first ___ republic in Asia.", "Wikipedia: First Philippine Republic", "Constitutional", "Biggest", "Oldest"),
+        new Q("barasoain", "In 2025 a famous wedding photo showed Barasoain full of what?", "AP photo; World Press Photo 2026", "Floodwater", "Snow", "Sand"),
+        // ---- Malolos Cathedral
+        new Q("cathedral", "Whose Presidential Palace was the Cathedral's convent in 1898?", "Wikipedia: Malolos Cathedral; NHCP marker", "Aguinaldo's", "Rizal's", "MacArthur's"),
+        new Q("cathedral", "Whose division entered Malolos on 31 March 1899?", "Britannica; Wikipedia: Capture of Malolos", "MacArthur's", "Dewey's", "Aguinaldo's"),
+        new Q("cathedral", "Whose father, Arthur MacArthur Jr., captured Malolos?", "Britannica; Wikipedia: Capture of Malolos", "Douglas MacArthur", "Jose Rizal", "Gen. Luna"),
+        new Q("cathedral", "The Kalayaan tree stands in front of which landmark?", "Malolos city government", "The Cathedral", "Barasoain", "Casa Real"),
+        new Q("cathedral", "Which tree survived the 1899 fire at the Cathedral?", "Malolos city government; Inquirer", "Siar tree", "Mango tree", "Balete tree"),
+        new Q("cathedral", "Who met under the Kalayaan tree during the First Republic?", "Malolos city government", "Aguinaldo's officials", "Spanish friars", "US soldiers"),
+        new Q("cathedral", "Which image did Pope Benedict XVI approve for coronation?", "Diocese of Malolos", "Immaculate Conception", "Santo Nino", "Our Lady of Peace"),
+        new Q("cathedral", "In which year was Malolos' Immaculate Conception image crowned?", "Diocese of Malolos", "2012", "1899", "1965"),
+        new Q("cathedral", "In 1999 the Malolos Cathedral became a what?", "Wikipedia: Malolos Cathedral", "A basilica", "A museum", "A school"),
+        // ---- Casa Real
+        new Q("casareal", "In 1965 most of Casa Real was demolished for what?", "Executive Order 173 (1965); NHCP", "A gas station", "A mall", "A stadium"),
+        new Q("casareal", "In which year was Casa Real rebuilt?", "NHCP: Today in Philippine Political History", "1980", "1898", "1999"),
+        new Q("casareal", "What did the Republic's first printing press at Casa Real print?", "Executive Order 173 (1965)", "Newspapers", "Lottery tickets", "Movie posters"),
+        new Q("casareal", "Casa Real is now part of which museum?", "Wikipedia: Museum of Philippine Political History", "Political History", "Space Museum", "Toy Museum"),
+        // ---- Bautista House (Caryatid House)
+        new Q("bautista", "What holds up the Bautista House's upper floor?", "Bluprint: Bautista-Santos ancestral houses", "Hardwood posts", "Steel beams", "Stone walls"),
+        new Q("bautista", "The Bautista House has statues of women called what?", "Bluprint; Traveler on Foot", "Caryatids", "Gargoyles", "Angels"),
+        new Q("bautista", "Which hero met Bulakenos at the Bautista House in 1892?", "Bluprint; Inquirer", "Jose Rizal", "Bonifacio", "Antonio Luna"),
+        new Q("bautista", "Antonio S. Bautista, born in the house, was whose aide?", "City of Malolos marker (2014)", "Aguinaldo's", "Rizal's", "MacArthur's"),
+        // ---- Women of Malolos
+        new Q("women", "In 1888 about how many young women asked for a night school?", "Wikipedia: Uitangcoy-Santos; Casa Real exhibit", "About 20", "About 2", "About 200"),
+        new Q("women", "Which governor-general did the Malolos women petition?", "Casa Real exhibit; Wikipedia", "Weyler", "Dewey", "Otis"),
+        new Q("women", "In 1888 the women wanted a night school to learn which language?", "Women of Malolos exhibit, Casa Real", "Spanish", "English", "Latin"),
+        new Q("women", "Rizal's letter to the women of Malolos was sent through whom?", "Women of Malolos exhibit, Casa Real", "Del Pilar", "Luna", "Mabini"),
+        new Q("women", "In which year did Rizal write his letter to the women?", "Women of Malolos exhibit, Casa Real", "1889", "1898", "1892"),
+        // ---- Malolos itself
+        new Q("malolos", "Malolos is called the Banking Capital of what?", "Malolos city government", "Bulacan", "Pampanga", "Cavite"),
+        new Q("malolos", "\"Malolos\" probably comes from \"paluslos\", which means?", "Malolos city government", "Downstream", "Mountain", "Market"),
+        new Q("malolos", "\"Kalayaan\" means what?", "Filipino word", "Freedom", "Harvest", "Friendship"),
+        new Q("malolos", "Who was Aguinaldo's chief adviser, with an office in Malolos?", "Malolos city government", "Mabini", "Rizal", "Del Pilar"),
+        new Q("malolos", "Mabini's office in Malolos was in which mansion?", "Malolos city government", "Reyes Mansion", "Casa Real", "Barasoain"),
+        new Q("malolos", "How many banks line Paseo del Congreso?", "Malolos city government", "41", "4", "400"),
     };
+
+    // ---- the mix: a shuffled "bag" so every question comes up once before any repeats, and never the same landmark twice in a row
+    static readonly System.Collections.Generic.List<int> bag = new System.Collections.Generic.List<int>();
+    static string lastTag;
+    public static Q NextQuestion()
+    {
+        if (bag.Count == 0)
+        {
+            for (int i = 0; i < Pool.Length; i++) bag.Add(i);
+            for (int i = bag.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (bag[i], bag[j]) = (bag[j], bag[i]); }
+        }
+        int pick = 0;
+        for (int i = 0; i < bag.Count; i++) if (Pool[bag[i]].tag != lastTag) { pick = i; break; }
+        var q = Pool[bag[pick]]; bag.RemoveAt(pick); lastTag = q.tag;
+        return q;
+    }
 
     public const int CoinsRight = 12, StreakBonus = 4, StreakBonusMax = 12;
     public const float BannerDistance = 30f;   // DON: the question only shows when the slow-mo starts (same distance as SlowDistance)
-    const string RotationKey = "TanongGate_next";
     static int streak;
 
     Transform[] boards = new Transform[3];
@@ -90,10 +137,7 @@ public class TanongGate : MonoBehaviour
         for (int i = 0; i < 3; i++) if (boards[i] != null) boards[i].localScale = Vector3.one;
         player =FindFirstObjectByType<PlayerController>();
         if (player != null) lane = player.LaneDistance;
-        int next = PlayerPrefs.GetInt(RotationKey, 0);
-        if (next < 0 || next >= Pool.Length) next = 0;
-        PlayerPrefs.SetInt(RotationKey, (next + 1) % Pool.Length);
-        q = Pool[next];
+        q = NextQuestion();
         rightIndex = Random.Range(0, 3);
         // the right answer sits on rightIndex; the two wrong ones fill the other signs in order
         int wrongAt = 1;
@@ -110,12 +154,19 @@ public class TanongGate : MonoBehaviour
     // DON (15 Nov): "slow-mo when the gate appears, and a timer slider above". The world slows to SlowScale for AnswerSeconds (real seconds) with a draining bar.
     // The slow-mo starts that far from the gate, so the runner reaches the signs just as the bar empties.
     // DON, later the same day: the first version slowed down 60 m away, too far to read the signs. Now the slow-mo only starts when the signs are readable.
-    public const float SlowDistance = 30f, AnswerSeconds = 8f;   // DON: "maybe 8 seconds" - the slow-mo is as slow as it must be to make the last 30 m last 8 s
+    public const float SlowDistance = 30f; public static float AnswerSeconds => AgeBand.GateAnswerSeconds;   // DON: "maybe 8 seconds" (the 13-17 band); younger bands get longer, see AgeBand; "maybe 8 seconds" - the slow-mo is as slow as it must be to make the last 30 m last 8 s
     bool slowActive, slowDone; float slowStartReal, slowSeconds = 8f, slowScale = .2f, nextSpark;
 
     void BeginSlow(float ahead, float speed)
     {
         slowActive = true; slowStartReal = Time.unscaledTime; PlayerController.LaneIgnoresSlowMo = true;
+        // Hint Candle (15 Nov): the right sign lights up green as the slow-mo starts, and the candle is used up
+        var pm = PowerUpManager.Instance;
+        if (pm != null && pm.IsHintActive)
+        {
+            if (rightMaterial != null && boardRenderers[rightIndex] != null) boardRenderers[rightIndex].sharedMaterial = rightMaterial;
+            pm.ConsumeHint();
+        }
         slowScale = Mathf.Clamp(ahead / (Mathf.Max(8f, speed) * AnswerSeconds), .1f, .5f);
         slowSeconds = Mathf.Clamp(ahead / (Mathf.Max(8f, speed) * slowScale), 1.5f, 12f);   // real seconds the runner needs to reach the signs at the slowed speed
         if (Time.timeScale > 0f) Time.timeScale = slowScale; TanongHud.SetTimer(1f);

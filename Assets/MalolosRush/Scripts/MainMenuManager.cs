@@ -102,6 +102,8 @@ public class MainMenuManager : MonoBehaviour
     public void OnPlayButtonPressed()
     {
         if (!CloudSave.CanMutate) { OnSettingsButtonPressed(); return; }
+        // 15 Nov 2026: first run only: "How old are you?" (an age BAND, kept on the phone only; see AgeBand). Pressing START continues here.
+        if (!AgeBand.IsSet && NewUI(out var ageCanvas)) { AgeBandPopup.ShowIfNeeded(ageCanvas, OnPlayButtonPressed); return; }
         PlayerAccount.EntryChosen = true;
         // "Start Gameplay -> Go to Gameplay System" - switches to the preloaded scene, or shows the loading bar
         SceneLoader.PlayFromMenu(gameplaySceneName);

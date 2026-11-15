@@ -19,7 +19,7 @@ public static class ShowcaseQuiz
     /// <summary>OFF by DON's decision (15 Nov). The tap-the-photo question stays in the code but is never asked.</summary>
     static readonly bool IncludeTapPhotoPuzzle = false;
     /// <summary>DON (15 Nov): the jigsaw round. 9 pieces, 5 seconds. Tap two pieces to swap them. Shuffled with this many swaps (each puts 2 pieces out of place).</summary>
-    public const float JigsawSeconds = 5f;
+    public static float JigsawSeconds => AgeBand.JigsawTimeSeconds;   // 5 s for 13-17 (DON), longer for younger bands
     public const int JigsawSwaps = 3, CoinsPerJigsaw = 10;
     static readonly Color Cream = new Color32(250, 244, 230, 255), Gold = new Color32(244, 196, 80, 255), Navy = new Color32(14, 22, 34, 255);
     static readonly Color Ink = new Color32(40, 40, 40, 255), Brown = new Color32(150, 100, 20, 255);

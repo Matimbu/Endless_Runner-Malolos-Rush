@@ -12,20 +12,26 @@ public class MotorcycleRideController : MonoBehaviour
     public string LastError => bikeRig != null ? bikeRig.LastError : "Bike rig is missing.";
     Vector3 previousPosition;
     bool kalesaReady;
+    // 15 Nov 2026 (DON: "the Kalesa and the motorcycle are different"): the scene's own motorcycle rig is kept as motorcycleRig, the Kalesa gets
+    // its runtime copy as kalesaRig, and each ride picks one: BeginRide() = Kalesa (as before), BeginRide(true) = the real motorcycle (PowerUpType.Motorbike).
+    BikeRiderRig motorcycleRig, kalesaRig;
+    bool useKalesa;
     RideFitProfile kalesaFit;
     RideFitProfile originalFit;
     void Awake()
     {
+        motorcycleRig = bikeRig;
         var prefab = Resources.Load<GameObject>("KalesaCore/Kalesa_Ride_v01");
-        if (prefab == null) return;
+        if (prefab == null) { useKalesa = false; return; }
         if (bikeRig != null) bikeRig.gameObject.SetActive(false);
         var instance = Instantiate(prefab, transform, false); instance.name = "Kalesa_Ride_Runtime";
         bikeRig = instance.GetComponent<BikeRiderRig>();
-        kalesaReady = bikeRig != null; instance.SetActive(false);
+        kalesaRig = bikeRig;
+        kalesaReady = bikeRig != null; instance.SetActive(false); useKalesa = kalesaReady;
     }
     RideFitProfile ResolveFit(RideFitProfile source)
     {
-        if (!kalesaReady || source == null) return source;
+        if (!kalesaReady || !useKalesa || source == null) return source;
         if (kalesaFit == null || originalFit != source)
         {
             if (kalesaFit != null) Destroy(kalesaFit);
@@ -44,7 +50,7 @@ public class MotorcycleRideController : MonoBehaviour
     {
         var fit = ResolveFit(profile);
         if (!bikeRig.AttachSkin(binding, fit)) return false;
-        if (kalesaReady && binding.head != null && bikeRig.seat != null)
+        if (kalesaReady && useKalesa && binding.head != null && bikeRig.seat != null)
         {
             // Riders sit inside the cabin; shrink a tall outfit until its head clears the roof.
             float head = Vector3.Dot(binding.head.position - bikeRig.seat.position, bikeRig.seat.parent.up);
@@ -57,9 +63,12 @@ public class MotorcycleRideController : MonoBehaviour
         return true;
     }
 
-    public bool BeginRide()
+    /// <summary>motorcycle = true: the real motorcycle (Motorcycle power-up). false: the Kalesa, as before.</summary>
+    public bool BeginRide(bool motorcycle = false)
     {
         if (IsRiding) return true; // another pickup only refreshes the existing effect timer
+        if (motorcycle && motorcycleRig != null) { bikeRig = motorcycleRig; useKalesa = false; }
+        else if (kalesaRig != null) { bikeRig = kalesaRig; useKalesa = kalesaReady; }
         if (bikeRig == null || skins == null || skins.CurrentBinding == null || player == null) return false;
         bikeRig.gameObject.SetActive(true);
         bikeRig.returnMount = skins.visualMount;

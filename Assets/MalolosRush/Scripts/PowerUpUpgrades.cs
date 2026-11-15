@@ -25,7 +25,7 @@ public static class PowerUpUpgrades
     public const float MaxSeconds = 6f;
 
     /// <summary>Ambulance has no duration to extend - see the class summary.</summary>
-    public static bool IsUpgradeable(PowerUpType type) => type != PowerUpType.Ambulance && type != PowerUpType.CrowdEvasion;
+    public static bool IsUpgradeable(PowerUpType type) => type != PowerUpType.Ambulance && type != PowerUpType.CrowdEvasion && type != PowerUpType.HintCandle;
 
     public static int GetLevel(PowerUpType type)
     {
@@ -91,6 +91,7 @@ public static class PowerUpUpgrades
             case PowerUpType.DoublePera:       return "Double Pera";
             case PowerUpType.SiestaTime:       return "Siesta Time";
             case PowerUpType.Motorbike:        return "Motorcycle";
+            case PowerUpType.HintCandle:       return "Hint Candle";
             default:                           return type.ToString();
         }
     }

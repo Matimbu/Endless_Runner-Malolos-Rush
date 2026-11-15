@@ -25,7 +25,7 @@ public class PowerUpPickup : MonoBehaviour
         if (prefab == null)
         {
             // 15 Nov 2026 (pack 1): Boots and Double Pera have no art yet - a simple built-in placeholder until DON's own art arrives
-            if (powerUpType == PowerUpType.JumpBoots || powerUpType == PowerUpType.DoublePera || powerUpType == PowerUpType.SiestaTime || powerUpType == PowerUpType.Motorbike) BuildPlaceholder();
+            if (powerUpType == PowerUpType.JumpBoots || powerUpType == PowerUpType.DoublePera || powerUpType == PowerUpType.SiestaTime || powerUpType == PowerUpType.Motorbike || powerUpType == PowerUpType.HintCandle) BuildPlaceholder();
             return;
         }
         foreach (var renderer in GetComponentsInChildren<Renderer>(true))
@@ -62,6 +62,13 @@ public class PowerUpPickup : MonoBehaviour
             MakePart(root, PrimitiveType.Cube, new Vector3(0f, -.18f, .12f), new Vector3(.34f, .16f, .6f), baseMat, new Color(.2f, .75f, .35f));
             MakePart(root, PrimitiveType.Cube, new Vector3(0f, .08f, -.06f), new Vector3(.3f, .42f, .26f), baseMat, new Color(.2f, .75f, .35f));
             MakePart(root, PrimitiveType.Cube, new Vector3(0f, .32f, -.06f), new Vector3(.34f, .08f, .3f), baseMat, new Color(1f, .9f, .4f));
+        }
+        else if (powerUpType == PowerUpType.HintCandle)
+        {
+            // Hint Candle: a cream candle on a small brass dish with a golden flame
+            MakePart(root, PrimitiveType.Cylinder, new Vector3(0f, -.2f, 0f), new Vector3(.36f, .03f, .36f), baseMat, new Color(.85f, .65f, .25f));
+            MakePart(root, PrimitiveType.Cylinder, new Vector3(0f, 0f, 0f), new Vector3(.2f, .18f, .2f), baseMat, new Color(.98f, .95f, .86f));
+            MakePart(root, PrimitiveType.Sphere, new Vector3(0f, .27f, 0f), new Vector3(.13f, .2f, .13f), baseMat, new Color(1f, .8f, .2f));
         }
         else if (powerUpType == PowerUpType.Motorbike)
         {
@@ -151,6 +158,7 @@ public class PowerUpPickup : MonoBehaviour
             case PowerUpType.DoublePera: return new Color(1f, .86f, .2f);          // double pera: bright gold
             case PowerUpType.SiestaTime: return new Color(.62f, .7f, 1f);          // siesta: calm lavender
             case PowerUpType.Motorbike: return new Color(1f, .38f, .3f);           // motorcycle: hot red
+            case PowerUpType.HintCandle: return new Color(1f, .9f, .45f);          // hint candle: candle-light yellow
             default: return new Color(1f, .45f, .62f);                             // Singkaban festival: pink gold
         }
     }

@@ -1238,7 +1238,7 @@ public class RoadSpawner : MonoBehaviour
     [Header("Tanong Gate (15 Nov)")]
     [Tooltip("Pooled gate prefab (Obs_TanongGate). Empty = no gates")]
     [SerializeField] private GameObject tanongGatePrefab;
-    [SerializeField, Min(100f)] private float tanongFirstAt = 260f, tanongGapMin = 520f, tanongGapMax = 760f;
+    [SerializeField, Min(100f)] private float tanongFirstAt = 300f, tanongGapMin = 650f, tanongGapMax = 950f;   // 15 Nov balance: a gate every ~30-45 s of running (each one is an 8 s slow-mo), first one after ~300 m
     private float nextTanongAt = -1f;
 
     private void TanongGateStep(float segmentDist, HashSet<LaneType> occupiedLanes)
