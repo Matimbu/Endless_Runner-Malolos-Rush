@@ -20,6 +20,7 @@ public sealed class RelicSetPiecePickup : MonoBehaviour
     // 8 Nov (DON: "visualize the effect on every pickup"): a gold sunburst and a collect flash
     static readonly Color PieceGold = new Color(1f, .78f, .35f);
     private void Awake() => PickupShine.Attach(gameObject, PieceGold, null, 2.6f);
+    private void OnEnable() { var shine = GetComponent<PickupShine>(); if (shine != null) shine.enabled = true; }   // pooled: the sunburst comes back with the next spawn
 
     private void OnTriggerEnter(Collider other)
     {
@@ -36,6 +37,7 @@ public sealed class RelicSetPiecePickup : MonoBehaviour
         if (!progress.TryCollect(definition, pieceIndex)) return false;
 
         AudioManager.PlayRelicProgress(progress.CollectedCount);
+        var shine = GetComponent<PickupShine>(); if (shine != null) shine.enabled = false;   // 15 Nov (DON): the sunburst vanishes the moment it is taken
         PickupShine.Burst(transform.position, PieceGold);
         if (GetComponent<PooledObject>() != null && RoadSpawner.Instance != null) RoadSpawner.Instance.CollectObject(gameObject);
         else gameObject.SetActive(false);

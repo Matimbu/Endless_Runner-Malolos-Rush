@@ -15,6 +15,7 @@
 - Lag, freezes, slow loading, FPS or memory: `malolos-performance`
 - Characters, outfits, rigging, Mixamo or runner animations: `malolos-skin`
 - Heritage Reels, Myth vs Fact, reel stories, captions/sources, reel cameras or reel models: `malolos-reels`
+- In-run gameplay features (power-ups, jump pad and its coins, roof run, Tanong Gate quiz, showcase photo quiz, slow-mo, confetti, new RoadSpawner features): `malolos-gameplay`
 
 When a skill matches, follow what it says to read instead of reading all of `NEXT_SESSION.md`. For any other edit to Malolos Rush (and always for Codex), read `C:/Users/DON/Endless_Runner/docs/NEXT_SESSION.md` in full. It holds the current state, the next steps, the project rules and how DON works. Follow it.
 

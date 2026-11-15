@@ -45,6 +45,7 @@ public class LandmarkShowcaseManager : MonoBehaviour
     Vector2 tapStart;
     float beforeReading;
     Transform casaFrontView;
+    Transform barasoainAerialView;
     Transform cathedralReadingView;
     Transform womenReadingView;
     Camera cathedralCamera;
@@ -187,9 +188,19 @@ public class LandmarkShowcaseManager : MonoBehaviour
             casaFrontView.position -= casaFrontView.right * 5.5f;
             shots = new[] { shots[1], new LandmarkShowcaseTrigger.Shot { viewPoint = casaFrontView, trivia = shots[1].trivia, followRunner = 0f } };
         }
+        int maxShotsHere = MaxShots;
+        if (landmarkName == "Barasoain Church" && shots != null && shots.Length > 1)
+        {
+            // 15 Nov (DON: "put another angle, top down"): DON's two Barasoain angles, then a photographer's aerial of the plaza.
+            barasoainAerialView = new GameObject("Barasoain_AerialView").transform;
+            barasoainAerialView.SetParent(transform, false);
+            barasoainAerialView.SetPositionAndRotation(new Vector3(-566f, 70f, 628f), Quaternion.Euler(62f, 0f, 0f));
+            shots = new[] { shots[0], shots[1], new LandmarkShowcaseTrigger.Shot { viewPoint = barasoainAerialView, trivia = "The church and its plaza, seen from above.", followRunner = 0f } };
+            maxShotsHere = 3;
+        }
         // 3 Nov (DON): a short cinematic of several angles, one trivia line each, pausable on every angle.
         // No shots authored = the old single angle.
-        int shotCount = shots != null ? Mathf.Min(shots.Length, MaxShots) : 0;
+        int shotCount = shots != null ? Mathf.Min(shots.Length, maxShotsHere) : 0;
         if (shotCount > 0 && shots[0].viewPoint != null) viewPoint = shots[0].viewPoint;
         if (shotCount > 0 && !string.IsNullOrEmpty(shots[0].trivia)) history = shots[0].trivia;
         IsShowcasing = true;
@@ -257,6 +268,21 @@ public class LandmarkShowcaseManager : MonoBehaviour
         readingAvailable=false;
         if(GameManager.Instance!=null) GameManager.Instance.PausePresentation.SetReading(false,false);
 
+        // 15 Nov (DON): "in the same showcase, after the top-down, show the quiz straight away; right or wrong, go back to running".
+        // The quick quiz plays here with the camera still on the last angle; the game stays frozen while it is up (ReadingPaused also holds input),
+        // then everything below carries on as before: the camera returns, the road is cleared and the run continues.
+        if (ShowcaseQuiz.Available(landmarkName) && !Over && !aborted)
+        {
+            tapArmed = false;
+            ReadingPaused = true; Time.timeScale = 0f;
+            if (showcasePanel != null) showcasePanel.SetActive(false);   // the old name/history card must not sit behind the quiz
+            if (panelGroup != null) panelGroup.alpha = 0f;
+            yield return ShowcaseQuiz.Run(landmarkName);
+            ReadingPaused = false;
+            if (!Paused && !Over) Time.timeScale = ShowcaseTimeScale;
+            if (Over) { Abort(); yield break; }
+        }
+
         // Handing the camera back: the player was watching the building, not the road, so clear the road
         // ahead before they're back in control of reading it.
         if (cameraFollow != null) { cameraFollow.ClearViewPoint(true); cameraFollow.ClearFocus(); }   // smooth blend back to the run camera
@@ -279,6 +305,7 @@ public class LandmarkShowcaseManager : MonoBehaviour
         if (RoadSpawner.Instance != null) RoadSpawner.Instance.ClearRunwayAfterShowcase();
 
         Cleanup();
+        // 15 Nov (DON): the PHOTOS button was removed ("remove this"). ShowcaseAlbum (the flip polaroids) stays in the project but is no longer offered.
     }
 
     private IEnumerator RampTimeScale(float from, float to, float duration, bool fadeCardIn)
@@ -330,6 +357,7 @@ public class LandmarkShowcaseManager : MonoBehaviour
         if (cathedralReadingView != null) { Destroy(cathedralReadingView.gameObject); cathedralReadingView = null; }
         if (womenReadingView != null) { Destroy(womenReadingView.gameObject); womenReadingView = null; }
         if (casaFrontView != null) { Destroy(casaFrontView.gameObject); casaFrontView = null; }
+        if (barasoainAerialView != null) { Destroy(barasoainAerialView.gameObject); barasoainAerialView = null; }
         LandmarkNightMood.End();
         if (Runner != null) Runner.SetShowcaseSafe(false, grace && !Over ? safeGraceAfter : 0f);
         ReadingPaused=false; readingAvailable=false; tapArmed=false;

@@ -31,6 +31,10 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float laneChangeLean = 12f;
     private float laneMoveFrom, laneMoveTarget, laneMoveT = 1f;
     public float LaneChangeDuration => laneChangeDuration;
+    /// <summary>15 Nov (DON: during the Tanong Gate slow-mo the lane change must NOT be slow, "it's unfair"). TanongGate sets this while it slows time:
+    /// sideways moves then run on real time while the world and the forward run stay slowed.</summary>
+    public static bool LaneIgnoresSlowMo;
+    float LaneDelta => LaneIgnoresSlowMo ? Mathf.Min(Time.unscaledDeltaTime, .05f) : Time.deltaTime;
     public float LaneDistance => laneDistance;
     private int currentLaneIndex = 1; // 0 = left, 1 = middle, 2 = right
     private float targetLaneOffset;   // desired offset along rightDirection
@@ -205,6 +209,12 @@ public class PlayerController : MonoBehaviour
     {
         speedMultiplier = multiplier;
     }
+
+    // 15 Nov 2026 (pack 1): Tsinelas Boots. Same gravity, bigger take-off speed: height grows by the multiplier,
+    // air time by its square root (1.5x height = ~1.22x air time). Normal jumps are untouched when this is 1.
+    private float jumpHeightBoost = 1f;
+    public float JumpHeightBoost => jumpHeightBoost;
+    public void SetJumpHeightBoost(float heightMultiplier) { jumpHeightBoost = Mathf.Clamp(heightMultiplier, 1f, 2.5f); }
 
     /// <summary>Called by PowerUpManager to grant/remove invincibility (e.g. Motorcycle).</summary>
     public void SetInvincible(bool invincible)
@@ -394,6 +404,7 @@ public class PlayerController : MonoBehaviour
         }
 
         CheckGrounded();
+        UpdateHop();
         UpdateSquashStretch();
         if (slideOnLanding && isGrounded) { slideOnLanding = false; Slide(); }
         else if (jumpBufferedUntil > 0f && isGrounded) { bool fresh = Time.time <= jumpBufferedUntil; jumpBufferedUntil = 0f; if (fresh) Jump(); }
@@ -447,6 +458,7 @@ public class PlayerController : MonoBehaviour
         if (groundCheck == null)
         {
             isGrounded = controller.isGrounded;
+            if (isGrounded) airJumpsUsed = 0;
             return;
         }
 
@@ -456,7 +468,18 @@ public class PlayerController : MonoBehaviour
             groundLayer,
             QueryTriggerInteraction.Ignore
         );
+        if (isGrounded) airJumpsUsed = 0;
     }
+
+    // 15 Nov 2026 (DON: "like the Subway Surfers hoverboard: a MOTORCYCLE (not the Kalesa) with a double jump to jump over the top of the vehicles").
+    // While the Motorcycle power-up is active one extra jump is allowed in mid-air, stronger than the first (1.35x height).
+    [Header("Motorcycle double jump (15 Nov)")]
+    [SerializeField, Range(1f, 2f)] private float airJumpHeightMultiplier = 1.35f;
+    private int airJumpsUsed;
+    private bool airJumpEnabled;
+    /// <summary>On while the Motorcycle power-up (PowerUpType.Motorbike, not the Kalesa) is active.</summary>
+    public void SetAirJumpEnabled(bool on) { airJumpEnabled = on; if (!on) airJumpsUsed = 0; }
+    public bool CanAirJump => airJumpEnabled && !isGameOver && airJumpsUsed < 1 && !isGrounded;
 
     // ---------------- INPUT ----------------
     private void HandleInput()
@@ -585,13 +608,14 @@ public class PlayerController : MonoBehaviour
         AudioManager.Play(AudioManager.Sfx.LaneSwitch);
         if (laneAnimation == null) laneAnimation = GetComponent<GameplayRunnerAnimation>();
         if (laneAnimation != null) laneAnimation.LaneChange(direction);
+        TryRoofHop(direction);
     }
     private GameplayRunnerAnimation laneAnimation;
 
     private void HandleLaneLockTimer()
     {
         if (laneLockTimer > 0f)
-            laneLockTimer -= Time.deltaTime;
+            laneLockTimer -= LaneDelta;
     }
 
     /// <summary>
@@ -763,6 +787,14 @@ public class PlayerController : MonoBehaviour
     {
         CancelStumbleClip();
         // a swipe up just before landing (or while a bar is still overhead) is kept for a moment instead of being thrown away
+        if (!isGrounded && CanAirJump)
+        {
+            airJumpsUsed++;
+            verticalVelocity = jumpForce * Mathf.Sqrt(jumpHeightBoost * airJumpHeightMultiplier);   // the second jump starts from wherever the first one is
+            AudioManager.Play(AudioManager.Sfx.Jump);
+            PickupShine.Burst(transform.position + Vector3.up * .2f, new Color(1f, .85f, .35f));   // a little puff under the wheels
+            return;
+        }
         if (!isGrounded) { jumpBufferedUntil = Time.time + jumpBufferSeconds; return; }
         if (isSliding)
         {
@@ -770,7 +802,20 @@ public class PlayerController : MonoBehaviour
             if (ObstacleOverhead()) { jumpBufferedUntil = Time.time + jumpBufferSeconds; return; }
             StopSlide();
         }
-        verticalVelocity = jumpForce;
+        verticalVelocity = jumpForce * Mathf.Sqrt(jumpHeightBoost);
+        AudioManager.Play(AudioManager.Sfx.Jump);
+        if (animator != null && !IsMotorcycleRiding) animator.SetTrigger("Jump");
+    }
+
+    // 15 Nov 2026 (pack 1): Jump Pad launch. Seconds from take-off to landing for a launch reaching 'height' metres.
+    public float PadAirTime(float height) => 2f * Mathf.Sqrt(2f * Mathf.Max(.5f, height) / Mathf.Max(1f, Mathf.Abs(gravity)));
+    public void LaunchFromPad(float height)
+    {
+        if (isGameOver) return;
+        CancelStumbleClip();
+        if (isSliding) StopSlide();
+        slideOnLanding = false;
+        verticalVelocity = Mathf.Sqrt(2f * Mathf.Abs(gravity) * Mathf.Max(.5f, height));
         AudioManager.Play(AudioManager.Sfx.Jump);
         if (animator != null && !IsMotorcycleRiding) animator.SetTrigger("Jump");
     }
@@ -890,7 +935,7 @@ public class PlayerController : MonoBehaviour
         if (laneMoveT < 1f)
         {
             float span = Mathf.Max(1f, Mathf.Abs(laneMoveTarget - laneMoveFrom) / Mathf.Max(laneDistance, .01f));
-            laneMoveT = Mathf.Min(1f, laneMoveT + Time.deltaTime / (laneChangeDuration * span));
+            laneMoveT = Mathf.Min(1f, laneMoveT + LaneDelta / (laneChangeDuration * span));
             float e = 1f - Mathf.Pow(1f - laneMoveT, 3f);                 // ease-out cubic
             currentLaneOffset = Mathf.LerpUnclamped(laneMoveFrom, laneMoveTarget, e);
         }
@@ -901,7 +946,7 @@ public class PlayerController : MonoBehaviour
         // between lanes. Measure where the body really is and pull it back, smoothly (at most realignSpeed m/s).
         float actualOffset = Vector3.Dot(transform.position - segmentOrigin, rightDirection);
         float drift = previousLaneOffset - actualOffset;
-        lateralStep += Mathf.Clamp(drift, -realignSpeed * Time.deltaTime, realignSpeed * Time.deltaTime);
+        lateralStep += Mathf.Clamp(drift, -realignSpeed * LaneDelta, realignSpeed * LaneDelta);
 
         // Gravity handling
         if (isGrounded && verticalVelocity < 0f)
@@ -923,9 +968,93 @@ public class PlayerController : MonoBehaviour
     }
 
     // ---------------- COLLISION / GAME OVER ----------------
+    // ---------------- ROOFTOP RUN (15 Nov 2026, prototype) ----------------
+    [Header("Rooftop run (prototype)")]
+    [Tooltip("A STOPPED vehicle no taller than Max Roof Height can be landed on and run along. Front and side hits still end the run. Off = vehicles always crash")]
+    [SerializeField] private bool rideableRoofs = true;
+    [SerializeField] private float roofHeightLimit = 4.2f;
+    [Tooltip("Roof hop (DON's idea, 15 Nov): swiping while on a roof hops onto the stopped vehicle's roof in the next lane if it is at most this much higher (any lower)")]
+    [SerializeField] private float maxHopRise = 2.0f;
+    [Tooltip("Feet this far below the roof still count as 'on top' (CharacterController step-up covers the rest)")]
+    [SerializeField] private float roofForgiveness = .45f;
+    private float lastRoofContactTime = -9f;
+    public bool IsOnRoof => Time.time - lastRoofContactTime < .2f;
+
+    // ---- roof hop: while the runner is on a roof, a lane swipe toward another stopped vehicle's roof becomes a short arc onto it ----
+    private Collider hopTarget; private float hopTop, hopUntil;
+    private readonly RaycastHit[] hopHits = new RaycastHit[12];
+
+    private void TryRoofHop(int direction)
+    {
+        if (!rideableRoofs || !IsOnRoof || isGameOver) return;
+        Vector3 side = rightDirection * (direction * laneDistance);
+        foreach (float lead in new[] { 1.2f, 0f, 2.6f })   // a little ahead first: that is where the runner will be mid-hop
+        {
+            Vector3 origin = transform.position + side + forwardDirection * lead + Vector3.up * 7f;
+            int n = Physics.RaycastNonAlloc(origin, Vector3.down, hopHits, 9f, ~0, QueryTriggerInteraction.Ignore);
+            Collider best = null; float bestDist = 1e9f;
+            for (int i = 0; i < n; i++)
+            {
+                var h = hopHits[i];
+                if (h.collider == null || h.collider.transform.IsChildOf(transform)) continue;
+                var v = h.collider.GetComponentInParent<VehicleMover>();
+                if (v == null || !v.IsParked) continue;
+                if (h.distance < bestDist) { bestDist = h.distance; best = h.collider; }
+            }
+            if (best == null) continue;
+            float top = best.bounds.max.y;
+            if (top > roofHeightLimit || top - transform.position.y > maxHopRise) continue;   // too tall to climb from here
+            StartHop(best, top);
+            return;
+        }
+    }
+
+    private void StartHop(Collider target, float top)
+    {
+        EndHop();
+        float rise = top - transform.position.y;
+        if (rise < -.05f)
+        {
+            // a LOWER roof: snap down onto it (about 0.13 s for 1.4 m) so the runner lands on it instead of sailing past a short roof
+            verticalVelocity = -9f;
+        }
+        else
+        {
+            hopTarget = target; hopTop = top; hopUntil = Time.time + 1f;
+            Physics.IgnoreCollision(controller, target, true);   // its side wall must not stop the climb; collisions come back once the runner is above the roof
+            verticalVelocity = Mathf.Sqrt(2f * Mathf.Abs(gravity) * (rise + .35f));   // apex .35 m above the roof
+        }
+        lastRoofContactTime = Time.time;
+    }
+
+    private void EndHop()
+    {
+        if (hopTarget != null && controller != null) Physics.IgnoreCollision(controller, hopTarget, false);
+        hopTarget = null;
+    }
+
+    private void UpdateHop()
+    {
+        if (hopTarget == null) return;
+        if (isGameOver || Time.time > hopUntil || (laneMoveT >= 1f && transform.position.y >= hopTop - .05f && verticalVelocity <= .5f)) EndHop();
+    }
+
+    private bool IsRoofContact(Collider c)
+    {
+        if (!rideableRoofs || c == null) return false;
+        var v = c.GetComponentInParent<VehicleMover>();
+        if (v == null || !v.IsParked) return false;
+        float top = c.bounds.max.y;
+        if (top > roofHeightLimit) return false;
+        if (transform.position.y < top - roofForgiveness) return false;   // feet well below the roof: a real front/side hit
+        lastRoofContactTime = Time.time;
+        return true;
+    }
+
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
         if (!IsObstacle(hit.collider)) return;
+        if (IsRoofContact(hit.collider)) return;
         if (HandleStumble(hit.collider)) return;
         if (HandleSideBump(hit.collider)) return;
 
@@ -946,6 +1075,7 @@ public class PlayerController : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         if (!IsObstacle(other)) return;
+        if (IsRoofContact(other)) return;
         if (HandleStumble(other)) return;
         if (HandleSideBump(other)) return;
 

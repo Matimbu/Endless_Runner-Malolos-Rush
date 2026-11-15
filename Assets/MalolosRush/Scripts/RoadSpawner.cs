@@ -163,7 +163,7 @@ public class RoadSpawner : MonoBehaviour
     private readonly List<GameObject> hiddenSceneObjects = new List<GameObject>();
 
     public enum LaneType { Incoming, Center, SameDirection, Any }
-    public enum SpawnCategory { Obstacle, Vehicle, Coin, PowerUp }
+    public enum SpawnCategory { Obstacle, Vehicle, Coin, PowerUp, Feature /* 15 Nov: jump pad; appended so saved values never shift */ }
     public enum CoinPatternType { Straight, Zigzag, CenterLine, LeftLine, RightLine, TwoLane }
 
     private static readonly LaneType[] AllLanes = { LaneType.Incoming, LaneType.Center, LaneType.SameDirection };
@@ -760,7 +760,9 @@ public class RoadSpawner : MonoBehaviour
         while (patternCoins.Count > 0 && patternCoins.Peek().dist < playerS + coinSpawnAhead * spawnAheadScale && patternCoins.Peek().dist < cornerLimit)
         {
             if (!CanBuild(patternCoins.Peek().item.prefab)) break;
-            SpawnCoin(patternCoins.Dequeue());
+            var patternCoin = patternCoins.Dequeue();
+            if (InPadCoinFreeZone(patternCoin)) continue;   // 15 Nov: a pattern planned after the jump pad must not run a coin line under its arc
+            SpawnCoin(patternCoin);
         }
 
         DespawnBehindPlayer();
@@ -1062,8 +1064,234 @@ public class RoadSpawner : MonoBehaviour
         PowerUpStep(segmentDist, distance, occupiedLanes);
     }
 
+    // ---- 15 Nov 2026 (gameplay pack 1): Jump Pad. One pad every jumpPadGapMin-Max metres of run, in an open lane, with the flight path kept clear.
+    [Header("Jump Pad (15 Nov)")]
+    [Tooltip("Pooled pad prefab (Obs_JumpPad). Empty = no pads")]
+    [SerializeField] private GameObject jumpPadPrefab;
+    [SerializeField, Min(100f)] private float jumpPadFirstAt = 350f, jumpPadGapMin = 450f, jumpPadGapMax = 700f;
+    [Tooltip("Rooftop run (15 Nov prototype): a stopped jeepney with a rideable roof. A pad may place one at its landing spot so the launch ends on the roof. Empty = off")]
+    [SerializeField] private GameObject roofJeepneyPrefab;
+    [SerializeField, Range(0f, 1f)] private float padRoofChance = .6f;
+    [SerializeField, Range(0f, 1f)] private float padRoofBusChance = .6f;
+    [Tooltip("MacArthur keeps stopped vehicles out of the centre lane. A roof combo needs a bus beside the jeepney, so this ONE exception lets that bus stand in the centre lane. OFF = the rule is kept and no bus appears beside the jeepney on MacArthur")]
+    [SerializeField] private bool roofComboCentreVehicle = false;   // DON, 15 Nov: keep the MacArthur rule, no centre-lane vehicle
+    private bool allowInPadZone;
+    private struct PadCombo { public float jeepRel, jeepY, busRel, busY; public int side; }
+    private readonly Dictionary<SpawnableItem, PadCombo> padCombos = new Dictionary<SpawnableItem, PadCombo>();
+    private float nextJumpPadAt = -1f;
+
+    /// <summary>A stopped vehicle from this zone's own obstacle list whose roof is climbable (2.5-4.2 m): bus, e-jeep, minibus. Null if the zone has none.</summary>
+    private SpawnableItem PickTallParked()
+    {
+        var list = CenterLaneObstacles; if (list == null) return null;
+        var found = new List<SpawnableItem>();
+        foreach (var it in list)
+        {
+            if (it == null || it.prefab == null || it.prefab.GetComponent<VehicleMover>() == null) continue;
+            if (SpawnPolicy.IsBlockedFromSpawning(it.prefab.name)) continue;
+            float top = TopHeight(it.prefab);
+            if (top >= 2.5f && top <= 4.2f) found.Add(it);
+        }
+        if (found.Count == 0) return null;
+        var pick = found[Random.Range(0, found.Count)];
+        return new SpawnableItem { prefab = pick.prefab, category = SpawnCategory.Obstacle, allowedLane = LaneType.Any, weight = 1f, baseSpeed = pick.baseSpeed, heightOffset = pick.heightOffset };
+    }
+    private struct PadZone { public int lane; public float from, to; }
+    private readonly List<PadZone> padZones = new List<PadZone>();
+
+    /// <summary>True when a hazard planned at 'dist' in 'lane' would land inside a jump pad's flight path.</summary>
+    private bool InPadZone(LaneType lane, float dist)
+    {
+        int li = LaneIndex(lane);
+        for (int i = padZones.Count - 1; i >= 0; i--)
+        {
+            if (padZones[i].to < playerController.SegmentDistance - 30f) { padZones.RemoveAt(i); continue; }
+            if (padZones[i].lane == li && dist >= padZones[i].from && dist <= padZones[i].to) return true;
+        }
+        return false;
+    }
+
+    private void JumpPadStep(float segmentDist, HashSet<LaneType> occupiedLanes)
+    {
+        if (jumpPadPrefab == null || playerController == null || testRunActive) return;
+        float run = RowRunDistance(segmentDist);
+        // a new run starts the distance over, so a stale schedule is replaced
+        if (nextJumpPadAt < 0f || nextJumpPadAt > run + jumpPadGapMax + 50f) { nextJumpPadAt = run + jumpPadFirstAt * Random.Range(.8f, 1.2f); padZones.Clear(); padCombos.Clear(); }
+        if (run < nextJumpPadAt) return;
+        Count("pad: due row");
+        var pm = PowerUpManager.Instance;
+        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive)) { Count("pad: kalesa ride"); return; }
+        float flight = JumpPad.FlightDistance(playerController, jumpPadPrefab.GetComponent<JumpPad>() != null ? jumpPadPrefab.GetComponent<JumpPad>().launchHeight : 3.2f) + 8f;
+        bool wantRoof = roofJeepneyPrefab != null && Random.value < padRoofChance;
+        // DON's MacArthur rule (no stopped vehicle in the centre lane) is kept: a roof pad there goes in the right lane only
+        bool macArthur = PatternLibrary.IsMacArthur(CurrentZone);
+        var open = new List<LaneType>();
+        foreach (LaneType lane in AllLanes)
+        {
+            if (lane == LaneType.Incoming) continue;   // the oncoming lane is for traffic, not launches
+            if (wantRoof && macArthur && lane == LaneType.Center) continue;
+            if (occupiedLanes.Contains(lane)) { Count("pad: lane has a row"); continue; }
+            if (IsBlockedByNoSpawnZone(lane, segmentDist)) { Count("pad: no-spawn zone"); continue; }   // only the pad's own spot: nothing spawns in the flight path of a no-spawn box anyway
+            int li = LaneIndex(lane);
+            bool clear = !BlockedByJam(lane, segmentDist) && !BlockedByJam(lane, segmentDist + flight);
+            if (!clear) Count("pad: jam");
+            foreach (var h in laneHazards) if (clear && h.lane == li && h.dist > segmentDist - 14f && h.dist < segmentDist + flight) { clear = false; Count("pad: hazard in flight path"); }
+            if (clear) open.Add(lane);
+        }
+        if (open.Count == 0) { Count("pad: no open lane"); return; }   // still due: the next row tries again
+        LaneType pick = open[Random.Range(0, open.Count)];
+        var item = new SpawnableItem { prefab = jumpPadPrefab, category = SpawnCategory.Feature, allowedLane = LaneType.Any, weight = 1f };
+        if (!Plan(item, pick, segmentDist)) { Count("pad: plan refused"); return; }
+        Count("pad: placed");
+        float zoneTo = segmentDist + flight;
+        // rooftop run: the jeepney's roof is 2.09 m, which the launch comes down to about 84-100% of the way through the flight. Centre the
+        // roof there so the runner lands on it.
+        if (wantRoof)
+        {
+            float launchZ = jumpPadPrefab.GetComponent<JumpPad>() != null ? jumpPadPrefab.GetComponent<JumpPad>().launchPointZ : .8f;
+            float roofAt = segmentDist + launchZ + (flight - 8f) * .96f;
+            var roofItem = new SpawnableItem { prefab = roofJeepneyPrefab, category = SpawnCategory.Obstacle, allowedLane = LaneType.Any, weight = 1f };
+            allowInPadZone = true; bool wasJam = planningJam; planningJam = true;   // no jam column behind it: the next vehicle may be too tall to climb
+            bool ok = Plan(roofItem, pick, roofAt);
+            Count(ok ? "pad: roof jeepney placed" : "pad: roof jeepney refused");
+            if (ok)
+            {
+                zoneTo = roofAt + 14f;   // keep the drop-off behind the roof clear too
+                var combo = new PadCombo { jeepRel = roofAt - segmentDist, jeepY = TopHeight(roofJeepneyPrefab), side = 0 };
+                // DON's idea: a taller stopped vehicle (bus, e-jeep...) in the next lane, so the runner can swipe from roof to roof
+                LaneType busLane = pick == LaneType.Center ? LaneType.SameDirection : LaneType.Center;
+                var tall = Random.value < padRoofBusChance ? PickTallParked() : null;
+                if (tall != null)
+                {
+                    float busAt = roofAt + 2f; int bl = LaneIndex(busLane); bool free = !IsBlockedByNoSpawnZone(busLane, busAt);
+                    foreach (var h in laneHazards) if (h.lane == bl && h.dist > roofAt - 8f && h.dist < roofAt + 12f) free = false;
+                    if (free && Plan(tall, busLane, busAt))
+                    {
+                        combo.busRel = busAt - segmentDist; combo.busY = TopHeight(tall.prefab); combo.side = bl > LaneIndex(pick) ? 1 : -1;
+                        padZones.Add(new PadZone { lane = bl, from = roofAt - 8f, to = roofAt + 14f });
+                        coinBlocks.Add(new CoinBlock { lane = bl, at = roofAt, from = roofAt - 8f, to = roofAt + 14f });
+                        Count("pad: roof bus placed");
+                    }
+                    else Count("pad: roof bus refused");
+                }
+                padCombos[item] = combo;
+            }
+            allowInPadZone = false; planningJam = wasJam;
+        }
+        ShapeCoinsForPad(pick, segmentDist, zoneTo);
+        padZones.Add(new PadZone { lane = LaneIndex(pick), from = segmentDist, to = zoneTo });
+        coinBlocks.Add(new CoinBlock { lane = LaneIndex(pick), at = segmentDist, from = segmentDist - 4f, to = zoneTo });   // no ground coins under the air coins
+        nextJumpPadAt = run + Random.Range(jumpPadGapMin, jumpPadGapMax);
+    }
+
+    /// <summary>DON (15 Nov): "the coins at the jump pad: I have the rainbow arc but it still has the straight flat line; I want to encourage the player to use the jump".
+    /// 1) Remove every ground coin already planned OR already spawned in the pad lane under the flight (the coin trail runs ahead of the row planner, so the block
+    /// alone came too late). 2) Lay a short straight lead-in of coins in front of the pad, so the line leads the runner INTO the pad and the air arc takes over.</summary>
+    private bool InPadCoinFreeZone(PlannedCoin c)
+    {
+        if (padZones.Count == 0) return false;
+        int lane = 0; float best = float.MaxValue;
+        for (int i = 0; i < 3; i++) { float d = Mathf.Abs(LaneXByIndex(i) - c.x); if (d < best) { best = d; lane = i; } }
+        foreach (var z in padZones)
+            if (z.lane == lane && c.dist >= z.from - 16f && c.dist <= z.to) return true;
+        return false;
+    }
+
+    private void ShapeCoinsForPad(LaneType lane, float segmentDist, float zoneTo)
+    {
+        if (playerController == null) return;
+        int li = LaneIndex(lane); float laneX = LaneXByIndex(li);
+        var keep = new List<PlannedCoin>();
+        foreach (var c in plannedCoins)
+            if (!(Mathf.Abs(c.x - laneX) < 1.3f && c.dist > segmentDist - 16f && c.dist < zoneTo)) keep.Add(c);   // also clears the old lead-in space: the new one replaces it
+        float distance = playerController.CurrentDistance + (segmentDist - playerController.SegmentDistance);
+        for (int k = 0; k < 4; k++)
+        {
+            var item = PickWeightedItem(CoinItems, null, distance, LaneType.Center);
+            if (item == null) break;
+            keep.Add(new PlannedCoin { item = item, dist = segmentDist - 5f - k * coinSpacing, x = laneX, y = item.heightOffset });
+        }
+        keep.Sort((a, b) => a.dist.CompareTo(b.dist));
+        plannedCoins.Clear();
+        foreach (var c in keep) plannedCoins.Enqueue(c);
+        // pattern zones (MacArthur etc.) lay their own coin lines in a second queue: same clean-up there
+        for (int n = patternCoins.Count; n > 0; n--)
+        {
+            var pc = patternCoins.Dequeue();
+            if (!(Mathf.Abs(pc.x - laneX) < 1.3f && pc.dist > segmentDist - 16f && pc.dist < zoneTo)) patternCoins.Enqueue(pc);
+        }
+        // coins that already spawned in that stretch go back to the pool
+        Vector3 padPos = GetSlotPosition(lane, segmentDist, 0f), f = playerController.ForwardDirection, r = playerController.RightDirection;
+        float span = zoneTo - segmentDist;
+        for (int n = activeObjects.Count - 1; n >= 0; n--)
+        {
+            var o = activeObjects[n];
+            if (o == null || o.GetComponent<CoinCollectible>() == null) continue;
+            Vector3 d = o.transform.position - padPos;
+            float z = Vector3.Dot(d, f), x = Vector3.Dot(d, r);
+            if (Mathf.Abs(x) < 1.3f && z > -16f && z < span) { activeObjects.RemoveAt(n); ReturnToPool(o); }
+        }
+        Count("pad: coins reshaped");
+    }
+
+    // ---- 15 Nov 2026 (gameplay pack 2): Tanong Gate. A question gate across all three lanes; the runner answers by the lane they run through.
+    [Header("Tanong Gate (15 Nov)")]
+    [Tooltip("Pooled gate prefab (Obs_TanongGate). Empty = no gates")]
+    [SerializeField] private GameObject tanongGatePrefab;
+    [SerializeField, Min(100f)] private float tanongFirstAt = 260f, tanongGapMin = 520f, tanongGapMax = 760f;
+    private float nextTanongAt = -1f;
+
+    private void TanongGateStep(float segmentDist, HashSet<LaneType> occupiedLanes)
+    {
+        if (tanongGatePrefab == null || playerController == null || testRunActive) return;
+        float run = RowRunDistance(segmentDist);
+        if (nextTanongAt < 0f || nextTanongAt > run + tanongGapMax + 50f) { nextTanongAt = run + tanongFirstAt * Random.Range(.85f, 1.15f); gateZones.Clear(); }   // a new run starts the distance over
+        if (run < nextTanongAt) return;
+        Count("gate: due row");
+        var pm = PowerUpManager.Instance;
+        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive)) { Count("gate: kalesa ride"); return; }
+        // all three lanes must be open around the gate: no row of its own, no no-spawn box, no jam, no hazard just before or after, no jump pad flight
+        foreach (LaneType lane in AllLanes)
+        {
+            if (occupiedLanes.Contains(lane)) { Count("gate: lane has a row"); return; }
+            if (IsBlockedByNoSpawnZone(lane, segmentDist)) { Count("gate: no-spawn zone"); return; }
+            if (BlockedByJam(lane, segmentDist) || BlockedByJam(lane, segmentDist + 20f)) { Count("gate: jam"); return; }
+        }
+        // DON: "a pattern, no spawn near the gate so it is clean". Nothing may stand in the 45 m before it (where the question is read) or the 22 m after it,
+        // and no oncoming vehicle may be on its way through it.
+        foreach (var h in laneHazards)
+        {
+            if (h.dist > segmentDist - GateCleanBefore && h.dist < segmentDist + GateCleanAfter) { Count("gate: hazard nearby"); return; }
+            if (h.incoming && h.dist > segmentDist - GateCleanBefore && h.dist < segmentDist + 170f) { Count("gate: oncoming vehicle"); return; }
+        }
+        foreach (var z in padZones) if (z.from < segmentDist + 30f && z.to > segmentDist - GateCleanBefore) { Count("gate: jump pad near"); return; }
+        var item = new SpawnableItem { prefab = tanongGatePrefab, category = SpawnCategory.Feature, allowedLane = LaneType.Any, weight = 1f };
+        if (!Plan(item, LaneType.Center, segmentDist)) { Count("gate: plan refused"); return; }
+        Count("gate: placed");
+        // keep vehicles and obstacles out of the gate's space, and ground coins out of the signs
+        gateZones.Add(new PadZone { lane = -1, from = segmentDist - GateCleanBefore, to = segmentDist + GateCleanAfter });
+        for (int li = 0; li < 3; li++)
+            coinBlocks.Add(new CoinBlock { lane = li, at = segmentDist, from = segmentDist - GateCleanBefore, to = segmentDist + 8f });
+        nextTanongAt = run + Random.Range(tanongGapMin, tanongGapMax);
+    }
+
+    private const float GateCleanBefore = 45f, GateCleanAfter = 22f;
+    private readonly List<PadZone> gateZones = new List<PadZone>();
+    /// <summary>True when anything but a coin planned at 'dist' would land inside a Tanong Gate's clean zone (all lanes).</summary>
+    private bool InGateZone(float dist)
+    {
+        for (int i = gateZones.Count - 1; i >= 0; i--)
+        {
+            if (gateZones[i].to < playerController.SegmentDistance - 30f) { gateZones.RemoveAt(i); continue; }
+            if (dist >= gateZones[i].from && dist <= gateZones[i].to) return true;
+        }
+        return false;
+    }
+
     private void PowerUpStep(float segmentDist, float distance, HashSet<LaneType> occupiedLanes)
     {
+        JumpPadStep(segmentDist, occupiedLanes);
+        TanongGateStep(segmentDist, occupiedLanes);
         // 4. Power-up - spacing gated, only in a lane nothing else has claimed this row.
         float currentPowerUpChance = Mathf.Min(
             PowerUpChance + (distance / 100f) * PowerUpChanceRamp,
@@ -1840,6 +2068,12 @@ public class RoadSpawner : MonoBehaviour
                 obj.transform.rotation = pathRotation * Quaternion.Euler(0f, 180f, 0f) * item.prefab.transform.rotation;
             parkedMover.Park(forward);
         }
+        // 15 Nov: a jump pad that has a roof run waiting at its landing gets its roof coins now
+        if (padCombos.Count > 0 && item.category == SpawnCategory.Feature && padCombos.TryGetValue(item, out var padCombo))
+        {
+            padCombos.Remove(item);
+            if (obj.TryGetComponent(out JumpPad jumpPad)) jumpPad.ConfigureRoof(padCombo.jeepRel, padCombo.jeepY, padCombo.busRel, padCombo.busY, padCombo.side);
+        }
     }
 
     private bool IsLateHazard(SpawnableItem item, LaneType lane, float segmentDist)
@@ -2121,9 +2355,12 @@ public class RoadSpawner : MonoBehaviour
         bool hazard = item.category == SpawnCategory.Obstacle || item.category == SpawnCategory.Vehicle;
         // 7 Nov (DON's overhaul): the last word on what may be spawned, whichever list or legacy path asked for it
         if (hazard && SpawnPolicy.IsBlockedFromSpawning(item.prefab.name)) return Refuse("blocked prefab");           // excluded / scenery only
+        if (gateZones.Count > 0 && item.category != SpawnCategory.Coin && !(item.prefab == tanongGatePrefab) && InGateZone(dist)) return Refuse("tanong gate clean zone");   // 15 Nov: nothing but coins-by-plan near a gate
+        if (hazard && !allowInPadZone && padZones.Count > 0 && InPadZone(lane, dist)) return Refuse("jump pad flight");                  // 15 Nov: keep the pad's landing clear
         if (item.category == SpawnCategory.Vehicle && ForbidTraffic) return Refuse("no traffic here");                // no moving traffic (Public Market)
         if (hazard && lane == LaneType.Center && PatternLibrary.IsMacArthur(CurrentZone)
-            && (item.category == SpawnCategory.Vehicle || IsParkedVehicle(item))) return Refuse("MacArthur centre vehicle");
+            && (item.category == SpawnCategory.Vehicle || IsParkedVehicle(item))
+            && !(allowInPadZone && roofComboCentreVehicle)) return Refuse("MacArthur centre vehicle");   // 15 Nov: the roof combo's bus is the one exception (switch below)
         if (hazard && SpawnPolicy.IsRare(item.prefab.name) && playerController != null
             && playerController.CurrentDistance - lastRareAt < SpawnPolicy.RareSpacingMeters) return Refuse("rare spacing");
         if (NearPermanentHazard(item, lane, dist)) return Refuse(item.category == SpawnCategory.Vehicle ? "vehicle near hand-placed" : "near hand-placed");

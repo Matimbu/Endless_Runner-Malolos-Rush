@@ -249,6 +249,8 @@ public class GameManager : MonoBehaviour
     public void AddCoinPickup(int baseValue, int bonusPerCoin)
     {
         if (isGameOver || baseValue <= 0) return;
+        // 15 Nov 2026 (pack 1): Double Pera counts every coin twice (coins and the Inipit bonus score both use the doubled value)
+        if (PowerUpManager.Instance != null && PowerUpManager.Instance.IsDoublePeraActive) baseValue *= 2;
         AddCoins(baseValue);
         powerUpBonusScore = (int)System.Math.Min(int.MaxValue,
             (long)powerUpBonusScore + (long)baseValue * Mathf.Max(0, bonusPerCoin));
@@ -566,6 +568,22 @@ public class GameManager : MonoBehaviour
 
         if (resumeCountdown != null) return;
         if (pausePanel != null) pausePanel.SetActive(false);
+        ResumeWithCountdown(() => { isPaused = false; });
+    }
+
+    /// <summary>15 Nov 2026: a screen that sits over the run (the landmark photo album) freezes the game exactly like Pause, but without the pause menu.
+    /// Pair with EndOverlayPause, which uses the normal 3-2-1 countdown.</summary>
+    public bool BeginOverlayPause()
+    {
+        if (isGameOver || isPaused) return false;
+        isPaused = true;
+        Time.timeScale = 0f;
+        if (AudioManager.Instance != null) AudioManager.Instance.SetMusicPaused(true);
+        return true;
+    }
+    public void EndOverlayPause()
+    {
+        if (!isPaused || isGameOver) return;
         ResumeWithCountdown(() => { isPaused = false; });
     }
 

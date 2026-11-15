@@ -54,6 +54,17 @@ public class PowerUpManager : MonoBehaviour
     public bool IsMotorcycleActive => activeTimers.ContainsKey(PowerUpType.Motorcycle);
     public bool IsCoinMagnetActive => activeTimers.ContainsKey(PowerUpType.CoinMagnet) || IsMotorcycleActive;
     public bool IsCobraActive => activeTimers.ContainsKey(PowerUpType.CobraEnergyDrink);
+    public bool IsDoublePeraActive => activeTimers.ContainsKey(PowerUpType.DoublePera);
+    public bool IsJumpBootsActive => activeTimers.ContainsKey(PowerUpType.JumpBoots);
+    public bool IsSiestaActive => activeTimers.ContainsKey(PowerUpType.SiestaTime);
+    public bool IsMotorbikeActive => activeTimers.ContainsKey(PowerUpType.Motorbike);
+    [Tooltip("Motorcycle power-up (15 Nov, not the Kalesa): running speed multiplier while it lasts. It also allows ONE extra jump in mid-air")]
+    [SerializeField] private float motorbikeSpeedMultiplier = 1.25f;
+    [Tooltip("Siesta Time: running speed multiplier while active (0.65 = 35% slower). Inipit Rush or the Kalesa win if they are active too")]
+    [SerializeField] private float siestaSpeedMultiplier = 0.65f;
+    [Header("Pack 1 (15 Nov 2026)")]
+    [Tooltip("Tsinelas Boots: jump height multiplier while active (1.5 = 50% higher)")]
+    [SerializeField] private float jumpBootsHeightMultiplier = 1.25f;   // DON 15 Nov: 1.5 sent the runner flying too fast, so 1.25 (about 12% faster take-off, 25% higher)
     public float CoinMagnetRadius => coinMagnetRadius;
     public float CoinMagnetBehindRadius => coinMagnetBehindRadius;
     public float CoinMagnetPullSpeed => coinMagnetPullSpeed;
@@ -79,7 +90,7 @@ public class PowerUpManager : MonoBehaviour
         activeTimers.Clear(); fullDurations.Clear(); shieldCharged = false; shieldContactGraceUntil = -1;
         if (hadRide && motorcycleRideController != null) motorcycleRideController.EndRide();
         SingkabanParade.Stop(true);
-        if (playerController != null) { playerController.SetInvincible(false); playerController.SetSpeedMultiplier(1); }
+        if (playerController != null) { playerController.SetInvincible(false); playerController.SetSpeedMultiplier(1); playerController.SetJumpHeightBoost(1f); playerController.SetAirJumpEnabled(false); }
         UpdateHudDisplay();
     }
     void Update()
@@ -95,6 +106,8 @@ public class PowerUpManager : MonoBehaviour
         foreach (var type in expired)
         {
             activeTimers.Remove(type); fullDurations.Remove(type);
+            if (type == PowerUpType.JumpBoots && playerController != null) playerController.SetJumpHeightBoost(1f);
+            if (type == PowerUpType.Motorbike && playerController != null) playerController.SetAirJumpEnabled(false);
             if (type == PowerUpType.Ambulance) SingkabanParade.Stop(false);
             if (type == PowerUpType.Motorcycle)
             {
@@ -123,6 +136,9 @@ public class PowerUpManager : MonoBehaviour
         switch (type)
         {
             case PowerUpType.CobraEnergyDrink: RecalculateSpeedMultiplier(); break;
+            case PowerUpType.JumpBoots: if (playerController != null) playerController.SetJumpHeightBoost(jumpBootsHeightMultiplier); break;
+            case PowerUpType.SiestaTime: RecalculateSpeedMultiplier(); break;
+            case PowerUpType.Motorbike: RecalculateSpeedMultiplier(); if (playerController != null) playerController.SetAirJumpEnabled(true); break;
             case PowerUpType.Motorcycle:
                 RecalculateSpeedMultiplier();
                 if (playerController != null) playerController.SetInvincible(true);
@@ -170,7 +186,9 @@ public class PowerUpManager : MonoBehaviour
     {
         float speed = 1;
         if (IsCobraActive) speed = Mathf.Max(speed,cobraSpeedMultiplier);
+        if (IsMotorbikeActive) speed = Mathf.Max(speed, motorbikeSpeedMultiplier);
         if (IsMotorcycleActive) speed = Mathf.Max(speed,KalesaSpeedMultiplier);   // 28 Oct: faster than the old serialized 1.6x so the ride is a real boost
+        if (IsSiestaActive && speed <= 1f) speed = siestaSpeedMultiplier;   // a speed boost always beats the slow-down
         if (playerController != null) playerController.SetSpeedMultiplier(speed);
     }
     void ClearObstaclesAhead() { ClearObstaclesAhead(Mathf.Min(ambulanceClearRadiusAhead, SingkabanParade.FrontReach)); }

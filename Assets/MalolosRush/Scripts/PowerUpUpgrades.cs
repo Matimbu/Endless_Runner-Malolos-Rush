@@ -87,6 +87,10 @@ public static class PowerUpUpgrades
             case PowerUpType.Motorcycle:       return "Kalesa";
             case PowerUpType.CrowdEvasion:     return "Salakot Shield";
             case PowerUpType.Ambulance:        return "Singkaban Festival";
+            case PowerUpType.JumpBoots:        return "Tsinelas Boots";
+            case PowerUpType.DoublePera:       return "Double Pera";
+            case PowerUpType.SiestaTime:       return "Siesta Time";
+            case PowerUpType.Motorbike:        return "Motorcycle";
             default:                           return type.ToString();
         }
     }

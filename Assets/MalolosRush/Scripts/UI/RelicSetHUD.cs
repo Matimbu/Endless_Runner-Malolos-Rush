@@ -25,7 +25,88 @@ public sealed class RelicSetHUD : MonoBehaviour
     PlayerController player;
     bool built, subscribed;
     float height, top;
-    sealed class EffectRow { public RectTransform root; public TMP_Text time; public Image bar; public PowerUpType type; public CanvasGroup group; public float fade; }
+    sealed class EffectRow { public RectTransform root; public TMP_Text time; public Image bar; public PowerUpType type; public CanvasGroup group; public float fade, pulse; }
+
+    // ---- 15 Nov 2026 (DON: "after collected it goes to the top of the screen to show what we collected, then to the bottom-left corner for the timer"):
+    // a collected power-up's icon flies from the runner up to the top, holds with its name, then flies into its timer row in the bottom-left.
+    sealed class Flyer { public RectTransform rt; public CanvasGroup group; public PowerUpType type; public float age; public Vector2 start; }
+    readonly List<Flyer> flyers = new();
+    bool hooked;
+    const float FlyUp = .38f, FlyHold = .62f, FlyDown = .55f;
+
+    RectTransform PowerIcon(Transform parent, PowerUpType type, float cx, float cy, float size)
+    {
+        bool hasArt = type == PowerUpType.CoinMagnet || type == PowerUpType.CobraEnergyDrink || type == PowerUpType.Motorcycle
+                      || type == PowerUpType.CrowdEvasion || type == PowerUpType.Ambulance;
+        if (hasArt) return MalolosUI.PlaceC(MalolosUI.Img(parent, "Icon", MalolosUI.Art.PowerUp(type), Color.white).rectTransform, cx, cy, size, size);
+        // the three 15 Nov power-ups have no art yet: a rounded badge in their pickup colour with a short word
+        var bg = MalolosUI.Img(parent, "Icon", MalolosUI.Rounded, PowerUpPickup.ShineColor(type));
+        var rt = MalolosUI.PlaceC(bg.rectTransform, cx, cy, size, size);
+        string glyph = type == PowerUpType.JumpBoots ? "UP" : type == PowerUpType.DoublePera ? "x2" : type == PowerUpType.Motorbike ? "2UP" : "Zzz";
+        var t = MalolosUI.Text(bg.transform, glyph, size * .46f, MalolosUI.TitleFont, MalolosUI.Ink); MalolosUI.Stretch(t.rectTransform); t.raycastTarget = false;
+        return rt;
+    }
+
+    void OnCollected(PowerUpType type)
+    {
+        if (!built || design == null || !design.parent.gameObject.activeInHierarchy) return;
+        Vector2 start = new Vector2(380f, height * .6f);
+        var cam = Camera.main;
+        if (cam != null && player != null)
+        {
+            Vector2 sp = cam.WorldToScreenPoint(player.transform.position + Vector3.up * 1.2f + player.ForwardDirection * 2f);
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(design, sp, canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null, out var local))
+                start = new Vector2(local.x + design.rect.width * design.pivot.x, local.y - design.rect.height * (1f - design.pivot.y));
+        }
+        start = new Vector2(Mathf.Clamp(start.x, 60f, 700f), Mathf.Clamp(start.y, top + 120f, height - 240f));   // always start on screen
+        var rt = MalolosUI.Rect(design, "Flyer" + type);
+        rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f); rt.pivot = new Vector2(.5f, .5f); rt.sizeDelta = new Vector2(120f, 120f);
+        var g = rt.gameObject.AddComponent<CanvasGroup>(); g.blocksRaycasts = false; g.interactable = false;
+        PowerIcon(rt, type, 60f, 60f, 104f);
+        var label = MalolosUI.Text(rt, PowerUpUpgrades.DisplayName(type).ToUpperInvariant(), 30, MalolosUI.TitleFont, MalolosUI.Yellow); MalolosUI.Outlined(label, .22f, .6f);
+        MalolosUI.PlaceC(label.rectTransform, 60f, 142f, 360f, 40f); label.raycastTarget = false;
+        rt.anchoredPosition = new Vector2(start.x, -start.y);
+        flyers.Add(new Flyer { rt = rt, group = g, type = type, start = start });
+    }
+
+    void UpdateFlyers()
+    {
+        float dt = Time.unscaledDeltaTime;
+        for (int i = flyers.Count - 1; i >= 0; i--)
+        {
+            var f = flyers[i];
+            if (f.rt == null) { flyers.RemoveAt(i); continue; }
+            f.age += dt;
+            Vector2 topPos = new Vector2(380f, top + 330f);
+            Vector2 target = new Vector2(60f, effectBase);
+            foreach (var row in effects)
+                if (row.type == f.type && row.root.gameObject.activeSelf) { var p = row.root.anchoredPosition; target = new Vector2(p.x - 122f, -p.y); break; }
+            Vector2 pos; float scale; float label = 1f;
+            if (f.age < FlyUp)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, f.age / FlyUp);
+                pos = Vector2.Lerp(f.start, topPos, k); scale = Mathf.Lerp(.7f, 1.5f, k); label = k;
+            }
+            else if (f.age < FlyUp + FlyHold)
+            {
+                float h = f.age - FlyUp;
+                pos = topPos + new Vector2(0f, Mathf.Sin(h * 9f) * 6f); scale = 1.5f + .08f * Mathf.Sin(h * 12f);
+            }
+            else if (f.age < FlyUp + FlyHold + FlyDown)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, (f.age - FlyUp - FlyHold) / FlyDown);
+                pos = Vector2.Lerp(topPos, target, k); scale = Mathf.Lerp(1.5f, .5f, k); label = 1f - Mathf.Clamp01(k * 2.2f);
+            }
+            else
+            {
+                foreach (var row in effects) if (row.type == f.type) row.pulse = 1f;   // the timer row gives a little pop when the icon lands
+                Destroy(f.rt.gameObject); flyers.RemoveAt(i); continue;
+            }
+            f.rt.anchoredPosition = new Vector2(pos.x, -pos.y);
+            f.rt.localScale = Vector3.one * scale;
+            var tx = f.rt.GetComponentInChildren<TMP_Text>(); if (tx != null) tx.alpha = label;
+        }
+    }
     public string CounterText => counter != null ? counter.text : "";
     public string CurrentFactText => toasts != null ? toasts.CurrentText : "";
     public bool IsFactVisible => toasts != null && toasts.IsVisible && toasts.CurrentFactIndex >= 0;
@@ -42,6 +123,10 @@ public sealed class RelicSetHUD : MonoBehaviour
     void OnEnable() { if (built) Subscribe(); }
     void OnDisable()
     {
+        if (hooked && powers != null) powers.PowerUpCollected -= OnCollected;
+        hooked = false;
+        foreach (var f in flyers) if (f.rt != null) Destroy(f.rt.gameObject);
+        flyers.Clear();
         Unsubscribe();
         if (design != null) design.parent.gameObject.SetActive(false);
     }
@@ -119,12 +204,13 @@ public sealed class RelicSetHUD : MonoBehaviour
         collection = IconPill("CollectionPill", Resources.Load<Sprite>("AlbumRoute_v03/Map_Pin_Active"), 136, top + 204, 228, out var collectionPill, 30);
         collectionPill.gameObject.SetActive(false);   // 10 Nov: DON removed the zone counter   // 3 Nov: icon + count under the coin pill, same size
         // Power-up rows stack upward from the bottom-left corner.
-        foreach (PowerUpType type in new[] { PowerUpType.CobraEnergyDrink, PowerUpType.CoinMagnet, PowerUpType.Motorcycle, PowerUpType.CrowdEvasion, PowerUpType.Ambulance })
+        foreach (PowerUpType type in new[] { PowerUpType.CobraEnergyDrink, PowerUpType.CoinMagnet, PowerUpType.Motorcycle, PowerUpType.CrowdEvasion, PowerUpType.Ambulance,
+                                             PowerUpType.JumpBoots, PowerUpType.DoublePera, PowerUpType.SiestaTime, PowerUpType.Motorbike })
         {
             var row = new EffectRow { type = type };
             row.root = MalolosUI.Chunky(design, "Effect" + type, MalolosUI.Cream, MalolosUI.SkyDark, out var paper, 2, 2, null, false);
             row.group = row.root.gameObject.AddComponent<CanvasGroup>(); row.group.blocksRaycasts = false; row.group.interactable = false;
-            MalolosUI.PlaceC(MalolosUI.Img(paper, "Icon", MalolosUI.Art.PowerUp(type), Color.white).rectTransform, 30, 30, 44, 44);
+            PowerIcon(paper, type, 30, 30, 44);
             var name = Text(paper, PowerUpUpgrades.DisplayName(type), 144, 19, 170, 28, 21, MalolosUI.Ink, true); name.alignment = TextAlignmentOptions.Left;
             name.overflowMode = TextOverflowModes.Ellipsis;
             row.time = Text(paper, "", 259, 19, 66, 28, 22, MalolosUI.SkyDark, true); row.time.alignment = TextAlignmentOptions.Right;
@@ -188,6 +274,9 @@ public sealed class RelicSetHUD : MonoBehaviour
         bool visible = canvas.isActiveAndEnabled && Time.timeScale > 0 && (game == null || (!game.IsPaused && !game.IsGameOver)) && (player == null || !player.IsGameOver);
         design.parent.gameObject.SetActive(visible);
         if (!visible) return;
+        if (powers == null) powers = PowerUpManager.Instance;
+        if (powers != null && !hooked) { powers.PowerUpCollected += OnCollected; hooked = true; }
+        UpdateFlyers();
         streak.text = "KNOWLEDGE x" + RunLedger.DelicacyMultiplier;
         var catalog = RelicAlbumCatalog.Load(); collection.text = (catalog != null ? catalog.DiscoveredCount : 0) + "/7";
         // 3 Nov: DON removed the big goal card (distracting in the middle of the screen).
@@ -196,6 +285,7 @@ public sealed class RelicSetHUD : MonoBehaviour
         foreach (var row in effects)
         {
             bool active = powers != null && powers.IsActive(row.type);
+            row.pulse = Mathf.MoveTowards(row.pulse, 0f, Time.unscaledDeltaTime / .3f); row.root.localScale = Vector3.one * (1f + .12f * row.pulse);
             row.fade = Mathf.MoveTowards(row.fade, active ? 1 : 0, Time.unscaledDeltaTime / .18f);
             row.root.gameObject.SetActive(row.fade > 0); row.group.alpha = row.fade; if (row.fade <= 0) continue;
             MalolosUI.PlaceC(row.root, 174 - 5 * (1 - row.fade), effectBase - 70 * index++, 304, 58);
