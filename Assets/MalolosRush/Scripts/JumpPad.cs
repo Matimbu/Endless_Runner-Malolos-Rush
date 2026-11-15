@@ -108,5 +108,6 @@ public class JumpPad : MonoBehaviour
         cachedPlayer = player;
         player.LaunchFromPad(launchHeight);
         PickupShine.Burst(transform.position + Vector3.up * .3f, new Color(.45f, 1f, .55f));
+        RunGoals.Add(RunGoals.Kind.Pad);   // 15 Nov: run goals
     }
 }

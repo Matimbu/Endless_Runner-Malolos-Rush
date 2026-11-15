@@ -790,6 +790,7 @@ public class PlayerController : MonoBehaviour
         if (!isGrounded && CanAirJump)
         {
             airJumpsUsed++;
+            RunGoals.Add(RunGoals.Kind.Jump);   // 15 Nov: run goals
             verticalVelocity = jumpForce * Mathf.Sqrt(jumpHeightBoost * airJumpHeightMultiplier);   // the second jump starts from wherever the first one is
             AudioManager.Play(AudioManager.Sfx.Jump);
             PickupShine.Burst(transform.position + Vector3.up * .2f, new Color(1f, .85f, .35f));   // a little puff under the wheels
@@ -803,6 +804,7 @@ public class PlayerController : MonoBehaviour
             StopSlide();
         }
         verticalVelocity = jumpForce * Mathf.Sqrt(jumpHeightBoost);
+        RunGoals.Add(RunGoals.Kind.Jump);   // 15 Nov: run goals
         AudioManager.Play(AudioManager.Sfx.Jump);
         if (animator != null && !IsMotorcycleRiding) animator.SetTrigger("Jump");
     }

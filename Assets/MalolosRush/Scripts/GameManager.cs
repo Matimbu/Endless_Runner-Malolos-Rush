@@ -237,6 +237,7 @@ public class GameManager : MonoBehaviour
 
         if (amount <= 0) return;
         coinsThisRun = (int)System.Math.Min(int.MaxValue, (long)coinsThisRun + amount);
+        RunGoals.Add(RunGoals.Kind.Coins, amount);   // 15 Nov: run goals
 
         if (hudCoinText != null)
         {

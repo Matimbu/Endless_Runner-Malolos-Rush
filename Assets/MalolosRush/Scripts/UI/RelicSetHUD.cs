@@ -27,6 +27,32 @@ public sealed class RelicSetHUD : MonoBehaviour
     float height, top;
     sealed class EffectRow { public RectTransform root; public TMP_Text time; public Image bar; public PowerUpType type; public CanvasGroup group; public float fade, pulse; }
 
+    // ---- 15 Nov 2026: run goals card (see RunGoals)
+    RectTransform goalRoot; TMP_Text goalTitle, goalText, goalCount; Image goalBar; float goalFlash, goalsLastDistance = -1f; bool goalsHooked;
+
+    void OnGoalDone(RunGoals.Goal g)
+    {
+        goalFlash = 1f;
+        AudioManager.Play(AudioManager.Sfx.PowerUp);
+        if (player != null) TanongHud.Celebrate(g.reward, 1, player.transform.position + Vector3.up * .35f + player.ForwardDirection * 1.3f);
+    }
+
+    void UpdateGoals()
+    {
+        if (player == null || goalRoot == null) return;
+        float d = player.CurrentDistance;
+        if (!RunGoals.HasGoal || d < goalsLastDistance - 20f) RunGoals.Reset(d);   // a new run starts the distance over
+        goalsLastDistance = d; RunGoals.SetDistance(d);
+        if (!goalsHooked) { RunGoals.Completed += OnGoalDone; goalsHooked = true; }
+        var g = RunGoals.Current;
+        goalText.text = g.text;
+        goalCount.text = Mathf.Min(RunGoals.Progress, g.target) + "/" + g.target;
+        goalBar.rectTransform.localScale = new Vector3(Mathf.Clamp01(RunGoals.Progress / (float)Mathf.Max(1, g.target)), 1f, 1f);
+        goalFlash = Mathf.MoveTowards(goalFlash, 0f, Time.unscaledDeltaTime / .5f);
+        goalRoot.localScale = Vector3.one * (1f + .15f * goalFlash);
+        MalolosUI.PlaceC(goalRoot, 578f, effectBase, 330f, 86f);
+    }
+
     // ---- 15 Nov 2026 (DON: "after collected it goes to the top of the screen to show what we collected, then to the bottom-left corner for the timer"):
     // a collected power-up's icon flies from the runner up to the top, holds with its name, then flies into its timer row in the bottom-left.
     sealed class Flyer { public RectTransform rt; public CanvasGroup group; public PowerUpType type; public float age; public Vector2 start; }
@@ -125,6 +151,7 @@ public sealed class RelicSetHUD : MonoBehaviour
     {
         if (hooked && powers != null) powers.PowerUpCollected -= OnCollected;
         hooked = false;
+        if (goalsHooked) { RunGoals.Completed -= OnGoalDone; goalsHooked = false; }
         foreach (var f in flyers) if (f.rt != null) Destroy(f.rt.gameObject);
         flyers.Clear();
         Unsubscribe();
@@ -221,6 +248,16 @@ public sealed class RelicSetHUD : MonoBehaviour
             row.root.gameObject.SetActive(false); effects.Add(row);
         }
         effectBase = height - bottom - 150;
+        // 15 Nov: the run goal card, bottom-right (same baseline as the first power-up row)
+        goalRoot = MalolosUI.Chunky(design, "RunGoalCard", MalolosUI.Cream, MalolosUI.SkyDark, out var goalPaper, 2, 2, null, false);
+        goalTitle = Text(goalPaper, "GOAL", 165, 20, 300, 26, 17, MalolosUI.SkyDark, true);
+        goalText = Text(goalPaper, "", 165, 44, 300, 30, 24, MalolosUI.Ink, true);
+        goalCount = Text(goalPaper, "", 288, 20, 70, 26, 20, MalolosUI.SkyDark, true); goalCount.alignment = TextAlignmentOptions.Right;
+        var goalTrack = MalolosUI.Img(goalPaper, "GoalTrack", MalolosUI.Rounded, MalolosUI.GreyDark).rectTransform;
+        MalolosUI.PlaceC(goalTrack, 165, 70, 290, 8);
+        goalBar = MalolosUI.Img(goalTrack, "GoalFill", MalolosUI.Rounded, MalolosUI.Yellow); MalolosUI.Stretch(goalBar.rectTransform);
+        goalBar.rectTransform.pivot = new Vector2(0, .5f);
+        goalTitle.text = "GOAL";
         foreach (var graphic in design.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
         toasts = RelicToastUI.GetOrCreate(canvas);
     }
@@ -277,6 +314,7 @@ public sealed class RelicSetHUD : MonoBehaviour
         if (powers == null) powers = PowerUpManager.Instance;
         if (powers != null && !hooked) { powers.PowerUpCollected += OnCollected; hooked = true; }
         UpdateFlyers();
+        UpdateGoals();
         streak.text = "KNOWLEDGE x" + RunLedger.DelicacyMultiplier;
         var catalog = RelicAlbumCatalog.Load(); collection.text = (catalog != null ? catalog.DiscoveredCount : 0) + "/7";
         // 3 Nov: DON removed the big goal card (distracting in the middle of the screen).

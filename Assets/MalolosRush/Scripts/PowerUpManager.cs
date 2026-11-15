@@ -163,6 +163,7 @@ public class PowerUpManager : MonoBehaviour
         }
         AudioManager.Play(AudioManager.Sfx.PowerUp);
         PowerUpCollected?.Invoke(type);
+        RunGoals.Add(RunGoals.Kind.PowerUp);   // 15 Nov: run goals
         UpdateHudDisplay();
     }
     /// <summary>Contact grace prevents a multi-collider impact from consuming the charge and killing in the same instant.</summary>

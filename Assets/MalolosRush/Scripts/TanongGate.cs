@@ -235,6 +235,7 @@ public class TanongGate : MonoBehaviour
         if (rightMaterial != null && boardRenderers[rightIndex] != null) boardRenderers[rightIndex].sharedMaterial = rightMaterial;
         if (!right && wrongMaterial != null && boardRenderers[pick] != null) boardRenderers[pick].sharedMaterial = wrongMaterial;
         bannerShown = false;
+        if (right) RunGoals.Add(RunGoals.Kind.Gate);   // 15 Nov: run goals
         if (right) { AudioManager.Play(AudioManager.Sfx.PowerUp); TanongHud.Celebrate(coins, streak, p.transform.position + Vector3.up * .35f + p.ForwardDirection * 1.3f); }
         TanongHud.ShowResult(this, right, right ?"TAMA!  +" + coins + (streak > 1 ? "   x" + streak + " streak" : "") : "MALI. It was " + q.a[0], q.source);
     }
@@ -285,6 +286,7 @@ public class TanongHud : MonoBehaviour
     public static void Celebrate(int coins, int streak, Vector3 origin)
     {
         var h = Get(); h.gameObject.SetActive(true); h.EnsureConfetti();
+        if (h.owner == null) { h.panel.gameObject.SetActive(false); h.hideAt = Time.unscaledTime + 2.6f; }   // a goal celebration has no question panel behind it
         var cam = Camera.main; Vector2 start = new Vector2(0f, -250f);
         if (cam != null)
         {
@@ -382,7 +384,7 @@ public class TanongHud : MonoBehaviour
 
     public static void ShowBanner(TanongGate gate, string question)
     {
-        var h = Get(); h.owner = gate; h.hideAt = 0f;
+        var h = Get(); h.owner = gate; h.hideAt = 0f; h.panel.gameObject.SetActive(true);
         h.gameObject.SetActive(true);
         h.panel.color = Navy; h.title.text = "TANONG GATE  -  RUN TO THE RIGHT ANSWER"; h.title.color = Gold;
         h.body.text = question; h.body.color = Cream; h.source.text = "";
@@ -396,7 +398,7 @@ public class TanongHud : MonoBehaviour
 
     public static void ShowResult(TanongGate gate, bool right, string message, string source)
     {
-        var h = Get(); h.owner = gate;
+        var h = Get(); h.owner = gate; h.panel.gameObject.SetActive(true);
         h.gameObject.SetActive(true);
         h.panel.color = right ? new Color32(30, 90, 50, 240) : new Color32(110, 40, 40, 240);
         h.title.text = right ? "RIGHT" : "WRONG - NO HARM DONE"; h.title.color = right ? Green : Red;
