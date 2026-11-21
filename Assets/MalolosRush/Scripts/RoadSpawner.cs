@@ -513,7 +513,7 @@ public class RoadSpawner : MonoBehaviour
     private List<SpawnableItem> allBlockingItems;
     // ---- planning: rows are decided planLeadDistance before they are built (cleared at every corner)
     private struct PlannedSpawn { public SpawnableItem item; public LaneType lane; public float dist; public int zone, lap; }
-    private struct PlannedCoin { public SpawnableItem item; public float dist, x, y; }
+    private struct PlannedCoin { public SpawnableItem item; public float dist, x, y; public bool golden, lead; }   // 21 Nov: golden = a risky-lane coin worth 3, lead = the first one (carries the lane tag)
     // what the coin trail must steer round, in segment distance: [from, to] in one lane
     private struct CoinBlock { public int lane; public float from, to, at; public bool jumpable, slide, skipOnly; }
     private readonly Queue<PlannedSpawn> plannedSpawns = new();
@@ -1151,7 +1151,8 @@ public class RoadSpawner : MonoBehaviour
             if (lane == LaneType.Incoming) continue;   // the oncoming lane is for traffic, not launches
             if (wantRoof && macArthur && lane == LaneType.Center) continue;
             if (occupiedLanes.Contains(lane)) { Count("pad: lane has a row"); continue; }
-            if (IsBlockedByNoSpawnZone(lane, segmentDist)) { Count("pad: no-spawn zone"); continue; }   // only the pad's own spot: nothing spawns in the flight path of a no-spawn box anyway
+            if (IsBlockedByNoSpawnZone(lane, segmentDist)) { Count("pad: no-spawn zone"); continue; }
+            if (padZones.Count > 0 && InPadZone(lane, segmentDist)) { Count("pad: bridge or pad zone"); continue; }   // 21 Nov: never a pad on the bamboo bridge lane   // only the pad's own spot: nothing spawns in the flight path of a no-spawn box anyway
             int li = LaneIndex(lane);
             bool clear = !BlockedByJam(lane, segmentDist) && !BlockedByJam(lane, segmentDist + flight);
             if (!clear) Count("pad: jam");
@@ -1265,6 +1266,187 @@ public class RoadSpawner : MonoBehaviour
             if (Mathf.Abs(x) < 1.3f && z > -16f && z < span) { activeObjects.RemoveAt(n); ReturnToPool(o); }
         }
         Count("pad: coins reshaped");
+    }
+
+    // ---- 21 Nov 2026 (DON: "shortcut alleys" -> the bamboo bridge): a ramp in one lane climbs onto a 60 m bamboo walkway full of coins (one small gap
+    // to jump). Take it = the high route; swipe away = stay on the road. Loaded from Resources/Bridge/Obs_BambooBridge (no scene field needed).
+    [Header("Bamboo bridge (21 Nov)")]
+    [SerializeField, Min(100f)] private float bridgeFirstAt = 650f, bridgeGapMin = 600f, bridgeGapMax = 900f;
+    private float nextBridgeAt = -1f; private GameObject bridgePrefab; private bool bridgeLoaded;
+
+    private void BridgeStep(float segmentDist, HashSet<LaneType> occupiedLanes)
+    {
+        if (playerController == null || testRunActive) return;
+        if (!bridgeLoaded) { bridgeLoaded = true; bridgePrefab = Resources.Load<GameObject>("Bridge/Obs_BambooBridge"); }
+        if (bridgePrefab == null) return;
+        float run = RowRunDistance(segmentDist);
+        if (nextBridgeAt < 0f || nextBridgeAt > run + bridgeGapMax + 50f) nextBridgeAt = run + bridgeFirstAt * Random.Range(.85f, 1.15f);   // a new run starts the distance over
+        if (run < nextBridgeAt) return;
+        Count("bridge: due row");
+        var pm = PowerUpManager.Instance;
+        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive)) { Count("bridge: kalesa ride"); return; }
+        float len = BambooBridge.Length, from = segmentDist - 12f, to = segmentDist + len + 6f;
+        for (float d = from; d <= to; d += 8f)
+        {
+            if (InGateZone(d) || InRiskyZone(d)) { Count("bridge: gate or risky stretch near"); return; }
+            foreach (LaneType l in AllLanes) if (IsBlockedByNoSpawnZone(l, d)) { Count("bridge: corner or no-spawn box"); return; }
+        }
+        bool macArthur = PatternLibrary.IsMacArthur(CurrentZone);
+        var open = new List<LaneType>();
+        foreach (var lane in macArthur ? new[] { LaneType.SameDirection } : new[] { LaneType.Center, LaneType.SameDirection })
+        {
+            if (occupiedLanes.Contains(lane)) continue;
+            int li = LaneIndex(lane); bool clear = !BlockedByJam(lane, segmentDist) && !BlockedByJam(lane, segmentDist + len);
+            foreach (var h in laneHazards) if (clear && h.lane == li && h.dist > from && h.dist < to) clear = false;
+            if (clear && padZones.Count > 0) for (float d = from; d <= to && clear; d += 8f) if (InPadZone(lane, d)) clear = false;
+            if (clear) open.Add(lane);
+        }
+        if (open.Count == 0) { Count("bridge: no open lane"); return; }
+        LaneType pick = open[Random.Range(0, open.Count)];
+        var item = new SpawnableItem { prefab = bridgePrefab, category = SpawnCategory.Feature, allowedLane = LaneType.Any, weight = 1f };
+        if (!Plan(item, pick, segmentDist)) { Count("bridge: plan refused"); return; }
+        int pl = LaneIndex(pick);
+        padZones.Add(new PadZone { lane = pl, from = from, to = to });   // nothing else in that lane: under the deck stays clear and the ramp is never blocked
+        // coins: a lead-in on the road, then a dense line up the ramp and along the deck, arcing over the gap
+        float cFrom = segmentDist - 14f, cTo = to;
+        coinBlocks.Add(new CoinBlock { lane = pl, at = segmentDist, from = cFrom, to = cTo });
+        var keep = new List<PlannedCoin>();
+        float laneX = LaneXByIndex(pl);
+        foreach (var c in plannedCoins) if (!(Mathf.Abs(c.x - laneX) < 1.3f && c.dist > cFrom && c.dist < cTo)) keep.Add(c);
+        for (int n = patternCoins.Count; n > 0; n--) { var pc = patternCoins.Dequeue(); if (!(Mathf.Abs(pc.x - laneX) < 1.3f && pc.dist > cFrom && pc.dist < cTo)) patternCoins.Enqueue(pc); }
+        var coinItem = PickWeightedItem(CoinItems, null, run, LaneType.Center);
+        if (coinItem != null)
+            for (float z = -10f; z < len - 1f; z += coinSpacing)
+            {
+                float y = coinItem.heightOffset + BambooBridge.HeightAt(z);
+                if (z > BambooBridge.GapFrom - 3f && z < BambooBridge.GapTo + 3f)
+                {
+                    float u = Mathf.InverseLerp(BambooBridge.GapFrom - 3f, BambooBridge.GapTo + 3f, z);
+                    y += 1.6f * Mathf.Sin(u * Mathf.PI);   // jump the gap
+                }
+                keep.Add(new PlannedCoin { item = coinItem, dist = segmentDist + z, x = laneX, y = y });
+            }
+        keep.Sort((a, b) => a.dist.CompareTo(b.dist));
+        plannedCoins.Clear();
+        foreach (var c in keep) plannedCoins.Enqueue(c);
+        Count("bridge: placed");
+        nextBridgeAt = run + Random.Range(bridgeGapMin, bridgeGapMax);
+    }
+
+    // ---- 21 Nov 2026 (DON: "more decision making"): RISKY vs SAFE lanes. Every riskyGapMin-Max metres a ~75 m stretch where ONE lane (centre or right,
+    // never the oncoming lane) carries golden coins worth 3 each that arc over 2-3 jumpable/slidable obstacles, while the other two lanes are kept free of
+    // hazards (and of coins). A floating "x3 GINTO!" tag marks the lane as it comes into view, so the player chooses: safe, or the gold.
+    [Header("Risky lane (21 Nov)")]
+    [SerializeField, Min(100f)] private float riskyFirstAt = 420f, riskyGapMin = 380f, riskyGapMax = 600f;
+    private const float RiskyLead = 14f, RiskyLength = 75f, RiskyOncomingReach = 140f;
+    private float nextRiskyAt = -1f;
+    private struct RiskyZone { public int lane; public float from, to; }
+    private readonly List<RiskyZone> riskyZones = new List<RiskyZone>();
+    private bool allowInRisky;
+
+    /// <summary>True when 'dist' falls in a risky stretch (extended by 'after' metres, used for oncoming traffic that would drive back through it).</summary>
+    private bool InRiskyZone(float dist, float after = 0f)
+    {
+        for (int i = riskyZones.Count - 1; i >= 0; i--)
+        {
+            if (riskyZones[i].to < playerController.SegmentDistance - 30f) { riskyZones.RemoveAt(i); continue; }
+            if (dist >= riskyZones[i].from && dist <= riskyZones[i].to + after) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Ground obstacles from this zone's lists that can be jumped over or slid under (no vehicles, nothing that blocks the lane).</summary>
+    private List<SpawnableItem> RiskyObstacles()
+    {
+        var found = new List<SpawnableItem>();
+        foreach (var it in CenterLaneObstacles ?? new List<SpawnableItem>())
+        {
+            if (it == null || it.prefab == null || it.category != SpawnCategory.Obstacle || it.prefab.GetComponent<VehicleMover>() != null) continue;
+            if (SpawnPolicy.IsBlockedFromSpawning(it.prefab.name) || SpawnPolicy.IsRare(it.prefab.name)) continue;
+            if (TopHeight(it.prefab) <= jumpableMaxHeight || SlideUnderClearance(it.prefab) >= slideClearanceNeeded) found.Add(it);
+        }
+        return found;
+    }
+
+    private void RiskyLaneStep(float segmentDist, HashSet<LaneType> occupiedLanes)
+    {
+        if (playerController == null || testRunActive) return;
+        float run = RowRunDistance(segmentDist);
+        if (nextRiskyAt < 0f || nextRiskyAt > run + riskyGapMax + 50f) { nextRiskyAt = run + riskyFirstAt * Random.Range(.85f, 1.15f); riskyZones.Clear(); }   // a new run starts the distance over
+        if (run < nextRiskyAt) return;
+        Count("risky: due row");
+        var pm = PowerUpManager.Instance;
+        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive)) { Count("risky: kalesa ride"); return; }
+        if (occupiedLanes.Count > 0) { Count("risky: row has hazards"); return; }
+        float from = segmentDist + RiskyLead, to = from + RiskyLength;
+        for (float d = from - 10f; d <= to + 10f; d += 8f)
+        {
+            if (InGateZone(d)) { Count("risky: gate near"); return; }
+            if (padZones.Count > 0 && (InPadZone(LaneType.Incoming, d) || InPadZone(LaneType.Center, d) || InPadZone(LaneType.SameDirection, d))) { Count("risky: pad near"); return; }
+            foreach (LaneType l in AllLanes) if (IsBlockedByNoSpawnZone(l, d)) { Count("risky: corner or no-spawn box"); return; }
+        }
+        // the stretch must start empty: nothing already planned in it, and no oncoming vehicle that would drive back through it
+        foreach (var h in laneHazards)
+        {
+            if (h.dist > from - 14f && h.dist < to + 8f) { Count("risky: hazards already planned"); return; }
+            if (h.incoming && h.vehicle && h.dist >= from && h.dist < to + RiskyOncomingReach) { Count("risky: oncoming traffic"); return; }
+        }
+        var obstacles = RiskyObstacles();
+        if (obstacles.Count == 0) { Count("risky: no jumpable obstacle in zone"); nextRiskyAt = run + 120f; return; }
+        bool macArthur = PatternLibrary.IsMacArthur(CurrentZone);
+        LaneType lane = macArthur || Random.value < .5f ? LaneType.SameDirection : LaneType.Center;
+        int li = LaneIndex(lane);
+        var zone = new RiskyZone { lane = li, from = from - 10f, to = to + 6f };
+        riskyZones.Add(zone);
+        // the obstacles: 2-3 in the gold lane, spaced so each one can be cleared on its own
+        var placed = new List<KeyValuePair<float, bool>>();   // dist, jumpable
+        float[] spots = Random.value < .5f ? new[] { from + 12f, from + 38f, from + 64f } : new[] { from + 18f, from + 52f };
+        allowInRisky = true; bool wasJam = planningJam; planningJam = true;   // no jam columns behind them
+        foreach (float d in spots)
+        {
+            var ob = obstacles[Random.Range(0, obstacles.Count)];
+            if (Plan(ob, lane, d)) placed.Add(new KeyValuePair<float, bool>(d, TopHeight(ob.prefab) <= jumpableMaxHeight));
+        }
+        allowInRisky = false; planningJam = wasJam;
+        if (placed.Count == 0) { riskyZones.Remove(zone); Count("risky: obstacles refused"); nextRiskyAt = run + 60f; return; }
+        // coins: every lane in the stretch is emptied, then the gold line is laid in the risky lane only
+        float cFrom = from - 6f, cTo = to + 4f;
+        for (int l = 0; l < 3; l++) coinBlocks.Add(new CoinBlock { lane = l, at = from, from = cFrom, to = cTo });
+        var keep = new List<PlannedCoin>();
+        foreach (var c in plannedCoins) if (c.dist < cFrom || c.dist > cTo) keep.Add(c);
+        for (int n = patternCoins.Count; n > 0; n--) { var pc = patternCoins.Dequeue(); if (pc.dist < cFrom || pc.dist > cTo) patternCoins.Enqueue(pc); }
+        Vector3 startPos = GetSlotPosition(LaneType.Center, cFrom, 0f), f = playerController.ForwardDirection;
+        for (int n = activeObjects.Count - 1; n >= 0; n--)
+        {
+            var o = activeObjects[n];
+            if (o == null || o.GetComponent<CoinCollectible>() == null) continue;
+            float z = Vector3.Dot(o.transform.position - startPos, f);
+            if (z > 0f && z < cTo - cFrom) { activeObjects.RemoveAt(n); ReturnToPool(o); }
+        }
+        var coinItem = PickWeightedItem(CoinItems, null, run, LaneType.Center);
+        if (coinItem != null)
+        {
+            float x = LaneXByIndex(li); bool first = true;
+            for (float d = from - 4f; d <= to; d += coinSpacing)
+            {
+                float y = coinItem.heightOffset; bool skip = false;
+                foreach (var p in placed)
+                {
+                    float dd = Mathf.Abs(d - p.Key);
+                    if (dd >= 3.4f) continue;
+                    if (p.Value) y = coinItem.heightOffset + 1.7f * (1f - (dd / 3.4f) * (dd / 3.4f));   // an arc over a jumpable one: jump for the gold
+                    else skip = true;                                                                   // a slide bar: the gap under it stays clear
+                }
+                if (skip) continue;
+                keep.Add(new PlannedCoin { item = coinItem, dist = d, x = x, y = y, golden = true, lead = first });
+                first = false;
+            }
+        }
+        keep.Sort((a, b) => a.dist.CompareTo(b.dist));
+        plannedCoins.Clear();
+        foreach (var c in keep) plannedCoins.Enqueue(c);
+        Count("risky: placed");
+        nextRiskyAt = run + Random.Range(riskyGapMin, riskyGapMax);
     }
 
     // ---- 15 Nov 2026 (gameplay pack 2): Tanong Gate. A question gate across all three lanes; the runner answers by the lane they run through.
@@ -1383,6 +1565,8 @@ public class RoadSpawner : MonoBehaviour
 
     private void PowerUpStep(float segmentDist, float distance, HashSet<LaneType> occupiedLanes)
     {
+        RiskyLaneStep(segmentDist, occupiedLanes);   // 21 Nov: risky vs safe lanes
+        BridgeStep(segmentDist, occupiedLanes);      // 21 Nov: the bamboo bridge shortcut
         JumpPadStep(segmentDist, occupiedLanes);
         TanongGateStep(segmentDist, occupiedLanes);
         // 4. Power-up - spacing gated, only in a lane nothing else has claimed this row.
@@ -2466,7 +2650,9 @@ public class RoadSpawner : MonoBehaviour
         bool hazard = item.category == SpawnCategory.Obstacle || item.category == SpawnCategory.Vehicle;
         // 7 Nov (DON's overhaul): the last word on what may be spawned, whichever list or legacy path asked for it
         if (hazard && SpawnPolicy.IsBlockedFromSpawning(item.prefab.name)) return Refuse("blocked prefab");           // excluded / scenery only
-        if (gateZones.Count > 0 && item.category != SpawnCategory.Coin && !(item.prefab == tanongGatePrefab) && InGateZone(dist)) return Refuse("tanong gate clean zone");   // 15 Nov: nothing but coins-by-plan near a gate
+        if (gateZones.Count > 0 && item.category != SpawnCategory.Coin && !(item.prefab == tanongGatePrefab) && InGateZone(dist)) return Refuse("tanong gate clean zone");
+        if (riskyZones.Count > 0 && item.category != SpawnCategory.Coin && !allowInRisky
+            && InRiskyZone(dist, item.category == SpawnCategory.Vehicle && lane == LaneType.Incoming ? RiskyOncomingReach : 0f)) return Refuse("risky lane stretch");   // 21 Nov: the safe lanes stay safe   // 15 Nov: nothing but coins-by-plan near a gate
         if (hazard && !allowInPadZone && padZones.Count > 0 && InPadZone(lane, dist)) return Refuse("jump pad flight");                  // 15 Nov: keep the pad's landing clear
         if (item.category == SpawnCategory.Vehicle && ForbidTraffic) return Refuse("no traffic here");                // no moving traffic (Public Market)
         if (hazard && lane == LaneType.Center && PatternLibrary.IsMacArthur(CurrentZone)
@@ -2983,7 +3169,7 @@ public class RoadSpawner : MonoBehaviour
 
     private void SpawnCoin(PlannedCoin c)
     {
-        if (TrySpawnHeritageRelic(c)) return;
+        if (!c.golden && TrySpawnHeritageRelic(c)) return;
         Vector3 forward = playerController.ForwardDirection;
         Vector3 pos = playerController.SegmentOrigin + forward * c.dist + playerController.RightDirection * c.x;
         pos.y = c.y;
@@ -2991,6 +3177,8 @@ public class RoadSpawner : MonoBehaviour
         obj.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(forward, Vector3.up) * c.item.prefab.transform.rotation);
         obj.SetActive(true);
         activeObjects.Add(obj);
+        var cc = obj.GetComponent<CoinCollectible>();   // 21 Nov: pooled coins are reset to normal unless this one is a risky-lane gold coin
+        if (cc != null) { cc.SetGolden(c.golden); if (c.lead) RunFx.MarkRisky(obj.transform); }
     }
 
     private GameObject GetFromPool(GameObject prefab)
@@ -3056,6 +3244,8 @@ public class RoadSpawner : MonoBehaviour
             float distanceAhead = Vector3.Dot(obj.transform.position - playerPos, forward);
             if (distanceAhead < -despawnBehindDistance)
             {
+                // 21 Nov: the bamboo bridge's root is its ramp foot; it stays until its far end is behind the runner too
+                if (obj.TryGetComponent(out BambooBridge bridge) && distanceAhead + BambooBridge.Length > -despawnBehindDistance) continue;
                 // Don't despawn a coin mid-flight to the player under Coin Magnet - let it finish the pull
                 CoinCollectible coin = obj.GetComponent<CoinCollectible>();
                 if (coin != null && coin.IsBeingPulled) continue;

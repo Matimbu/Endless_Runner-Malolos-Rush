@@ -67,6 +67,9 @@ public sealed class RunFx : MonoBehaviour
         inst.Squash(-.2f);
     }
 
+    /// <summary>21 Nov (risky vs safe lanes): a pulsing "x3 GINTO!" tag with an arrow floats over the first gold coin until the runner reaches it.</summary>
+    public static void MarkRisky(Transform firstCoin) { if (inst != null) { inst.riskyT = firstCoin; inst.riskyShown = Time.unscaledTime; } }
+
     // ------------------------------------------------------------------ pools
     struct P { public RectTransform rt; public Image img; public Vector2 pos, vel; public float age, life, s0, s1, grav, drag, rot; public Color c; public bool on, line; }
     struct T { public TMP_Text t; public float age, life; public Vector2 pos, vel; public bool big, on; }
@@ -218,6 +221,7 @@ public sealed class RunFx : MonoBehaviour
         TickParts(parts, dt);
         TickParts(lines, dt);
         TickJuice(dt);
+        TickRiskyTag();
         for (int i = 0; i < texts.Length; i++)
         {
             if (!texts[i].on) continue;
@@ -557,5 +561,39 @@ public sealed class RunFx : MonoBehaviour
             dizzy[i].rectTransform.localRotation = Quaternion.Euler(0f, 0f, Time.unscaledTime * 240f + i * 40f);
             dizzy[i].color = i == 1 ? new Color(1f, .95f, .5f) : new Color(1f, .82f, .2f);
         }
+    }
+
+    // ------------------------------------------------------------------ 21 Nov: the risky-lane tag
+    Transform riskyT; float riskyShown; RectTransform riskyTag;
+
+    void BuildRiskyTag()
+    {
+        var bg = MalolosUI.Img(textRoot, "RiskyTag", MalolosUI.Rounded, new Color(1f, .55f, .1f, 1f)); bg.raycastTarget = false;
+        riskyTag = bg.rectTransform; riskyTag.anchorMin = riskyTag.anchorMax = new Vector2(.5f, .5f); riskyTag.pivot = new Vector2(.5f, 0f); riskyTag.sizeDelta = new Vector2(270f, 80f);   // centre anchors: positions come from ToLocal
+        var face = MalolosUI.Img(riskyTag, "Face", MalolosUI.Rounded, new Color32(20, 34, 66, 240)); MalolosUI.Stretch(face.rectTransform, 5f); face.raycastTarget = false;
+        var t = MalolosUI.Text(riskyTag, "x3 GINTO!", 44, MalolosUI.TitleFont, new Color(1f, .78f, .2f)); MalolosUI.Outlined(t, .2f, .5f); MalolosUI.Stretch(t.rectTransform);
+        var arrow = MalolosUI.Img(riskyTag, "Arrow", null, new Color(1f, .55f, .1f, 1f)); arrow.raycastTarget = false;
+        var ar = arrow.rectTransform; ar.anchorMin = ar.anchorMax = new Vector2(.5f, 0f); ar.pivot = new Vector2(.5f, .5f); ar.sizeDelta = new Vector2(30f, 30f);
+        ar.anchoredPosition = new Vector2(0f, -4f); ar.localRotation = Quaternion.Euler(0f, 0f, 45f);   // a square turned into a point
+        arrow.transform.SetAsFirstSibling();
+        riskyTag.gameObject.SetActive(false);
+    }
+
+    void TickRiskyTag()
+    {
+        bool show = false; Vector2 at = Vector2.zero;
+        if (riskyT != null && player != null && !player.IsGameOver && Time.timeScale > 0f && riskyT.gameObject.activeInHierarchy)
+        {
+            float ahead = Vector3.Dot(riskyT.position - player.transform.position, player.ForwardDirection);
+            if (ahead > 10f && ahead < 120f && ToLocal(riskyT.position + Vector3.up * 1.6f, out at)) show = true;
+            if (ahead <= 10f) riskyT = null;   // reached: the choice is made
+        }
+        else riskyT = null;
+        if (riskyTag == null) { if (!show) return; BuildRiskyTag(); }
+        if (riskyTag.gameObject.activeSelf != show) riskyTag.gameObject.SetActive(show);
+        if (!show) return;
+        riskyTag.anchoredPosition = at;
+        float pop = Mathf.Clamp01((Time.unscaledTime - riskyShown) / .25f);
+        riskyTag.localScale = Vector3.one * (Mathf.Lerp(.4f, 1f, pop) + .06f * Mathf.Sin(Time.unscaledTime * 9f));
     }
 }

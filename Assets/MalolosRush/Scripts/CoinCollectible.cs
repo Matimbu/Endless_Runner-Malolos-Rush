@@ -12,6 +12,26 @@ public class CoinCollectible : MonoBehaviour
     [SerializeField] private int coinValue = 1;
 
     private bool collected = false;
+
+    // 21 Nov 2026 (risky vs safe lanes): a GOLD coin is worth 3, a third bigger, tinted orange-gold, and feeds the Lakas meter a little.
+    private int baseValue = -1; private Vector3 baseScale; private bool golden; private Renderer[] rends;
+    private static MaterialPropertyBlock goldBlock;
+    public bool IsGolden => golden;
+    public void SetGolden(bool on)
+    {
+        if (baseValue < 0) { baseValue = coinValue; baseScale = transform.localScale; rends = GetComponentsInChildren<Renderer>(true); }
+        if (on == golden) return;
+        golden = on;
+        coinValue = on ? baseValue * 3 : baseValue;
+        transform.localScale = on ? baseScale * 1.35f : baseScale;
+        if (goldBlock == null)
+        {
+            goldBlock = new MaterialPropertyBlock();
+            goldBlock.SetColor("_BaseColor", new Color(1f, .55f, .12f, 1f));
+            goldBlock.SetColor("_Color", new Color(1f, .55f, .12f, 1f));
+        }
+        foreach (var r in rends) if (r != null) r.SetPropertyBlock(on ? goldBlock : null);
+    }
     private Transform playerTransform; // cached for Coin Magnet pull-toward logic
     private PlayerController playerController; // cached to read current run speed
     private bool magnetLocked = false; // once true, keeps chasing even if the player pulls ahead of the radius
@@ -113,6 +133,7 @@ public class CoinCollectible : MonoBehaviour
         int bonus = PowerUpManager.Instance != null && PowerUpManager.Instance.IsCobraActive
             ? PowerUpManager.Instance.CobraBonusScorePerCoin : 0;
         if (GameManager.Instance != null) GameManager.Instance.AddCoinPickup(coinValue, bonus);
+        if (golden) Lakas.Add(.08f, "gold coin");   // 21 Nov: the risky lane builds the combo
 
         AudioManager.Play(AudioManager.Sfx.Coin);
         JuiceManager.PlayCoinPickup(transform.position);
