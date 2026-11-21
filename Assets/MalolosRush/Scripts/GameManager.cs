@@ -32,6 +32,7 @@ public class GameManager : MonoBehaviour
     [Header("HUD (hidden during Game Over)")]
     [SerializeField] private GameObject hudScoreText;
     [SerializeField] private TMP_Text hudCoinText;
+    public TMP_Text HudCoinText => hudCoinText;   // 21 Nov: RunFx bounces it on every coin
     [SerializeField] private GameObject powerUpsText;
     [SerializeField] private GameObject zoneDisplay;
     [SerializeField] private GameObject guardProximityDisplay;

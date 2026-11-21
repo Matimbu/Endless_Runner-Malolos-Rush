@@ -109,5 +109,6 @@ public class JumpPad : MonoBehaviour
         player.LaunchFromPad(launchHeight);
         PickupShine.Burst(transform.position + Vector3.up * .3f, new Color(.45f, 1f, .55f));
         RunGoals.Add(RunGoals.Kind.Pad);   // 15 Nov: run goals
+        RunFx.PadLaunch(transform.position);   // 21 Nov: "ASTIG!", flash and confetti
     }
 }

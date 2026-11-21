@@ -1081,6 +1081,23 @@ public class RoadSpawner : MonoBehaviour
     private float nextJumpPadAt = -1f;
 
     /// <summary>A stopped vehicle from this zone's own obstacle list whose roof is climbable (2.5-4.2 m): bus, e-jeep, minibus. Null if the zone has none.</summary>
+    /// <summary>21 Nov: a short, low vehicle (Karatig, tricycle: roof up to 2.5 m, up to 5.4 m long) from this zone's list, parked, to sit under a jump pad's arc.</summary>
+    private SpawnableItem PickLowParked()
+    {
+        var found = new List<SpawnableItem>();
+        foreach (var list in new[] { CenterLaneObstacles, IncomingLaneVehicles, SameDirectionVehicles })   // the low ones (Karatig, tricycle) live in the traffic lists
+        foreach (var it in list ?? new List<SpawnableItem>())
+        {
+            if (it == null || it.prefab == null || it.prefab.GetComponent<VehicleMover>() == null) continue;
+            if (SpawnPolicy.IsBlockedFromSpawning(it.prefab.name)) continue;
+            float top = TopHeight(it.prefab);
+            if (top >= .9f && top <= 2.5f && VehicleLength(it.prefab) <= 5.4f) found.Add(it);   // Karatig 2.19 m, tricycle 2.48 m: the arc peaks at ~3.1 m
+        }
+        if (found.Count == 0) return null;
+        var pick = found[Random.Range(0, found.Count)];
+        return new SpawnableItem { prefab = pick.prefab, category = SpawnCategory.Obstacle, allowedLane = LaneType.Any, weight = 1f, baseSpeed = 0f, heightOffset = pick.heightOffset };
+    }
+
     private SpawnableItem PickTallParked()
     {
         var list = CenterLaneObstacles; if (list == null) return null;
@@ -1122,7 +1139,9 @@ public class RoadSpawner : MonoBehaviour
         var pm = PowerUpManager.Instance;
         if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive)) { Count("pad: kalesa ride"); return; }
         float flight = JumpPad.FlightDistance(playerController, jumpPadPrefab.GetComponent<JumpPad>() != null ? jumpPadPrefab.GetComponent<JumpPad>().launchHeight : 3.2f) + 8f;
-        bool wantRoof = roofJeepneyPrefab != null && Random.value < padRoofChance;
+        // 21 Nov (DON: "make the jump pad only near the vehicles so the player can jump over things, parkour"): every pad now comes with vehicles -
+        // a low parked car under the arc to fly over, and the roof jeepney to land on (padRoofChance is no longer rolled).
+        bool wantRoof = roofJeepneyPrefab != null;
         // DON's MacArthur rule (no stopped vehicle in the centre lane) is kept: a roof pad there goes in the right lane only
         bool macArthur = PatternLibrary.IsMacArthur(CurrentZone);
         var open = new List<LaneType>();
@@ -1177,6 +1196,19 @@ public class RoadSpawner : MonoBehaviour
                 padCombos[item] = combo;
             }
             allowInPadZone = false; planningJam = wasJam;
+        }
+        // the parkour bit: a low parked vehicle under the middle of the arc (the launch flies ~3 m high, a car is ~1.5 m)
+        {
+            float launchZ = jumpPadPrefab.GetComponent<JumpPad>() != null ? jumpPadPrefab.GetComponent<JumpPad>().launchPointZ : .8f;
+            var low = PickLowParked();
+            if (low != null)
+            {
+                float midAt = segmentDist + launchZ + (flight - 8f) * .5f;
+                allowInPadZone = true; bool wasJam2 = planningJam; planningJam = true;
+                Count(Plan(low, pick, midAt) ? "pad: fly-over vehicle placed" : "pad: fly-over vehicle refused");
+                allowInPadZone = false; planningJam = wasJam2;
+            }
+            else Count("pad: no low vehicle in this zone");
         }
         ShapeCoinsForPad(pick, segmentDist, zoneTo);
         padZones.Add(new PadZone { lane = LaneIndex(pick), from = segmentDist, to = zoneTo });
@@ -1245,15 +1277,33 @@ public class RoadSpawner : MonoBehaviour
     {
         if (tanongGatePrefab == null || playerController == null || testRunActive) return;
         float run = RowRunDistance(segmentDist);
-        if (nextTanongAt < 0f || nextTanongAt > run + tanongGapMax + 50f) { nextTanongAt = run + tanongFirstAt * Random.Range(.85f, 1.15f); gateZones.Clear(); lastGateRun = lastPowerUpEffectEndRun = lastPowerUpRun = -1f; }   // a new run starts the distance over
+        if (nextTanongAt < 0f || nextTanongAt > run + tanongGapMax + 50f) { nextTanongAt = run + tanongFirstAt * Random.Range(.85f, 1.15f); gateZones.Clear(); lastGateRun = lastPowerUpEffectEndRun = lastPowerUpRun = -1f; gateReservedRun = -1f; }   // a new run starts the distance over
         if (run < nextTanongAt) return;
         Count("gate: due row");
         var pm = PowerUpManager.Instance;
-        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive)) { Count("gate: kalesa ride"); return; }
+        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive)) { Count("gate: kalesa ride"); DropGateReservation(); return; }
+        // 21 Nov: a 170 s test run placed only 5 gates in 9.2 km (gaps up to 2.7 km): waiting for a row that HAPPENS to be clean almost never works in busy
+        // streets. Now a due gate first RESERVES a stretch GateReserveLead metres ahead: from then on Plan refuses hazards, vehicles, pads and power-ups
+        // there ("tanong gate clean zone"), and the gate is placed when the planner reaches that row.
+        if (gateReservedRun < 0f)
+        {
+            if (lastPowerUpEffectEndRun > 0f && lastPowerUpRun < run && lastPowerUpEffectEndRun + PowerUpGateGap > run + GateReserveLead - GateCleanBefore) { Count("gate: power-up effect not over"); return; }
+            float at = segmentDist + GateReserveLead;
+            foreach (var z in padZones) if (z.from < at + 30f && z.to > at - GateCleanBefore) at = Mathf.Max(at, z.to + GateCleanBefore + 5f);   // never over a jump pad flight
+            for (int tries = 0; tries < 20 && (IsBlockedByNoSpawnZone(LaneType.Incoming, at) || IsBlockedByNoSpawnZone(LaneType.Center, at) || IsBlockedByNoSpawnZone(LaneType.SameDirection, at)); tries++) at += 10f;   // and not on a no-spawn box (a corner, a landmark)
+            gateReservedRun = run + (at - segmentDist);
+            reservedZone = new PadZone { lane = -1, from = at - GateCleanBefore, to = at + GateCleanAfter + 8f };
+            gateZones.Add(reservedZone);
+            ClearCoinsForGate(at);
+            Count("gate: reserved ahead");
+            return;
+        }
+        if (run < gateReservedRun) return;
+        if (run > gateReservedRun + 60f) { Count("gate: reservation missed"); DropGateReservation(); return; }   // e.g. a corner changed the segment: reserve again
         // all three lanes must be open around the gate: no row of its own, no no-spawn box, no jam, no hazard just before or after, no jump pad flight
         foreach (LaneType lane in AllLanes)
         {
-            if (occupiedLanes.Contains(lane)) { Count("gate: lane has a row"); return; }
+            if (occupiedLanes.Contains(lane)) { Count("gate: lane has a row"); return; }   // (the next row tries again, still inside the reserved zone)
             if (IsBlockedByNoSpawnZone(lane, segmentDist)) { Count("gate: no-spawn zone"); return; }
             if (BlockedByJam(lane, segmentDist) || BlockedByJam(lane, segmentDist + 20f)) { Count("gate: jam"); return; }
         }
@@ -1272,15 +1322,39 @@ public class RoadSpawner : MonoBehaviour
         var item = new SpawnableItem { prefab = tanongGatePrefab, category = SpawnCategory.Feature, allowedLane = LaneType.Any, weight = 1f };
         if (!Plan(item, LaneType.Center, segmentDist)) { Count("gate: plan refused"); return; }
         Count("gate: placed");
+        gateReservedRun = -1f;   // the reserved zone stays in gateZones as part of this gate's clean zone
         // keep vehicles and obstacles out of the gate's space, and ground coins out of the signs
         gateZones.Add(new PadZone { lane = -1, from = segmentDist - GateCleanBefore, to = segmentDist + GateCleanAfter });
         lastGateRun = run;
-        for (int li = 0; li < 3; li++)
-            coinBlocks.Add(new CoinBlock { lane = li, at = segmentDist, from = segmentDist - GateCleanBefore, to = segmentDist + 8f });
-        nextTanongAt = run + Random.Range(tanongGapMin, tanongGapMax);
+        ClearCoinsForGate(segmentDist);   // 21 Nov: again at placement (a corner clears coin blocks, and trails may have spawned meanwhile)
+        nextTanongAt = run + Random.Range(tanongGapMin, tanongGapMax) - GateReserveLead;   // the next one reserves GateReserveLead ahead, so the gap stays 650-950 m
     }
 
-    private const float GateCleanBefore = 45f, GateCleanAfter = 22f;
+    private const float GateCleanBefore = 45f, GateCleanAfter = 22f, GateReserveLead = 75f;
+    private float gateReservedRun = -1f; private PadZone reservedZone;
+    /// <summary>21 Nov: no ground coins in the 45 m before a gate (a coin line into one sign gave the answer away). Blocks new ones and drops planned ones.</summary>
+    private void ClearCoinsForGate(float at)
+    {
+        float from = at - GateCleanBefore, to = at + 8f;
+        for (int li = 0; li < 3; li++) coinBlocks.Add(new CoinBlock { lane = li, at = at, from = from, to = to });
+        for (int n = plannedCoins.Count; n > 0; n--) { var c = plannedCoins.Dequeue(); if (c.dist < from || c.dist > to) plannedCoins.Enqueue(c); }
+        for (int n = patternCoins.Count; n > 0; n--) { var c = patternCoins.Dequeue(); if (c.dist < from || c.dist > to) patternCoins.Enqueue(c); }
+        // coins that already spawned there go back to the pool (the trail planner runs ahead of the rows)
+        Vector3 gatePos = GetSlotPosition(LaneType.Center, at, 0f), f = playerController.ForwardDirection;
+        for (int n = activeObjects.Count - 1; n >= 0; n--)
+        {
+            var o = activeObjects[n];
+            if (o == null || o.GetComponent<CoinCollectible>() == null) continue;
+            float z = Vector3.Dot(o.transform.position - gatePos, f);
+            if (z > -GateCleanBefore && z < 8f) { activeObjects.RemoveAt(n); ReturnToPool(o); }
+        }
+    }
+
+    private void DropGateReservation()
+    {
+        if (gateReservedRun < 0f) return;
+        gateZones.Remove(reservedZone); gateReservedRun = -1f;
+    }
     // power-ups and gates keep apart: a gate waits until the last power-up's effect has ended, and a power-up is not planned where it would still run at a gate
     private const float PowerUpGateGap = 60f;
     private float lastGateRun = -1f, lastPowerUpEffectEndRun = -1f, lastPowerUpRun = -1f;

@@ -16079,13 +16079,6 @@ MonoBehaviour:
     minDistanceToUnlock: 2
     baseSpeed: 0
     heightOffset: 1
-  - prefab: {fileID: 2605201036763443049, guid: 77b808aa9dd12e5409e1ad396ba55fc0, type: 3}
-    category: 3
-    allowedLane: 3
-    weight: 1
-    minDistanceToUnlock: 2
-    baseSpeed: 0
-    heightOffset: 1
   - prefab: {fileID: 2605201036763443049, guid: 643ea3ed6b43c94429ac883e2741131b, type: 3}
     category: 3
     allowedLane: 3
@@ -40414,14 +40407,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LandmarkShowcaseTrigger
   landmarkName: Casa Real de Malolos
-  history: Seat of the town government since the 1580s. It housed the press that
+  history: Seat of the town government since Spanish times. It housed the press that
     printed El Heraldo de la Revolucion, the official gazette of the First Philippine
     Republic.
   focusTarget: {fileID: 345575555}
   viewPoint: {fileID: 0}
   shots:
   - viewPoint: {fileID: 1290729404}
-    trivia: The town government sat here from the 1580s.
+    trivia: The town government sat here since Spanish times.
     followRunner: 0.15
   - viewPoint: {fileID: 2067118882}
     trivia: Its press printed El Heraldo de la Revolucion.
@@ -133999,13 +133992,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LandmarkShowcaseTrigger
   landmarkName: Bahay Paaralan ng Kababaihan
-  history: In 1888 twenty-one women of Malolos petitioned for a night school to learn
+  history: In 1888 about twenty women of Malolos petitioned for a night school to learn
     Spanish. Rizal wrote his letter To the Young Women of Malolos in their honour.
   focusTarget: {fileID: 2122114178}
   viewPoint: {fileID: 0}
   shots:
   - viewPoint: {fileID: 1903395108}
-    trivia: In 1888, twenty-one women asked for a night school.
+    trivia: In 1888, about twenty women asked for a night school.
     followRunner: 0.1
   - viewPoint: {fileID: 463128529}
     trivia: Rizal wrote them his famous letter.
@@ -134014,7 +134007,7 @@ MonoBehaviour:
     trivia: They wanted to learn Spanish.
     followRunner: 0.2
   - viewPoint: {fileID: 1084385813}
-    trivia: Twenty-one women, one brave petition.
+    trivia: About twenty women, one brave petition.
     followRunner: 0
   slowMoTimeScale: 0.35
   logTriggerHits: 0
@@ -364569,13 +364562,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LandmarkShowcaseTrigger
   landmarkName: Malolos Cathedral
-  history: Founded in 1580. Emilio Aguinaldo made its convent the Presidential Palace
+  history: Burned in 1813, rebuilt by 1826. Emilio Aguinaldo made its convent the Presidential Palace
     of the First Philippine Republic in 1898.
   focusTarget: {fileID: 348703602}
   viewPoint: {fileID: 0}
   shots:
   - viewPoint: {fileID: 878603133}
-    trivia: Founded in 1580, one of Bulacan's oldest churches.
+    trivia: Burned in 1813, rebuilt and consecrated in 1826.
     followRunner: 0.2
   - viewPoint: {fileID: 1030702082}
     trivia: Its convent became the Presidential Palace in 1898.
@@ -364584,7 +364577,7 @@ MonoBehaviour:
     trivia: Emilio Aguinaldo governed the Republic from here.
     followRunner: 0
   - viewPoint: {fileID: 2074610802}
-    trivia: Still a parish church today, over 440 years on.
+    trivia: A minor basilica since 1999.
     followRunner: 0.25
   slowMoTimeScale: 0.35
   logTriggerHits: 0

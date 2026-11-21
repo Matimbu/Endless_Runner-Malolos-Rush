@@ -97,7 +97,7 @@ public class PowerUpManager : MonoBehaviour
     public void ClearActivePowerUps()
     {
         bool hadRide = IsMotorcycleActive || IsMotorbikeActive;
-        activeTimers.Clear(); fullDurations.Clear(); shieldCharged = false; shieldContactGraceUntil = -1;
+        activeTimers.Clear(); fullDurations.Clear(); shieldCharged = false; shieldContactGraceUntil = -1; tapRideShield = false; tapRideSafeUntil = -1f;
         if (hadRide && motorcycleRideController != null) motorcycleRideController.EndRide();
         SingkabanParade.Stop(true);
         if (playerController != null) { playerController.SetInvincible(false); playerController.SetSpeedMultiplier(1); playerController.SetJumpHeightBoost(1f); playerController.SetAirJumpEnabled(false); }
@@ -119,6 +119,7 @@ public class PowerUpManager : MonoBehaviour
             if (type == PowerUpType.JumpBoots && playerController != null) playerController.SetJumpHeightBoost(1f);
             if (type == PowerUpType.Motorbike)
             {
+                tapRideShield = false;
                 if (playerController != null) playerController.SetAirJumpEnabled(false);
                 if (!IsMotorcycleActive && motorcycleRideController != null) motorcycleRideController.EndRide();   // the real motorcycle goes away (a Kalesa ride keeps going)
             }
@@ -137,6 +138,37 @@ public class PowerUpManager : MonoBehaviour
         }
         UpdateHudDisplay();
     }
+    // ---- 21 Nov 2026 (DON: "double tap the screen to have the motorcycle"): a ride from the player's own stock (BikeRides), started by DoubleTapRide.
+    // Same bike as the Motorcycle power-up (speed + one air jump) for TapRideSeconds, and a crash breaks the bike instead of ending the run.
+    public const float TapRideSeconds = 10f;
+    bool tapRideShield; float tapRideSafeUntil = -1f;
+    public bool IsTapRideActive => tapRideShield && IsMotorbikeActive;
+    public bool CanStartTapRide => playerController != null && !playerController.IsGameOver && !IsMotorbikeActive && !IsMotorcycleActive
+                                   && !(playerController.IsMotorcycleRiding);
+    public bool StartTapRide()
+    {
+        if (!CanStartTapRide) return false;
+        activeTimers[PowerUpType.Motorbike] = TapRideSeconds; fullDurations[PowerUpType.Motorbike] = TapRideSeconds;
+        tapRideShield = true;
+        RecalculateSpeedMultiplier();
+        playerController.SetAirJumpEnabled(true);
+        if (motorcycleRideController != null) motorcycleRideController.BeginRide(true);
+        AudioManager.Play(AudioManager.Sfx.PowerUp);
+        PowerUpCollected?.Invoke(PowerUpType.Motorbike);
+        UpdateHudDisplay();
+        return true;
+    }
+    void BreakTapRide()
+    {
+        tapRideShield = false; tapRideSafeUntil = Time.time + 1f;
+        activeTimers.Remove(PowerUpType.Motorbike); fullDurations.Remove(PowerUpType.Motorbike);
+        if (playerController != null) playerController.SetAirJumpEnabled(false);
+        if (!IsMotorcycleActive && motorcycleRideController != null) motorcycleRideController.EndRide();
+        RecalculateSpeedMultiplier();
+        RunFx.Shout("BIKE SAVED YOU!", new Color(1f, .55f, .3f));
+        UpdateHudDisplay();
+    }
+
     public void ActivatePowerUp(PowerUpType type)
     {
         if (playerController != null && playerController.IsGameOver) return;
@@ -185,6 +217,8 @@ public class PowerUpManager : MonoBehaviour
             contactId = (pooled != null ? pooled.gameObject : authored != null ? authored.gameObject : vehicle != null ? vehicle.gameObject : obstacle.gameObject).GetInstanceID();
         }
         if (Time.time < shieldContactGraceUntil && contactId == shieldContactId) return true;
+        if (Time.time < tapRideSafeUntil) return true;
+        if (tapRideShield && IsMotorbikeActive) { BreakTapRide(); return true; }   // 21 Nov: the double-tap bike breaks instead of the runner
         if (!shieldCharged) return false;
         shieldCharged = false; shieldContactGraceUntil = Time.time + .15f; shieldContactId = contactId;
         UpdateHudDisplay();

@@ -40,6 +40,10 @@ public class ShopScreen : MenuScreen
         { PowerUpType.Motorcycle, "Ride through obstacles with a speed boost." },
         { PowerUpType.CrowdEvasion, "Blocks one obstacle hit. Lasts until used." },
         { PowerUpType.Ambulance, "Singkaban dancers lead the way and clear traffic ahead." },
+        { PowerUpType.JumpBoots, "Jump higher and float longer." },
+        { PowerUpType.DoublePera, "Every coin you grab counts twice." },
+        { PowerUpType.Motorbike, "Ride faster, with one extra jump in the air." },
+        { PowerUpType.HintCandle, "Lights the right answer at the next Tanong Gate." },
     };
 
     /// <summary>Equipped, or the default runner when nothing has been equipped yet.</summary>
@@ -216,6 +220,11 @@ public class ShopScreen : MenuScreen
         vlg.spacing = 20f; vlg.padding = new RectOffset(0, 0, 6, 16);
         vlg.childControlWidth = vlg.childControlHeight = true; vlg.childForceExpandWidth = true; vlg.childForceExpandHeight = false;
         items.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        {   // 21 Nov: the double-tap motorcycle rides, first in the list
+            var bslot = MalolosUI.Rect(items, "Slot_BikeRides");
+            var ble = bslot.gameObject.AddComponent<LayoutElement>(); ble.preferredHeight = ble.minHeight = rh;
+            BikeRow(bslot, rh / 2f, rh);
+        }
         for (int i = 0; i < PowerUps.Count; i++)
         {
             var type = PowerUps[i];
@@ -255,8 +264,12 @@ public class ShopScreen : MenuScreen
         // square icon container: navy outline, light-blue fill
         var tile = MalolosUI.Chunky(rf, "Tile", new Color(.86f, .94f, 1f), new Color(.6f, .74f, .9f), out var tf, 5f, 4f, null, false);
         MalolosUI.PlaceC(tile, 88f, h / 2f, 132f, 132f);
-        var icon = MalolosUI.Img(tf, "Icon", Art.PowerUp(type), Color.white); icon.preserveAspect = true;
-        MalolosUI.Stretch(icon.rectTransform, 10f);
+        if (RelicSetHUD.HasPowerUpArt(type))
+        {
+            var icon = MalolosUI.Img(tf, "Icon", Art.PowerUp(type), Color.white); icon.preserveAspect = true;
+            MalolosUI.Stretch(icon.rectTransform, 10f);
+        }
+        else MalolosUI.Stretch(RelicSetHUD.PowerIcon(tf, type, 0f, 0f, 104f), 14f);   // 21 Nov: pack power-ups have no art yet (same badge as the run HUD)
 
         var name = MalolosUI.Text(rf, PowerUpUpgrades.DisplayName(type).ToUpper(), 38, TitleFont, MalolosUI.Ink, TextAlignmentOptions.Left);
         MalolosUI.PlaceC(name.rectTransform, InfoX + InfoW / 2f, 34f, InfoW, 42f);
@@ -285,8 +298,9 @@ public class ShopScreen : MenuScreen
         }
         else
         {
-            Chip(rf, type == PowerUpType.CrowdEvasion ? "1 HIT" : Mathf.RoundToInt(PowerUpManager.SingkabanBaseDuration) + "s", InfoX + 36f, infoY, 72f);
-            var d = MalolosUI.Text(rf, type == PowerUpType.CrowdEvasion ? "LASTS UNTIL USED" : "NO UPGRADE NEEDED", 18, TitleFont, MalolosUI.GreyDark, TextAlignmentOptions.Left);
+            bool hint = type == PowerUpType.HintCandle;
+            Chip(rf, type == PowerUpType.CrowdEvasion ? "1 HIT" : hint ? "1 GATE" : Mathf.RoundToInt(PowerUpManager.SingkabanBaseDuration) + "s", InfoX + 36f, infoY, 72f);
+            var d = MalolosUI.Text(rf, type == PowerUpType.CrowdEvasion || hint ? "LASTS UNTIL USED" : "NO UPGRADE NEEDED", 18, TitleFont, MalolosUI.GreyDark, TextAlignmentOptions.Left);
             MalolosUI.PlaceC(d.rectTransform, InfoX + 72f + 12f + 110f, infoY, 220f, 28f);
         }
 
@@ -321,6 +335,38 @@ public class ShopScreen : MenuScreen
             MalolosUI.Outlined(c, .22f, 0f);
             MalolosUI.PlaceC(c.rectTransform, 112f, 70f, 80f, 36f);
         }
+    }
+
+    /// <summary>21 Nov: "DOUBLE-TAP RIDE" - how many motorcycle rides the player owns, and a BUY button (BikeRides.Price coins for one more).</summary>
+    void BikeRow(Transform parent, float cy, float h)
+    {
+        var shadow = MalolosUI.Img(parent, "Shadow_Bike", MalolosUI.Rounded, new Color(.04f, .1f, .25f, .35f)).rectTransform;
+        MalolosUI.PlaceC(shadow, 350f, cy + 8f, 700f, h);
+        var row = MalolosUI.Card(parent, "Row_BikeRides", new Color(1f, .97f, .9f), out var rf);
+        MalolosUI.PlaceC(row, 350f, cy, 700f, h);
+        var tile = MalolosUI.Chunky(rf, "Tile", new Color(1f, .9f, .86f), new Color(.9f, .6f, .55f), out var tf, 5f, 4f, null, false);
+        MalolosUI.PlaceC(tile, 88f, h / 2f, 132f, 132f);
+        MalolosUI.Stretch(RelicSetHUD.PowerIcon(tf, PowerUpType.Motorbike, 0f, 0f, 104f), 14f);
+        var name = MalolosUI.Text(rf, "DOUBLE-TAP RIDE", 38, TitleFont, MalolosUI.Ink, TextAlignmentOptions.Left);
+        MalolosUI.PlaceC(name.rectTransform, InfoX + InfoW / 2f, 34f, InfoW, 42f);
+        name.enableAutoSizing = true; name.fontSizeMin = 26; name.fontSizeMax = 38;
+        var blurb = Body(rf, "Double tap in a run to ride. A crash breaks the bike, not you.", 20, new Color(.3f, .35f, .48f));
+        MalolosUI.PlaceC(blurb.rectTransform, InfoX + InfoW / 2f, 86f, InfoW, 50f);
+        blurb.enableAutoSizing = true; blurb.fontSizeMin = 16; blurb.fontSizeMax = 20; blurb.raycastTarget = false;
+        Chip(rf, "x" + BikeRides.Count, InfoX + 36f, h - 28f, 72f);
+        var d = MalolosUI.Text(rf, Mathf.RoundToInt(PowerUpManager.TapRideSeconds) + "s RIDES OWNED", 18, TitleFont, MalolosUI.GreyDark, TextAlignmentOptions.Left);
+        MalolosUI.PlaceC(d.rectTransform, InfoX + 72f + 12f + 110f, h - 28f, 220f, 28f);
+        bool afford = BikeRides.CanAfford;
+        var btn = MalolosUI.Chunky(rf, "BuyRide", afford ? MalolosUI.Green : MalolosUI.Grey, afford ? MalolosUI.GreenDark : MalolosUI.GreyDark, out var bf, 8f, 5f, () =>
+        {
+            if (BikeRides.TryBuy()) Rebuild(); else Nudge(row);
+        }, false);
+        MalolosUI.PlaceC(btn, BtnX, h / 2f, BtnW, 112f); btn.localEulerAngles = new Vector3(0, 0, -6f);
+        var up = MalolosUI.Text(bf, "BUY +1", 26, TitleFont, Color.white); MalolosUI.Outlined(up, .22f, 0f);
+        MalolosUI.PlaceC(up.rectTransform, BtnW / 2f - 8f, 30f, 140f, 30f);
+        MalolosUI.PlaceC(MalolosUI.Img(bf, "Coin", Art.coin, Color.white).rectTransform, 38f, 70f, 40f, 40f);
+        var c = MalolosUI.Text(bf, BikeRides.Price.ToString("N0"), 32, TitleFont, Color.white, TextAlignmentOptions.Left); MalolosUI.Outlined(c, .22f, 0f);
+        MalolosUI.PlaceC(c.rectTransform, 112f, 70f, 80f, 36f);
     }
 
     static void Chip(Transform parent, string text, float cx, float cy, float w)

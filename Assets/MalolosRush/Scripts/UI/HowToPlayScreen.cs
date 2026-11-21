@@ -63,7 +63,8 @@ public class HowToPlayScreen : MenuScreen
         var key = MalolosUI.Img(keyDisc, "RealHeritageKeyIcon", HeritageRelicArt.Icon, Color.white);
         CenterIn(key, 64, 84);
 
-        var power = Rule(page, 4, "USE POWER-UPS", 872, 858);
+        // 21 Nov: four more rows for the gameplay pack power-ups (no gameplay photo yet: their badge sits big on a navy tile instead)
+        var power = Rule(page, 4, "USE POWER-UPS", 872, 858 + 4 * 152);
         string[] shots = { "Ensaymada", "InipitCurrent", "Kalesa", "Salakot", "Singkaban" };
         string[] names = { "STICKY ENSAYMADA", "INIPIT RUSH", "KALESA", "SALAKOT SHIELD", "SINGKABAN FESTIVAL" };
         string[] effects = { "Pulls nearby coins.", "Speed + bonus points.", "Safe ride + coin magnet.", "Blocks one hit.", "Dancers clear traffic." };
@@ -82,11 +83,28 @@ public class HowToPlayScreen : MenuScreen
             MalolosUI.PlaceC(name.rectTransform, 498, y - 30, 308, 44);
             Copy(power, effects[i], 498, y + 26, 308, 64, 26);
         }
+        string[] packNames = { "TSINELAS BOOTS", "DOUBLE PERA", "MOTORCYCLE", "HINT CANDLE" };
+        string[] packEffects = { "Jump higher.", "Every coin counts x2.", "Double tap to ride!", "Shows the right answer." };
+        var packTypes = new[] { PowerUpType.JumpBoots, PowerUpType.DoublePera, PowerUpType.Motorbike, PowerUpType.HintCandle };
+        for (int k = 0; k < 4; k++)
+        {
+            float y = 161 + (5 + k) * 152;
+            var row = MalolosUI.Img(power, "PowerRow" + (5 + k), MalolosUI.Rounded, new Color(1, 1, 1, .65f)).rectTransform;
+            MalolosUI.PlaceC(row, 350, y, 648, 136);
+            var tile = MalolosUI.Img(power, "BadgeTile" + k, MalolosUI.Rounded, MalolosUI.SkyDark).rectTransform;
+            MalolosUI.PlaceC(tile, 143, y, 210, 116);
+            RelicSetHUD.PowerIcon(tile, packTypes[k], 105, 58, 92);   // same word badge as the run HUD until DON's icons arrive
+            var iconTile = Disc(power, "IconTile" + (5 + k), 292, y, 76, new Color(.88f, .94f, 1f));
+            RelicSetHUD.PowerIcon(iconTile, packTypes[k], 38, 38, 50);
+            var name = MalolosUI.Text(power, packNames[k], 32, TitleFont, MalolosUI.SkyDark, TextAlignmentOptions.Left);
+            MalolosUI.PlaceC(name.rectTransform, 498, y - 30, 308, 44);
+            Copy(power, packEffects[k], 498, y + 26, 308, 64, 26);
+        }
 
-        var museum = Rule(page, 5, "DISCOVER MALOLOS", 1748, 262);
+        var museum = Rule(page, 5, "DISCOVER MALOLOS", 1748 + 4 * 152, 262);
         Copy(museum, "Visit the <b>Museum</b>\nfor stories, reels,\nand outfits.", 183, 168, 302, 112, 30);
         Photo(museum, "Museum", 532, 169, 296, 154);
-        SetScrollHeight(page, 2026);
+        SetScrollHeight(page, 2026 + 4 * 152);
 
         var button = MalolosUI.Chunky(Content, "LetsRun", MalolosUI.Green, MalolosUI.GreenDark, out var face, 8, 5, () =>
         {

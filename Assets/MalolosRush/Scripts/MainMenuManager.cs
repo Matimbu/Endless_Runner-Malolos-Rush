@@ -88,7 +88,18 @@ public class MainMenuManager : MonoBehaviour
     public List<float> ShopBaseDurations()
     {
         var list = new List<float>();
-        for (int i = 0; i < upgradeablePowerUps.Count; i++) list.Add(ShopBaseDuration(i));
+        var types = ShopPowerUps();
+        for (int i = 0; i < types.Count; i++) list.Add(i < upgradeablePowerUps.Count ? ShopBaseDuration(i) : PowerUpUpgrades.BaseSeconds);
+        return list;
+    }
+
+    // 21 Nov (DON: "Shop + How To Play" for the pack's power-ups): the serialized list in the menu scene predates them, so they are
+    // appended here instead of editing the scene. Siesta Time is left out (it no longer spawns).
+    static readonly PowerUpType[] PackPowerUps = { PowerUpType.JumpBoots, PowerUpType.DoublePera, PowerUpType.Motorbike, PowerUpType.HintCandle };
+    List<PowerUpType> ShopPowerUps()
+    {
+        var list = new List<PowerUpType>(upgradeablePowerUps);
+        foreach (var t in PackPowerUps) if (!list.Contains(t)) list.Add(t);
         return list;
     }
 
@@ -157,7 +168,7 @@ public class MainMenuManager : MonoBehaviour
     {
         MenuScreen.Open<ShopScreen>(canvas, s =>
         {
-            s.Skins = CatalogSkins; s.PowerUps = upgradeablePowerUps; s.BaseDurations = ShopBaseDurations();
+            s.Skins = CatalogSkins; s.PowerUps = ShopPowerUps(); s.BaseDurations = ShopBaseDurations();
         }, closed);
     }
 

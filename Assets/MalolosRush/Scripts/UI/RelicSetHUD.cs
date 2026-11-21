@@ -60,10 +60,14 @@ public sealed class RelicSetHUD : MonoBehaviour
     bool hooked;
     const float FlyUp = .38f, FlyHold = .62f, FlyDown = .55f;
 
-    RectTransform PowerIcon(Transform parent, PowerUpType type, float cx, float cy, float size)
-    {
-        bool hasArt = type == PowerUpType.CoinMagnet || type == PowerUpType.CobraEnergyDrink || type == PowerUpType.Motorcycle
+    /// <summary>True for the five power-ups with badge art in MalolosUIArt; the pack ones use a coloured badge with a short word.</summary>
+    public static bool HasPowerUpArt(PowerUpType type) => type == PowerUpType.CoinMagnet || type == PowerUpType.CobraEnergyDrink || type == PowerUpType.Motorcycle
                       || type == PowerUpType.CrowdEvasion || type == PowerUpType.Ambulance;
+
+    /// <summary>Power-up icon (art, or the coloured word badge). 21 Nov: public so the Shop and How To Play show the same badge.</summary>
+    public static RectTransform PowerIcon(Transform parent, PowerUpType type, float cx, float cy, float size)
+    {
+        bool hasArt = HasPowerUpArt(type);
         if (hasArt) return MalolosUI.PlaceC(MalolosUI.Img(parent, "Icon", MalolosUI.Art.PowerUp(type), Color.white).rectTransform, cx, cy, size, size);
         // the three 15 Nov power-ups have no art yet: a rounded badge in their pickup colour with a short word
         var bg = MalolosUI.Img(parent, "Icon", MalolosUI.Rounded, PowerUpPickup.ShineColor(type));
@@ -317,6 +321,8 @@ public sealed class RelicSetHUD : MonoBehaviour
         UpdateFlyers();
         UpdateGoals();
         SingkabanBeat.Ensure();   // 15 Nov: the Singkaban Beat rhythm taps (only plays while the Singkaban Festival power-up is active)
+        RunFx.Ensure();           // 21 Nov: run effects (sparkles, dust, speed lines, near miss, shouts)
+        DoubleTapRide.Ensure();   // 21 Nov: double tap the screen = ride the motorcycle (BikeRides stock)
         streak.text = "KNOWLEDGE x" + RunLedger.DelicacyMultiplier;
         var catalog = RelicAlbumCatalog.Load(); collection.text = (catalog != null ? catalog.DiscoveredCount : 0) + "/7";
         // 3 Nov: DON removed the big goal card (distracting in the middle of the screen).

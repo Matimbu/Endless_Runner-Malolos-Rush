@@ -152,6 +152,25 @@ public class TanongGate : MonoBehaviour
             string text = i == rightIndex ? q.a[0] : q.a[Mathf.Min(wrongAt++, q.a.Length - 1)];
             if (labels[i] != null) labels[i].text = text;
         }
+        FitArch();
+    }
+
+    // 21 Nov (DON: "make the gates fancy"): the Singkaban arch built by TanongGateBuilder (pillars at +-ArchPillarX for 2.4 m lanes).
+    // Pillars follow the real lane distance; the beam (and its banderitas) stretches between them.
+    const float BuilderPillarX = 2.4f + 1.5f;   // keep equal to TanongGateBuilder.ArchPillarX (Editor-only class)
+    Transform pillarL, pillarR, beam;
+    void FitArch()
+    {
+        if (beam == null)
+        {
+            var arch = transform.Find("Arch"); if (arch == null) return;
+            pillarL = arch.Find("PillarL"); pillarR = arch.Find("PillarR"); beam = arch.Find("Beam");
+            if (beam == null) return;
+        }
+        float x = lane + 1.5f;
+        if (pillarL != null) pillarL.localPosition = new Vector3(-x, 0f, 0f);
+        if (pillarR != null) pillarR.localPosition = new Vector3(x, 0f, 0f);
+        beam.localScale = new Vector3(x / BuilderPillarX, 1f, 1f);
     }
 
     // DON (15 Nov): "slow-mo when the gate appears, and a timer slider above". The world slows to SlowScale for AnswerSeconds (real seconds) with a draining bar.
@@ -368,6 +387,8 @@ public class TanongHud : MonoBehaviour
         inst = go.AddComponent<TanongHud>();
         inst.panel = MalolosUI.Img(design, "Panel", MalolosUI.Rounded, Navy);
         MalolosUI.PlaceC(inst.panel.rectTransform, 380f, 330f, 700f, 170f);
+        var rim = inst.panel.gameObject.AddComponent<Outline>();   // 21 Nov: gold rim, same trim as the gate arch
+        rim.effectColor = Gold; rim.effectDistance = new Vector2(3.5f, -3.5f);
         inst.title = MalolosUI.Text(inst.panel.transform, "TANONG GATE", 18, MalolosUI.TitleFont, Gold); MalolosUI.PlaceC(inst.title.rectTransform, 350f, 38f, 660f, 26f);
         inst.body = MalolosUI.Text(inst.panel.transform, "", 30, MalolosUI.BodyFont, Cream); inst.body.textWrappingMode = TextWrappingModes.Normal; inst.body.fontStyle = FontStyles.Bold;
         MalolosUI.PlaceC(inst.body.rectTransform, 350f, 96f, 660f, 90f);

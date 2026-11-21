@@ -32,13 +32,13 @@ public static class CathedralShowcaseShots
         var specs = new (string name, Vector3 pos, Vector3 look, string text, float follow)[]
         {
             ("Shot1_CrossAndTower",  new Vector3(-4.5f, -19.2f, 33f),  new Vector3(-21.5f, 6.3f, 0f),
-                                     "Founded in 1580, one of Bulacan's oldest churches.", 0.2f),
+                                     "Burned in 1813, rebuilt and consecrated in 1826.", 0.2f),
             ("Shot2_ConventSweep",   new Vector3(-19.5f, -19.2f, 24f), new Vector3(15.5f, 0.3f, 0f),
                                      "Its convent became the Presidential Palace in 1898.", 0.1f),
             ("Shot3_DoorwayUp",      new Vector3(-3.5f, -19.3f, 29f),  new Vector3(0.5f, -0.7f, 0f),
                                      "Emilio Aguinaldo governed the Republic from here.", 0.0f),
             ("Shot4_PlazaWide",      new Vector3(3.5f, -19.2f, 41f),   new Vector3(0.5f, 2.3f, 0f),
-                                     "Still a parish church today, over 440 years on.", 0.25f),
+                                     "A minor basilica since 1999.", 0.25f),
         };
 
         var shots = so.FindProperty("shots");
