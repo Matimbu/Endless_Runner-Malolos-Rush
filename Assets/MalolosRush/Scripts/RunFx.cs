@@ -40,6 +40,33 @@ public sealed class RunFx : MonoBehaviour
         inst.Emit(at + new Vector2(Random.Range(-30f, 30f), 0f), Random.value < .5f ? new Color(1f, .45f, .1f, .9f) : new Color(1f, .8f, .2f, .9f), 40f, 120f, .4f, 40f, 8f, 300f, 1f, 160f, 40f, 90f);
     }
 
+    /// <summary>21 Nov: Baha water splashing at the runner's feet (big = a landing: a wide crown of drops).</summary>
+    public static void Splash(Vector3 world, int n, bool big)
+    {
+        if (inst == null || !inst.ToLocal(world + Vector3.up * .25f, out var at)) return;
+        for (int i = 0, m = inst.Scaled(n); i < m; i++)
+        {
+            Color c = i % 3 == 0 ? new Color(.72f, .63f, .48f, .85f) : new Color(.86f, .92f, .96f, .85f);   // muddy and white drops
+            inst.Emit(at + new Vector2(Random.Range(-40f, 40f), 0f), c, big ? 260f : 140f, big ? 620f : 360f, big ? .6f : .4f, big ? 20f : 14f, 5f, -1900f, .6f, 0f, big ? 120f : 70f, 90f);
+        }
+    }
+
+    /// <summary>21 Nov: a shield or the bike took a hit: shards burst from the runner, a white-then-colour flash, a big ring, "SALBA!".</summary>
+    public static void Shatter(Color c)
+    {
+        if (inst == null || inst.player == null) return;
+        inst.Flash(Color.Lerp(c, Color.white, .5f), .22f);
+        RunFeedback.FovPunch(-4f);
+        if (inst.ToLocal(inst.player.transform.position + Vector3.up * 1f, out var at))
+        {
+            inst.Ring(at, new Color(c.r, c.g, c.b, .95f), 1000f, .5f);
+            for (int i = 0, n = inst.Scaled(26); i < n; i++)
+                inst.Emit(at, i % 3 == 0 ? Color.white : c, 600f, 1400f, .6f, 30f, 6f, -1200f, 1.5f, 200f);
+            inst.DoShout("SALBA!", Color.Lerp(c, Color.white, .3f), false);   // replaces "LAKAS LOST": the save is the news
+        }
+        inst.Squash(-.2f);
+    }
+
     // ------------------------------------------------------------------ pools
     struct P { public RectTransform rt; public Image img; public Vector2 pos, vel; public float age, life, s0, s1, grav, drag, rot; public Color c; public bool on, line; }
     struct T { public TMP_Text t; public float age, life; public Vector2 pos, vel; public bool big, on; }
@@ -59,6 +86,7 @@ public sealed class RunFx : MonoBehaviour
         for (int i = 0; i < PartCount; i++) parts[i] = NewP(partRoot, i);
         lines = new P[LineCount];
         for (int i = 0; i < LineCount; i++) { lines[i] = NewP(lineRoot, i); lines[i].line = true; }
+        BuildJuice();
         texts = new T[TextCount];
         for (int i = 0; i < TextCount; i++)
         {
@@ -133,8 +161,9 @@ public sealed class RunFx : MonoBehaviour
         {
             for (int i = 0, n = Scaled(7); i < n; i++) Emit(at, i % 3 == 0 ? GoldPale : Gold, 160f, 420f, .45f, 22f, 4f, -600f, 2.5f, 120f);
             if (Time.unscaledTime - lastPlusAt > .12f) { lastPlusAt = Time.unscaledTime; PopText("+" + value, at + new Vector2(0f, 60f), GoldPale, false); }   // a magnet pull must not stack a tower of "+1"
+            FlyCoin(at);
         }
-        counterBounce = 1f;
+        else counterBounce = 1f;
         if (Time.time - lastCoinAt > 1.4f) coinStreak = 0;
         lastCoinAt = Time.time; coinStreak++;
         if (coinStreak == 15 || coinStreak == 30 || coinStreak % 25 == 0) Lakas.Add(.25f, "coins");
@@ -148,7 +177,8 @@ public sealed class RunFx : MonoBehaviour
         DoShout("ASTIG!", new Color(.45f, 1f, .6f), false);
         Flash(new Color(.5f, 1f, .7f), .2f);
         Lakas.Add(.35f, "pad");
-        if (ToLocal(world, out var at)) Confetti(at, 34);
+        if (ToLocal(world, out var at)) { Confetti(at, 34); Ring(at, new Color(.5f, 1f, .7f, .9f), 520f, .5f); }
+        Squash(.22f);
     }
 
     void Confetti(Vector2 at, int n)
@@ -187,6 +217,7 @@ public sealed class RunFx : MonoBehaviour
         if (player != null && !player.IsGameOver && Time.timeScale > 0f) WatchPlayer();
         TickParts(parts, dt);
         TickParts(lines, dt);
+        TickJuice(dt);
         for (int i = 0; i < texts.Length; i++)
         {
             if (!texts[i].on) continue;
@@ -233,8 +264,14 @@ public sealed class RunFx : MonoBehaviour
         var pos = player.transform.position;
         bool air = player.IsAirborne;
         // take-off and landing dust
-        if (air && !wasAir) { airStart = Time.time; takeoffY = pos.y; Puff(pos, 7); }
-        if (!air && wasAir && Time.time - airStart > .25f) Puff(pos, 10);
+        if (air && !wasAir) { airStart = Time.time; takeoffY = pos.y; Puff(pos, 7); Squash(.14f); }
+        if (!air && wasAir && Time.time - airStart > .25f)
+        {
+            Puff(pos, 10);
+            float fall = Mathf.Clamp01((Time.time - airStart - .25f) / .9f);
+            Squash(-.12f - .14f * fall);   // a bigger flight lands with a bigger squash
+            if (ToLocal(pos + Vector3.up * .05f, out var ringAt)) Ring(ringAt, new Color(1f, .95f, .8f, .55f + .3f * fall), 260f + 260f * fall, .4f);
+        }
         wasAir = air;
         // a glowing trail while flying high (pad launch, bike air jump, roof hops)
         if (air && pos.y - takeoffY > 1.1f && Time.unscaledTime >= nextTrail && ToLocal(pos + Vector3.up * .9f, out var tr))
@@ -243,6 +280,7 @@ public sealed class RunFx : MonoBehaviour
             Emit(tr, Random.value < .5f ? new Color(.5f, .95f, 1f, .9f) : new Color(1f, .9f, .45f, .9f), 0f, 30f, .35f, 34f, 6f, 0f, 0f);
         }
         // roof landing
+        TickDizzy(pos);
         bool roof = player.IsOnRoof;
         if (roof && !wasRoof) { DoShout("GALING!", new Color(1f, .75f, .3f), false); Flash(new Color(1f, .8f, .4f), .15f); Lakas.Add(.35f, "roof"); }
         wasRoof = roof;
@@ -307,5 +345,217 @@ public sealed class RunFx : MonoBehaviour
             }
         }
         if (lastZ.Count > 200) lastZ.Clear();
+    }
+
+    // ================================================================== 21 Nov (DON's goal: "professional level, fancy effects for kids"): JUICE
+    //  - every coin flies up into the HUD coin counter; the counter pops when it arrives
+    //  - power-up pickup: a flash in its colour, a shockwave ring, confetti and a camera whoosh (on top of RelicSetHUD's badge fly-up)
+    //  - the runner squashes and stretches on take-off and landing (a spring on the model's scale), a ground ring on landings and pad launches
+    struct Fly { public RectTransform rt; public Image img; public Vector2 from, ctrl; public float age, life; public bool on; }
+    struct Rg { public RectTransform rt; public Image img; public float age, life, size; public Color c; public bool on; }
+    Fly[] flyCoins; Rg[] rings; int nextFly, nextRing; float lastFlyAt;
+    RectTransform coinTarget; Canvas coinTargetCanvas; bool coinTargetSearched; Sprite coinSprite;
+    PowerUpManager hookedPm;
+    Transform squashT; Vector3 squashBase; float sq, sqVel; bool squashing;
+    static Sprite ringSprite;
+
+    void BuildJuice()
+    {
+        if (ringSprite == null) ringSprite = MakeRing();
+        var flyRoot = Layer("Coins");
+        flyCoins = new Fly[Low ? 14 : 26];
+        for (int i = 0; i < flyCoins.Length; i++)
+        {
+            var img = MalolosUI.Img(flyRoot, "c" + i, dot, Gold); img.raycastTarget = false;
+            var rt = img.rectTransform; rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, .5f); rt.sizeDelta = new Vector2(58f, 58f);
+            img.gameObject.SetActive(false);
+            flyCoins[i] = new Fly { rt = rt, img = img };
+        }
+        rings = new Rg[8];
+        for (int i = 0; i < rings.Length; i++)
+        {
+            var img = MalolosUI.Img(partRoot, "ring" + i, ringSprite, Color.white); img.raycastTarget = false; img.preserveAspect = false;
+            var rt = img.rectTransform; rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, .5f);
+            img.gameObject.SetActive(false);
+            rings[i] = new Rg { rt = rt, img = img };
+        }
+    }
+
+    static Sprite MakeRing()
+    {
+        const int n = 128; var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        var px = new Color32[n * n];
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+        {
+            float dx = (x + .5f) / n * 2f - 1f, dy = (y + .5f) / n * 2f - 1f, r = Mathf.Sqrt(dx * dx + dy * dy);
+            float a = Mathf.Clamp01(1f - Mathf.Abs(r - .86f) / .12f); a = a * a * (3f - 2f * a);   // a soft band near the edge
+            px[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255));
+        }
+        tex.SetPixels32(px); tex.Apply(false, true);
+        return Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(.5f, .5f), 100f);
+    }
+
+    /// <summary>The HUD coin icon (or the counter text) the flying coins aim at, found once.</summary>
+    bool CoinTarget(out Vector2 local)
+    {
+        local = Vector2.zero;
+        if (!coinTargetSearched && coinCounter != null)
+        {
+            coinTargetSearched = true;
+            var parent = coinCounter.transform.parent;
+            if (parent != null)
+                foreach (var img in parent.GetComponentsInChildren<Image>(true))
+                    if (img.sprite != null && img.sprite.name.ToLowerInvariant().Contains("coin")) { coinTarget = img.rectTransform; coinSprite = img.sprite; break; }
+            if (coinTarget == null) coinTarget = coinCounter.rectTransform;
+            coinTargetCanvas = coinTarget.GetComponentInParent<Canvas>();
+            if (coinSprite != null) foreach (var f in flyCoins) { f.img.sprite = coinSprite; f.img.color = Color.white; f.img.preserveAspect = true; }
+        }
+        if (coinTarget == null || !coinTarget.gameObject.activeInHierarchy) return false;
+        var cam = coinTargetCanvas != null && coinTargetCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? coinTargetCanvas.worldCamera : null;
+        Vector2 sp = RectTransformUtility.WorldToScreenPoint(cam, coinTarget.position);
+        return RectTransformUtility.ScreenPointToLocalPointInRectangle(root, sp, null, out local);
+    }
+
+    void FlyCoin(Vector2 at)
+    {
+        if (Time.unscaledTime - lastFlyAt < .04f || !CoinTarget(out var target)) { counterBounce = 1f; return; }
+        lastFlyAt = Time.unscaledTime;
+        var f = flyCoins[nextFly]; nextFly = (nextFly + 1) % flyCoins.Length;
+        if (f.on) counterBounce = 1f;   // reused before it arrived: still count the pop
+        f.from = at; f.age = 0f; f.life = Random.Range(.42f, .55f); f.on = true;
+        f.ctrl = Vector2.Lerp(at, target, .35f) + new Vector2(Random.Range(-160f, 160f), Random.Range(220f, 380f));   // a high curve, each coin a little different
+        f.rt.anchoredPosition = at; f.rt.localScale = Vector3.one;
+        f.img.gameObject.SetActive(true);
+        flyCoins[(nextFly + flyCoins.Length - 1) % flyCoins.Length] = f;
+    }
+
+    void Ring(Vector2 at, Color c, float size, float life)
+    {
+        var g = rings[nextRing]; nextRing = (nextRing + 1) % rings.Length;
+        g.age = 0f; g.life = life; g.size = size; g.c = c; g.on = true;
+        g.rt.anchoredPosition = at; g.rt.sizeDelta = Vector2.zero; g.img.color = c;
+        g.img.gameObject.SetActive(true);
+        rings[(nextRing + rings.Length - 1) % rings.Length] = g;
+    }
+
+    /// <summary>+ = stretch tall (take-off), - = squash flat (landing).</summary>
+    void Squash(float amount) { sqVel += amount * 26f; squashing = true; }
+
+    void OnPowerUp(PowerUpType type)
+    {
+        Color c = PowerUpPickup.ShineColor(type);
+        Flash(c, .3f);
+        RunFeedback.FovPunch(6f);   // a quick widen: the whoosh of grabbing it
+        if (player != null && ToLocal(player.transform.position + Vector3.up * 1f, out var at))
+        {
+            Ring(at, new Color(c.r, c.g, c.b, .95f), 900f, .55f);
+            Ring(at, new Color(1f, 1f, 1f, .7f), 560f, .4f);
+            Confetti(at, 40);
+            for (int i = 0, n = Scaled(16); i < n; i++) Emit(at, i % 2 == 0 ? Color.white : c, 500f, 1100f, .5f, 26f, 4f, 0f, 3f);
+        }
+        Squash(.18f);
+        AudioManager.PlayAccent(1.5f, .35f);
+    }
+
+    void TickJuice(float dt)
+    {
+        if (dizzy != null && (player == null || player.IsGameOver || Time.timeScale <= 0f)) foreach (var d in dizzy) if (d.gameObject.activeSelf) d.gameObject.SetActive(false);   // never left orbiting over a menu
+        if (hookedPm == null && PowerUpManager.Instance != null) { hookedPm = PowerUpManager.Instance; hookedPm.PowerUpCollected += OnPowerUp; }
+        // flying coins
+        Vector2 target = Vector2.zero; bool hasTarget = flyCoins != null && CoinTarget(out target);
+        if (flyCoins != null)
+            for (int i = 0; i < flyCoins.Length; i++)
+            {
+                if (!flyCoins[i].on) continue;
+                var f = flyCoins[i];
+                if (!hasTarget) { f.on = false; f.img.gameObject.SetActive(false); flyCoins[i] = f; continue; }
+                f.age += dt;
+                float u = Mathf.Clamp01(f.age / f.life), e = u * u;   // speeds up into the counter
+                if (u >= 1f)
+                {
+                    f.on = false; f.img.gameObject.SetActive(false); flyCoins[i] = f; counterBounce = 1f;
+                    for (int k = 0, n = Scaled(3); k < n; k++) Emit(target, GoldPale, 80f, 240f, .3f, 18f, 3f, 0f, 3f);
+                    continue;
+                }
+                Vector2 a = Vector2.Lerp(f.from, f.ctrl, e), b = Vector2.Lerp(f.ctrl, target, e);
+                f.rt.anchoredPosition = Vector2.Lerp(a, b, e);
+                f.rt.localScale = Vector3.one * Mathf.Lerp(1.15f, .7f, u);
+                f.rt.localRotation = Quaternion.Euler(0f, 0f, u * 300f);
+                flyCoins[i] = f;
+            }
+        // rings: grow fast, flatten like a shockwave on the ground, fade
+        if (rings != null)
+            for (int i = 0; i < rings.Length; i++)
+            {
+                if (!rings[i].on) continue;
+                var g = rings[i]; g.age += dt;
+                if (g.age >= g.life) { g.on = false; g.img.gameObject.SetActive(false); rings[i] = g; continue; }
+                float u = g.age / g.life, grow = 1f - (1f - u) * (1f - u) * (1f - u);
+                g.rt.sizeDelta = new Vector2(g.size * grow, g.size * grow * .42f);
+                var c = g.c; c.a *= 1f - u; g.img.color = c;
+                rings[i] = g;
+            }
+        // squash and stretch on the runner's model (a damped spring; the base scale is re-read whenever the spring is at rest)
+        var anim = player != null ? player.CharacterAnimator : null;
+        var t = anim != null ? anim.transform : null;
+        if (t != squashT) { if (squashT != null && squashing) squashT.localScale = squashBase; squashT = t; squashing = false; sq = sqVel = 0f; }
+        if (squashT == null) return;
+        if (!squashing) { squashBase = squashT.localScale; return; }
+        float sdt = Mathf.Min(Time.deltaTime, .05f);
+        sqVel += (-180f * sq - 14f * sqVel) * sdt; sq += sqVel * sdt;
+        sq = Mathf.Clamp(sq, -.3f, .3f);
+        if (Mathf.Abs(sq) < .002f && Mathf.Abs(sqVel) < .02f) { squashing = false; sq = sqVel = 0f; squashT.localScale = squashBase; return; }
+        squashT.localScale = new Vector3(squashBase.x * (1f - sq * .5f), squashBase.y * (1f + sq), squashBase.z * (1f - sq * .5f));
+    }
+
+    void OnDestroy() { if (hookedPm != null) hookedPm.PowerUpCollected -= OnPowerUp; }
+
+    // ------------------------------------------------------------------ 21 Nov: dizzy cartoon stars while the runner stumbles
+    Image[] dizzy; bool wasStumbling; static Sprite starSprite;
+
+    static Sprite MakeStar()
+    {
+        const int n = 64; var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        var px = new Color32[n * n];
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+        {
+            float dx = (x + .5f) / n * 2f - 1f, dy = (y + .5f) / n * 2f - 1f, r = Mathf.Sqrt(dx * dx + dy * dy), ang = Mathf.Atan2(dy, dx) + Mathf.PI / 2f;
+            float edge = .45f + .45f * Mathf.Pow(Mathf.Abs(Mathf.Cos(ang * 2.5f)), 3f);   // five points
+            float a = Mathf.Clamp01((edge - r) * 18f);
+            px[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255));
+        }
+        tex.SetPixels32(px); tex.Apply(false, true);
+        return Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(.5f, .5f), 100f);
+    }
+
+    void TickDizzy(Vector3 pos)
+    {
+        bool st = player.IsStumbling;
+        if (dizzy == null)
+        {
+            if (!st) return;
+            if (starSprite == null) starSprite = MakeStar();
+            dizzy = new Image[3];
+            for (int i = 0; i < 3; i++)
+            {
+                var img = MalolosUI.Img(partRoot, "dizzy" + i, starSprite, Color.white); img.raycastTarget = false;
+                img.rectTransform.anchorMin = img.rectTransform.anchorMax = img.rectTransform.pivot = new Vector2(.5f, .5f);
+                img.gameObject.SetActive(false); dizzy[i] = img;
+            }
+        }
+        if (st && !wasStumbling) { PopText("ARAY!", Vector2.zero + new Vector2(0f, 260f), new Color(1f, .6f, .5f), false); Squash(-.18f); }
+        wasStumbling = st;
+        Vector2 head = Vector2.zero; bool show = st && ToLocal(pos + Vector3.up * 2.05f, out head);
+        for (int i = 0; i < 3; i++)
+        {
+            if (dizzy[i].gameObject.activeSelf != show) dizzy[i].gameObject.SetActive(show);
+            if (!show) continue;
+            float a = Time.unscaledTime * 7f + i * Mathf.PI * 2f / 3f;
+            float depth = Mathf.Sin(a);   // the orbit is a flat ellipse: stars in front are bigger
+            dizzy[i].rectTransform.anchoredPosition = head + new Vector2(Mathf.Cos(a) * 85f, depth * 22f);
+            dizzy[i].rectTransform.sizeDelta = Vector2.one * (42f - depth * 12f);
+            dizzy[i].rectTransform.localRotation = Quaternion.Euler(0f, 0f, Time.unscaledTime * 240f + i * 40f);
+            dizzy[i].color = i == 1 ? new Color(1f, .95f, .5f) : new Color(1f, .82f, .2f);
+        }
     }
 }

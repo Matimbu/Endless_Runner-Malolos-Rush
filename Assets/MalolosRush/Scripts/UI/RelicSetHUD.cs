@@ -323,6 +323,7 @@ public sealed class RelicSetHUD : MonoBehaviour
         SingkabanBeat.Ensure();   // 15 Nov: the Singkaban Beat rhythm taps (only plays while the Singkaban Festival power-up is active)
         RunFx.Ensure();           // 21 Nov: run effects (sparkles, dust, speed lines, near miss, shouts)
         DoubleTapRide.Ensure();   // 21 Nov: double tap the screen = ride the motorcycle (BikeRides stock)
+        Baha.Ensure();            // 21 Nov: the Baha flood event, every lap after the first
         RunFun.Ensure();          // 21 Nov: Lakas meter, close-call slow-mo, sabit, fireworks, cheering crowd
         streak.text = "KNOWLEDGE x" + RunLedger.DelicacyMultiplier;
         var catalog = RelicAlbumCatalog.Load(); collection.text = (catalog != null ? catalog.DiscoveredCount : 0) + "/7";

@@ -218,9 +218,10 @@ public class PowerUpManager : MonoBehaviour
         }
         if (Time.time < shieldContactGraceUntil && contactId == shieldContactId) return true;
         if (Time.time < tapRideSafeUntil) return true;
-        if (tapRideShield && IsMotorbikeActive) { BreakTapRide(); Lakas.Break(); return true; }   // 21 Nov: the double-tap bike breaks instead of the runner
+        if (tapRideShield && IsMotorbikeActive) { BreakTapRide(); Lakas.Break(); RunFx.Shatter(PowerUpPickup.ShineColor(PowerUpType.Motorbike)); return true; }   // 21 Nov: the double-tap bike breaks instead of the runner
         if (!shieldCharged) return false;
         Lakas.Break();
+        RunFx.Shatter(PowerUpPickup.ShineColor(PowerUpType.CrowdEvasion));   // 21 Nov: the shield bursts into shards
         shieldCharged = false; shieldContactGraceUntil = Time.time + .15f; shieldContactId = contactId;
         UpdateHudDisplay();
         return true;
@@ -237,6 +238,8 @@ public class PowerUpManager : MonoBehaviour
             default: return 0; // Shield has a charge, not a duration.
         }
     }
+    /// <summary>21 Nov: the Baha flood asks for this when the runner starts or stops wading.</summary>
+    public void RefreshSpeed() => RecalculateSpeedMultiplier();
     void RecalculateSpeedMultiplier()
     {
         float speed = 1;
@@ -244,6 +247,7 @@ public class PowerUpManager : MonoBehaviour
         if (IsMotorbikeActive) speed = Mathf.Max(speed, motorbikeSpeedMultiplier);
         if (IsMotorcycleActive) speed = Mathf.Max(speed,KalesaSpeedMultiplier);   // 28 Oct: faster than the old serialized 1.6x so the ride is a real boost
         if (IsSiestaActive && speed <= 1f) speed = siestaSpeedMultiplier;   // a speed boost always beats the slow-down
+        if (speed <= 1f) speed *= Baha.SpeedFactor;   // 21 Nov: wading through the baha (a ride or a boost is not slowed)
         if (playerController != null) playerController.SetSpeedMultiplier(speed);
     }
     void ClearObstaclesAhead() { ClearObstaclesAhead(Mathf.Min(ambulanceClearRadiusAhead, SingkabanParade.FrontReach)); }

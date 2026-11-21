@@ -1134,6 +1134,7 @@ public class RoadSpawner : MonoBehaviour
         float run = RowRunDistance(segmentDist);
         // a new run starts the distance over, so a stale schedule is replaced
         if (nextJumpPadAt < 0f || nextJumpPadAt > run + jumpPadGapMax + 50f) { nextJumpPadAt = run + jumpPadFirstAt * Random.Range(.8f, 1.2f); padZones.Clear(); padCombos.Clear(); }
+        if (Baha.Floods(run) && nextJumpPadAt > run + 120f) nextJumpPadAt = run + 30f;   // 21 Nov: the flood brings the next pad in soon
         if (run < nextJumpPadAt) return;
         Count("pad: due row");
         var pm = PowerUpManager.Instance;
@@ -1213,7 +1214,7 @@ public class RoadSpawner : MonoBehaviour
         ShapeCoinsForPad(pick, segmentDist, zoneTo);
         padZones.Add(new PadZone { lane = LaneIndex(pick), from = segmentDist, to = zoneTo });
         coinBlocks.Add(new CoinBlock { lane = LaneIndex(pick), at = segmentDist, from = segmentDist - 4f, to = zoneTo });   // no ground coins under the air coins
-        nextJumpPadAt = run + Random.Range(jumpPadGapMin, jumpPadGapMax);
+        nextJumpPadAt = run + (Baha.Floods(run + 160f) ? Random.Range(160f, 230f) : Random.Range(jumpPadGapMin, jumpPadGapMax));   // 21 Nov: parkour over the stalled cars in the flood
     }
 
     /// <summary>DON (15 Nov): "the coins at the jump pad: I have the rainbow arc but it still has the straight flat line; I want to encourage the player to use the jump".
@@ -2460,6 +2461,8 @@ public class RoadSpawner : MonoBehaviour
     private bool Plan(SpawnableItem item, LaneType lane, float dist)
     {
         if (item == null || item.prefab == null) return false;
+        // 21 Nov (Baha): moving traffic planned inside the flood is stalled - it becomes a parked vehicle (hazard lights) and every check below treats it as one
+        if (item.category == SpawnCategory.Vehicle && !ForbidTraffic && playerController != null && Baha.Floods(RowRunDistance(dist))) { item = StalledVersion(item); Count("baha: stalled vehicle"); }
         bool hazard = item.category == SpawnCategory.Obstacle || item.category == SpawnCategory.Vehicle;
         // 7 Nov (DON's overhaul): the last word on what may be spawned, whichever list or legacy path asked for it
         if (hazard && SpawnPolicy.IsBlockedFromSpawning(item.prefab.name)) return Refuse("blocked prefab");           // excluded / scenery only
@@ -2540,6 +2543,13 @@ public class RoadSpawner : MonoBehaviour
     }
 
     private float lastRareAt = -99999f;
+    private readonly Dictionary<SpawnableItem, SpawnableItem> stalledItems = new Dictionary<SpawnableItem, SpawnableItem>();
+    private SpawnableItem StalledVersion(SpawnableItem item)
+    {
+        if (!stalledItems.TryGetValue(item, out var s))
+            stalledItems[item] = s = new SpawnableItem { prefab = item.prefab, category = SpawnCategory.Obstacle, allowedLane = item.allowedLane, weight = item.weight, minDistanceToUnlock = item.minDistanceToUnlock, baseSpeed = 0f, heightOffset = item.heightOffset };
+        return s;
+    }
 
     // 8 Nov: why planned hazards were thrown away (cheap counters, read by the Editor tools; reset every run)
     public readonly Dictionary<string, int> SpawnDiagnostics = new Dictionary<string, int>();
