@@ -218,8 +218,9 @@ public class PowerUpManager : MonoBehaviour
         }
         if (Time.time < shieldContactGraceUntil && contactId == shieldContactId) return true;
         if (Time.time < tapRideSafeUntil) return true;
-        if (tapRideShield && IsMotorbikeActive) { BreakTapRide(); return true; }   // 21 Nov: the double-tap bike breaks instead of the runner
+        if (tapRideShield && IsMotorbikeActive) { BreakTapRide(); Lakas.Break(); return true; }   // 21 Nov: the double-tap bike breaks instead of the runner
         if (!shieldCharged) return false;
+        Lakas.Break();
         shieldCharged = false; shieldContactGraceUntil = Time.time + .15f; shieldContactId = contactId;
         UpdateHudDisplay();
         return true;

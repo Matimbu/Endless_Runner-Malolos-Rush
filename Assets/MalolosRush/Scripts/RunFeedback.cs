@@ -42,6 +42,12 @@ public class RunFeedback : MonoBehaviour
     private readonly List<int> prune = new List<int>();
     private float lastChime = -9f, fovBoost, baseFov, lastSetFov = -1f;
 
+    /// <summary>21 Nov: true = a late dodge past something tall (close call), false = a clean jump over / slide under. RunFun listens.</summary>
+    public static event System.Action<bool> Trick;
+    /// <summary>21 Nov: a quick field-of-view kick (negative = zoom in) that eases back in about 0.4 s. Used by the close-call slow-mo.</summary>
+    public static void FovPunch(float degrees) { punch = degrees; }
+    private static float punch;
+
     public int CleanPasses { get; private set; }
     public int NearMisses { get; private set; }
 
@@ -85,10 +91,10 @@ public class RunFeedback : MonoBehaviour
                 t.done = true;
                 if (!t.tripped && !pc.IsGameOver)
                 {
-                    if (t.acted && cleanPassChime) { CleanPasses++; Chime(chimePitch, chimeVolume, "clean pass"); }
+                    if (t.acted && cleanPassChime) { CleanPasses++; Chime(chimePitch, chimeVolume, "clean pass"); Trick?.Invoke(false); }
                     else if (t.near && nearMissCue)
                     {
-                        NearMisses++; Chime(nearMissPitch, nearMissVolume, "near miss");
+                        NearMisses++; Chime(nearMissPitch, nearMissVolume, "near miss"); Trick?.Invoke(true);
                         if (nearMissCoins > 0 && GameManager.Instance != null) GameManager.Instance.AddCoins(nearMissCoins);   // the coin counter punches
                     }
                 }
@@ -126,7 +132,8 @@ public class RunFeedback : MonoBehaviour
         float speed = pc.CurrentForwardSpeed * pc.ActiveSpeedMultiplier;
         float target = pc.IsGameOver ? 0f : Mathf.Clamp01(Mathf.InverseLerp(18f, 38f, speed)) * maxFovBoost;
         fovBoost = Mathf.Lerp(fovBoost, target, 1f - Mathf.Exp(-fovSmoothing * Time.unscaledDeltaTime));
-        lastSetFov = baseFov + fovBoost;
+        punch = Mathf.MoveTowards(punch, 0f, Time.unscaledDeltaTime * 18f);
+        lastSetFov = baseFov + fovBoost + punch;
         cam.fieldOfView = lastSetFov;
     }
 

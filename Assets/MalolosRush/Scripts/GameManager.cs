@@ -33,6 +33,12 @@ public class GameManager : MonoBehaviour
     [SerializeField] private GameObject hudScoreText;
     [SerializeField] private TMP_Text hudCoinText;
     public TMP_Text HudCoinText => hudCoinText;   // 21 Nov: RunFx bounces it on every coin
+    /// <summary>21 Nov: trick points (Lakas meter, close calls, sabit) go into the same bonus as the power-up bonus, so the live HUD score and the final score both include them.</summary>
+    public void AddBonusScore(int points)
+    {
+        if (isGameOver || points <= 0) return;
+        powerUpBonusScore = (int)System.Math.Min(int.MaxValue, (long)powerUpBonusScore + points);
+    }
     [SerializeField] private GameObject powerUpsText;
     [SerializeField] private GameObject zoneDisplay;
     [SerializeField] private GameObject guardProximityDisplay;

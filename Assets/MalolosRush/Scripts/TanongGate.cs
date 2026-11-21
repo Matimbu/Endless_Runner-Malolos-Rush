@@ -258,6 +258,7 @@ public class TanongGate : MonoBehaviour
         if (!right && wrongMaterial != null && boardRenderers[pick] != null) boardRenderers[pick].sharedMaterial = wrongMaterial;
         bannerShown = false;
         if (right) RunGoals.Add(RunGoals.Kind.Gate);   // 15 Nov: run goals
+        if (right) { Lakas.Add(.4f, "gate"); if (streak >= 2) RunFun.Crowd(); if (streak >= 3) RunFun.Fireworks(4); }   // 21 Nov
         if (right) { AudioManager.Play(AudioManager.Sfx.PowerUp); TanongHud.Celebrate(coins, streak, p.transform.position + Vector3.up * .35f + p.ForwardDirection * 1.3f); }
         TanongHud.ShowResult(this, right, right ?"TAMA!  +" + coins + (streak > 1 ? "   x" + streak + " streak" : "") : "MALI. It was " + q.a[0], q.source);
     }

@@ -30,6 +30,15 @@ public sealed class RunFx : MonoBehaviour
     public static void Coin(Vector3 world, int value) { if (inst != null) inst.DoCoin(world, value); }
     public static void PadLaunch(Vector3 world) { if (inst != null) inst.DoPad(world); }
     public static void Shout(string text, Color c) { if (inst != null) inst.DoShout(text, c, true); }
+    /// <summary>21 Nov: a shout without the colour flash (Lakas level-ups, close calls handle their own flash).</summary>
+    public static void Say(string text, Color c) { if (inst != null) inst.DoShout(text, c, false); }
+    public static void FlashScreen(Color c, float alpha) { if (inst != null) inst.Flash(c, alpha); }
+    /// <summary>21 Nov: Lakas x5 fire at the runner's feet (orange and gold embers rising).</summary>
+    public static void Fire(Vector3 world)
+    {
+        if (inst == null || !inst.ToLocal(world, out var at)) return;
+        inst.Emit(at + new Vector2(Random.Range(-30f, 30f), 0f), Random.value < .5f ? new Color(1f, .45f, .1f, .9f) : new Color(1f, .8f, .2f, .9f), 40f, 120f, .4f, 40f, 8f, 300f, 1f, 160f, 40f, 90f);
+    }
 
     // ------------------------------------------------------------------ pools
     struct P { public RectTransform rt; public Image img; public Vector2 pos, vel; public float age, life, s0, s1, grav, drag, rot; public Color c; public bool on, line; }
@@ -128,6 +137,7 @@ public sealed class RunFx : MonoBehaviour
         counterBounce = 1f;
         if (Time.time - lastCoinAt > 1.4f) coinStreak = 0;
         lastCoinAt = Time.time; coinStreak++;
+        if (coinStreak == 15 || coinStreak == 30 || coinStreak % 25 == 0) Lakas.Add(.25f, "coins");
         if (coinStreak == 15) { DoShout("NICE!", Gold, false); Flash(Gold, .14f); }
         else if (coinStreak == 30) { DoShout("GALING!", Gold, false); Flash(Gold, .18f); }
         else if (coinStreak == 50 || (coinStreak > 50 && coinStreak % 25 == 0)) { DoShout("ASTIG!", Gold, false); Flash(Gold, .22f); Confetti(new Vector2(0f, -200f), 30); }
@@ -137,6 +147,7 @@ public sealed class RunFx : MonoBehaviour
     {
         DoShout("ASTIG!", new Color(.45f, 1f, .6f), false);
         Flash(new Color(.5f, 1f, .7f), .2f);
+        Lakas.Add(.35f, "pad");
         if (ToLocal(world, out var at)) Confetti(at, 34);
     }
 
@@ -233,7 +244,7 @@ public sealed class RunFx : MonoBehaviour
         }
         // roof landing
         bool roof = player.IsOnRoof;
-        if (roof && !wasRoof) { DoShout("GALING!", new Color(1f, .75f, .3f), false); Flash(new Color(1f, .8f, .4f), .15f); }
+        if (roof && !wasRoof) { DoShout("GALING!", new Color(1f, .75f, .3f), false); Flash(new Color(1f, .8f, .4f), .15f); Lakas.Add(.35f, "roof"); }
         wasRoof = roof;
         // speed lines while boosted or riding
         var pm = PowerUpManager.Instance;
@@ -288,7 +299,7 @@ public sealed class RunFx : MonoBehaviour
             if (!had || pz <= 0f || z > 0f || pz > 12f) continue;   // only the frame it goes past the runner
             float ax = Mathf.Abs(x);
             if (ax < lane * .55f || ax > lane * 1.35f || nearCooldown > 0f) continue;   // the next lane, not the runner's own
-            nearCooldown = 1.6f;
+            nearCooldown = 1.6f; Lakas.Add(.15f, "whoosh");
             if (ToLocal(pp + r * Mathf.Sign(x) * .8f + Vector3.up * 1f, out var at))
             {
                 for (int i = 0, n = Scaled(12); i < n; i++) Emit(at, i % 2 == 0 ? Color.white : new Color(.6f, .9f, 1f), 300f, 800f, .35f, 16f, 3f, 0f, 3f, 0f, 70f, x > 0f ? 180f : 0f);
