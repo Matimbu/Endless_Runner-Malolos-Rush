@@ -67,6 +67,15 @@ public sealed class RunFx : MonoBehaviour
         inst.Squash(-.2f);
     }
 
+    /// <summary>21 Nov (run choices): a ring, confetti and sparks at a world point (sorpresa box, Bilis/Ingat gates).</summary>
+    public static void Burst(Vector3 world, Color c, int confetti)
+    {
+        if (inst == null || !inst.ToLocal(world, out var at)) return;
+        inst.Ring(at, new Color(c.r, c.g, c.b, .9f), 700f, .5f);
+        inst.Confetti(at, confetti);
+        for (int i = 0, n = inst.Scaled(12); i < n; i++) inst.Emit(at, i % 2 == 0 ? Color.white : c, 400f, 900f, .45f, 24f, 4f, 0f, 3f);
+    }
+
     /// <summary>21 Nov (risky vs safe lanes): a pulsing "x3 GINTO!" tag with an arrow floats over the first gold coin until the runner reaches it.</summary>
     public static void MarkRisky(Transform firstCoin) { if (inst != null) { inst.riskyT = firstCoin; inst.riskyShown = Time.unscaledTime; } }
 

@@ -1268,6 +1268,132 @@ public class RoadSpawner : MonoBehaviour
         Count("pad: coins reshaped");
     }
 
+    // ---- 21 Nov 2026 (DON: "add more decision making"; he picked Sorpresa box vs sure coins + Bilis or Ingat gates). Prefabs from Resources/Choice.
+    [Header("Run choices (21 Nov)")]
+    [SerializeField, Min(100f)] private float sorpresaFirstAt = 520f, sorpresaGapMin = 450f, sorpresaGapMax = 700f;
+    [SerializeField, Min(100f)] private float choiceGateFirstAt = 800f, choiceGateGapMin = 700f, choiceGateGapMax = 1000f;
+    private float nextSorpresaAt = -1f, nextChoiceGateAt = -1f;
+    private GameObject sorpresaPrefab, bilisPrefab, ingatPrefab; private bool choicesLoaded;
+
+    private void LoadChoices()
+    {
+        if (choicesLoaded) return;
+        choicesLoaded = true;
+        sorpresaPrefab = Resources.Load<GameObject>("Choice/Obs_Sorpresa");
+        bilisPrefab = Resources.Load<GameObject>("Choice/Obs_GateBilis");
+        ingatPrefab = Resources.Load<GameObject>("Choice/Obs_GateIngat");
+    }
+
+    /// <summary>True when [from, to] is clear of gates, risky stretches, pads/bridges, corners and (for the listed lanes) planned hazards.</summary>
+    private bool ChoiceStretchClear(float from, float to, LaneType[] lanes, string what)
+    {
+        for (float d = from; d <= to; d += 6f)
+        {
+            if (InGateZone(d) || InRiskyZone(d)) { Count(what + ": gate or risky stretch near"); return false; }
+            foreach (LaneType l in AllLanes)
+            {
+                if (IsBlockedByNoSpawnZone(l, d)) { Count(what + ": corner or no-spawn box"); return false; }
+                if (padZones.Count > 0 && InPadZone(l, d)) { Count(what + ": pad or bridge near"); return false; }
+            }
+        }
+        foreach (var h in laneHazards)
+        {
+            if (h.dist <= from || h.dist >= to) continue;
+            foreach (var l in lanes) if (h.lane == LaneIndex(l)) { Count(what + ": hazards already planned"); return false; }
+        }
+        return true;
+    }
+
+    /// <summary>Removes planned, pattern and already-spawned coins in one lane between from and to, and blocks the trail there.</summary>
+    private void ClearLaneCoins(int li, float from, float to, List<PlannedCoin> keep)
+    {
+        float x = LaneXByIndex(li);
+        coinBlocks.Add(new CoinBlock { lane = li, at = from, from = from, to = to });
+        keep.RemoveAll(c => Mathf.Abs(c.x - x) < 1.3f && c.dist > from && c.dist < to);
+        for (int n = patternCoins.Count; n > 0; n--) { var pc = patternCoins.Dequeue(); if (!(Mathf.Abs(pc.x - x) < 1.3f && pc.dist > from && pc.dist < to)) patternCoins.Enqueue(pc); }
+        // coins that already spawned there go back to the pool (the trail runs ahead of the rows)
+        Vector3 o = playerController.SegmentOrigin, f = playerController.ForwardDirection, r = playerController.RightDirection;
+        for (int n = activeObjects.Count - 1; n >= 0; n--)
+        {
+            var obj = activeObjects[n];
+            if (obj == null || obj.GetComponent<CoinCollectible>() == null) continue;
+            Vector3 d = obj.transform.position - o;
+            float z = Vector3.Dot(d, f), xx = Vector3.Dot(d, r);
+            if (Mathf.Abs(xx - x) < 1.3f && z > from && z < to) { activeObjects.RemoveAt(n); ReturnToPool(obj); }
+        }
+    }
+
+    private void RequeueCoins(List<PlannedCoin> keep)
+    {
+        keep.Sort((a, b) => a.dist.CompareTo(b.dist));
+        plannedCoins.Clear();
+        foreach (var c in keep) plannedCoins.Enqueue(c);
+    }
+
+    private void SorpresaStep(float segmentDist, HashSet<LaneType> occupiedLanes)
+    {
+        if (playerController == null || testRunActive) return;
+        LoadChoices();
+        if (sorpresaPrefab == null) return;
+        float run = RowRunDistance(segmentDist);
+        if (nextSorpresaAt < 0f || nextSorpresaAt > run + sorpresaGapMax + 50f) nextSorpresaAt = run + sorpresaFirstAt * Random.Range(.85f, 1.15f);
+        if (run < nextSorpresaAt) return;
+        Count("sorpresa: due row");
+        var pm = PowerUpManager.Instance;
+        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive)) { Count("sorpresa: kalesa ride"); return; }
+        if (occupiedLanes.Count > 0) { Count("sorpresa: row has hazards"); return; }
+        float at = segmentDist + 10f;
+        var lanes = new[] { LaneType.Center, LaneType.SameDirection };
+        if (!ChoiceStretchClear(at - 16f, at + 16f, lanes, "sorpresa")) return;
+        bool boxCentre = Random.value < .5f;
+        LaneType boxLane = boxCentre ? LaneType.Center : LaneType.SameDirection, coinLane = boxCentre ? LaneType.SameDirection : LaneType.Center;
+        var item = new SpawnableItem { prefab = sorpresaPrefab, category = SpawnCategory.Feature, allowedLane = LaneType.Any, weight = 1f, heightOffset = .9f };
+        if (!Plan(item, boxLane, at)) { Count("sorpresa: plan refused"); return; }
+        foreach (var l in lanes) padZones.Add(new PadZone { lane = LaneIndex(l), from = at - 14f, to = at + 12f });   // nothing else in either lane here
+        var keep = new List<PlannedCoin>(plannedCoins);
+        ClearLaneCoins(LaneIndex(boxLane), at - 16f, at + 14f, keep);
+        ClearLaneCoins(LaneIndex(coinLane), at - 16f, at + 14f, keep);
+        var coinItem = PickWeightedItem(CoinItems, null, run, LaneType.Center);
+        if (coinItem != null)
+            for (int k = 0; k < 9; k++) keep.Add(new PlannedCoin { item = coinItem, dist = at - 10f + k * coinSpacing, x = LaneXByIndex(LaneIndex(coinLane)), y = coinItem.heightOffset });   // the sure thing
+        RequeueCoins(keep);
+        Count("sorpresa: placed");
+        nextSorpresaAt = run + Random.Range(sorpresaGapMin, sorpresaGapMax);
+    }
+
+    private void ChoiceGateStep(float segmentDist, HashSet<LaneType> occupiedLanes)
+    {
+        if (playerController == null || testRunActive) return;
+        LoadChoices();
+        if (bilisPrefab == null || ingatPrefab == null) return;
+        float run = RowRunDistance(segmentDist);
+        if (nextChoiceGateAt < 0f || nextChoiceGateAt > run + choiceGateGapMax + 50f) nextChoiceGateAt = run + choiceGateFirstAt * Random.Range(.85f, 1.15f);
+        if (run < nextChoiceGateAt) return;
+        Count("choice gate: due row");
+        var pm = PowerUpManager.Instance;
+        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive) || Bilis.Active) { Count("choice gate: ride or bilis on"); return; }
+        if (occupiedLanes.Count > 0) { Count("choice gate: row has hazards"); return; }
+        float at = segmentDist + 22f;
+        if (!ChoiceStretchClear(at - 26f, at + 26f, AllLanes, "choice gate")) return;
+        foreach (var h in laneHazards) if (h.incoming && h.vehicle && h.dist >= at - 26f && h.dist < at + 140f) { Count("choice gate: oncoming traffic"); return; }
+        bool bilisLeft = Random.value < .5f;
+        var bilis = new SpawnableItem { prefab = bilisPrefab, category = SpawnCategory.Feature, allowedLane = LaneType.Any, weight = 1f };
+        var ingat = new SpawnableItem { prefab = ingatPrefab, category = SpawnCategory.Feature, allowedLane = LaneType.Any, weight = 1f };
+        LaneType bl = bilisLeft ? LaneType.Incoming : LaneType.SameDirection, il = bilisLeft ? LaneType.SameDirection : LaneType.Incoming;
+        if (!Plan(bilis, bl, at)) { Count("choice gate: plan refused"); return; }
+        if (!Plan(ingat, il, at)) { Count("choice gate: plan refused"); return; }
+        foreach (LaneType l in AllLanes) padZones.Add(new PadZone { lane = LaneIndex(l), from = at - 24f, to = at + 24f });   // a clean run-up to both arches, and room after them at Bilis speed
+        var keep = new List<PlannedCoin>(plannedCoins);
+        foreach (LaneType l in AllLanes) ClearLaneCoins(LaneIndex(l), at - 26f, at + 10f, keep);
+        var coinItem = PickWeightedItem(CoinItems, null, run, LaneType.Center);
+        if (coinItem != null)
+            foreach (var l in new[] { bl, il })
+                for (int k = 0; k < 5; k++) keep.Add(new PlannedCoin { item = coinItem, dist = at - 14f + k * coinSpacing, x = LaneXByIndex(LaneIndex(l)), y = coinItem.heightOffset });   // short lead-ins into both arches
+        RequeueCoins(keep);
+        Count("choice gate: placed");
+        nextChoiceGateAt = run + Random.Range(choiceGateGapMin, choiceGateGapMax);
+    }
+
     // ---- 21 Nov 2026 (DON: "shortcut alleys" -> the bamboo bridge): a ramp in one lane climbs onto a 60 m bamboo walkway full of coins (one small gap
     // to jump). Take it = the high route; swipe away = stay on the road. Loaded from Resources/Bridge/Obs_BambooBridge (no scene field needed).
     [Header("Bamboo bridge (21 Nov)")]
@@ -1567,6 +1693,8 @@ public class RoadSpawner : MonoBehaviour
     {
         RiskyLaneStep(segmentDist, occupiedLanes);   // 21 Nov: risky vs safe lanes
         BridgeStep(segmentDist, occupiedLanes);      // 21 Nov: the bamboo bridge shortcut
+        SorpresaStep(segmentDist, occupiedLanes);    // 21 Nov: sorpresa box vs sure coins
+        ChoiceGateStep(segmentDist, occupiedLanes);  // 21 Nov: Bilis or Ingat gates
         JumpPadStep(segmentDist, occupiedLanes);
         TanongGateStep(segmentDist, occupiedLanes);
         // 4. Power-up - spacing gated, only in a lane nothing else has claimed this row.

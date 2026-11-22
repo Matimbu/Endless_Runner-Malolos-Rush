@@ -246,6 +246,7 @@ public class PowerUpManager : MonoBehaviour
         if (IsCobraActive) speed = Mathf.Max(speed,cobraSpeedMultiplier);
         if (IsMotorbikeActive) speed = Mathf.Max(speed, motorbikeSpeedMultiplier);
         if (IsMotorcycleActive) speed = Mathf.Max(speed,KalesaSpeedMultiplier);   // 28 Oct: faster than the old serialized 1.6x so the ride is a real boost
+        if (Bilis.Active) speed = Mathf.Max(speed, Bilis.Speed);   // 21 Nov: the BILIS gate
         if (IsSiestaActive && speed <= 1f) speed = siestaSpeedMultiplier;   // a speed boost always beats the slow-down
         if (speed <= 1f) speed *= Baha.SpeedFactor;   // 21 Nov: wading through the baha (a ride or a boost is not slowed)
         if (playerController != null) playerController.SetSpeedMultiplier(speed);

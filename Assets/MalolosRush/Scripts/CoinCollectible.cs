@@ -137,7 +137,7 @@ public class CoinCollectible : MonoBehaviour
 
         AudioManager.Play(AudioManager.Sfx.Coin);
         JuiceManager.PlayCoinPickup(transform.position);
-        RunFx.Coin(transform.position, coinValue * (PowerUpManager.Instance != null && PowerUpManager.Instance.IsDoublePeraActive ? 2 : 1));   // 21 Nov: sparkles + "+1" + counter bounce
+        RunFx.Coin(transform.position, coinValue * ((PowerUpManager.Instance != null && PowerUpManager.Instance.IsDoublePeraActive) || Bilis.Active ? 2 : 1));   // 21 Nov: sparkles + "+1" + counter bounce
 
         // Return to RoadSpawner's pool (the system that actually spawned this coin),
         // so it can be reused later (mobile performance) instead of destroyed.
