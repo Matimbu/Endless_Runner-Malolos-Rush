@@ -147,7 +147,7 @@ public sealed class RunFun : MonoBehaviour
         {
             level++; fill = level >= Mults.Length - 1 ? 1f : 0f;
             Color c = LevelColor();
-            RunFx.Say("LAKAS x" + Mult + "!", c); RunFx.FlashScreen(c, .18f);
+            if (RunFx.Say("LAKAS x" + Mult + "!", c)) RunFx.FlashScreen(c, .12f);   // 22 Nov: the meter itself shows the level; the word only when the screen is free
             AudioManager.PlayAccent(1.2f + level * .15f, .6f);
             if (level >= 2) SpawnCrowd();
             if (level == Mults.Length - 1) QueueFireworks(5);
@@ -164,7 +164,7 @@ public sealed class RunFun : MonoBehaviour
         if (meter.gameObject.activeSelf != show) meter.gameObject.SetActive(show);
         if (live && level > 0)
         {
-            if (Time.time - lastTrickAt > DecaySeconds) { level = 0; fill = 0f; RunFx.Say("LAKAS ENDED", new Color(.8f, .85f, 1f)); }
+            if (Time.time - lastTrickAt > DecaySeconds) { level = 0; fill = 0f; }   // 22 Nov: no "LAKAS ENDED" word (the meter shows it)
             // every metre run scores (mult - 1) extra while the meter is up
             float d = player.CurrentDistance - lastBonusDistance;
             if (d > 0f && d < 50f) { distanceCarry += d * (Mult - 1); int whole = Mathf.FloorToInt(distanceCarry); if (whole > 0) { distanceCarry -= whole; GameManager.Instance?.AddBonusScore(whole); } }
@@ -345,7 +345,14 @@ public sealed class RunFun : MonoBehaviour
     int queued; float nextRocketAt;
     static readonly Color[] Paputok = { new Color(1f, .25f, .2f), new Color(1f, .8f, .2f), new Color(.3f, .7f, 1f), new Color(.35f, 1f, .45f), new Color(1f, .45f, .85f), new Color(1f, .6f, .2f) };
 
-    void QueueFireworks(int rockets) { queued = Mathf.Min(queued + rockets, 8); }
+    // 22 Nov (calmer screen): one fireworks show per FireworksEvery seconds, so they stay a treat for the big wins
+    const float FireworksEvery = 20f; float nextFireworksOk;
+    void QueueFireworks(int rockets)
+    {
+        if (Time.unscaledTime < nextFireworksOk) return;
+        nextFireworksOk = Time.unscaledTime + FireworksEvery;
+        queued = Mathf.Min(queued + rockets, 8);
+    }
 
     bool InitSparks()
     {

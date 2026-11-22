@@ -1160,10 +1160,11 @@ public class RoadSpawner : MonoBehaviour
             if (clear) open.Add(lane);
         }
         if (open.Count == 0) { Count("pad: no open lane"); return; }   // still due: the next row tries again
+        if (!Baha.Floods(run) && !FeatureRoom(segmentDist - 14f, segmentDist + flight, "pad")) return;   // the flood's own pad run is exempt
         LaneType pick = open[Random.Range(0, open.Count)];
         var item = new SpawnableItem { prefab = jumpPadPrefab, category = SpawnCategory.Feature, allowedLane = LaneType.Any, weight = 1f };
         if (!Plan(item, pick, segmentDist)) { Count("pad: plan refused"); return; }
-        Count("pad: placed");
+        Count("pad: placed"); if (!Baha.Floods(run)) MarkFeature(segmentDist - 14f, segmentDist + flight);
         float zoneTo = segmentDist + flight;
         // rooftop run: the jeepney's roof is 2.09 m, which the launch comes down to about 84-100% of the way through the flight. Centre the
         // roof there so the runner lands on it.
@@ -1345,6 +1346,7 @@ public class RoadSpawner : MonoBehaviour
         float at = segmentDist + 10f;
         var lanes = new[] { LaneType.Center, LaneType.SameDirection };
         if (!ChoiceStretchClear(at - 16f, at + 16f, lanes, "sorpresa")) return;
+        if (!FeatureRoom(at - 16f, at + 14f, "sorpresa", run - nextSorpresaAt)) return;
         bool boxCentre = Random.value < .5f;
         LaneType boxLane = boxCentre ? LaneType.Center : LaneType.SameDirection, coinLane = boxCentre ? LaneType.SameDirection : LaneType.Center;
         var item = new SpawnableItem { prefab = sorpresaPrefab, category = SpawnCategory.Feature, allowedLane = LaneType.Any, weight = 1f, heightOffset = .9f };
@@ -1357,7 +1359,7 @@ public class RoadSpawner : MonoBehaviour
         if (coinItem != null)
             for (int k = 0; k < 9; k++) keep.Add(new PlannedCoin { item = coinItem, dist = at - 10f + k * coinSpacing, x = LaneXByIndex(LaneIndex(coinLane)), y = coinItem.heightOffset });   // the sure thing
         RequeueCoins(keep);
-        Count("sorpresa: placed");
+        Count("sorpresa: placed"); MarkFeature(at - 16f, at + 14f);
         nextSorpresaAt = run + Random.Range(sorpresaGapMin, sorpresaGapMax);
     }
 
@@ -1372,10 +1374,12 @@ public class RoadSpawner : MonoBehaviour
         Count("choice gate: due row");
         var pm = PowerUpManager.Instance;
         if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive) || Bilis.Active) { Count("choice gate: ride or bilis on"); return; }
-        if (occupiedLanes.Count > 0) { Count("choice gate: row has hazards"); return; }
-        float at = segmentDist + 22f;
+        // 22 Nov polish: a 4.8 km test placed no Bilis/Ingat gates - waiting for a row that HAPPENS to be clean (and no oncoming car within 140 m)
+        // almost never works in busy streets. Like the Pista games, the gates now reserve their stretch beyond the planning frontier, and Plan
+        // refuses oncoming vehicles that would drive into it (pistaRunZones).
+        float at = segmentDist + 58f;
         if (!ChoiceStretchClear(at - 26f, at + 26f, AllLanes, "choice gate")) return;
-        foreach (var h in laneHazards) if (h.incoming && h.vehicle && h.dist >= at - 26f && h.dist < at + 140f) { Count("choice gate: oncoming traffic"); return; }
+        if (!FeatureRoom(at - 26f, at + 26f, "choice gate", run - nextChoiceGateAt)) return;
         bool bilisLeft = Random.value < .5f;
         var bilis = new SpawnableItem { prefab = bilisPrefab, category = SpawnCategory.Feature, allowedLane = LaneType.Any, weight = 1f };
         var ingat = new SpawnableItem { prefab = ingatPrefab, category = SpawnCategory.Feature, allowedLane = LaneType.Any, weight = 1f };
@@ -1383,6 +1387,8 @@ public class RoadSpawner : MonoBehaviour
         if (!Plan(bilis, bl, at)) { Count("choice gate: plan refused"); return; }
         if (!Plan(ingat, il, at)) { Count("choice gate: plan refused"); return; }
         foreach (LaneType l in AllLanes) padZones.Add(new PadZone { lane = LaneIndex(l), from = at - 24f, to = at + 24f });   // a clean run-up to both arches, and room after them at Bilis speed
+        gateZones.Add(new PadZone { lane = -1, from = at - 26f, to = at + 26f });                                              // 22 Nov: no hazard planned later lands in it either
+        pistaRunZones.Add(new RunZone { from = RowRunDistance(at - 26f), to = RowRunDistance(at + 26f) });                      // and no oncoming car drives through it
         var keep = new List<PlannedCoin>(plannedCoins);
         foreach (LaneType l in AllLanes) ClearLaneCoins(LaneIndex(l), at - 26f, at + 10f, keep);
         var coinItem = PickWeightedItem(CoinItems, null, run, LaneType.Center);
@@ -1390,8 +1396,99 @@ public class RoadSpawner : MonoBehaviour
             foreach (var l in new[] { bl, il })
                 for (int k = 0; k < 5; k++) keep.Add(new PlannedCoin { item = coinItem, dist = at - 14f + k * coinSpacing, x = LaneXByIndex(LaneIndex(l)), y = coinItem.heightOffset });   // short lead-ins into both arches
         RequeueCoins(keep);
-        Count("choice gate: placed");
+        Count("choice gate: placed"); MarkFeature(at - 26f, at + 26f);
         nextChoiceGateAt = run + Random.Range(choiceGateGapMin, choiceGateGapMax);
+    }
+
+    // ---- 22 Nov 2026 (DON: "check for uncomfortable experiences, too much going on on the screen, hard to catch up"): a screen-load test found
+    // 7 features in ~20 s (Palosebo + bridge on the same spot, sorpresa, gates, pad, Tanong gate, risky lanes, then the Barasoain showcase).
+    // Every feature now needs FeatureGap metres of calm road from any other, and none may end within ShowcaseCalm metres before a landmark showcase.
+    [Header("Feature spacing (22 Nov)")]
+    [SerializeField, Min(0f)] private float featureGap = 120f, showcaseCalm = 150f;   // 150 m left no room for the bamboo bridge in a 4.2 km test
+    private readonly List<RunZone> featureRuns = new List<RunZone>(); private RunZone gateFeatureMark;
+    private float lastFeatureCheckRun = -1f;
+    private LandmarkShowcaseTrigger[] showcaseTriggers;
+
+    /// <summary>True when a feature covering [segFrom, segTo] (segment distance) keeps its distance from every other feature and from the next showcase.</summary>
+    private bool FeatureRoom(float segFrom, float segTo, string what, float overdue = 0f)
+    {
+        float a = RowRunDistance(segFrom), b = RowRunDistance(segTo);
+        // 22 Nov polish: a feature that has waited 300+ m past its due point only needs half the gap (the Bilis/Ingat gates were starved in a 3.7 km test)
+        float gap = overdue > 300f ? featureGap * .5f : featureGap;
+        if (playerController.CurrentDistance + 5f < lastFeatureCheckRun) featureRuns.Clear();   // a new run
+        lastFeatureCheckRun = playerController.CurrentDistance;
+        for (int i = featureRuns.Count - 1; i >= 0; i--)
+        {
+            if (featureRuns[i].to < playerController.CurrentDistance - featureGap) { featureRuns.RemoveAt(i); continue; }
+            if (a < featureRuns[i].to + gap && b > featureRuns[i].from - gap) { Count(what + ": too close to another feature"); return false; }
+        }
+        if (showcaseCalm > 0f)
+        {
+            if (showcaseTriggers == null) showcaseTriggers = FindObjectsByType<LandmarkShowcaseTrigger>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            Vector3 o = playerController.SegmentOrigin, f = playerController.ForwardDirection, r = playerController.RightDirection;
+            foreach (var t in showcaseTriggers)
+            {
+                if (t == null) continue;
+                Vector3 d = t.transform.position - o;
+                float z = Vector3.Dot(d, f), x = Vector3.Dot(d, r);
+                if (Mathf.Abs(x) < 40f && z > segFrom - 20f && z < segTo + showcaseCalm) { Count(what + ": landmark showcase ahead"); return false; }
+            }
+        }
+        return true;
+    }
+    private void MarkFeature(float segFrom, float segTo) => featureRuns.Add(new RunZone { from = RowRunDistance(segFrom), to = RowRunDistance(segTo) });
+
+    // ---- 22 Nov 2026 (DON: "more interesting engaging interactive features, mini games"; he picked all four): the Pista mini-games
+    // (Palosebo, Basag-Palayok, Pabitin, Patintero; see PistaGames.cs). One at a time: a due game reserves a clean stretch (no hazards, power-ups,
+    // pads or oncoming traffic, no coin trail) and PistaGames builds its props and runs it.
+    [Header("Pista mini-games (22 Nov)")]
+    [SerializeField, Min(100f)] private float pistaFirstAt = 380f, pistaGapMin = 520f, pistaGapMax = 760f;
+    private float nextPistaAt = -1f;
+    private struct RunZone { public float from, to; }
+    private readonly List<RunZone> pistaRunZones = new List<RunZone>();   // run-distance units, so a corner never shifts them
+
+    /// <summary>True when an oncoming vehicle planned at 'dist' would drive into a Pista stretch.</summary>
+    private bool PistaOncoming(float dist)
+    {
+        float run = RowRunDistance(dist);
+        for (int i = pistaRunZones.Count - 1; i >= 0; i--)
+        {
+            if (pistaRunZones[i].to < playerController.CurrentDistance - 20f) { pistaRunZones.RemoveAt(i); continue; }
+            if (run >= pistaRunZones[i].from && run <= pistaRunZones[i].to + 170f) return true;
+        }
+        return false;
+    }
+
+    private void PistaStep(float segmentDist, HashSet<LaneType> occupiedLanes)
+    {
+        if (playerController == null || testRunActive) return;
+        PistaGames.Ensure();
+        float run = RowRunDistance(segmentDist);
+        if (nextPistaAt < 0f || nextPistaAt > run + pistaGapMax + 50f) { nextPistaAt = run + pistaFirstAt * Random.Range(.9f, 1.1f); pistaRunZones.Clear(); }   // a new run starts over
+        if (run < nextPistaAt) return;
+        Count("pista: due row");
+        var pm = PowerUpManager.Instance;
+        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive) || Bilis.Active || PistaGames.Busy) { Count("pista: ride, bilis or a game on"); return; }
+        var kind = PistaGames.PeekNext;
+        // 22 Nov test: waiting for 145 m that HAPPEN to be clean placed one game in 3.2 km. Like the Tanong gate, the game now RESERVES its stretch
+        // beyond the planning frontier (nothing is planned there yet), so only corners, no-spawn boxes, gates, risky stretches, pads and floods refuse it.
+        float len = PistaGames.StretchLength(kind), at = segmentDist + 42f;
+        if (Baha.Floods(run) || Baha.Floods(run + len + 80f)) { Count("pista: baha"); return; }
+        if (!ChoiceStretchClear(at - 30f, at + len + 15f, AllLanes, "pista")) return;
+        if (!FeatureRoom(at - 30f, at + len + 15f, "pista", run - nextPistaAt)) return;
+        MarkFeature(at - 30f, at + len + 15f);
+        var zone = new PadZone { lane = -1, from = at - 30f, to = at + len + 15f };
+        gateZones.Add(zone);
+        foreach (LaneType l in AllLanes) padZones.Add(new PadZone { lane = LaneIndex(l), from = zone.from, to = zone.to });
+        pistaRunZones.Add(new RunZone { from = RowRunDistance(zone.from), to = RowRunDistance(zone.to) });
+        var keep = new List<PlannedCoin>(plannedCoins);
+        float coinTo = PistaGames.IsOverlay(kind) ? at + 8f : at + len + 6f;   // after a screen game the coins come back right away
+        foreach (LaneType l in AllLanes) ClearLaneCoins(LaneIndex(l), at - 26f, coinTo, keep);
+        RequeueCoins(keep);
+        Vector3 o = playerController.SegmentOrigin + playerController.ForwardDirection * at; o.y = 0f;
+        PistaGames.Instance.Place(kind, o, playerController.ForwardDirection, playerController.RightDirection, new[] { LaneXByIndex(0), LaneXByIndex(1), LaneXByIndex(2) });
+        Count("pista: placed " + kind);
+        nextPistaAt = run + Random.Range(pistaGapMin, pistaGapMax);
     }
 
     // ---- 21 Nov 2026 (DON: "shortcut alleys" -> the bamboo bridge): a ramp in one lane climbs onto a 60 m bamboo walkway full of coins (one small gap
@@ -1417,6 +1514,7 @@ public class RoadSpawner : MonoBehaviour
             if (InGateZone(d) || InRiskyZone(d)) { Count("bridge: gate or risky stretch near"); return; }
             foreach (LaneType l in AllLanes) if (IsBlockedByNoSpawnZone(l, d)) { Count("bridge: corner or no-spawn box"); return; }
         }
+        if (!FeatureRoom(from, to, "bridge", run - nextBridgeAt)) return;
         bool macArthur = PatternLibrary.IsMacArthur(CurrentZone);
         var open = new List<LaneType>();
         foreach (var lane in macArthur ? new[] { LaneType.SameDirection } : new[] { LaneType.Center, LaneType.SameDirection })
@@ -1455,7 +1553,7 @@ public class RoadSpawner : MonoBehaviour
         keep.Sort((a, b) => a.dist.CompareTo(b.dist));
         plannedCoins.Clear();
         foreach (var c in keep) plannedCoins.Enqueue(c);
-        Count("bridge: placed");
+        Count("bridge: placed"); MarkFeature(from, to);
         nextBridgeAt = run + Random.Range(bridgeGapMin, bridgeGapMax);
     }
 
@@ -1517,6 +1615,7 @@ public class RoadSpawner : MonoBehaviour
             if (h.dist > from - 14f && h.dist < to + 8f) { Count("risky: hazards already planned"); return; }
             if (h.incoming && h.vehicle && h.dist >= from && h.dist < to + RiskyOncomingReach) { Count("risky: oncoming traffic"); return; }
         }
+        if (!FeatureRoom(from - 10f, to + 6f, "risky", run - nextRiskyAt)) return;
         var obstacles = RiskyObstacles();
         if (obstacles.Count == 0) { Count("risky: no jumpable obstacle in zone"); nextRiskyAt = run + 120f; return; }
         bool macArthur = PatternLibrary.IsMacArthur(CurrentZone);
@@ -1571,7 +1670,7 @@ public class RoadSpawner : MonoBehaviour
         keep.Sort((a, b) => a.dist.CompareTo(b.dist));
         plannedCoins.Clear();
         foreach (var c in keep) plannedCoins.Enqueue(c);
-        Count("risky: placed");
+        Count("risky: placed"); MarkFeature(from - 10f, to + 6f);
         nextRiskyAt = run + Random.Range(riskyGapMin, riskyGapMax);
     }
 
@@ -1600,6 +1699,8 @@ public class RoadSpawner : MonoBehaviour
             float at = segmentDist + GateReserveLead;
             foreach (var z in padZones) if (z.from < at + 30f && z.to > at - GateCleanBefore) at = Mathf.Max(at, z.to + GateCleanBefore + 5f);   // never over a jump pad flight
             for (int tries = 0; tries < 20 && (IsBlockedByNoSpawnZone(LaneType.Incoming, at) || IsBlockedByNoSpawnZone(LaneType.Center, at) || IsBlockedByNoSpawnZone(LaneType.SameDirection, at)); tries++) at += 10f;   // and not on a no-spawn box (a corner, a landmark)
+            if (!FeatureRoom(at - GateCleanBefore, at + GateCleanAfter, "gate")) return;
+            MarkFeature(at - GateCleanBefore, at + GateCleanAfter); gateFeatureMark = featureRuns[featureRuns.Count - 1];
             gateReservedRun = run + (at - segmentDist);
             reservedZone = new PadZone { lane = -1, from = at - GateCleanBefore, to = at + GateCleanAfter + 8f };
             gateZones.Add(reservedZone);
@@ -1663,6 +1764,7 @@ public class RoadSpawner : MonoBehaviour
     {
         if (gateReservedRun < 0f) return;
         gateZones.Remove(reservedZone); gateReservedRun = -1f;
+        featureRuns.Remove(gateFeatureMark);   // 22 Nov: a dropped reservation no longer holds feature space
     }
     // power-ups and gates keep apart: a gate waits until the last power-up's effect has ended, and a power-up is not planned where it would still run at a gate
     private const float PowerUpGateGap = 60f;
@@ -1691,6 +1793,7 @@ public class RoadSpawner : MonoBehaviour
 
     private void PowerUpStep(float segmentDist, float distance, HashSet<LaneType> occupiedLanes)
     {
+        PistaStep(segmentDist, occupiedLanes);       // 22 Nov: the Pista mini-games (reserves first, so the others keep out of its stretch)
         RiskyLaneStep(segmentDist, occupiedLanes);   // 21 Nov: risky vs safe lanes
         BridgeStep(segmentDist, occupiedLanes);      // 21 Nov: the bamboo bridge shortcut
         SorpresaStep(segmentDist, occupiedLanes);    // 21 Nov: sorpresa box vs sure coins
@@ -2782,7 +2885,8 @@ public class RoadSpawner : MonoBehaviour
         if (riskyZones.Count > 0 && item.category != SpawnCategory.Coin && !allowInRisky
             && InRiskyZone(dist, item.category == SpawnCategory.Vehicle && lane == LaneType.Incoming ? RiskyOncomingReach : 0f)) return Refuse("risky lane stretch");   // 21 Nov: the safe lanes stay safe   // 15 Nov: nothing but coins-by-plan near a gate
         if (hazard && !allowInPadZone && padZones.Count > 0 && InPadZone(lane, dist)) return Refuse("jump pad flight");                  // 15 Nov: keep the pad's landing clear
-        if (item.category == SpawnCategory.Vehicle && ForbidTraffic) return Refuse("no traffic here");                // no moving traffic (Public Market)
+        if (item.category == SpawnCategory.Vehicle && ForbidTraffic) return Refuse("no traffic here");
+        if (item.category == SpawnCategory.Vehicle && lane == LaneType.Incoming && pistaRunZones.Count > 0 && playerController != null && PistaOncoming(dist)) return Refuse("pista oncoming");   // 22 Nov                // no moving traffic (Public Market)
         if (hazard && lane == LaneType.Center && PatternLibrary.IsMacArthur(CurrentZone)
             && (item.category == SpawnCategory.Vehicle || IsParkedVehicle(item))
             && !(allowInPadZone && roofComboCentreVehicle)) return Refuse("MacArthur centre vehicle");   // 15 Nov: the roof combo's bus is the one exception (switch below)

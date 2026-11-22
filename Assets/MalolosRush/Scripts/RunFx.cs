@@ -31,7 +31,7 @@ public sealed class RunFx : MonoBehaviour
     public static void PadLaunch(Vector3 world) { if (inst != null) inst.DoPad(world); }
     public static void Shout(string text, Color c) { if (inst != null) inst.DoShout(text, c, true); }
     /// <summary>21 Nov: a shout without the colour flash (Lakas level-ups, close calls handle their own flash).</summary>
-    public static void Say(string text, Color c) { if (inst != null) inst.DoShout(text, c, false); }
+    public static bool Say(string text, Color c) => inst != null && inst.DoShout(text, c, false);   // false = a praise word dropped (screen busy)
     public static void FlashScreen(Color c, float alpha) { if (inst != null) inst.Flash(c, alpha); }
     /// <summary>21 Nov: Lakas x5 fire at the runner's feet (orange and gold embers rising).</summary>
     public static void Fire(Vector3 world)
@@ -179,15 +179,15 @@ public sealed class RunFx : MonoBehaviour
         if (Time.time - lastCoinAt > 1.4f) coinStreak = 0;
         lastCoinAt = Time.time; coinStreak++;
         if (coinStreak == 15 || coinStreak == 30 || coinStreak % 25 == 0) Lakas.Add(.25f, "coins");
-        if (coinStreak == 15) { DoShout("NICE!", Gold, false); Flash(Gold, .14f); }
-        else if (coinStreak == 30) { DoShout("GALING!", Gold, false); Flash(Gold, .18f); }
-        else if (coinStreak == 50 || (coinStreak > 50 && coinStreak % 25 == 0)) { DoShout("ASTIG!", Gold, false); Flash(Gold, .22f); Confetti(new Vector2(0f, -200f), 30); }
+        // 22 Nov (calmer screen): praise only when the screen is free; the flash comes with the word or not at all, no confetti for a coin streak
+        if (coinStreak == 15) { if (DoShout("NICE!", Gold, false)) Flash(Gold, .1f); }
+        else if (coinStreak == 30) { if (DoShout("GALING!", Gold, false)) Flash(Gold, .12f); }
+        else if (coinStreak == 50 || (coinStreak > 50 && coinStreak % 25 == 0)) { if (DoShout("ASTIG!", Gold, false)) Flash(Gold, .14f); }
     }
 
     void DoPad(Vector3 world)
     {
-        DoShout("ASTIG!", new Color(.45f, 1f, .6f), false);
-        Flash(new Color(.5f, 1f, .7f), .2f);
+        if (DoShout("ASTIG!", new Color(.45f, 1f, .6f), false)) Flash(new Color(.5f, 1f, .7f), .14f);
         Lakas.Add(.35f, "pad");
         if (ToLocal(world, out var at)) { Confetti(at, 34); Ring(at, new Color(.5f, 1f, .7f, .9f), 520f, .5f); }
         Squash(.22f);
@@ -198,10 +198,29 @@ public sealed class RunFx : MonoBehaviour
         for (int i = 0, m = Scaled(n); i < m; i++) Emit(at, Festival[i % Festival.Length], 300f, 900f, .9f, 20f, 12f, -1500f, 1.2f, 500f, 120f, 90f);
     }
 
-    void DoShout(string s, Color c, bool flash)
+    // 22 Nov (DON: "too much going on on the screen, hard to catch up"): a screen-load test counted 17 shouts in 72 s, some two at once, and the
+    // big words sat in the middle of the road where the next hazards appear. Now:
+    //  - shouts and says pop in the SKY band (between the Lakas meter and the horizon), never over the road;
+    //  - praise words (NICE, GALING, ASTIG, HOORAY, LAKAS xN, MUNTIK NA...) are dropped when another message showed in the last PraiseGap s,
+    //    and come at most once per PraiseEvery s. Real news (coins won, game prompts, TALON!, TAYA!...) always shows.
+    const float ShoutY = 480f, SayY = 420f, PraiseGap = 2.5f, PraiseEvery = 6f;   // the sky under the Lakas meter: above the horizon and the feature signs (a Tanong card keeps its own clean zone)
+    float lastMsgAt = -99f, lastPraiseAt = -99f;
+    static readonly HashSet<string> Praise = new HashSet<string> { "NICE!", "GALING!", "ASTIG!", "HOORAY!", "MUNTIK NA!", "SABIT!", "SALAMAT PO!", "SHORTCUT!" };
+    static bool IsPraise(string s) => Praise.Contains(s) || s.StartsWith("LAKAS x");
+
+    bool DoShout(string s, Color c, bool flash)
     {
-        PopText(s, new Vector2(Random.Range(-40f, 40f), 40f), c, true);   // below the Tanong Gate's own "+coins" pop
-        if (flash) Flash(c, .2f);
+        float now = Time.unscaledTime;
+        if (!flash && IsPraise(s))
+        {
+            if (now - lastMsgAt < PraiseGap || now - lastPraiseAt < PraiseEvery) return false;
+            lastPraiseAt = now;
+        }
+        lastMsgAt = now;
+        PopText(s, new Vector2(Random.Range(-30f, 30f), flash ? ShoutY : SayY), c, true);
+        texts[(nextText + texts.Length - 1) % texts.Length].t.fontSize = flash ? 96f : 62f;   // a say is smaller than a shout
+        if (flash) Flash(c, .14f);
+        return true;
     }
 
     void Flash(Color c, float alpha) { flashC = c; flashA = Mathf.Max(flashA, alpha); flash.gameObject.SetActive(true); }
@@ -212,7 +231,7 @@ public sealed class RunFx : MonoBehaviour
         if (big) for (int i = 0; i < texts.Length; i++) if (texts[i].on && texts[i].big) { texts[i].on = false; texts[i].t.gameObject.SetActive(false); }
         var t = texts[nextText]; nextText = (nextText + 1) % texts.Length;
         t.on = true; t.big = big; t.age = 0f; t.life = big ? 1.1f : .6f; t.pos = at; t.vel = new Vector2(0f, big ? 60f : 220f);
-        t.t.text = s; t.t.color = c; t.t.fontSize = big ? 120f : 46f;
+        t.t.text = s; t.t.color = c; t.t.fontSize = big ? 96f : 46f;   // 22 Nov: was 120 (calmer screen)
         t.t.gameObject.SetActive(true);
         texts[(nextText + texts.Length - 1) % texts.Length] = t;
     }
@@ -295,7 +314,7 @@ public sealed class RunFx : MonoBehaviour
         // roof landing
         TickDizzy(pos);
         bool roof = player.IsOnRoof;
-        if (roof && !wasRoof) { DoShout("GALING!", new Color(1f, .75f, .3f), false); Flash(new Color(1f, .8f, .4f), .15f); Lakas.Add(.35f, "roof"); }
+        if (roof && !wasRoof) { if (DoShout("GALING!", new Color(1f, .75f, .3f), false)) Flash(new Color(1f, .8f, .4f), .12f); Lakas.Add(.35f, "roof"); }
         wasRoof = roof;
         // speed lines while boosted or riding
         var pm = PowerUpManager.Instance;
@@ -350,7 +369,7 @@ public sealed class RunFx : MonoBehaviour
             if (!had || pz <= 0f || z > 0f || pz > 12f) continue;   // only the frame it goes past the runner
             float ax = Mathf.Abs(x);
             if (ax < lane * .55f || ax > lane * 1.35f || nearCooldown > 0f) continue;   // the next lane, not the runner's own
-            nearCooldown = 1.6f; Lakas.Add(.15f, "whoosh");
+            nearCooldown = 3f;   // 22 Nov: was 1.6 s (calmer screen) Lakas.Add(.15f, "whoosh");
             if (ToLocal(pp + r * Mathf.Sign(x) * .8f + Vector3.up * 1f, out var at))
             {
                 for (int i = 0, n = Scaled(12); i < n; i++) Emit(at, i % 2 == 0 ? Color.white : new Color(.6f, .9f, 1f), 300f, 800f, .35f, 16f, 3f, 0f, 3f, 0f, 70f, x > 0f ? 180f : 0f);

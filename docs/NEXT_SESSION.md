@@ -1,3 +1,7 @@
+> **Pista mini-games — 22 Nov 2026 (Claude Code):**
+> - **Installed:** Palosebo (tap-climb), Basag-Palayok (timing smash), Pabitin (jump for prizes) and Patintero (dodge the guards). Code is in `Scripts/PistaGames.cs`, scheduled by `RoadSpawner.PistaStep`.
+> - **Checked:** Unity Play and screenshots. Not tested on a phone. Details are in UPDATE 25 of [GAMEPLAY_PACK1_2026-11-15.md](GAMEPLAY_PACK1_2026-11-15.md).
+
 > **Run choices + quiz polish + mini-games plan — 22 Nov 2026 (Claude Code):**
 > - **Installed:** Sorpresa box and Bilis/Ingat gates; an 8 s trivia timer with a speed bonus; a reels-style quiz backdrop; the postcard jigsaw. See UPDATE 21–24 in [GAMEPLAY_PACK1_2026-11-15.md](GAMEPLAY_PACK1_2026-11-15.md).
 > - **Checked:** Unity Play and offscreen renders. APK `Builds/Android/MalolosRush_v0.4.10_quiz_art_test_2026-11-22.apk` built with 0 errors, but has NOT been played on a phone.

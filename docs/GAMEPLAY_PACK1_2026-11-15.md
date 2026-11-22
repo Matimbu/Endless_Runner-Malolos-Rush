@@ -246,3 +246,161 @@ Design notes (studied, no code written):
 - World materials: plain URP Lit/Unlit assets (as `Editor/RunChoicesBuilder.cs` makes them), loaded from `Resources/`.
 - Guards: copy `RunFun.InitCrowd`, which uses other skins with the `ReelClips/Cheer` clip.
 - Numbers: lanes are 3 m apart; jump height 1.7 m, air time 0.62 s; speed is 18 m/s rising to 38 m/s.
+
+## UPDATE 25 (22 Nov): Pista mini-games — INSTALLED (replaces the "NOT started" plan above)
+**Files**
+- `Scripts/PistaGames.cs` (new): all four games. It also holds the small helper components PistaTap, PistaSway, PistaSpin, PistaSwayUi and PistaBob. These are only added at runtime, so the file-name rule doesn't matter.
+- `Editor/PistaBuilder.cs` (new): menu Malolos Rush > Build Pista Mini-game Materials. It makes `Resources/Pista/M_PistaBase.mat` and `M_PistaGlow.mat`, both BentLit, so the props curve with the world.
+- `RoadSpawner.cs`:
+  - `PistaStep` runs first in `PowerUpStep`. First game at about 380 m, then every 520–760 m. One game at a time; the order is shuffled each round of four.
+  - A due game reserves `at = segmentDist + 42` (beyond the planning frontier). The first strict version placed only 1 game in 3.2 km.
+  - Its stretch goes into `gateZones` and `padZones`, and the coin trail is cleared there.
+  - `Plan` refuses oncoming vehicles that would drive into the stretch (`PistaOncoming`, run-distance zones).
+- `UI/RelicSetHUD.cs`: calls `PistaGames.Ensure()`.
+
+**The games**
+- **Palosebo** (screen game): a greased pole with a prize, beside the road. About 7 m before it the run pauses (`BeginOverlayPause`).
+  - Tap fast: +4.6 per tap, slipping back 7.5/s, over 8 s (`max(8, AgeBand.GateAnswerSeconds)`).
+  - Win: +40 plus fireworks. Lose: up to +12.
+  - Afterwards: the 3-2-1 countdown, then 4.5 s of protection.
+- **Basag-Palayok** (screen game): 3 pots swing, each faster than the last. Tap when the pot is over the gold ring (it turns green).
+  - Pots pay +10, +15 and +25; all three gives +20 more.
+  - Ages 6–9 get slower pots and a wider ring.
+- **Pabitin** (in the world): a bamboo frame over the road. 6 rows, 14 m apart, with gifts at jump height on a zigzag lane path (+8 each), candies in the other lanes (+2), and a gold grand prize (+25).
+  - A prize counts only while the runner is jumping.
+  - All gifts gives +40.
+- **Patintero** (in the world): 4 chalk lines, each with a guard. The guards are other runner outfits playing the Cheer clip, or a simple shape kid if those don't load.
+  - Within 34 m, the guard chases your lane at 4.2–6.2 m/s (×0.8 for ages 6–9). Switch lanes late to get past.
+  - LUSOT gives +7, +10, +13, +16. TAYA only loses that line's coins.
+  - No tags gives +30.
+
+**Checked:** Unity Play with scripted runs and offscreen captures (`docs/images/pista_*_2026-11-22.png`).
+- All four placed and played via `DebugPlaceAhead`.
+- Palosebo and Pabitin also spawned naturally on a clean road.
+- Saves were the same before and after: coins 3019, runs 737, best 11974.
+
+**Checked later the same day:**
+- With the order forced, both remaining games spawned naturally.
+- Basag-Palayok paused the run and paid exactly 70 (10+15+25+20).
+- Patintero: switching late on 3 lines and staying on 1 gave 3 LUSOT, 1 TAYA and exactly 30 coins (7+10+13).
+- Fix: in an earlier run a correct late switch was still tagged. The guard now plants its feet for the last 0.25 s before the line (`PatPlantSeconds`).
+
+**Not checked:**
+- Pabitin's prize count (only screenshots were checked).
+- Finger feel on a phone.
+
+**Known risk:** a same-direction vehicle planned before the stretch can drive slowly into it.
+
+**Test note:** in the invincible test runs, the runner sometimes froze in place at a corner while the distance counter kept climbing. This was not seen without invincibility and not looked into.
+
+Backup: `docs/backup_pista_games_2026-11-22/`. Not on a phone. No APK.
+
+## UPDATE 26 (22 Nov): DON's bug marks — bridge gap + sign size; Meshy prompts
+**Requests**
+- DON: "give that gap of the ramp something obvious that it needs a jump, and when you fall, crash".
+- DON's red circle on the tiny BASAG-PALAYOK sign. I read it as "too small to read"; he hasn't confirmed this.
+- DON: "don't build until I say so".
+
+**Bridge gap**
+- The bug: falling into the gap let the runner keep running UNDER the deck, and the camera got stuck behind the bamboo (DON's 2nd screenshot).
+- `Editor/BambooBridgeBuilder.cs` (rebuilt `Resources/Bridge/Obs_BambooBridge.prefab`, same GUID) now adds:
+  - red/white warning stripes on the deck at both edges of the gap;
+  - red, lit cut faces at the gap;
+  - striped warning posts on both rails;
+  - two TALON! signs beside the deck (not over it, so the camera never hits them).
+- `Scripts/BambooBridge.cs`:
+  - a TALON! shout about 0.8 s before the gap;
+  - dropping more than 1 m below the deck inside the gap means `TriggerGameOver` ("NAHULOG!");
+  - a shield or revive protection instead bounces you up (`LaunchFromPad(3)`, "SALO!").
+
+**Signs**
+- `PistaGames.cs`: all four signs are about 1.6× bigger and set higher; Basag-Palayok's pots are 1.45× bigger.
+
+**Checked (Unity Play)**
+- A runner who didn't jump fell into the gap and got a game over (gameOver=True at z=43).
+- The signs are readable from 60 m.
+- Images: `docs/images/bridge_gap_*`, `pista_palayok_big_sign_*`.
+- Saves restored.
+
+**Also checked (Unity Play, later):**
+- Jumping over the gap at 23.8 m/s: no crash, back on the deck.
+- Falling in while protected: bounced 4.1 m up, no crash.
+
+**Not checked**
+- A phone.
+
+**Other**
+- Meshy AI prompts for civilians and structures: [MESHY_PROMPTS_2026-11-22.md](MESHY_PROMPTS_2026-11-22.md).
+- The APK `Builds/Android/MalolosRush_v0.4.11_pista_minigames_test_2026-11-22.apk` was built BEFORE DON's "don't build" message, and before these bridge and sign fixes. No builds since; the temporary build script is deleted.
+- Backup: `docs/backup_bridge_gap_2026-11-22/`.
+
+## UPDATE 27 (22 Nov): screen-overload check — findings only, NO changes yet
+DON: "check for bugs like player uncomfortable experiences, too much going on on the screen, it's hard to catch up". He also said "not yet" to building.
+
+**How it was checked:**
+- A 180 s Unity Play run: invincible, no input except auto-taps in the mini-games.
+- Every shout/say and every feature placement was logged with time and distance; full-screen captures every 2.5 s.
+- The run stopped at 1,200 m on Barasoain's "Paused for reading" card, which waits for a tap by design. So only the first ~75 s are covered.
+- The temporary log hook in `RunFx.cs` was removed, and saves were restored.
+
+**Findings**
+1. **Big shouts sit in the middle of the road view.** GALING!, and LAKAS x2! on top of the BILIS/INGAT choice, cover the area where the next hazards appear. Images: `docs/images/load_shout_over_*`.
+2. **Too many messages.** 17 shouts/says in 72 s (NICE, GALING, ASTIG ×2, HOORAY, LAKAS x2/x3/ENDED, 1000 m!, SWERTE…). On top of that: WHOOSH near-misses, a "+1" for every coin, and sparkles. Some arrive two at once (t=9.7 "LAKAS x2!" + "GALING!"; t=65.2 "1000 m!" + "ASTIG!").
+3. **Features bunch together.** From 650 to 1,140 m (about 20 s): Palosebo and the bamboo bridge at the same spot, Sorpresa, Bilis/Ingat gates, a jump pad, a Tanong gate, risky lanes, then the Barasoain showcase straight after.
+4. **Celebrations in heavy traffic.** Fireworks and confetti go off while the bus and the traffic are close (`docs/images/load_busy_moment_*`).
+
+**Proposed fixes (waiting for DON's go)**
+- Move shouts up to the sky band under the HUD, a bit smaller, never over the road.
+- Space messages at least 2.5 s apart. Drop praise words while anything else is showing. Cut "LAKAS ENDED".
+- Keep at least ~150 m (about 6 s) between any two features, and nothing in the 150 m before a landmark showcase.
+- Keep fireworks for the big wins only.
+
+## UPDATE 28 (22 Nov): calmer screen — INSTALLED (the four fixes from UPDATE 27)
+**Files.** Backup: `docs/backup_calm_screen_2026-11-22/`.
+- `RunFx.cs`:
+  - Shouts and says pop in the sky band (y 480/420) instead of over the road. Shouts are 96 (was 120); says are 62.
+  - Praise words (NICE, GALING, ASTIG, HOORAY, LAKAS xN, MUNTIK NA, SABIT, SALAMAT PO, SHORTCUT) are dropped if any message showed in the last 2.5 s, and come at most once per 6 s. Real news always shows.
+  - The flash comes only with a shown word.
+  - No confetti for coin streaks.
+  - WHOOSH cooldown is 3 s (was 1.6).
+  - `RunFx.Say` now returns bool.
+- `RunFun.cs`: no "LAKAS ENDED"; the LAKAS xN flash only shows with its word; fireworks at most once per 20 s.
+- `RoadSpawner.cs`: `FeatureRoom` / `MarkFeature` keep `featureGap` = 120 m of calm between pista, bridge, sorpresa, choice gate, pad, risky lanes and Tanong reservations (flood pads exempt), and nothing ending within `showcaseCalm` = 150 m before a `LandmarkShowcaseTrigger`. A dropped Tanong reservation frees its space.
+
+**Checked (Unity Play, same 200 s audit, auto-continue on the reading pause)**
+
+| | Before | After |
+|---|---|---|
+| Messages in the first 72 s | 17 | 6 |
+| Messages over the full run | — | ~20 in 3.7 km (about 1 per 10 s) |
+| Features | 9 within ~1.1 km | 9 in 3.7 km, bridge included |
+
+- Says sit in the sky without covering signs (`docs/images/calm_say_in_sky_2026-11-22.png`).
+- The first try at 150 m had no bridge in 4.2 km, so it's now 120 m.
+- Saves unchanged.
+
+**Not checked:**
+- The choice gate didn't appear in the last 3.7 km run (it was refused 12 times as "too close"); it may need a priority.
+- A phone. No build (DON: "not yet").
+
+## UPDATE 29 (22 Nov): polish pass (DON: "polish it more")
+Backup: `docs/backup_polish_2026-11-22/`. No build (DON: "not yet").
+
+**Changes**
+- **Screen-game transitions** (`PistaGames.Overlay`):
+  - Palosebo and Basag-Palayok now open with a gold flash wipe while the screen fades in and settles from 112% scale, with a whoosh.
+  - They close with a 0.3 s fade.
+  - Image: `docs/images/pista_wipe_in_2026-11-22.png`.
+- **Kinder result words:**
+  - Pabitin: "Sayang! Next time, TALON!" for 0 gifts, "GALING! x/6 regalo" otherwise.
+  - Patintero: "TAYA! Switch lanes LATE!" for 0 passes, "x/4 LUSOT!" otherwise.
+- **Spacing:** a feature that has waited 300+ m past its due point needs only half the feature gap.
+- **Bilis/Ingat gates** now reserve their stretch 58 m ahead (beyond the planning frontier), the same way as the Pista games. Their zone also goes into `gateZones` and `pistaRunZones`, so later hazards and oncoming cars stay out.
+
+**Checked (Unity Play)**
+- Pabitin with real auto-jumps: 6/6 gifts and 109 coins (105 expected, plus about 2 candies).
+- The Palosebo screen faded in and out, and the run resumed through the normal 3-2-1.
+- In a 2.4 km run the Bilis/Ingat gates placed at 2,209 m. Before, none appeared in 4.8 km.
+- Saves unchanged.
+
+**Not checked:** a phone.

@@ -325,6 +325,7 @@ public sealed class RelicSetHUD : MonoBehaviour
         DoubleTapRide.Ensure();   // 21 Nov: double tap the screen = ride the motorcycle (BikeRides stock)
         Baha.Ensure();            // 21 Nov: the Baha flood event, every lap after the first
         RunFun.Ensure();          // 21 Nov: Lakas meter, close-call slow-mo, sabit, fireworks, cheering crowd
+        PistaGames.Ensure();      // 22 Nov: the Pista mini-games (Palosebo, Basag-Palayok, Pabitin, Patintero)
         streak.text = "KNOWLEDGE x" + RunLedger.DelicacyMultiplier;
         var catalog = RelicAlbumCatalog.Load(); collection.text = (catalog != null ? catalog.DiscoveredCount : 0) + "/7";
         // 3 Nov: DON removed the big goal card (distracting in the middle of the screen).

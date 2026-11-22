@@ -65,6 +65,22 @@ public static class BambooBridgeBuilder
                 Add(PrimitiveType.Cube, new Vector3(side, H + .72f, z), Quaternion.Euler(0f, 90f, 45f), new Vector3(.34f, .34f, .02f), flags[k % 3]);
         }
 
+        // 22 Nov (DON: "make that gap obvious that it needs a jump, and falling in = crash"): red/white warning stripes on the deck at both
+        // edges of the gap, red-lit gap edges, and a striped warning post on each rail just before it (the TALON! signs are added below).
+        var warnRed = Mat("Bridge_WarnRed", new Color(.95f, .12f, .12f), .4f, true);
+        var warnWhite = Mat("Bridge_WarnWhite", new Color(1f, .97f, .9f), .4f, true);
+        float g0 = BambooBridge.GapFrom, g1 = BambooBridge.GapTo;
+        for (int i = 0; i < 4; i++)
+        {
+            Add(PrimitiveType.Cube, new Vector3(0f, H + .02f, g0 - .25f - i * .5f), Quaternion.identity, new Vector3(2.25f, .05f, .5f), i % 2 == 0 ? warnRed : warnWhite);
+            Add(PrimitiveType.Cube, new Vector3(0f, H + .02f, g1 + .25f + i * .5f), Quaternion.identity, new Vector3(2.25f, .05f, .5f), i % 2 == 0 ? warnRed : warnWhite);
+        }
+        Add(PrimitiveType.Cube, new Vector3(0f, H - .2f, g0 + .04f), Quaternion.identity, new Vector3(2.25f, .42f, .08f), warnRed);   // the cut faces glow red
+        Add(PrimitiveType.Cube, new Vector3(0f, H - .2f, g1 - .04f), Quaternion.identity, new Vector3(2.25f, .42f, .08f), warnRed);
+        foreach (float side in new[] { -1.2f, 1.2f })
+            for (int i = 0; i < 6; i++)
+                Add(PrimitiveType.Cylinder, new Vector3(side, H + 1.1f + i * .2f, g0 - 1.2f), Quaternion.identity, new Vector3(.2f, .1f, .2f), i % 2 == 0 ? warnRed : warnWhite);
+
         // the prefab: one renderer per material, colliders on the walkable parts only
         var root = new GameObject("Obs_BambooBridge");
         foreach (var kv in parts)
@@ -84,6 +100,24 @@ public static class BambooBridgeBuilder
         Box(root.transform, "RampCollider", new Vector3(0f, H * .5f - .12f, R * .5f), Quaternion.Euler(-rampAngle, 0f, 0f), new Vector3(2.3f, .3f, rampLen + .2f));
         Box(root.transform, "DeckCollider1", new Vector3(0f, H - .15f, (R + BambooBridge.GapFrom) * .5f), Quaternion.identity, new Vector3(2.3f, .3f, BambooBridge.GapFrom - R + .1f));
         Box(root.transform, "DeckCollider2", new Vector3(0f, H - .15f, (BambooBridge.GapTo + L) * .5f), Quaternion.identity, new Vector3(2.3f, .3f, L - BambooBridge.GapTo));
+        // the TALON! signs: on top of the striped warning posts, facing the runner (beside the deck, never over it, so the camera never hits them)
+        var font = MalolosUI.TitleFont;
+        var cream = Mat("Bridge_SignCream", new Color(1f, .96f, .86f), .3f, true);
+        foreach (float side in new[] { -1.2f, 1.2f })
+        {
+            var sign = new GameObject("TalonSign"); sign.transform.SetParent(root.transform, false);
+            sign.transform.localPosition = new Vector3(side * 1.08f, H + 2.75f, g0 - 1.2f);
+            var back = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(back.GetComponent<Collider>());
+            back.transform.SetParent(sign.transform, false); back.transform.localScale = new Vector3(1.45f, .62f, .06f); back.GetComponent<Renderer>().sharedMaterial = warnRed;
+            var face = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(face.GetComponent<Collider>());
+            face.transform.SetParent(sign.transform, false); face.transform.localPosition = new Vector3(0f, 0f, -.03f); face.transform.localScale = new Vector3(1.3f, .48f, .03f); face.GetComponent<Renderer>().sharedMaterial = cream;
+            var tgo = new GameObject("Text"); tgo.transform.SetParent(sign.transform, false); tgo.transform.localPosition = new Vector3(0f, 0f, -.06f);
+            var t = tgo.AddComponent<TMPro.TextMeshPro>();
+            if (font != null) t.font = font;
+            t.text = "TALON!"; t.color = new Color(.85f, .1f, .1f); t.alignment = TMPro.TextAlignmentOptions.Center;
+            t.enableAutoSizing = true; t.fontSizeMin = 1f; t.fontSizeMax = 6f; t.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            t.rectTransform.sizeDelta = new Vector2(1.2f, .44f);
+        }
         root.AddComponent<BambooBridge>();
         PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
         Object.DestroyImmediate(root);
@@ -98,12 +132,13 @@ public static class BambooBridgeBuilder
         g.AddComponent<BoxCollider>().size = size;
     }
 
-    static Material Mat(string name, Color c, float smooth)
+    static Material Mat(string name, Color c, float smooth, bool glow = false)
     {
         string path = MatDir + "/" + name + ".mat";
         var m = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, path); }
         m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth); m.SetFloat("_Metallic", 0f);
+        if (glow) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c * .45f); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; }
         EditorUtility.SetDirty(m);
         return m;
     }
