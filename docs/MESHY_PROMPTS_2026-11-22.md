@@ -58,3 +58,5 @@ Copy each prompt into Meshy **Text to 3D**. Use the same settings for every mode
 ## E. New palaro (23 Nov: Luksong Baka + Sipa)
 26. **Crouching kid (baka):** "Stylized cartoon Filipino kid bending forward with a flat back and hands on knees, like the luksong baka game, red t-shirt, blue shorts, slippers, full body, game character" (rig it, or keep it as a static prop)
 27. **Sipa:** "Filipino sipa toy, small brass washer with colorful plastic streamers tied on top, stylized cartoon game prop"
+28. **Lata (Tumbang Preso):** "Dented tin can for the Filipino street game tumbang preso, silver with a faded red label, stylized cartoon game prop"
+29. **Tsinelas:** "Pair of blue rubber flip-flops (Filipino tsinelas) with red straps, stylized cartoon game prop"

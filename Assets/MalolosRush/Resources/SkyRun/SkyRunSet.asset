@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52a89548f3c901f4ea97f001ee65274e, type: 3}
+  m_Name: SkyRunSet
+  m_EditorClassIdentifier: Assembly-CSharp::SkyRunSet
+  pad: {fileID: 379228520022444405, guid: 28d5564fc8aef6e4680d77a3b8411660, type: 3}
+  leftVehicle: {fileID: 5721659718693343455, guid: 75b7dcd58a815ea4b9d57fbe46d368f8, type: 3}
+  centreVehicle: {fileID: 1899163439932675393, guid: e7cfe4b5ecdc5944f84a583a9c060927, type: 3}
+  rightVehicle: {fileID: 5978416260733805425, guid: 525f04a1fb7773244adcf523a86b1cf9, type: 3}
+  coin: {fileID: 5901125047304346207, guid: cd1533bd34bc6924b889ab58c43669a9, type: 3}
+  ejeepA: {fileID: 8165804085248327616, guid: acad6b67a856eba48b6a870ce9c0e0bd, type: 3}
+  ejeepB: {fileID: 5783606012613997781, guid: 7eab75495c091d145b6fa93580014e8a, type: 3}
+  commuter: {fileID: 1035794729031600776, guid: 4585b46e1e1f45349869a3195cbe5e59, type: 3}
+  dyamante: {fileID: 4448161330346932397, guid: 2dbfeca8d14cf5646b0fac9d7f2ef67b, type: 3}

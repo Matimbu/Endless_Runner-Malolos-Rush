@@ -197,11 +197,14 @@ public sealed class RunFun : MonoBehaviour
 
     // =====================================================================================================  2. CLOSE CALL
     const float CloseScale = .3f, CloseSeconds = .5f;
+    const bool RemovedCloseCallCue = true;   // 23 Nov (DON): set false to bring back the MUNTIK NA word and the tight-dodge slow-mo
     float closeUntil = -1f, nextCloseAt; bool closeSetLane;
 
     void CloseCall()
     {
         GameManager.Instance?.AddBonusScore(50 * Mult);
+        // 23 Nov (DON: "remove the muntik na HAHAHA"): no word, no slow-mo, no flash - a near miss only feeds the score and the Lakas meter quietly
+        if (RemovedCloseCallCue) return;
         RunFx.Say("MUNTIK NA!", new Color(.6f, .95f, 1f));
         if (!RunFeedback.LastNearMissTight) return;   // 23 Nov (DON): a normal near miss is just the word and the bonus; only a super tight dodge gets the slow-mo
         if (Time.unscaledTime < nextCloseAt || !Mathf.Approximately(Time.timeScale, 1f)) return;   // never on top of a gate slow-mo, a pause or a ride's own time

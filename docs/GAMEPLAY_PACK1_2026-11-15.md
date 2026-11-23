@@ -440,3 +440,145 @@ Backup: `docs/backup_baka_sipa_2026-11-23/`.
 - Saves unchanged.
 
 **Not checked:** a phone (tap feel, jump timing). The kids and the sipa are simple shapes until DON's Meshy models arrive.
+
+## UPDATE 32 (23 Nov): flyover sky run (DON's red marks: jump pads + buses / trailer / jeepneys with coins on top, "so the player can enjoy flying")
+- **Where:** the MacArthur flyover straight (NoSpawn_FlyoverRampSplit, z 546–652). DON chose "sky run before the jam", so his `FlyoverJam_Permanent_v01` (z 575–645) and `FlyoverStretch_Fixed` coins are untouched.
+- **Files:**
+  - `Scripts/FlyoverSkyRun.cs` builds the set at runtime, with no scene change.
+  - `Scripts/SkyRunSet.cs` plus `Resources/SkyRun/SkyRunSet.asset` (made by `Editor/SkyRunBuilder.cs`) hold the prefabs.
+  - `UI/RelicSetHUD.cs` calls `FlyoverSkyRun.Ensure()`.
+- **Layout:**
+  - 3 road jump pads at z 550 with a 5.5 m launch (normal pads are 3.2 m).
+  - From z 560.5: 04 PiTUPI bus (left, roof 3.5), 06 container hauler (centre, roof 4.09), 08 Biliwak transit (right, roof 3.72). They're parked with VehicleMover.Park, so the hazard lights blink and the roofs can be landed on.
+  - Coins: a 3-coin ramp up from each pad, then a line along every roof.
+  - Coins and vehicles have HandPlacedItem, so they come back. The pads re-arm whenever the runner approaches again (each lap).
+  - Jeepneys didn't fit before the jam.
+- **Checked (Unity Play, 22 m/s, invincibility off near the set):** left, centre and right lanes all flew (peak 5.4 m), landed on the roof and collected coins (5/8/6), with no crash. Images: `docs/images/skyrun_*`.
+- **Not checked:**
+  - Higher speeds on later laps (30+ m/s). The flight gets longer, so the runner may come down past the bus end, near the jam's motorcycle row (z 590).
+  - The world bend on a phone build.
+  - A phone.
+
+## UPDATE 33 (23 Nov): Tumbang Preso (DON: "build tumbang preso too")
+- `PistaKind.TumbangPreso` (appended). It's a screen game like Sipa and Palayok, now 7 mini-games in rotation.
+- **World cue:** a bamboo arch with a "TUMBANG PRESO!" sign, a chalk circle with a giant lata, and a tsinelas on the sidewalk side.
+- **Game, 3 throws:**
+  - An arrow swings from the thrower's hand (faster each throw: 1.9/2.5/3.1; window 9°/7.5°/6°; slower and wider for ages 6–9). Tap while it's green (pointing at the lata) to throw.
+  - TUMBA! means the can flies, for +10/+12/+15.
+  - Then TAP FAST: 7 taps (5 for ages 6–9) in 1.7 s to grab the tsinelas before the guard resets the can. NAKUHA! gives +5; TAYA! gives no bonus.
+  - All 3 hits plus all 3 grabs gives PERFECT +20.
+- **Checked (Unity Play, auto-taps):** "PERFECT! +72", coins gained exactly 72 (10+12+15 + 3×5 + 20). Images: `docs/images/preso_*`. Saves unchanged.
+- **Not checked:** a phone, and natural spawning (it was placed with DebugPlaceAhead).
+
+## UPDATE 34 (23 Nov): sky run v2 — roof chains into the jam (DON: "facing towards the traffic, make more of the traffic to connect them, make the gap jumpable for parkour, remove the potholes")
+All changes are made by `FlyoverSkyRun.cs` at runtime; the scene file is untouched.
+
+**Facing:** every chain vehicle, new and the jam's own, now has yaw 0, so its back is to the runner and it goes with the traffic. Checked in screenshots.
+
+**Roof chains**
+- **Left lane:** transit → bus → 3 e-jeeps. They only step down or stay level, so there are no small step-ups; those caused crashes in about 1 run in 2. The gaps are spread so the chain ends 3 m (`JumpGap`) before the jam's Biliwak, and that step-up is a JUMP marked with a coin arc.
+- **Right lane:** transit → e-jeep → commuter → Dyamante, then a jump onto the jam's Saraya e-jeep, then its Karatig, then a jump onto the Kismi e-jeep, then the last Karatig.
+- **Centre lane:** the container hauler, then the clean ground way through.
+- The jam's vehicles in the two side lanes get their VehicleMover turned on and parked, so their roofs can be landed on.
+
+**Hidden (SetActive false):** all potholes, plus every jam or fixed ground item under a roof or in the landing spot after a chain (cones, the multicab, the motorcycle row, the cone barrier, the tricycle, ground coins under roofs). Sidewalk dressing is kept.
+
+**Coins:** a ramp from each pad, a line on every roof, and an arc over each jump gap.
+
+**Checked (Unity Play, 22 m/s, invincibility off near the set, a bot that jumps at roof edges):** left lane ×2 and right lane ×2, all with no crash, reaching z 631–639 on roofs with 0–2 jumps and 26–33 coins. Images: `docs/images/skyrun2_*`.
+
+**Not checked:**
+- A player who does NOT jump at a step-up: they hit the back of the jam vehicle and crash. That's the parkour risk DON asked for.
+- Faster laps.
+- A phone.
+
+## UPDATE 35 (23 Nov): MUNTIK NA removed; sky run tightened with rainbow arcs
+- `RunFun.cs`: the MUNTIK NA word, slow-mo and flash are OFF (`RemovedCloseCallCue = true`). A near miss still adds score and Lakas quietly.
+- `FlyoverSkyRun.cs`:
+  - Roofs that need no jump sit 0.3 m apart (`TightGap`). Each chain is slid so it still ends 3 m before the jam's vehicle.
+  - A rainbow coin arc follows the pad launch onto the first roof, and another follows a 1.7 m jump over every jump gap. Both are drawn for 22 m/s.
+- **Checked:** left lane in Play, no crash, 1 jump, 61 coins. The right-lane result is in the Editor.log line `[Sky3]` and was not read before the usage limit.
+- **Not checked:** the screenshots of the arcs (saved as `sky3_*.png` in the scratchpad), and a phone.
+
+## UPDATE 36 (23 Nov): Meshy jump pad + VFX (DON's Bamboo Arrow Mat + VFX sheet)
+- **Imports:** DON's 8 Meshy zips are unpacked in `_Imports/Meshy_20261123/`:
+  - Arrow Mat, Striped Candy, Bamboo Lantern, Clay Pot with Rope Handle, Orange Fragments, Tri-Color Medal, 2 bridges;
+  - plus a "Sweet Surprise" zip that was also in Downloads.
+  Only the Arrow Mat is used so far.
+- **The mat:**
+  - Decimated in Blender 5.1 (headless) from 408,780 to 6,000 tris.
+  - Lives in `Art/Meshy_20261123/JumpPadMat/`; textures are 1024, and the material is `JumpPadMat.mat` (URP Lit).
+- **`Editor/JumpPadMeshyBuilder.cs`** (menu: Malolos Rush/Jump Pad: Use Meshy Mat) edits `Prefabs/JumpPad/Obs_JumpPad.prefab`:
+  - A `MeshyMat` holder turns the mat 180 (launch edge and arrows toward +Z) and scales it to 2.28 × 0.33 × 3.0 m.
+  - The old primitive parts only have their renderers switched off.
+  - Three additive gold chevron overlays sit on the mat's arrows (texture `JumpPad_ChevronGlow.png`, material made from Resources/PickupFx/M_ShineCore), plus a soft `PadHalo`.
+  - Collider, `JumpPad` timing and launch height are unchanged.
+- **`Scripts/JumpPadGlow.cs`:** a warm gold wave runs through the chevrons from the low edge to the launch edge every 0.9 s, and the halo breathes.
+- **`Scripts/JumpPadFx.cs`** (called from `JumpPad.TryLaunch`, replacing the green burst):
+  - a gold flash at the lip (billboard, 0.3 s);
+  - 3 gold PickupShine bursts;
+  - a gold TrailRenderer on the runner's chest for 0.6 s.
+- **Checked (Unity Play):** the flyover pads show the Meshy mat with glowing chevrons that read at 12–25 m; the launch shows the trail and sparkles. Images: `docs/images/jumppad_meshy_*`. Backup: `docs/backup_jumppad_meshy_2026-11-23/`.
+- **Not checked:**
+  - The flash frame itself (the screenshot timing missed it).
+  - The world bend on the overlays in a build.
+  - A phone (frame cost: 6k tris per pad).
+
+## UPDATE 37 (23 Nov): DON's other Meshy models swapped in
+- **Decimated in Blender 5.1** (headless), in `Art/Meshy_20261123/Props/` with 512 textures and BentLit materials (`*_Bent.mat`):
+  - Candy 1.5k
+  - "Lantern" (a bamboo pole with a red prize bag) 394k → 2.5k
+  - Clay Pot 310k → 3k
+  - Pot Shards 58k → 2k
+  - "Tri-Color Medal" (looks like a sipa) 133k → 2k
+  - Timber Bridge 891k → 6k
+  - Wooden Bridge 474k → 6k
+  - Sweet Surprise gift 116k → 3k
+- **`Editor/MeshyPropsBuilder.cs`** (menu: Malolos Rush/Meshy Props: Build):
+  - makes normalised prefabs in `Prefabs/Meshy/` (bottom at 0, longest side 1 m);
+  - makes `Resources/Pista/PistaMeshySet.asset` (`Scripts/PistaMeshySet.cs`);
+  - gives the Sorpresa box (`Resources/Choice/Obs_Sorpresa`) the Meshy gift. The old box renderers are only switched off.
+- **`PistaGames.cs` uses them**, falling back to the old shapes if the set is missing:
+  - Palosebo: the pole + prize bag (7 m).
+  - Basag-Palayok: 3 clay pots (1.6 m).
+  - Sipa: the giant sipa (3.6 m).
+  - Pabitin: the gift boxes (0.8 m; grand 1.15 m) and the candies (0.75 m).
+- **Not used yet:** Pot Shards, and the 2 bridges (they could become bamboo bridge deck pieces).
+- **Checked:** Unity Play screenshots of Palosebo, Palayok, Sipa and Pabitin, plus an offscreen render of the Sorpresa prefab. Images: `docs/images/meshy_*`. Saves unchanged.
+- **Not checked:** the world bend in a build, and a phone.
+
+## UPDATE 38 (23 Nov): all Meshy imports in use; bridges + pot shards (DON: "use the bridges, use all new imported assets, down scale them to fit a phone")
+- **Bamboo shortcut bridge** (`MeshyPropsBuilder.BridgeLook`, prefab `Resources/Bridge/Obs_BambooBridge`):
+  - Measured: the Meshy TIMBER bridge is itself a ramp (its deck rises 0.12 → 0.51 along its length) and the WOODEN bridge is flat.
+  - The ramp is the timber piece, stretched to 9 m and lowered so it starts at the road.
+  - The deck is wooden pieces (about 6 m each, railings about 1 m) on bamboo stilts.
+  - The old bamboo and flag meshes are switched off.
+  - Colliders, the gap, the warning stripes, the TALON! signs and BambooBridge.cs are unchanged, so jump and fall behave as in UPDATE 26.
+  - Total 25k tris: the bridges were re-decimated, wooden 2k and timber 3k.
+- **Pot shards:** after Basag-Palayok, each broken pot's Meshy model is hidden and Meshy shards land on the road under it (`PistaGames.ShardsOnRoad`, `PistaMeshySet.shards`).
+- **Phone sizes:** every Meshy model is decimated:
+
+  | Model | Tris |
+  |---|---|
+  | Pad mat | 6k |
+  | Lantern pole | 2.5k |
+  | Clay pot | 3k |
+  | Shards | 2k |
+  | Sipa ("medal") | 2k |
+  | Gift | 3k |
+  | Candy | 1.5k |
+  | Wooden bridge | 2k |
+  | Timber bridge | 3k |
+
+  Textures: props 512, pad 1024. (Later: the 4K source PNGs were shrunk to 1024 to keep the repo small.)
+- **Checked:** renders of the bridge (side, ramp, gap); shards present in the scene after a Palayok game (`Meshy_PotShards(Clone)` found). The shard screenshot was overwritten.
+- **Checked later:** a Play run on the new bridge. The runner walked the Meshy deck, got TALON!, jumped the gap and landed back on the deck (y 2.31, z 49.8) with no crash. Image: `docs/images/meshy_bridge_inrun_2026-11-23.png`.
+- **Not checked:** a phone.
+
+## UPDATE 39 (23 Nov): fiesta stalls at every Pista (DON's Meshy market stand + fish ball cart)
+- **What:** every Pista mini-game arch now has DON's Meshy **Sunshine Market Stand** on the left sidewalk (5 m before the arch, counter facing the road) and the **Fish Ball Cart** on the right sidewalk (3 m before). Outside the road edges, no colliders, never in a lane. Runtime only, no scene change.
+- **Code:** `PistaGames.FiestaStalls(ev)` (called at the end of `Place`; constants `StallOut 2.2, StallSize 2.8, CartOut 1.8, CartSize 2.4`). `PistaMeshySet.stall / cart`; `MeshyPropsBuilder` makes `Meshy_MarketStand` / `Meshy_FishBallCart` (same normalised prefab + BentLit).
+- **Phone size:** the cart decimated to 3,000 tris. The stall could not be decimated (1.77M tris; collapse wrecked it at 40k), so it was **rebuilt**: voxel remesh 12 mm, decimate to 8,000 tris, new UVs, colour baked from the original into a 1024 texture (script: `docs/backup_fiesta_stalls_2026-11-23/blender_bake_lowpoly.py`). Textures import 1024, Android 512. All 4K Meshy source PNGs in `Art/Meshy_20261123` were shrunk to 1024.
+- **Checked:** Play run with a Palosebo placed ahead: both props on the sidewalks, lanes clear. Image: `docs/images/fiesta_stall_cart_ingame_2026-11-23.png`. Saves restored (coins 3019, runs 737, best 11974).
+- **Not checked:** a phone. The skewers on the stall are softer than the original (bake).
+- Backups: `docs/backup_fiesta_stalls_2026-11-23/`.

@@ -7,7 +7,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.Playables;
 using UnityEngine.UI;
 
-public enum PistaKind { Palosebo, Pabitin, Palayok, Patintero, LuksongBaka, Sipa }   // 23 Nov: Luksong Baka + Sipa (DON) - append only
+public enum PistaKind { Palosebo, Pabitin, Palayok, Patintero, LuksongBaka, Sipa, TumbangPreso }   // 23 Nov: Luksong Baka + Sipa (DON) - append only
 
 /// <summary>
 /// 22 Nov 2026 (DON: "do more interesting engaging interactive features in game, mini games maybe?"; he picked all four):
@@ -39,14 +39,14 @@ public sealed class PistaGames : MonoBehaviour
     }
 
     // ============================================================================================ schedule (asked by RoadSpawner)
-    readonly List<PistaKind> order = new List<PistaKind> { PistaKind.Palosebo, PistaKind.LuksongBaka, PistaKind.Pabitin, PistaKind.Sipa, PistaKind.Palayok, PistaKind.Patintero };
+    readonly List<PistaKind> order = new List<PistaKind> { PistaKind.Palosebo, PistaKind.LuksongBaka, PistaKind.Pabitin, PistaKind.Sipa, PistaKind.Palayok, PistaKind.TumbangPreso, PistaKind.Patintero };
     int nextIndex;
 
     /// <summary>The game the next reserved stretch will hold.</summary>
     public static PistaKind PeekNext => Instance != null ? Instance.order[Instance.nextIndex % Instance.order.Count] : PistaKind.Palosebo;
     /// <summary>True while a game is placed ahead or running (only one at a time).</summary>
     public static bool Busy => Instance != null && Instance.ev != null;
-    public static bool IsOverlay(PistaKind k) => k == PistaKind.Palosebo || k == PistaKind.Palayok || k == PistaKind.Sipa;
+    public static bool IsOverlay(PistaKind k) => k == PistaKind.Palosebo || k == PistaKind.Palayok || k == PistaKind.Sipa || k == PistaKind.TumbangPreso;
     /// <summary>How long a stretch the game needs after its start point (metres).</summary>
     public static float StretchLength(PistaKind k) => k == PistaKind.Pabitin ? 98f : k == PistaKind.Patintero ? 100f : k == PistaKind.LuksongBaka ? 96f : 30f;
 
@@ -91,8 +91,21 @@ public sealed class PistaGames : MonoBehaviour
             case PistaKind.Patintero: BuildPatintero(ev); break;
             case PistaKind.LuksongBaka: BuildLuksongBaka(ev); break;
             case PistaKind.Sipa: BuildSipaWorld(ev); break;
+            case PistaKind.TumbangPreso: BuildPresoWorld(ev); break;
         }
+        FiestaStalls(ev);
     }
+
+    /// <summary>23 Nov: DON's Meshy market stand and fish ball cart on the sidewalks at the arch entrance, so each Pista feels like a fiesta.
+    /// Outside the road edges: never in a lane, no colliders.</summary>
+    void FiestaStalls(Event e)
+    {
+        if (Meshy == null) return;
+        var p = e.root.transform;
+        if (Meshy.stall != null) Model(Meshy.stall, p, new Vector3(e.edgeL - StallOut, 0f, -5f), StallSize, StallYaw);
+        if (Meshy.cart != null) Model(Meshy.cart, p, new Vector3(e.edgeR + CartOut, 0f, -3f), CartSize, CartYaw);
+    }
+    const float StallOut = 2.2f, StallSize = 2.8f, StallYaw = 90f, CartOut = 1.8f, CartSize = 2.4f, CartYaw = -90f;
 
     void Shuffle()
     {
@@ -123,6 +136,7 @@ public sealed class PistaGames : MonoBehaviour
         {
             case PistaKind.Palosebo:
             case PistaKind.Sipa:
+            case PistaKind.TumbangPreso:
             case PistaKind.Palayok: TickOverlayTrigger(z); break;
             case PistaKind.LuksongBaka: TickBaka(z, x, y); break;
             case PistaKind.Pabitin: TickPabitin(z, x, y); break;
@@ -157,6 +171,16 @@ public sealed class PistaGames : MonoBehaviour
         var rend = g.GetComponent<Renderer>(); rend.sharedMaterial = Mat(c, glow);
         rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         return g.transform;
+    }
+
+    // 23 Nov: DON's Meshy models (Resources/Pista/PistaMeshySet, normalised: bottom at 0, longest side 1 m); null = keep the old shapes
+    PistaMeshySet meshy; bool meshyTried;
+    PistaMeshySet Meshy { get { if (!meshyTried) { meshyTried = true; meshy = Resources.Load<PistaMeshySet>("Pista/PistaMeshySet"); } return meshy; } }
+    Transform Model(GameObject prefab, Transform parent, Vector3 pos, float size, float yaw = 0f)
+    {
+        var go = Instantiate(prefab, parent, false);
+        go.transform.localPosition = pos; go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f); go.transform.localScale = Vector3.one * size;
+        return go.transform;
     }
 
     Transform Node(Transform parent, string name, Vector3 pos)
@@ -203,10 +227,14 @@ public sealed class PistaGames : MonoBehaviour
         var p = e.root.transform;
         float x = e.edgeR - .4f;
         // the greased pole: dark, shiny, very tall, with a prize bag and flags at the top
-        Prim(p, PrimitiveType.Cylinder, new Vector3(x, 4.5f, 0f), new Vector3(.32f, 4.5f, .32f), new Color(.33f, .21f, .10f));
-        Prim(p, PrimitiveType.Sphere, new Vector3(x, 9.3f, 0f), new Vector3(.9f, .9f, .9f), Red, null, true);
-        Prim(p, PrimitiveType.Cube, new Vector3(x, 9.3f, 0f), new Vector3(.95f, .14f, .95f), Gold, null, true);
-        Prim(p, PrimitiveType.Sphere, new Vector3(x, 9.85f, 0f), new Vector3(.3f, .3f, .3f), Gold, null, true);
+        if (Meshy != null && Meshy.prizePole != null) Model(Meshy.prizePole, p, new Vector3(x, 0f, 0f), 7f, 180f);   // 23 Nov: DON's Meshy pole + prize bag
+        else
+        {
+            Prim(p, PrimitiveType.Cylinder, new Vector3(x, 4.5f, 0f), new Vector3(.32f, 4.5f, .32f), new Color(.33f, .21f, .10f));
+            Prim(p, PrimitiveType.Sphere, new Vector3(x, 9.3f, 0f), new Vector3(.9f, .9f, .9f), Red, null, true);
+            Prim(p, PrimitiveType.Cube, new Vector3(x, 9.3f, 0f), new Vector3(.95f, .14f, .95f), Gold, null, true);
+            Prim(p, PrimitiveType.Sphere, new Vector3(x, 9.85f, 0f), new Vector3(.3f, .3f, .3f), Gold, null, true);
+        }
         BambooPole(p, e.edgeL + .4f, 0f, 6.2f);
         Banderitas(p, e.edgeL + .4f, x, 6f, 0f, .6f);
         Banderitas(p, e.edgeL + .4f, x, 5.2f, 0f, .9f);
@@ -224,10 +252,14 @@ public sealed class PistaGames : MonoBehaviour
         {
             float x = e.lanes[i];
             var pot = Node(p, "Pot" + i, new Vector3(x, 5.6f, 0f));
-            Prim(pot, PrimitiveType.Cube, new Vector3(0f, -.6f, 0f), new Vector3(.03f, 1.2f, .03f), new Color(.85f, .8f, .7f));
-            Prim(pot, PrimitiveType.Sphere, new Vector3(0f, -1.75f, 0f), new Vector3(1.45f, 1.2f, 1.45f), new Color(.72f, .36f, .18f));
-            Prim(pot, PrimitiveType.Cylinder, new Vector3(0f, -1.12f, 0f), new Vector3(.8f, .1f, .8f), new Color(.6f, .28f, .14f));
-            Prim(pot, PrimitiveType.Cylinder, new Vector3(0f, -1.75f, 0f), new Vector3(1.48f, .07f, 1.48f), Festival[i * 2 % Festival.Length]);
+            Prim(pot, PrimitiveType.Cube, new Vector3(0f, -.4f, 0f), new Vector3(.03f, .8f, .03f), new Color(.85f, .8f, .7f));
+            if (Meshy != null && Meshy.clayPot != null) Model(Meshy.clayPot, pot, new Vector3(0f, -2.4f, 0f), 1.6f, i * 40f);   // 23 Nov: DON's Meshy pot (its rope reaches the string)
+            else
+            {
+                Prim(pot, PrimitiveType.Sphere, new Vector3(0f, -1.75f, 0f), new Vector3(1.45f, 1.2f, 1.45f), new Color(.72f, .36f, .18f));
+                Prim(pot, PrimitiveType.Cylinder, new Vector3(0f, -1.12f, 0f), new Vector3(.8f, .1f, .8f), new Color(.6f, .28f, .14f));
+                Prim(pot, PrimitiveType.Cylinder, new Vector3(0f, -1.75f, 0f), new Vector3(1.48f, .07f, 1.48f), Festival[i * 2 % Festival.Length]);
+            }
             pot.gameObject.AddComponent<PistaSway>().amount = 7f;
         }
         Sign(p, "BASAG-PALAYOK!", new Vector3(0f, 7.3f, -.2f), 2.3f);
@@ -258,7 +290,7 @@ public sealed class PistaGames : MonoBehaviour
         if (!ev.announced && z > -70f)
         {
             ev.announced = true;
-            RunFx.Shout(ev.kind == PistaKind.Palosebo ? "PALOSEBO!" : ev.kind == PistaKind.Sipa ? "SIPA!" : "BASAG-PALAYOK!", Gold);
+            RunFx.Shout(ev.kind == PistaKind.Palosebo ? "PALOSEBO!" : ev.kind == PistaKind.Sipa ? "SIPA!" : ev.kind == PistaKind.TumbangPreso ? "TUMBANG PRESO!" : "BASAG-PALAYOK!", Gold);
             AudioManager.PlayAccent(1.2f, .5f);
         }
         if (ev.started || z < -7f) return;
@@ -294,7 +326,8 @@ public sealed class PistaGames : MonoBehaviour
             yield return null;
         }
         Destroy(wipe.gameObject); cg.alpha = 1f; design.localScale = baseScale;
-        if (kind == PistaKind.Palosebo) yield return PaloseboGame(ui); else if (kind == PistaKind.Sipa) yield return SipaGame(ui); else yield return PalayokGame(ui);
+        if (kind == PistaKind.Palosebo) yield return PaloseboGame(ui); else if (kind == PistaKind.Sipa) yield return SipaGame(ui); else if (kind == PistaKind.TumbangPreso) yield return PresoGame(ui); else yield return PalayokGame(ui);
+        if (kind == PistaKind.Palayok) ShardsOnRoad();   // 23 Nov: DON's Meshy shards where the broken pots hung
         for (float a = 0f; a < .3f; a += Time.unscaledDeltaTime) { cg.alpha = 1f - a / .3f; design.localScale = baseScale * (1f + .06f * a / .3f); yield return null; }
         Destroy(go);
         foreach (var t in textures) if (t != null) Destroy(t);
@@ -617,8 +650,23 @@ public sealed class PistaGames : MonoBehaviour
     static readonly float[] PotSpeed = { 2.3f, 3.1f, 3.9f }, PotWindow = { 14f, 11f, 9f };
     static readonly int[] PotCoins = { 10, 15, 25 };
 
+    int palayokBroken;
+    /// <summary>The pots broken in the screen game come down as Meshy shards on the road under them (the run resumes right under the arch).</summary>
+    void ShardsOnRoad()
+    {
+        if (ev == null || ev.root == null || Meshy == null || Meshy.shards == null) return;
+        for (int i = 0; i < 3 && i < palayokBroken; i++)
+        {
+            var pot = ev.root.transform.Find("Pot" + i);
+            if (pot == null) continue;
+            pot.gameObject.SetActive(false);
+            Model(Meshy.shards, ev.root.transform, new Vector3(ev.lanes[i] + .6f, 0f, 1.5f), 1.4f, i * 70f);
+        }
+    }
+
     IEnumerator PalayokGame(Ui ui)
     {
+        palayokBroken = 0;
         var d = ui.design; float h = ui.h;
         var sub = Stamp(ui, "BASAG-PALAYOK!", "TAP when the pot is over the gold ring!");
         float pivotY = 360f, rope = Mathf.Min(560f, h - 760f), swingY = pivotY + rope;
@@ -670,7 +718,7 @@ public sealed class PistaGames : MonoBehaviour
             for (float a = 0f; a < .14f; a += Time.unscaledDeltaTime) { stickPivot.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(-35f, 12f, a / .14f)); TickUi(ui, Time.unscaledDeltaTime); yield return null; }
             if (hit)
             {
-                broken++; earned += PotCoins[p];
+                broken++; palayokBroken = broken; earned += PotCoins[p];
                 Vector2 c = PotCentre(d, pot.rectTransform);
                 // the pot shatters: shards, candies and coins
                 for (int s = 0; s < 10; s++)
@@ -826,6 +874,7 @@ public sealed class PistaGames : MonoBehaviour
         Banderitas(p, e.edgeL + .4f, e.edgeR - .4f, 5.8f, .3f, .45f);
         var sipa = Node(p, "GiantSipa", new Vector3(0f, 6f, 0f));
         Prim(sipa, PrimitiveType.Cube, new Vector3(0f, -.6f, 0f), new Vector3(.03f, 1.2f, .03f), new Color(.85f, .8f, .7f));
+        if (Meshy != null && Meshy.sipa != null) { Model(Meshy.sipa, sipa, new Vector3(0f, -4.6f, 0f), 3.6f); sipa.gameObject.AddComponent<PistaSway>().amount = 9f; Sign(p, "SIPA!", new Vector3(0f, 7.4f, -.2f), 2.4f); return; }   // 23 Nov: DON's Meshy sipa
         Prim(sipa, PrimitiveType.Cylinder, new Vector3(0f, -1.6f, 0f), new Vector3(.9f, .14f, .9f), Gold, null, true);
         for (int i = 0; i < 6; i++)
         {
@@ -916,6 +965,165 @@ public sealed class PistaGames : MonoBehaviour
         yield return Hold(ui, 1.9f, BigResult(ui, kicks >= SipaGood ? "GALING! " + kicks + " SIPA +" + coins : kicks > 0 ? kicks + " SIPA! +" + coins : "SUBUKAN ULIT! +" + coins, kicks >= SipaGood ? Gold : Cream));
     }
 
+    // ============================================================================================ TUMBANG PRESO (world cue + screen game)
+    // 23 Nov (DON: "build tumbang preso too", from his Singkaban Laro ng Lahi list): a tin can (lata) on a chalk circle beside the road with a
+    // guard. The run pauses: an arrow swings from the thrower's hand - TAP when it points at the lata to throw the tsinelas. TUMBA! = the can
+    // flies; then TAP FAST to grab the tsinelas back before the guard resets the can (NAKUHA!) or you are tagged (TAYA!, no bonus). 3 throws,
+    // each arrow faster. Hits 10/12/15, a grab +5 each, a perfect game +20.
+    static readonly float[] PresoSwing = { 1.9f, 2.5f, 3.1f }, PresoWindow = { 9f, 7.5f, 6f };
+    static readonly int[] PresoCoins = { 10, 12, 15 };
+    public const int PresoGrabCoins = 5, PresoPerfect = 20;
+
+    void BuildPresoWorld(Event e)
+    {
+        var p = e.root.transform;
+        BambooPole(p, e.edgeL + .4f, 0f, 6.4f); BambooPole(p, e.edgeR - .4f, 0f, 6.4f);
+        BambooBeamX(p, e.edgeL + .4f, e.edgeR - .4f, 6f, 0f);
+        Banderitas(p, e.edgeL + .4f, e.edgeR - .4f, 5.8f, .3f, .45f);
+        Sign(p, "TUMBANG PRESO!", new Vector3(0f, 7.3f, -.2f), 2.3f);
+        // the chalk circle and a giant lata + tsinelas on the sidewalk side
+        float x = e.edgeR - 1.2f;
+        Prim(p, PrimitiveType.Cylinder, new Vector3(x, .02f, 4f), new Vector3(2.4f, .01f, 2.4f), new Color(.97f, .97f, .95f), null, true);
+        Prim(p, PrimitiveType.Cylinder, new Vector3(x, .03f, 4f), new Vector3(2.1f, .01f, 2.1f), new Color(.35f, .35f, .38f));
+        Prim(p, PrimitiveType.Cylinder, new Vector3(x, .7f, 4f), new Vector3(.8f, .68f, .8f), new Color(.78f, .8f, .84f), null, true);
+        Prim(p, PrimitiveType.Cylinder, new Vector3(x, .75f, 4f), new Vector3(.82f, .25f, .82f), Red, null, true);
+        Prim(p, PrimitiveType.Cube, new Vector3(x - 1.6f, .06f, 2.2f), new Vector3(.5f, .08f, 1.1f), new Color(.2f, .45f, .9f), Quaternion.Euler(0f, 25f, 0f));
+    }
+
+    IEnumerator PresoGame(Ui ui)
+    {
+        var d = ui.design; float h = ui.h;
+        var sub = Stamp(ui, "TUMBANG PRESO!", "TAP when the arrow points at the lata!");
+        float canX = 380f, canY = Mathf.Max(560f, h * .42f), handX = 380f, handY = h - 360f;
+        // chalk circle, the lata, the guard
+        Shape(d, "Chalk", Circle, new Color(1f, 1f, 1f, .85f), canX, canY + 50f, 260f, 90f);
+        Shape(d, "ChalkIn", Circle, new Color(.55f, .5f, .45f, .9f), canX, canY + 50f, 236f, 76f);
+        var can = MalolosUI.Rect(d, "Can"); MalolosUI.PlaceC(can, canX, canY, 10f, 10f);
+        Shape(can, "Body", MalolosUI.Rounded, new Color32(200, 205, 215, 255), 5f, 5f, 76f, 104f);
+        Shape(can, "Label", MalolosUI.Rounded, Red, 5f, 5f, 78f, 40f);
+        Shape(can, "Shine", MalolosUI.Rounded, new Color(1f, 1f, 1f, .45f), -16f, 5f, 10f, 90f);
+        var guard = MalolosUI.Rect(d, "Guard"); MalolosUI.PlaceC(guard, canX + 170f, canY - 10f, 10f, 10f);
+        Shape(guard, "Body", MalolosUI.Rounded, new Color32(150, 60, 170, 255), 5f, 20f, 80f, 100f);
+        Shape(guard, "Arms", MalolosUI.Rounded, Skin, 5f, -5f, 150f, 18f);
+        var gh = Shape(guard, "Head", Circle, Skin, 5f, -55f, 70f, 70f);
+        Shape(gh.transform, "Hair", Circle, Hair, 35f, 17f, 68f, 38f);
+        Vector2 guardHome = guard.anchoredPosition;
+        // the thrower at the bottom, with the swinging arrow
+        var kid = MalolosUI.Rect(d, "Kid"); MalolosUI.PlaceC(kid, handX, h - 250f, 10f, 10f);
+        Shape(kid, "Body", MalolosUI.Rounded, new Color32(40, 120, 220, 255), 5f, 30f, 100f, 120f);
+        var kh = Shape(kid, "Head", Circle, Skin, 5f, -60f, 86f, 86f);
+        Shape(kh.transform, "Hair", Circle, Hair, 43f, 20f, 84f, 46f);
+        var arrow = MalolosUI.Rect(d, "Arrow"); MalolosUI.PlaceC(arrow, handX, handY, 10f, 10f);
+        float reach = handY - canY - 40f;
+        var shaft = Shape(arrow, "Shaft", MalolosUI.Rounded, new Color(1f, 1f, 1f, .9f), 5f, 5f - reach * .5f, 14f, reach);
+        var tip = Shape(arrow, "Tip", Tri, Gold, 5f, 5f - reach, 46f, 46f, 180f);
+        var slipper = Shape(d, "Tsinelas", MalolosUI.Rounded, new Color32(50, 110, 230, 255), handX, handY, 40f, 80f);
+        Shape(slipper.transform, "Strap", MalolosUI.Rounded, Red, 20f, 26f, 34f, 10f);
+        var score = PillLabel(d, "", 34, Cream, 380f, h - 110f, 340f, 60f);
+        var tap = TapArea(ui);
+        yield return ReadyGo(ui);
+        int hits = 0, grabs = 0;
+        for (int r = 0; r < 3; r++)
+        {
+            score.text = "TIRA " + (r + 1) + " / 3";
+            sub.text = "TAP when the arrow points at the lata!";
+            can.anchoredPosition = new Vector2(canX, -canY); can.localRotation = Quaternion.identity; can.gameObject.SetActive(true);
+            guard.anchoredPosition = guardHome;
+            slipper.rectTransform.anchoredPosition = new Vector2(handX, -handY); slipper.rectTransform.localRotation = Quaternion.identity;
+            arrow.gameObject.SetActive(true);
+            tap.count = 0;
+            float t = Random.Range(0f, 2f), left = 6f, speed = PresoSwing[r] * (AgeBand.Index == 0 ? .8f : 1f), window = PresoWindow[r] * (AgeBand.Index == 0 ? 1.35f : 1f), ang = 0f;
+            bool thrown = false;
+            while (left > 0f && !thrown)
+            {
+                float dt = Time.unscaledDeltaTime; left -= dt; t += dt;
+                ang = 42f * Mathf.Sin(t * speed);
+                arrow.localRotation = Quaternion.Euler(0f, 0f, ang);
+                bool aimed = Mathf.Abs(ang) < window;
+                tip.color = aimed ? new Color(.4f, 1f, .45f) : Gold; shaft.color = aimed ? new Color(.75f, 1f, .78f, .95f) : new Color(1f, 1f, 1f, .9f);
+                if (tap.count > 0) thrown = true;
+                TickUi(ui, dt); yield return null;
+            }
+            tap.count = 0;
+            arrow.gameObject.SetActive(false);
+            bool hit = thrown && Mathf.Abs(ang) < window;
+            // the tsinelas flies along the arrow
+            Vector2 from = new Vector2(handX, -handY), dir = Quaternion.Euler(0f, 0f, ang) * Vector2.up;
+            Vector2 to = from + dir * (reach + 10f);
+            for (float a = 0f; a < .32f; a += Time.unscaledDeltaTime)
+            {
+                float k = a / .32f;
+                slipper.rectTransform.anchoredPosition = Vector2.Lerp(from, to, k) + Vector2.up * (80f * 4f * k * (1f - k));
+                slipper.rectTransform.localRotation = Quaternion.Euler(0f, 0f, k * 720f);
+                TickUi(ui, Time.unscaledDeltaTime); yield return null;
+            }
+            if (!thrown) { var miss0 = BigResult(ui, "SAYANG!", Cream); AudioManager.PlayAccent(.7f, .45f); yield return Hold(ui, .9f, miss0); Destroy(Root(miss0).gameObject); continue; }
+            if (!hit)
+            {
+                AudioManager.PlayAccent(.7f, .45f);
+                var miss = BigResult(ui, "SABLAY!", Cream);
+                yield return Hold(ui, .9f, miss); Destroy(Root(miss).gameObject);
+                continue;
+            }
+            // TUMBA! the can flies off its circle
+            hits++;
+            Pay(PresoCoins[r], "tumbang preso");
+            ui.shake = 10f; AudioManager.PlayAccent(1.3f + r * .1f, .65f);
+            Confetti(ui, new Vector2(canX, canY), 24); Coins(ui, new Vector2(canX, canY), 6 + r * 2);
+            var res = BigResult(ui, "TUMBA! +" + PresoCoins[r], Gold);
+            Vector2 cv = new Vector2(Random.Range(-260f, 260f), 900f); Vector2 cp = can.anchoredPosition;
+            for (float a = 0f; a < .7f; a += Time.unscaledDeltaTime)
+            {
+                float dt = Time.unscaledDeltaTime; cv.y -= 2600f * dt; cp += cv * dt;
+                can.anchoredPosition = cp; can.localRotation = Quaternion.Euler(0f, 0f, a * 900f);
+                Root(res).localScale = Vector3.one * (1f + .3f * Mathf.Max(0f, 1f - a * 4f));
+                TickUi(ui, dt); yield return null;
+            }
+            Destroy(Root(res).gameObject);
+            // the grab: tap fast while the guard runs to put the can back
+            int need = AgeBand.Index == 0 ? 5 : 7, got = 0;
+            sub.text = "TAP FAST! Kunin ang tsinelas!";
+            var barBg = MalolosUI.Img(d, "GrabBg", MalolosUI.Rounded, new Color32(24, 32, 50, 220)); MalolosUI.PlaceC(barBg.rectTransform, 380f, canY + 150f, 420f, 34f);
+            var bar = MalolosUI.Img(barBg.transform, "Fill", MalolosUI.Rounded, new Color(.4f, 1f, .45f));
+            var brt = bar.rectTransform; brt.anchorMin = new Vector2(0f, 0f); brt.anchorMax = new Vector2(0f, 1f); brt.pivot = new Vector2(0f, .5f); brt.anchoredPosition = new Vector2(4f, 0f);
+            float race = 1.7f; tap.count = 0;
+            for (float a = 0f; a < race && got < need; a += Time.unscaledDeltaTime)
+            {
+                got += tap.count; tap.count = 0;
+                brt.sizeDelta = new Vector2(412f * Mathf.Clamp01(got / (float)need), -8f);
+                guard.anchoredPosition = Vector2.Lerp(guardHome, new Vector2(canX + 40f, -canY), a / race);
+                slipper.rectTransform.anchoredPosition = Vector2.Lerp(to, from, Mathf.Clamp01(got / (float)need));
+                TickUi(ui, Time.unscaledDeltaTime); yield return null;
+            }
+            Destroy(barBg.gameObject);
+            if (got >= need)
+            {
+                grabs++; Pay(PresoGrabCoins, "tumbang preso");
+                AudioManager.PlayAccent(1.5f, .55f); Confetti(ui, new Vector2(handX, handY), 18, .7f);
+                var ok = BigResult(ui, "NAKUHA! +" + PresoGrabCoins, Gold); yield return Hold(ui, .9f, ok); Destroy(Root(ok).gameObject);
+            }
+            else
+            {
+                AudioManager.PlayAccent(.65f, .5f); ui.shake = 6f;
+                var tag = BigResult(ui, "TAYA!", new Color(1f, .6f, .55f)); yield return Hold(ui, .9f, tag); Destroy(Root(tag).gameObject);
+            }
+        }
+        Destroy(tap.gameObject);
+        int earned = 0; for (int r = 0; r < hits; r++) earned += PresoCoins[r];
+        earned += grabs * PresoGrabCoins;
+        if (hits == 3 && grabs == 3)
+        {
+            Pay(PresoPerfect, "tumbang preso"); earned += PresoPerfect;
+            Confetti(ui, new Vector2(380f, h * .4f), 60, 1.3f); ui.shake = 14f; RunFun.Fireworks(3); AudioManager.PlayAccent(1.6f, .7f);
+            yield return Hold(ui, 2f, BigResult(ui, "PERFECT! +" + earned, Gold));
+        }
+        else
+        {
+            if (hits == 0) { Pay(3, "tumbang preso"); earned = 3; }
+            yield return Hold(ui, 1.7f, BigResult(ui, (hits == 0 ? "SUBUKAN ULIT! +" : "AYOS! +") + earned, hits == 0 ? Cream : Gold));
+        }
+    }
+
     // ============================================================================================ PABITIN (in the world)
     const float PabitinFirst = 14f, PabitinRowGap = 14f, PrizeY = 2.55f;
     const int PabitinRows = 6;
@@ -943,7 +1151,14 @@ public sealed class PistaGames : MonoBehaviour
                 var prize = new Prize { lane = l, z = z, y = PrizeY, big = big, grand = grand && big, value = grand && big ? 25 : big ? 8 : 2, phase = Random.value * 6f };
                 var t = Node(p, grand ? "Grand" : big ? "Gift" : "Candy", new Vector3(e.lanes[l], PrizeY, z));
                 Prim(p, PrimitiveType.Cube, new Vector3(e.lanes[l], (4.8f + PrizeY) * .5f + .2f, z), new Vector3(.025f, 4.8f - PrizeY - .3f, .025f), new Color(.95f, .95f, .9f));
-                if (big)
+                if (big && Meshy != null && Meshy.gift != null)
+                {
+                    Model(Meshy.gift, t, new Vector3(0f, grand ? -.55f : -.4f, 0f), grand ? 1.15f : .8f, row * 50f);   // 23 Nov: DON's Meshy gift box
+                    e.gifts++;
+                }
+                else if (!big && Meshy != null && Meshy.candy != null)
+                    Model(Meshy.candy, t, new Vector3(0f, -.15f, 0f), .75f, 90f);   // 23 Nov: DON's Meshy candy
+                else if (big)
                 {
                     float s = grand ? .85f : .6f; Color c = grand ? Gold : Festival[(row * 2 + l) % Festival.Length];
                     Prim(t, PrimitiveType.Cube, Vector3.zero, Vector3.one * s, c, null, true);

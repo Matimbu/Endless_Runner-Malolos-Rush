@@ -107,7 +107,7 @@ public class JumpPad : MonoBehaviour
         used = true;
         cachedPlayer = player;
         player.LaunchFromPad(launchHeight);
-        PickupShine.Burst(transform.position + Vector3.up * .3f, new Color(.45f, 1f, .55f));
+        JumpPadFx.Launch(transform.position + transform.forward * 1.3f, player);   // 23 Nov (DON's VFX sheet): gold flash at the lip, sparkles, a light trail
         RunGoals.Add(RunGoals.Kind.Pad);   // 15 Nov: run goals
         RunFx.PadLaunch(transform.position);   // 21 Nov: "ASTIG!", flash and confetti
     }
