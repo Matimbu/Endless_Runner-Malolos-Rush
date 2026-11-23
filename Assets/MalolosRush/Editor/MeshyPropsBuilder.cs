@@ -16,7 +16,7 @@ public static class MeshyPropsBuilder
         var set = AssetDatabase.LoadAssetAtPath<PistaMeshySet>("Assets/MalolosRush/Resources/Pista/PistaMeshySet.asset");
         bool fresh = set == null; if (fresh) set = ScriptableObject.CreateInstance<PistaMeshySet>();
         set.candy = Make("Candy"); set.gift = Make("SweetSurprise"); set.clayPot = Make("ClayPot"); set.sipa = Make("Medal"); set.prizePole = Make("Lantern");
-        set.shards = Make("PotShards"); set.stall = Make("MarketStand"); set.cart = Make("FishBallCart");
+        set.shards = Make("PotShards"); set.stall = Make("MarketStand"); set.cart = Make("FishBallCart"); set.taho = Make("TahoVendor");
         var timber = Make("TimberBridge"); var wooden = Make("WoodenBridge");
         if (fresh) AssetDatabase.CreateAsset(set, "Assets/MalolosRush/Resources/Pista/PistaMeshySet.asset"); else EditorUtility.SetDirty(set);
         string sorpresa = SorpresaLook(set.gift) + "; " + BridgeLook(timber, wooden);

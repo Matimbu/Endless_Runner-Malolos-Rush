@@ -7,5 +7,5 @@ using UnityEngine;
 /// </summary>
 public class PistaMeshySet : ScriptableObject
 {
-    public GameObject candy, gift, clayPot, sipa, prizePole, shards, stall, cart;   // stall/cart: fiesta stalls beside every arch
+    public GameObject candy, gift, clayPot, sipa, prizePole, shards, stall, cart, taho;   // stall/cart: fiesta stalls beside every arch
 }

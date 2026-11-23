@@ -20,3 +20,4 @@ MonoBehaviour:
   shards: {fileID: 267498975267791691, guid: a8f9a10c8de9c6e4dbe1ccd8ef65d289, type: 3}
   stall: {fileID: 3525164888674342458, guid: 6f83c146f73df1446ab5702312001fc3, type: 3}
   cart: {fileID: 432383349380793272, guid: cd77f2a2b1591be4aa41efa9f710120a, type: 3}
+  taho: {fileID: 8511596773383383233, guid: 242b938581a13cd4899417c6d2a36272, type: 3}

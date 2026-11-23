@@ -104,7 +104,10 @@ public sealed class PistaGames : MonoBehaviour
         var p = e.root.transform;
         if (Meshy.stall != null) Model(Meshy.stall, p, new Vector3(e.edgeL - StallOut, 0f, -5f), StallSize, StallYaw);
         if (Meshy.cart != null) Model(Meshy.cart, p, new Vector3(e.edgeR + CartOut, 0f, -3f), CartSize, CartYaw);
+        // the taho vendor (DON's Meshy kid + carrying pole) waits beside the stall, buckets on the sidewalk side
+        if (Meshy.taho != null) Model(Meshy.taho, p, new Vector3(e.edgeL - TahoOut, 0f, -1.6f), TahoSize, TahoYaw);
     }
+    const float TahoOut = 1.3f, TahoSize = 1.55f, TahoYaw = 90f;
     const float StallOut = 2.2f, StallSize = 2.8f, StallYaw = 90f, CartOut = 1.8f, CartSize = 2.4f, CartYaw = -90f;
 
     void Shuffle()

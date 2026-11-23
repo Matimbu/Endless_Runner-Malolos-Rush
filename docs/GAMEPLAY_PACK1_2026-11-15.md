@@ -582,3 +582,10 @@ All changes are made by `FlyoverSkyRun.cs` at runtime; the scene file is untouch
 - **Checked:** Play run with a Palosebo placed ahead: both props on the sidewalks, lanes clear. Image: `docs/images/fiesta_stall_cart_ingame_2026-11-23.png`. Saves restored (coins 3019, runs 737, best 11974).
 - **Not checked:** a phone. The skewers on the stall are softer than the original (bake).
 - Backups: `docs/backup_fiesta_stalls_2026-11-23/`.
+
+## UPDATE 40 (23 Nov): taho vendor beside the Pista stall
+- DON (via a pasted placement plan) chose: add the taho vendor; keep Claude's 8k stall, not the heavier optimized stand in `Exports/MeshyMarketOptimized` (13.7 MB FBX). Cart/stand stay at every Pista (no extra roadside spawning yet).
+- **Model:** Meshy Island Kid + Water Carrying Pole, joined with Codex's pole fit from `Exports/TahoPreview/preview.py`, rebuilt to 5,000 tris with one baked 1024 texture (`Art/Meshy_20261123/Props/TahoVendor.fbx`; script `docs/backup_fiesta_stalls_2026-11-23/blender_taho_combine_bake.py`). Static (no rig).
+- **Code:** `PistaMeshySet.taho`, `MeshyPropsBuilder` `Make("TahoVendor")`, `PistaGames.FiestaStalls` puts him 1.3 m outside the left road edge, 1.6 m before the arch, facing the road, 1.55 m tall.
+- **Checked:** Play run (Palosebo placed ahead): vendor beside the stall, lanes clear. Image `docs/images/taho_vendor_ingame_2026-11-23.png`. Saves restored (coins 3019, runs 737, best 11974).
+- **Not checked:** a phone. Not committed (no "push" yet).
