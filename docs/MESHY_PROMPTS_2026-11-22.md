@@ -54,3 +54,7 @@ Copy each prompt into Meshy **Text to 3D**. Use the same settings for every mode
 - Download **FBX**. Rigged people go to `_Imports/Meshy_<date>/`. Tell Claude Code; the `malolos-skin` skill (people) or `malolos-gameplay` skill (props) has the import steps.
 - People: set the rig to Humanoid in Unity. Check the height and that Cheer and Run play.
 - Props: check the size against the runner (1.8 m) and keep colliders simple (a box).
+
+## E. New palaro (23 Nov: Luksong Baka + Sipa)
+26. **Crouching kid (baka):** "Stylized cartoon Filipino kid bending forward with a flat back and hands on knees, like the luksong baka game, red t-shirt, blue shorts, slippers, full body, game character" (rig it, or keep it as a static prop)
+27. **Sipa:** "Filipino sipa toy, small brass washer with colorful plastic streamers tied on top, stylized cartoon game prop"

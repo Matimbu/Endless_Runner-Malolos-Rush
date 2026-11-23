@@ -7,7 +7,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.Playables;
 using UnityEngine.UI;
 
-public enum PistaKind { Palosebo, Pabitin, Palayok, Patintero }
+public enum PistaKind { Palosebo, Pabitin, Palayok, Patintero, LuksongBaka, Sipa }   // 23 Nov: Luksong Baka + Sipa (DON) - append only
 
 /// <summary>
 /// 22 Nov 2026 (DON: "do more interesting engaging interactive features in game, mini games maybe?"; he picked all four):
@@ -39,16 +39,16 @@ public sealed class PistaGames : MonoBehaviour
     }
 
     // ============================================================================================ schedule (asked by RoadSpawner)
-    readonly List<PistaKind> order = new List<PistaKind> { PistaKind.Palosebo, PistaKind.Pabitin, PistaKind.Palayok, PistaKind.Patintero };
+    readonly List<PistaKind> order = new List<PistaKind> { PistaKind.Palosebo, PistaKind.LuksongBaka, PistaKind.Pabitin, PistaKind.Sipa, PistaKind.Palayok, PistaKind.Patintero };
     int nextIndex;
 
     /// <summary>The game the next reserved stretch will hold.</summary>
     public static PistaKind PeekNext => Instance != null ? Instance.order[Instance.nextIndex % Instance.order.Count] : PistaKind.Palosebo;
     /// <summary>True while a game is placed ahead or running (only one at a time).</summary>
     public static bool Busy => Instance != null && Instance.ev != null;
-    public static bool IsOverlay(PistaKind k) => k == PistaKind.Palosebo || k == PistaKind.Palayok;
+    public static bool IsOverlay(PistaKind k) => k == PistaKind.Palosebo || k == PistaKind.Palayok || k == PistaKind.Sipa;
     /// <summary>How long a stretch the game needs after its start point (metres).</summary>
-    public static float StretchLength(PistaKind k) => k == PistaKind.Pabitin ? 98f : k == PistaKind.Patintero ? 100f : 30f;
+    public static float StretchLength(PistaKind k) => k == PistaKind.Pabitin ? 98f : k == PistaKind.Patintero ? 100f : k == PistaKind.LuksongBaka ? 96f : 30f;
 
     static readonly Color[] Festival =
     {
@@ -67,7 +67,8 @@ public sealed class PistaGames : MonoBehaviour
         public bool announced, started, finished; public float edgeL, edgeR;
         public readonly List<Prize> prizes = new List<Prize>();
         public readonly List<Guard> guards = new List<Guard>();
-        public int gifts, giftsTaken, lusot, tagged;
+        public readonly List<Baka> bakas = new List<Baka>();
+        public int gifts, giftsTaken, lusot, tagged, lukso, bangga;
     }
     Event ev;
     PlayerController player; float lastDistance;
@@ -88,6 +89,8 @@ public sealed class PistaGames : MonoBehaviour
             case PistaKind.Palayok: BuildPalayokWorld(ev); break;
             case PistaKind.Pabitin: BuildPabitin(ev); break;
             case PistaKind.Patintero: BuildPatintero(ev); break;
+            case PistaKind.LuksongBaka: BuildLuksongBaka(ev); break;
+            case PistaKind.Sipa: BuildSipaWorld(ev); break;
         }
     }
 
@@ -119,7 +122,9 @@ public sealed class PistaGames : MonoBehaviour
         switch (ev.kind)
         {
             case PistaKind.Palosebo:
+            case PistaKind.Sipa:
             case PistaKind.Palayok: TickOverlayTrigger(z); break;
+            case PistaKind.LuksongBaka: TickBaka(z, x, y); break;
             case PistaKind.Pabitin: TickPabitin(z, x, y); break;
             case PistaKind.Patintero: TickPatintero(z, x); break;
         }
@@ -253,7 +258,7 @@ public sealed class PistaGames : MonoBehaviour
         if (!ev.announced && z > -70f)
         {
             ev.announced = true;
-            RunFx.Shout(ev.kind == PistaKind.Palosebo ? "PALOSEBO!" : "BASAG-PALAYOK!", Gold);
+            RunFx.Shout(ev.kind == PistaKind.Palosebo ? "PALOSEBO!" : ev.kind == PistaKind.Sipa ? "SIPA!" : "BASAG-PALAYOK!", Gold);
             AudioManager.PlayAccent(1.2f, .5f);
         }
         if (ev.started || z < -7f) return;
@@ -289,7 +294,7 @@ public sealed class PistaGames : MonoBehaviour
             yield return null;
         }
         Destroy(wipe.gameObject); cg.alpha = 1f; design.localScale = baseScale;
-        if (kind == PistaKind.Palosebo) yield return PaloseboGame(ui); else yield return PalayokGame(ui);
+        if (kind == PistaKind.Palosebo) yield return PaloseboGame(ui); else if (kind == PistaKind.Sipa) yield return SipaGame(ui); else yield return PalayokGame(ui);
         for (float a = 0f; a < .3f; a += Time.unscaledDeltaTime) { cg.alpha = 1f - a / .3f; design.localScale = baseScale * (1f + .06f * a / .3f); yield return null; }
         Destroy(go);
         foreach (var t in textures) if (t != null) Destroy(t);
@@ -718,6 +723,197 @@ public sealed class PistaGames : MonoBehaviour
         Vector3 local = design.InverseTransformPoint(pot.TransformPoint(pot.rect.center));
         // design pivot is its centre; PlaceC measures from the top-left
         return new Vector2(local.x + design.rect.width * .5f, design.rect.height * .5f - local.y);
+    }
+
+    // ============================================================================================ LUKSONG BAKA (in the world)
+    // 23 Nov (DON picked it from his Singkaban "Laro ng Lahi" list): rows of crouching kids ("baka") across all three lanes; each row is a bit
+    // taller, like the real game where the baka rises after every round. Jump over them: LUKSO! pays more each row; touching one = BUMANGGA!
+    // (the kid tips over, no crash). A coin arc over each row in the centre lane shows the jump (RoadSpawner.PistaStep).
+    public static readonly float[] BakaRows = { 22f, 42f, 62f, 82f };
+    public static readonly float[] BakaHeights = { .6f, .82f, 1.02f, 1.22f };
+    class Baka { public float z, h; public int index; public bool resolved; public Transform[] kids; }
+    static readonly Color Skin = new Color(.88f, .67f, .5f), Hair = new Color(.16f, .11f, .08f), Shorts = new Color(.16f, .24f, .48f);
+
+    void BuildLuksongBaka(Event e)
+    {
+        var p = e.root.transform;
+        BambooPole(p, e.edgeL, 2f, 6f); BambooPole(p, e.edgeR, 2f, 6f);
+        BambooBeamX(p, e.edgeL, e.edgeR, 5.4f, 2f);
+        Banderitas(p, e.edgeL, e.edgeR, 5.2f, 2.2f, .35f);
+        Sign(p, "LUKSONG BAKA!", new Vector3(0f, 7f, 2f), 2.4f);
+        for (int i = 0; i < BakaRows.Length; i++)
+        {
+            var b = new Baka { z = BakaRows[i], h = BakaHeights[i], index = i, kids = new Transform[3] };
+            for (int l = 0; l < 3; l++) b.kids[l] = CrouchKid(p, new Vector3(e.lanes[l], 0f, b.z), b.h, Festival[(i * 3 + l) % Festival.Length]);
+            Sign(p, (i + 1).ToString(), new Vector3(e.edgeL + .2f, 1.7f, b.z), .9f);   // the round number at the curb
+            e.bakas.Add(b);
+        }
+    }
+
+    /// <summary>A kid bent forward with a flat back (facing away from the runner); the top of the back is at height h.</summary>
+    Transform CrouchKid(Transform parent, Vector3 at, float h, Color shirt)
+    {
+        var k = Node(parent, "Baka", at);
+        float hip = Mathf.Max(.3f, h - .3f);
+        Prim(k, PrimitiveType.Cube, new Vector3(-.17f, hip * .5f, -.15f), new Vector3(.17f, hip, .17f), Shorts);
+        Prim(k, PrimitiveType.Cube, new Vector3(.17f, hip * .5f, -.15f), new Vector3(.17f, hip, .17f), Shorts);
+        Prim(k, PrimitiveType.Capsule, new Vector3(0f, hip + .05f, .1f), new Vector3(.62f, .4f, .5f), shirt, Quaternion.Euler(90f, 0f, 0f));
+        Prim(k, PrimitiveType.Cube, new Vector3(-.27f, hip * .6f, .42f), new Vector3(.11f, hip * .75f, .11f), Skin);
+        Prim(k, PrimitiveType.Cube, new Vector3(.27f, hip * .6f, .42f), new Vector3(.11f, hip * .75f, .11f), Skin);
+        Prim(k, PrimitiveType.Sphere, new Vector3(0f, hip - .02f, .62f), Vector3.one * .34f, Skin);
+        Prim(k, PrimitiveType.Sphere, new Vector3(0f, hip + .06f, .66f), new Vector3(.36f, .22f, .36f), Hair);
+        return k;
+    }
+
+    void TickBaka(float z, float x, float y)
+    {
+        if (!ev.announced && z > -60f) { ev.announced = true; RunFx.Shout("LUKSONG BAKA!", Gold); RunFx.Say("JUMP over the kids!", Cream); AudioManager.PlayAccent(1.2f, .5f); }
+        foreach (var b in ev.bakas)
+        {
+            if (b.resolved || z < b.z - .3f) continue;
+            b.resolved = true;
+            int lane = 0; float best = 99f;
+            for (int l = 0; l < 3; l++) { float dx = Mathf.Abs(x - ev.lanes[l]); if (dx < best) { best = dx; lane = l; } }
+            var kid = b.kids[lane];
+            if (y > b.h - .15f)
+            {
+                ev.lukso++;
+                int coins = 6 + 3 * b.index;
+                Vector3 at = kid != null ? kid.position + Vector3.up * (b.h + .6f) : player.transform.position;
+                GameManager.Instance?.AddCoinPickup(coins, 0); RunFx.Coin(at, coins);
+                RunFx.Burst(at, Festival[b.index * 2 % Festival.Length], 22); RunFx.Say("LUKSO! +" + coins, Gold);
+                Lakas.Add(.2f, "luksong baka"); AudioManager.PlayAccent(1.2f + b.index * .1f, .5f);
+                if (kid != null) StartCoroutine(Squash(kid));
+            }
+            else
+            {
+                ev.bangga++;
+                RunFx.Say("BUMANGGA!", new Color(1f, .55f, .45f)); RunFx.FlashScreen(new Color(1f, .45f, .4f), .1f);
+                AudioManager.PlayAccent(.6f, .45f); RunFeedback.FovPunch(3f);
+                if (kid != null) StartCoroutine(TipOver(kid, x > ev.lanes[lane] ? -1f : 1f));
+            }
+        }
+        float end = BakaRows[BakaRows.Length - 1] + 4f;
+        if (!ev.finished && z > end)
+        {
+            ev.finished = true;
+            if (ev.lukso == BakaRows.Length) { GameManager.Instance?.AddCoinPickup(30, 0); RunFx.Shout("BAKA MASTER! +30", Gold); RunFun.Fireworks(4); RunFun.Crowd(); AudioManager.PlayAccent(1.7f, .7f); }
+            else RunFx.Say(ev.lukso == 0 ? "Sayang! TALON over the baka!" : ev.lukso + "/" + BakaRows.Length + " LUKSO!", Cream);
+        }
+    }
+
+    static IEnumerator Squash(Transform t)
+    {
+        Vector3 s0 = t.localScale;
+        for (float a = 0f; a < .3f && t != null; a += Time.deltaTime) { float k = Mathf.Sin(a / .3f * Mathf.PI); t.localScale = new Vector3(s0.x * (1f + .15f * k), s0.y * (1f - .2f * k), s0.z); yield return null; }
+        if (t != null) t.localScale = s0;
+    }
+
+    static IEnumerator TipOver(Transform t, float side)
+    {
+        Quaternion r0 = t.localRotation;
+        for (float a = 0f; a < .35f && t != null; a += Time.deltaTime) { t.localRotation = r0 * Quaternion.Euler(0f, 0f, side * 75f * Mathf.SmoothStep(0f, 1f, a / .35f)); yield return null; }
+    }
+
+    // ============================================================================================ SIPA (world cue + screen game)
+    // 23 Nov (DON picked it): a giant sipa hangs over the road; the run pauses and a screen game opens: the sipa falls, TAP when it drops into
+    // the gold ring (it turns green) to kick it back up. Each kick is a little faster. 12 s; 2 coins a kick, +10 at 8 kicks, +20 at 11.
+    void BuildSipaWorld(Event e)
+    {
+        var p = e.root.transform;
+        BambooPole(p, e.edgeL + .4f, 0f, 6.4f); BambooPole(p, e.edgeR - .4f, 0f, 6.4f);
+        BambooBeamX(p, e.edgeL + .4f, e.edgeR - .4f, 6f, 0f);
+        Banderitas(p, e.edgeL + .4f, e.edgeR - .4f, 5.8f, .3f, .45f);
+        var sipa = Node(p, "GiantSipa", new Vector3(0f, 6f, 0f));
+        Prim(sipa, PrimitiveType.Cube, new Vector3(0f, -.6f, 0f), new Vector3(.03f, 1.2f, .03f), new Color(.85f, .8f, .7f));
+        Prim(sipa, PrimitiveType.Cylinder, new Vector3(0f, -1.6f, 0f), new Vector3(.9f, .14f, .9f), Gold, null, true);
+        for (int i = 0; i < 6; i++)
+        {
+            float a = i * 60f;
+            Prim(sipa, PrimitiveType.Cube, Quaternion.Euler(0f, a, 0f) * new Vector3(.2f, -1.1f, 0f), new Vector3(.12f, 1f, .03f), Festival[i % Festival.Length], Quaternion.Euler(0f, a, -18f), true);
+        }
+        sipa.gameObject.AddComponent<PistaSway>().amount = 9f;
+        Sign(p, "SIPA!", new Vector3(0f, 7.4f, -.2f), 2.4f);
+    }
+
+    public const float SipaSeconds = 12f;
+    public const int SipaGood = 8, SipaGreat = 11;   // perfect taps reach about 10 in 12 s (tested), so GALING at 8 and ASTIG at 11
+
+    IEnumerator SipaGame(Ui ui)
+    {
+        var d = ui.design; float h = ui.h;
+        var sub = Stamp(ui, "SIPA!", "TAP when the sipa drops into the ring!");
+        var fill = TimerBar(ui, out var secs);
+        float footY = h - 300f, ringX = 480f, top = 460f;
+        // the kid stands left of the ring on one leg; the other leg (drawn in front) swings up to kick
+        var kid = MalolosUI.Rect(d, "Kid"); MalolosUI.PlaceC(kid, 290f, h - 430f, 10f, 10f);
+        Shape(kid, "Stand", MalolosUI.Rounded, Shorts, -15f, 130f, 30f, 120f);
+        Shape(kid, "Body", MalolosUI.Rounded, new Color32(70, 170, 90, 255), 5f, 20f, 100f, 120f);
+        var hipPivot = MalolosUI.Rect(kid, "Hip"); MalolosUI.PlaceC(hipPivot, 30f, 75f, 10f, 10f);
+        Shape(hipPivot, "KickLeg", MalolosUI.Rounded, Shorts, 5f, 60f, 30f, 120f);
+        Shape(hipPivot, "Foot", MalolosUI.Rounded, new Color32(240, 240, 235, 255), 18f, 118f, 46f, 20f);
+        var head = Shape(kid, "Head", Circle, Skin, 5f, -78f, 88f, 88f);
+        Shape(head.transform, "Hair", Circle, Hair, 44f, 22f, 86f, 48f);
+        Shape(head.transform, "EyeL", Circle, Navy, 30f, 48f, 10f, 10f); Shape(head.transform, "EyeR", Circle, Navy, 58f, 48f, 10f, 10f);
+        Shape(head.transform, "Smile", MalolosUI.Rounded, Navy, 44f, 70f, 26f, 6f);
+        // the kick ring
+        var ring = Shape(d, "Ring", Circle, new Color(1f, .85f, .3f, .35f), ringX, footY - 80f, 230f, 230f);
+        ring.transform.SetSiblingIndex(kid.GetSiblingIndex());   // behind the kid
+        // the sipa: a gold washer with festival streamers
+        var sipa = MalolosUI.Rect(d, "Sipa"); MalolosUI.PlaceC(sipa, ringX, top, 10f, 10f);
+        for (int i = 0; i < 5; i++) { var st = Shape(sipa, "Streamer", MalolosUI.Rounded, Festival[i % Festival.Length], 5f + (i - 2) * 12f, -40f, 12f, 80f, (i - 2) * 14f); st.gameObject.AddComponent<PistaSwayUi>().phase = i; }
+        Shape(sipa, "Washer", Circle, Gold, 5f, 5f, 60f, 34f);
+        Shape(sipa, "Hole", Circle, new Color(.55f, .4f, .1f), 5f, 5f, 18f, 12f);
+        var count = PillLabel(d, "0", 64, Gold, 600f, 420f, 150f, 100f);
+        var tap = TapArea(ui);
+        yield return ReadyGo(ui);
+        float total = SipaSeconds, left = total, sy = top, vy = 0f, g = 1500f, kickT = 0f, dropPause = 0f;
+        float win = AgeBand.Index == 0 ? 280f : 240f;
+        int kicks = 0;
+        tap.count = 0;
+        while (left > 0f)
+        {
+            float dt = Time.unscaledDeltaTime; left -= dt;
+            if (dropPause > 0f)
+            {
+                dropPause -= dt; tap.count = 0;
+                if (dropPause <= 0f) { sy = top; vy = 0f; sub.text = "TAP when the sipa drops into the ring!"; }
+            }
+            else
+            {
+                vy += g * dt; sy += vy * dt;
+                bool inWindow = vy > 0f && sy > footY - 80f - win * .75f && sy < footY - 80f + win * .25f;
+                ring.color = inWindow ? new Color(.4f, 1f, .45f, .5f) : new Color(1f, .85f, .3f, .35f);
+                if (tap.count > 0)
+                {
+                    tap.count = 0; kickT = .2f;
+                    if (inWindow)
+                    {
+                        kicks++; vy = -(1000f + kicks * 15f); g = 1500f + kicks * 40f;
+                        count.text = kicks.ToString(); Root(count).localScale = Vector3.one * 1.25f;
+                        Confetti(ui, new Vector2(ringX, sy), kicks % 5 == 0 ? 26 : 6, kicks % 5 == 0 ? 1f : .5f);
+                        AudioManager.PlayAccent(1f + Mathf.Min(kicks, 20) * .03f, .35f);
+                        if (kicks == 5 || kicks == SipaGood || kicks == SipaGreat) { ui.shake = 6f; sub.text = kicks >= SipaGreat ? "ASTIG!" : kicks >= SipaGood ? "GALING!" : "Keep going!"; }
+                    }
+                    else ui.shake = Mathf.Max(ui.shake, 3f);
+                }
+                if (sy > footY + 40f) { dropPause = .7f; sub.text = "Nahulog! Again!"; AudioManager.PlayAccent(.7f, .4f); ui.shake = 6f; }
+            }
+            kickT = Mathf.MoveTowards(kickT, 0f, dt);
+            hipPivot.localRotation = Quaternion.Euler(0f, 0f, 70f * Mathf.Sin(Mathf.Clamp01(kickT / .2f) * Mathf.PI));
+            Root(count).localScale = Vector3.Lerp(Root(count).localScale, Vector3.one, dt * 8f);
+            sipa.anchoredPosition = new Vector2(ringX + Mathf.Sin(Time.unscaledTime * 2f) * 18f, -sy);
+            sipa.localRotation = Quaternion.Euler(0f, 0f, Mathf.Clamp(vy * .02f, -25f, 25f));
+            SetTimer(fill, secs, left, total);
+            TickUi(ui, dt);
+            yield return null;
+        }
+        Destroy(tap.gameObject);
+        int coins = Mathf.Max(2, kicks * 2 + (kicks >= SipaGreat ? 20 : kicks >= SipaGood ? 10 : 0));
+        Pay(coins, "sipa");
+        if (kicks >= SipaGood) { Confetti(ui, new Vector2(380f, h * .4f), 50, 1.2f); ui.shake = 12f; RunFun.Fireworks(3); AudioManager.PlayAccent(1.6f, .7f); }
+        else AudioManager.PlayAccent(kicks > 0 ? 1.2f : .75f, .5f);
+        yield return Hold(ui, 1.9f, BigResult(ui, kicks >= SipaGood ? "GALING! " + kicks + " SIPA +" + coins : kicks > 0 ? kicks + " SIPA! +" + coins : "SUBUKAN ULIT! +" + coins, kicks >= SipaGood ? Gold : Cream));
     }
 
     // ============================================================================================ PABITIN (in the world)

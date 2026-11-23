@@ -37,7 +37,12 @@ public class RunFeedback : MonoBehaviour
     private PlayerController pc;
     private Camera cam;
     private readonly Collider[] hits = new Collider[32];
-    private struct Track { public bool acted, near, done, tripped, wasInPath; public float lastSeen; }
+    private struct Track { public bool acted, near, done, tripped, wasInPath; public float lastSeen, lastInPathAhead; }
+    /// <summary>23 Nov (DON: "slow-mo only for a super tight gap"): true when the last near miss was dodged in the final TightSeconds before impact.</summary>
+    public static bool LastNearMissTight { get; private set; }
+    /// <summary>Seconds of running left to the obstacle when the runner left its lane, for the last near miss (for tuning TightSeconds).</summary>
+    public static float LastNearMissSeconds { get; private set; }
+    public const float TightSeconds = .22f;
     private readonly Dictionary<int, Track> tracks = new Dictionary<int, Track>();
     private readonly List<int> prune = new List<int>();
     private float lastChime = -9f, fovBoost, baseFov, lastSetFov = -1f;
@@ -84,6 +89,7 @@ public class RunFeedback : MonoBehaviour
             }
             // a dodge: this was in the runner's own path (close ahead, so a late move), and the runner has since moved out of it
             if (inLane && ahead > 1.5f && ahead < nearMissWithin) t.wasInPath = true;
+            if (inLane && ahead > 0f) t.lastInPathAhead = Mathf.Max(0f, ahead - halfDepth);   // how close its FRONT was when the runner finally left its lane (a bus is 12 m long)
             if (!inLane && t.wasInPath && tall && Mathf.Abs(ahead) <= halfDepth + 1.0f && pc.SecondsSinceLaneChange < laneChangeWindow) t.near = true;
 
             if (ahead < -(halfDepth + 1.2f))                     // it is behind the runner now
@@ -94,7 +100,10 @@ public class RunFeedback : MonoBehaviour
                     if (t.acted && cleanPassChime) { CleanPasses++; Chime(chimePitch, chimeVolume, "clean pass"); Trick?.Invoke(false); }
                     else if (t.near && nearMissCue)
                     {
-                        NearMisses++; Chime(nearMissPitch, nearMissVolume, "near miss"); Trick?.Invoke(true);
+                        NearMisses++; Chime(nearMissPitch, nearMissVolume, "near miss");
+                        LastNearMissSeconds = t.lastInPathAhead / Mathf.Max(5f, pc.EffectiveForwardSpeed);
+                        LastNearMissTight = LastNearMissSeconds < TightSeconds;
+                        Trick?.Invoke(true);
                         if (nearMissCoins > 0 && GameManager.Instance != null) GameManager.Instance.AddCoins(nearMissCoins);   // the coin counter punches
                     }
                 }

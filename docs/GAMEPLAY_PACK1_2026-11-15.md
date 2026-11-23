@@ -404,3 +404,39 @@ Backup: `docs/backup_polish_2026-11-22/`. No build (DON: "not yet").
 - Saves unchanged.
 
 **Not checked:** a phone.
+
+## UPDATE 30 (23 Nov): close-call slow-mo only for super tight dodges
+DON: "change the slow mo for the close one, the muntik na, don't do it on a normal muntik na, maybe only a super tight gap".
+- `RunFeedback.cs` remembers how close the obstacle was when the runner left its lane (`lastInPathAhead`). A near miss counts as TIGHT when that was under `TightSeconds` = 0.22 s of running (about 4–8 m, depending on speed). The result goes in `RunFeedback.LastNearMissTight`.
+- `RunFun.CloseCall`: every near miss still gets "MUNTIK NA!", the Lakas boost and the bonus. Only a tight one gets the slow-mo, the FOV punch and the flash.
+- Backup: `docs/backup_polish_2026-11-22/RunFeedback.cs`, `RunFun_before_tight.cs`.
+- Fix found in testing: the distance is now measured to the obstacle's FRONT face, not its centre (a 12 m bus added about 0.2 s).
+- `RunFeedback.LastNearMissSeconds` is kept for tuning.
+- **Checked in Play** with real lane changes (`ChangeLane`):
+  - Dodges started 0.5–0.7 s before impact: no near miss and no slow-mo. They're beyond the 15 m near-miss window.
+  - Dodges started 0.29–0.30 s before: "MUNTIK NA" with no slow-mo (0.236 s and 0.261 s left).
+  - A dodge started 0.27 s before: TIGHT (0.220 s left), slow-mo to 0.30.
+- **Not checked:** finger feel on a phone. If a tight dodge is too hard for kids, raise `TightSeconds` (0.25–0.3).
+
+## UPDATE 31 (23 Nov): Luksong Baka + Sipa (DON: "build luksong baka and sipa", from his Singkaban Laro ng Lahi list)
+Backup: `docs/backup_baka_sipa_2026-11-23/`.
+- `PistaKind` gains `LuksongBaka` and `Sipa` (appended). The rotation is now 6 games, shuffled each round.
+
+**Luksong Baka** (in the run, a 96 m stretch)
+- 4 rows of crouching kids across all 3 lanes at 22/42/62/82 m. Their backs are 0.6/0.82/1.02/1.22 m high, rising each round like the real game. Each row has a round-number board at the curb, with an arch and a sign at the start.
+- Jump over a row ("LUKSO!") for +6/+9/+12/+15 coins. All 4 gives "BAKA MASTER! +30" with fireworks.
+- Touching a kid is "BUMANGGA!": the kid tips over, nothing else happens (no crash).
+- `RoadSpawner.PistaStep` lays one centre-lane coin line that arcs over every row.
+
+**Sipa** (a screen game like Palosebo)
+- A giant sipa hangs over the road. The run pauses, the sipa falls, and you TAP when it's in the gold ring (it turns green) to kick it up. Each kick is a little faster.
+- 12 s. 2 coins per kick; +10 at 8 kicks (`SipaGood`), +20 at 11 (`SipaGreat`). Ages 6–9 get a wider window.
+
+**Checked (Unity Play, both spawned naturally with the order forced)**
+- Luksong Baka: jumped rows 1, 2 and 4 and skipped row 3. Result: lukso=3, bangga=1, as planned. Coins included the arc coins.
+- Sipa: perfect auto-taps gave 10 kicks and "GALING! 10 SIPA +30" (10×2 + 10). That's why the tiers were lowered from 10/15 to 8/11.
+- Fixed after the first screenshot: the ring sat over the kid, and the kicking leg was hidden behind the body.
+- Images: `docs/images/baka_*`, `sipa_*`.
+- Saves unchanged.
+
+**Not checked:** a phone (tap feel, jump timing). The kids and the sipa are simple shapes until DON's Meshy models arrive.

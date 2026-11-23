@@ -203,6 +203,7 @@ public sealed class RunFun : MonoBehaviour
     {
         GameManager.Instance?.AddBonusScore(50 * Mult);
         RunFx.Say("MUNTIK NA!", new Color(.6f, .95f, 1f));
+        if (!RunFeedback.LastNearMissTight) return;   // 23 Nov (DON): a normal near miss is just the word and the bonus; only a super tight dodge gets the slow-mo
         if (Time.unscaledTime < nextCloseAt || !Mathf.Approximately(Time.timeScale, 1f)) return;   // never on top of a gate slow-mo, a pause or a ride's own time
         if (LandmarkShowcaseManager.Instance != null && LandmarkShowcaseManager.Instance.IsShowcasing) return;
         nextCloseAt = Time.unscaledTime + 3f;

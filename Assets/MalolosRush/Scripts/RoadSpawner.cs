@@ -1484,6 +1484,18 @@ public class RoadSpawner : MonoBehaviour
         var keep = new List<PlannedCoin>(plannedCoins);
         float coinTo = PistaGames.IsOverlay(kind) ? at + 8f : at + len + 6f;   // after a screen game the coins come back right away
         foreach (LaneType l in AllLanes) ClearLaneCoins(LaneIndex(l), at - 26f, coinTo, keep);
+        if (kind == PistaKind.LuksongBaka)
+        {
+            // 23 Nov: one centre-lane coin line that arcs over every baka row, so the coins show the jump (DON: coins lead into the feature)
+            var bakaCoin = PickWeightedItem(CoinItems, null, run, LaneType.Center);
+            if (bakaCoin != null)
+                for (float d = at + 8f; d < at + len - 8f; d += coinSpacing)
+                {
+                    float y = bakaCoin.heightOffset;
+                    foreach (float row in PistaGames.BakaRows) { float dd = Mathf.Abs(d - (at + row)); if (dd < 3.6f) y = bakaCoin.heightOffset + 1.6f * (1f - (dd / 3.6f) * (dd / 3.6f)); }
+                    keep.Add(new PlannedCoin { item = bakaCoin, dist = d, x = LaneXByIndex(1), y = y });
+                }
+        }
         RequeueCoins(keep);
         Vector3 o = playerController.SegmentOrigin + playerController.ForwardDirection * at; o.y = 0f;
         PistaGames.Instance.Place(kind, o, playerController.ForwardDirection, playerController.RightDirection, new[] { LaneXByIndex(0), LaneXByIndex(1), LaneXByIndex(2) });
