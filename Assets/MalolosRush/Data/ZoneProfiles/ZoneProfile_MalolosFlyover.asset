@@ -112,6 +112,41 @@ MonoBehaviour:
     minDistanceToUnlock: 0
     baseSpeed: 0
     heightOffset: 0
+  - prefab: {fileID: 7973878157616984242, guid: 62c69583d4ddac143a48d8f104d6cd12, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 7107040175110492116, guid: 1b16b8486706958498a82b43b59ef12e, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 0.8
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 7664966697178538240, guid: 6952eab722f108b469e4581a3119252a, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 7618515250097307315, guid: 46a49d68b65900449b593042cfad1bfb, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
+  - prefab: {fileID: 3636568331896770582, guid: d031f62e5348b1744a2948ff4c22f56e, type: 3}
+    category: 0
+    allowedLane: 3
+    weight: 1
+    minDistanceToUnlock: 0
+    baseSpeed: 0
+    heightOffset: 0
   incomingLaneVehicles:
   - prefab: {fileID: 8165804085248327616, guid: acad6b67a856eba48b6a870ce9c0e0bd, type: 3}
     category: 1

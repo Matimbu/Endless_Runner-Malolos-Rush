@@ -1,0 +1,218 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &586938167855328788
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3105444882020223911}
+  m_Layer: 0
+  m_Name: Visual
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3105444882020223911
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 586938167855328788}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1345709200877258238}
+  m_Father: {fileID: 6900118312739665581}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7973878157616984242
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6900118312739665581}
+  - component: {fileID: 2467409360036253544}
+  - component: {fileID: 4236742297752551878}
+  - component: {fileID: 7197899688500921530}
+  m_Layer: 7
+  m_Name: Obs_ParkedSedan_Game
+  m_TagString: Obstacle
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6900118312739665581
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7973878157616984242}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3105444882020223911}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &2467409360036253544
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7973878157616984242}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.69138, y: 1.4917269, z: 4.306801}
+  m_Center: {x: 0, y: 0.754137, z: 0}
+--- !u!114 &4236742297752551878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7973878157616984242}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c726e717724ac6447982df2f84d6de10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VehicleMover
+  behavior: 0
+  speed: 0
+  isLowVehicle: 0
+  selfDespawnDistanceBehindPlayer: 20
+  pileUpLookBehind: 45
+  pileUpDelay: 0.25
+  brakeDeceleration: 22
+  cornerStopBefore: 10
+  queueGap: 3
+  stopDeceleration: 14
+  obstacleLookAhead: 28
+  obstacleGap: 2.5
+--- !u!114 &7197899688500921530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7973878157616984242}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 667b4b878f1c6bb4eab9f2ed3f1f6632, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarRoofHop
+  assistReach: 5.5
+  apexAboveRoof: 0.5
+--- !u!1001 &1523995813116568085
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 3105444882020223911}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 43cf03df3f4ae0f45aad93b36d4a8779, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: da5cfb4b6fc3dc04dbb7f7cd020afe97, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 9d404062d80a88b49b92b2aad56493d9, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f1ed596f92fc94c48a5e4bd76905fda6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: bc2754223950ae34a8c42df791ee2b96, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+      propertyPath: 'm_Materials.Array.data[5]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 7d1dc037186263941be55b2b3db8deb1, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+      propertyPath: 'm_Materials.Array.data[6]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f1d1bffda79d54949af3c31118c392ef, type: 2}
+    - target: {fileID: 919132149155446097, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+      propertyPath: m_Name
+      value: Parked_Sedan
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+--- !u!4 &1345709200877258238 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 25ea1c1e2d036454f87c4ac0fc0fbdc9, type: 3}
+  m_PrefabInstance: {fileID: 1523995813116568085}
+  m_PrefabAsset: {fileID: 0}

@@ -822,6 +822,14 @@ public class PlayerController : MonoBehaviour
         if (animator != null && !IsMotorcycleRiding) animator.SetTrigger("Jump");
     }
 
+    /// <summary>27 Nov (CarRoofHop): in the air above a parked car's roof, drop onto it at this speed so the runner lands on top
+    /// (and runs across) instead of sailing over a car only 4 m long.</summary>
+    public void SnapDown(float speed)
+    {
+        if (isGameOver || isGrounded) return;
+        verticalVelocity = Mathf.Min(verticalVelocity, -Mathf.Abs(speed));
+    }
+
     // ---------------- SLIDE ----------------
     private void Slide()
     {
