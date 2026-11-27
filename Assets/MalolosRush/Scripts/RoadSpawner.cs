@@ -1503,6 +1503,47 @@ public class RoadSpawner : MonoBehaviour
         nextPistaAt = run + Random.Range(pistaGapMin, pistaGapMax);
     }
 
+    // ---- 28 Nov 2026 (DON's Mini-Game Expansion Pack, event 1; reward = Heritage Keys): Karatig Jeepney Rush. Like a Pista game, a due event
+    // RESERVES a clean stretch beyond the planning frontier (no hazards, power-ups, pads or oncoming traffic, other coins cleared), plans a gold
+    // coin trail along the jeepney's route (KaratigRush.TrailX) and hands the stretch to KaratigRush (jeepney guide, banner, key reward).
+    [Header("Karatig Jeepney Rush (28 Nov)")]
+    [SerializeField, Min(100f)] private float karatigFirstAt = 900f, karatigGapMin = 1000f, karatigGapMax = 1400f;
+    private float nextKaratigAt = -1f;
+
+    private void KaratigStep(float segmentDist, HashSet<LaneType> occupiedLanes)
+    {
+        if (playerController == null || testRunActive) return;
+        KaratigRush.Ensure();
+        float run = RowRunDistance(segmentDist);
+        if (nextKaratigAt < 0f || nextKaratigAt > run + karatigGapMax + 50f) nextKaratigAt = run + karatigFirstAt * Random.Range(.9f, 1.1f);   // a new run starts over
+        if (run < nextKaratigAt) return;
+        Count("karatig: due row");
+        var pm = PowerUpManager.Instance;
+        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive) || Bilis.Active || PistaGames.Busy || KaratigRush.Busy) { Count("karatig: ride, bilis or another event on"); return; }
+        float len = KaratigRush.Length, at = segmentDist + 42f;
+        if (Baha.Floods(run) || Baha.Floods(run + len + 80f)) { Count("karatig: baha"); return; }
+        if (!ChoiceStretchClear(at - 30f, at + len + 15f, AllLanes, "karatig")) return;
+        if (!FeatureRoom(at - 30f, at + len + 15f, "karatig", run - nextKaratigAt)) return;
+        MarkFeature(at - 30f, at + len + 15f);
+        var zone = new PadZone { lane = -1, from = at - 30f, to = at + len + 15f };
+        gateZones.Add(zone);
+        foreach (LaneType l in AllLanes) padZones.Add(new PadZone { lane = LaneIndex(l), from = zone.from, to = zone.to });
+        pistaRunZones.Add(new RunZone { from = RowRunDistance(zone.from), to = RowRunDistance(zone.to) });   // keeps oncoming traffic out too
+        var keep = new List<PlannedCoin>(plannedCoins);
+        foreach (LaneType l in AllLanes) ClearLaneCoins(LaneIndex(l), at - 26f, at + len + 6f, keep);
+        float[] laneX = { LaneXByIndex(0), LaneXByIndex(1), LaneXByIndex(2) };
+        int n = 0;
+        var coin = PickWeightedItem(CoinItems, null, run, LaneType.Center);
+        if (coin != null)
+            for (float a = 4f; a < len; a += KaratigRush.TrailSpacing, n++)
+                keep.Add(new PlannedCoin { item = coin, dist = at + a, x = KaratigRush.TrailX(a, laneX), y = coin.heightOffset });
+        RequeueCoins(keep);
+        Vector3 o = playerController.SegmentOrigin + playerController.ForwardDirection * at; o.y = 0f;
+        KaratigRush.Instance.Place(o, playerController.ForwardDirection, playerController.RightDirection, laneX, n);
+        Count("karatig: placed");
+        nextKaratigAt = run + Random.Range(karatigGapMin, karatigGapMax);
+    }
+
     // ---- 21 Nov 2026 (DON: "shortcut alleys" -> the bamboo bridge): a ramp in one lane climbs onto a 60 m bamboo walkway full of coins (one small gap
     // to jump). Take it = the high route; swipe away = stay on the road. Loaded from Resources/Bridge/Obs_BambooBridge (no scene field needed).
     [Header("Bamboo bridge (21 Nov)")]
@@ -1806,6 +1847,7 @@ public class RoadSpawner : MonoBehaviour
     private void PowerUpStep(float segmentDist, float distance, HashSet<LaneType> occupiedLanes)
     {
         PistaStep(segmentDist, occupiedLanes);       // 22 Nov: the Pista mini-games (reserves first, so the others keep out of its stretch)
+        KaratigStep(segmentDist, occupiedLanes);     // 28 Nov: Karatig Jeepney Rush (DON's expansion pack, event 1)
         RiskyLaneStep(segmentDist, occupiedLanes);   // 21 Nov: risky vs safe lanes
         BridgeStep(segmentDist, occupiedLanes);      // 21 Nov: the bamboo bridge shortcut
         SorpresaStep(segmentDist, occupiedLanes);    // 21 Nov: sorpresa box vs sure coins

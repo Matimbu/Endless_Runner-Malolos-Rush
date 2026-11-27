@@ -125,9 +125,13 @@ public class CoinCollectible : MonoBehaviour
         }
     }
 
+    /// <summary>28 Nov (Karatig Jeepney Rush): every coin pickup, with where it was (events count their own trail coins).</summary>
+    public static event System.Action<Vector3> Collected;
+
     private void Collect()
     {
         collected = true;
+        Collected?.Invoke(transform.position);
         magnetLocked = false;
 
         int bonus = PowerUpManager.Instance != null && PowerUpManager.Instance.IsCobraActive
