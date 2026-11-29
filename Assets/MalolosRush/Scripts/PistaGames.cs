@@ -883,7 +883,9 @@ public sealed class PistaGames : MonoBehaviour
     // taller, like the real game where the baka rises after every round. Jump over them: LUKSO! pays more each row; touching one = BUMANGGA!
     // (the kid tips over, no crash). A coin arc over each row in the centre lane shows the jump (RoadSpawner.PistaStep).
     public static readonly float[] BakaRows = { 22f, 42f, 62f, 82f };
-    public static readonly float[] BakaHeights = { .6f, .82f, 1.02f, 1.22f };
+    // 29 Nov (DON: "the bent kids are too small, awkward"): kid-sized backs on every row (were .6/.82/1.02/1.22, the first two toddler-sized).
+    // The 20 m between rows stays: at Pista speeds (24-32 m/s) one jump flies 15-20 m, closer rows would land you on the next kid.
+    public static readonly float[] BakaHeights = { .88f, .98f, 1.08f, 1.2f };
     class Baka { public float z, h; public int index; public bool resolved; public Transform[] kids; }
     static readonly Color Skin = new Color(.88f, .67f, .5f), Hair = new Color(.16f, .11f, .08f), Shorts = new Color(.16f, .24f, .48f);
 
@@ -899,8 +901,14 @@ public sealed class PistaGames : MonoBehaviour
             var b = new Baka { z = BakaRows[i], h = BakaHeights[i], index = i, kids = new Transform[3] };
             for (int l = 0; l < 3; l++) b.kids[l] = CrouchKid(p, new Vector3(e.lanes[l], 0f, b.z), b.h, Festival[(i * 3 + l) % Festival.Length], i * 3 + l + Random.Range(0, 4));
             Sign(p, (i + 1).ToString(), new Vector3(e.edgeL + .2f, 1.7f, b.z), .9f);   // the round number at the curb
+            // 29 Nov (DON: "luksong baka looks awkward, what's missing"): gold jump chevrons on the road before each kid
+            for (int l = 0; l < 3; l++)
+                for (int c = 0; c < 2; c++)
+                    MeshPart(p, Pennant, new Vector3(e.lanes[l], .03f, b.z - 7.5f + c * .9f), Gold, Quaternion.Euler(90f, 180f, 0f), true).localScale = new Vector3(2.4f, 1.6f, 1f);
             e.bakas.Add(b);
         }
+        // kids cheering on both sidewalks along the rows (the other runner outfits playing Cheer)
+        RunFun.CrowdAlong(p.position, p.forward, p.right, Mathf.Max(Mathf.Abs(e.edgeL), Mathf.Abs(e.edgeR)) + .6f, BakaRows[0] - 4f, 20f);
     }
 
     /// <summary>A kid bent forward with a flat back (facing away from the runner); the top of the back is at height h.</summary>
@@ -908,7 +916,17 @@ public sealed class PistaGames : MonoBehaviour
     {
         var k = Node(parent, "Baka", at);
         // 29 Nov (DON's 4 Meshy kids, "add it in game"): one of the four, top of the back at h (their back is at 1 m); turned a little for life
-        if (PropModel("EP_BakaKid" + (variant & 3), k, Vector3.zero, Vector3.one * h, Random.Range(-8f, 8f)) != null) return k;
+        var kidModel = PropModel("EP_BakaKid" + (variant & 3), k, Vector3.zero, Vector3.one * h, Random.Range(-8f, 8f));
+        if (kidModel != null)
+        {
+            // the kid plays on a banig (a woven mat in the row colour with cream and dark stripes) and breathes
+            var mat = MeshPart(k, RoundRect(1.5f, 1.9f, .18f, .02f), new Vector3(0f, .015f, -.05f), shirt, Quaternion.Euler(90f, 0f, 0f));
+            for (int st = -2; st <= 2; st++)
+                MeshPart(k, RoundRect(1.36f, .09f, .04f, .01f), new Vector3(0f, .028f, -.05f + st * .34f), st % 2 == 0 ? Cream : new Color(shirt.r * .6f, shirt.g * .6f, shirt.b * .6f), Quaternion.Euler(90f, 0f, 0f));
+            Prim(k, PrimitiveType.Cylinder, new Vector3(0f, .035f, -.05f), new Vector3(.9f * h, .004f, 1.05f * h), new Color(.17f, .17f, .19f));   // its shadow
+            kidModel.gameObject.AddComponent<PistaBreathe>();
+            return k;
+        }
         // 29 Nov polish: the Rounded Style kid (back at 1 m), scaled so the top of its back is at h; its shirt takes the row colour
         if (PropModel("EP_KidCrouch", k, Vector3.zero, Vector3.one * h, 0f, shirt) != null) return k;
         float hip = Mathf.Max(.3f, h - .3f);
@@ -1519,6 +1537,17 @@ public sealed class PistaSway : MonoBehaviour
     public float amount = 6f; float phase; Quaternion baseRot;
     void Awake() { phase = Random.value * 6f; baseRot = transform.localRotation; }
     void Update() => transform.localRotation = baseRot * Quaternion.Euler(amount * Mathf.Sin(Time.time * 1.6f + phase), 0f, amount * .5f * Mathf.Cos(Time.time * 1.3f + phase));
+}
+
+/// <summary>29 Nov: a crouching Luksong Baka kid breathes (a slow, small rise of the back) so the row is not frozen.</summary>
+public sealed class PistaBreathe : MonoBehaviour
+{
+    Vector3 s0; float phase; bool set;
+    void Update()
+    {
+        if (!set) { s0 = transform.localScale; phase = Random.value * 6f; set = true; }
+        transform.localScale = new Vector3(s0.x, s0.y * (1f + .035f * Mathf.Sin(Time.time * 2.6f + phase)), s0.z);
+    }
 }
 
 /// <summary>Screen pieces of the Pista games (unscaled time: the run is paused).</summary>
