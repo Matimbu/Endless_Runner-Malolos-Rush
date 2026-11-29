@@ -13,3 +13,11 @@ MonoBehaviour:
   m_Name: KaratigRushSet
   m_EditorClassIdentifier: Assembly-CSharp::KaratigRushSet
   jeep: {fileID: 3611098094090914914, guid: 6a4fedbae131a1648a161278d9a37814, type: 3}
+  band:
+  - {fileID: 5150951325008338292, guid: dcc57bdaf0b63f84faf82d99a39c7357, type: 3}
+  - {fileID: 6292792204139550022, guid: 1cdd0f3ffa374624fa2d95c8378fe0f7, type: 3}
+  - {fileID: 498061836566843950, guid: 4012e54d55f21854b846a85828f0d4e3, type: 3}
+  - {fileID: 4824681718088815795, guid: 55f00f6b4aa9a68428875f99bf71e331, type: 3}
+  stoppedCars:
+  - {fileID: 7973878157616984242, guid: 62c69583d4ddac143a48d8f104d6cd12, type: 3}
+  - {fileID: 7107040175110492116, guid: 1b16b8486706958498a82b43b59ef12e, type: 3}

@@ -1466,9 +1466,10 @@ public class RoadSpawner : MonoBehaviour
         float run = RowRunDistance(segmentDist);
         if (nextPistaAt < 0f || nextPistaAt > run + pistaGapMax + 50f) { nextPistaAt = run + pistaFirstAt * Random.Range(.9f, 1.1f); pistaRunZones.Clear(); }   // a new run starts over
         if (run < nextPistaAt) return;
+        if (!ThemedEvents.Earned(run)) { Count("pista: not earned yet"); return; }   // 28 Nov (DON: mini-games are the dessert - run first)
         Count("pista: due row");
         var pm = PowerUpManager.Instance;
-        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive) || Bilis.Active || PistaGames.Busy) { Count("pista: ride, bilis or a game on"); return; }
+        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive) || Bilis.Active || PistaGames.Busy || ThemedEvents.Busy) { Count("pista: ride, bilis or a game on"); return; }
         var kind = PistaGames.PeekNext;
         // 22 Nov test: waiting for 145 m that HAPPEN to be clean placed one game in 3.2 km. Like the Tanong gate, the game now RESERVES its stretch
         // beyond the planning frontier (nothing is planned there yet), so only corners, no-spawn boxes, gates, risky stretches, pads and floods refuse it.
@@ -1499,33 +1500,109 @@ public class RoadSpawner : MonoBehaviour
         RequeueCoins(keep);
         Vector3 o = playerController.SegmentOrigin + playerController.ForwardDirection * at; o.y = 0f;
         PistaGames.Instance.Place(kind, o, playerController.ForwardDirection, playerController.RightDirection, new[] { LaneXByIndex(0), LaneXByIndex(1), LaneXByIndex(2) });
-        Count("pista: placed " + kind);
+        Count("pista: placed " + kind); ThemedEvents.MarkMiniGame(run);
         nextPistaAt = run + Random.Range(pistaGapMin, pistaGapMax);
     }
 
-    // ---- 28 Nov 2026 (DON's Mini-Game Expansion Pack, event 1; reward = Heritage Keys): Karatig Jeepney Rush. Like a Pista game, a due event
-    // RESERVES a clean stretch beyond the planning frontier (no hazards, power-ups, pads or oncoming traffic, other coins cleared), plans a gold
-    // coin trail along the jeepney's route (KaratigRush.TrailX) and hands the stretch to KaratigRush (jeepney guide, banner, key reward).
-    [Header("Karatig Jeepney Rush (28 Nov)")]
-    [SerializeField, Min(100f)] private float karatigFirstAt = 900f, karatigGapMin = 1000f, karatigGapMax = 1400f;
-    private float nextKaratigAt = -1f;
+    // ---- 28 Nov 2026 (DON's Mini-Game Expansion Pack; reward = Heritage Keys; events THEMED BY PLACE and EARNED, both DON's picks):
+    // the event for the current zone (ThemedEvents.KindForZone) RESERVES a clean stretch beyond the planning frontier like a Pista game
+    // (no hazards, power-ups, pads or oncoming traffic, other coins cleared). Karatig/Kalesa get a gold coin trail along the guide's route;
+    // Singkaban/Market/Band build their own pickups. Each kind at most once per themedRepeat metres; never before ThemedEvents.EarnAt.
+    [Header("Themed mini-game events (28 Nov)")]
+    [SerializeField, Min(200f)] private float themedRepeat = 2400f;
+    private readonly Dictionary<ThemedKind, float> themedLastAt = new Dictionary<ThemedKind, float>();
+    private float themedLastRunSeen;
 
-    private void KaratigStep(float segmentDist, HashSet<LaneType> occupiedLanes)
+    // ---- 28 Nov 2026 (the pack's "more interactive mechanics"; DON: "ok do it"): obstacle patterns that belong to a place. Traffic Light
+    // Challenge on MacArthur, Market Cart Escape at the Public Market, Festival Parade on Paseo and the old-town streets. Same clean-stretch
+    // reservation as the themed events; no reward and no earn gate (they are road, not dessert), but never before mechanicFirstAt.
+    [Header("Road mechanics (28 Nov)")]
+    [SerializeField, Min(100f)] private float mechanicFirstAt = 500f, mechanicGapMin = 650f, mechanicGapMax = 950f;
+    private float nextMechanicAt = -1f;
+
+    private void MechanicStep(float segmentDist, HashSet<LaneType> occupiedLanes)
     {
         if (playerController == null || testRunActive) return;
-        KaratigRush.Ensure();
+        RunMechanics.Ensure();
         float run = RowRunDistance(segmentDist);
-        if (nextKaratigAt < 0f || nextKaratigAt > run + karatigGapMax + 50f) nextKaratigAt = run + karatigFirstAt * Random.Range(.9f, 1.1f);   // a new run starts over
-        if (run < nextKaratigAt) return;
-        Count("karatig: due row");
+        if (nextMechanicAt < 0f || nextMechanicAt > run + mechanicGapMax + 50f) nextMechanicAt = run + mechanicFirstAt * Random.Range(.9f, 1.1f);   // a new run
+        if (run < nextMechanicAt) return;
+        int zone = CurrentZone;
+        bool market = activeProfile != null && activeProfile.name.Contains("PublicMarket");
+        MechKind kind;
+        if (market) kind = MechKind.MarketCart;
+        else if (zone == 0 || zone == 1) kind = MechKind.TrafficLight;
+        else if (zone == 2 || (zone >= 4 && zone <= 7)) kind = MechKind.Parade;
+        else return;
+        Count("mech: due row " + kind);
         var pm = PowerUpManager.Instance;
-        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive) || Bilis.Active || PistaGames.Busy || KaratigRush.Busy) { Count("karatig: ride, bilis or another event on"); return; }
-        float len = KaratigRush.Length, at = segmentDist + 42f;
-        if (Baha.Floods(run) || Baha.Floods(run + len + 80f)) { Count("karatig: baha"); return; }
-        if (!ChoiceStretchClear(at - 30f, at + len + 15f, AllLanes, "karatig")) return;
-        if (!FeatureRoom(at - 30f, at + len + 15f, "karatig", run - nextKaratigAt)) return;
-        MarkFeature(at - 30f, at + len + 15f);
-        var zone = new PadZone { lane = -1, from = at - 30f, to = at + len + 15f };
+        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive) || Bilis.Active || PistaGames.Busy || ThemedEvents.Busy || RunMechanics.Busy) { Count("mech: ride or another event on"); return; }
+        float len = RunMechanics.StretchLength(kind), at = segmentDist + 42f;
+        if (Baha.Floods(run) || Baha.Floods(run + len + 60f)) { Count("mech: baha"); return; }
+        if (!ChoiceStretchClear(at - 20f, at + len + 10f, AllLanes, "mech " + kind)) return;
+        if (!FeatureRoom(at - 20f, at + len + 10f, "mech " + kind, run - nextMechanicAt)) return;
+        MarkFeature(at - 20f, at + len + 10f);
+        var zoneR = new PadZone { lane = -1, from = at - 20f, to = at + len + 10f };
+        gateZones.Add(zoneR);
+        foreach (LaneType l in AllLanes) padZones.Add(new PadZone { lane = LaneIndex(l), from = zoneR.from, to = zoneR.to });
+        pistaRunZones.Add(new RunZone { from = RowRunDistance(zoneR.from), to = RowRunDistance(zoneR.to) });
+        var keep = new List<PlannedCoin>(plannedCoins);
+        foreach (LaneType l in AllLanes) ClearLaneCoins(LaneIndex(l), at - 16f, at + len + 6f, keep);
+        float[] laneX = { LaneXByIndex(0), LaneXByIndex(1), LaneXByIndex(2) };
+        int green = Random.Range(0, 3);
+        var coin = PickWeightedItem(CoinItems, null, run, LaneType.Center);
+        if (coin != null)
+        {
+            if (kind == MechKind.TrafficLight)   // the green lane carries the coins (they show the way)
+                for (float a = 6f; a < len - 4f; a += coinSpacing) keep.Add(new PlannedCoin { item = coin, dist = at + a, x = laneX[green], y = coin.heightOffset });
+            else if (kind == MechKind.MarketCart)   // the left lane stays open past both carts
+                for (float a = 20f; a < len - 4f; a += coinSpacing) keep.Add(new PlannedCoin { item = coin, dist = at + a, x = laneX[0], y = coin.heightOffset });
+        }
+        RequeueCoins(keep);
+        Vector3 o = playerController.SegmentOrigin + playerController.ForwardDirection * at; o.y = 0f;
+        RunMechanics.Instance.Place(kind, o, playerController.ForwardDirection, playerController.RightDirection, laneX, green);
+        Count("mech: placed " + kind);
+        nextMechanicAt = run + Random.Range(mechanicGapMin, mechanicGapMax);
+    }
+
+    /// <summary>True while this place's themed event is earned, due and not yet run this lap (and none is running).</summary>
+    private bool ThemedOwedHere(float segmentDist)
+    {
+        if (playerController == null || testRunActive || ThemedEvents.Busy) return false;
+        float run = RowRunDistance(segmentDist);
+        if (!ThemedEvents.Earned(run)) return false;
+        bool market = activeProfile != null && activeProfile.name.Contains("PublicMarket");
+        if (!ThemedEvents.KindForZone(CurrentZone, market, out var kind)) return false;
+        if (themedLastAt.TryGetValue(kind, out float last) && run - last < themedRepeat) return false;
+        // owed, but no clean stretch for ThemedGiveUp metres (short old-town streets, floods): give up this lap so the Pista games and
+        // the other features get the road again (an 11.7 km test placed no Pista game while Band stayed owed)
+        if (!themedOwedSince.TryGetValue(kind, out float since) || since > run || run - since > themedRepeat) { themedOwedSince[kind] = run; since = run; }
+        if (run - since > ThemedGiveUp) { themedLastAt[kind] = run; Count("themed: gave up " + kind); return false; }
+        return true;
+    }
+    private readonly Dictionary<ThemedKind, float> themedOwedSince = new Dictionary<ThemedKind, float>();
+    private const float ThemedGiveUp = 350f;
+
+    private void ThemedEventStep(float segmentDist, HashSet<LaneType> occupiedLanes)
+    {
+        if (playerController == null || testRunActive) return;
+        ThemedEvents.Ensure();
+        float run = RowRunDistance(segmentDist);
+        if (run + 50f < themedLastRunSeen) { themedLastAt.Clear(); themedOwedSince.Clear(); }   // a new run
+        themedLastRunSeen = run;
+        if (!ThemedEvents.Earned(run)) return;
+        bool market = activeProfile != null && activeProfile.name.Contains("PublicMarket");
+        if (!ThemedEvents.KindForZone(CurrentZone, market, out var kind)) return;
+        if (themedLastAt.TryGetValue(kind, out float last) && run - last < themedRepeat) return;
+        Count("themed: due row " + kind);
+        var pm = PowerUpManager.Instance;
+        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive) || Bilis.Active || PistaGames.Busy || ThemedEvents.Busy) { Count("themed: ride, bilis or another event on"); return; }
+        float len = ThemedEvents.StretchLength(kind), at = segmentDist + 42f;
+        if (Baha.Floods(run) || Baha.Floods(run + len + 80f)) { Count("themed: baha"); return; }
+        if (!ChoiceStretchClear(at - 20f, at + len + 10f, AllLanes, "themed " + kind)) return;
+        if (!FeatureRoom(at - 20f, at + len + 10f, "themed " + kind, 400f)) return;   // overdue: half the usual feature gap
+        MarkFeature(at - 20f, at + len + 10f);
+        var zone = new PadZone { lane = -1, from = at - 20f, to = at + len + 10f };
         gateZones.Add(zone);
         foreach (LaneType l in AllLanes) padZones.Add(new PadZone { lane = LaneIndex(l), from = zone.from, to = zone.to });
         pistaRunZones.Add(new RunZone { from = RowRunDistance(zone.from), to = RowRunDistance(zone.to) });   // keeps oncoming traffic out too
@@ -1533,15 +1610,19 @@ public class RoadSpawner : MonoBehaviour
         foreach (LaneType l in AllLanes) ClearLaneCoins(LaneIndex(l), at - 26f, at + len + 6f, keep);
         float[] laneX = { LaneXByIndex(0), LaneXByIndex(1), LaneXByIndex(2) };
         int n = 0;
-        var coin = PickWeightedItem(CoinItems, null, run, LaneType.Center);
-        if (coin != null)
-            for (float a = 4f; a < len; a += KaratigRush.TrailSpacing, n++)
-                keep.Add(new PlannedCoin { item = coin, dist = at + a, x = KaratigRush.TrailX(a, laneX), y = coin.heightOffset });
+        if (ThemedEvents.UsesCoinTrail(kind))
+        {
+            var coin = PickWeightedItem(CoinItems, null, run, LaneType.Center);
+            if (coin != null)
+                for (float a = 4f; a < len; a += ThemedEvents.TrailSpacing, n++)
+                    keep.Add(new PlannedCoin { item = coin, dist = at + a, x = ThemedEvents.TrailX(a, laneX), y = coin.heightOffset });
+        }
         RequeueCoins(keep);
         Vector3 o = playerController.SegmentOrigin + playerController.ForwardDirection * at; o.y = 0f;
-        KaratigRush.Instance.Place(o, playerController.ForwardDirection, playerController.RightDirection, laneX, n);
-        Count("karatig: placed");
-        nextKaratigAt = run + Random.Range(karatigGapMin, karatigGapMax);
+        ThemedEvents.Instance.Place(kind, o, playerController.ForwardDirection, playerController.RightDirection, laneX, n);
+        ThemedEvents.MarkMiniGame(run);
+        themedLastAt[kind] = run;
+        Count("themed: placed " + kind);
     }
 
     // ---- 21 Nov 2026 (DON: "shortcut alleys" -> the bamboo bridge): a ramp in one lane climbs onto a 60 m bamboo walkway full of coins (one small gap
@@ -1846,13 +1927,19 @@ public class RoadSpawner : MonoBehaviour
 
     private void PowerUpStep(float segmentDist, float distance, HashSet<LaneType> occupiedLanes)
     {
-        PistaStep(segmentDist, occupiedLanes);       // 22 Nov: the Pista mini-games (reserves first, so the others keep out of its stretch)
-        KaratigStep(segmentDist, occupiedLanes);     // 28 Nov: Karatig Jeepney Rush (DON's expansion pack, event 1)
-        RiskyLaneStep(segmentDist, occupiedLanes);   // 21 Nov: risky vs safe lanes
-        BridgeStep(segmentDist, occupiedLanes);      // 21 Nov: the bamboo bridge shortcut
-        SorpresaStep(segmentDist, occupiedLanes);    // 21 Nov: sorpresa box vs sure coins
-        ChoiceGateStep(segmentDist, occupiedLanes);  // 21 Nov: Bilis or Ingat gates
-        JumpPadStep(segmentDist, occupiedLanes);
+        // 28 Nov: the expansion-pack event of this place comes first (ThemedEvents.cs). While it is still owed here this lap, the Pista games
+        // and the other road features wait, so they do not take the clean stretch it needs (an 8.9 km test placed none of them before this).
+        ThemedEventStep(segmentDist, occupiedLanes);
+        if (!ThemedOwedHere(segmentDist))
+        {
+            PistaStep(segmentDist, occupiedLanes);       // 22 Nov: the Pista mini-games (reserves first, so the others keep out of its stretch)
+            MechanicStep(segmentDist, occupiedLanes);    // 28 Nov: traffic lights, market carts, festival parade (RunMechanics.cs)
+            RiskyLaneStep(segmentDist, occupiedLanes);   // 21 Nov: risky vs safe lanes
+            BridgeStep(segmentDist, occupiedLanes);      // 21 Nov: the bamboo bridge shortcut
+            SorpresaStep(segmentDist, occupiedLanes);    // 21 Nov: sorpresa box vs sure coins
+            ChoiceGateStep(segmentDist, occupiedLanes);  // 21 Nov: Bilis or Ingat gates
+            JumpPadStep(segmentDist, occupiedLanes);
+        }
         TanongGateStep(segmentDist, occupiedLanes);
         // 4. Power-up - spacing gated, only in a lane nothing else has claimed this row.
         float currentPowerUpChance = Mathf.Min(

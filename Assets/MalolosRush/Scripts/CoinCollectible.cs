@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -141,7 +142,7 @@ public class CoinCollectible : MonoBehaviour
 
         AudioManager.Play(AudioManager.Sfx.Coin);
         JuiceManager.PlayCoinPickup(transform.position);
-        RunFx.Coin(transform.position, coinValue * ((PowerUpManager.Instance != null && PowerUpManager.Instance.IsDoublePeraActive) || Bilis.Active ? 2 : 1));   // 21 Nov: sparkles + "+1" + counter bounce
+        RunFx.Coin(transform.position, coinValue * ((PowerUpManager.Instance != null && PowerUpManager.Instance.IsDoublePeraActive) || Bilis.Active || RunMechanics.FeverActive ? 2 : 1));   // 21 Nov: sparkles + "+1" + counter bounce
 
         // Return to RoadSpawner's pool (the system that actually spawned this coin),
         // so it can be reused later (mobile performance) instead of destroyed.
@@ -160,9 +161,16 @@ public class CoinCollectible : MonoBehaviour
         }
     }
 
+    /// <summary>28 Nov (coin streak / Relic Fever): every coin on the road, and whether the streak has judged it yet.</summary>
+    public static readonly List<CoinCollectible> Live = new List<CoinCollectible>();
+    [System.NonSerialized] public bool streakJudged;
+    public bool IsCollected => collected;
+    private void OnDisable() { Live.Remove(this); }
+
     // Called automatically by RoadSpawner / OnEnable each time this coin is reused from the pool
     private void OnEnable()
     {
+        Live.Add(this); streakJudged = false;
         collected = false;
         magnetLocked = false;
         if (coinSpin != null) coinSpin.enabled = true;

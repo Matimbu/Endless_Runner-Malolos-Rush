@@ -1,0 +1,378 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+public enum MechKind { TrafficLight, MarketCart, Parade }
+
+/// <summary>
+/// 28 Nov 2026: the expansion pack's "more interactive mechanics" and Relic Fever (DON: "ok do it").
+///  - COIN STREAK + RELIC FEVER (everywhere): coins picked up in a row build a streak (a coin that passes the runner uncollected resets it).
+///    At FeverAt coins: Relic Fever for FeverSeconds - a soft gold glow, every coin counts double; keep the streak through the whole Fever
+///    and get +1 Heritage Key. No new currency (coins and Heritage Keys only).
+///  - TRAFFIC LIGHT CHALLENGE (MacArthur): a gantry with one light per lane, yellow from afar, then red/green ~70 m before it.
+///    Red lanes hold stopped cars (jump onto them or dodge), the green lane is clear and has the coins.
+///  - MARKET CART ESCAPE (Public Market): two vendor carts roll in from the sidewalks and stop in a lane; one lane always stays open.
+///  - FESTIVAL PARADE (Paseo, old town): three colourful floats with dancers roll slowly ahead in different lanes; weave past them.
+/// The road mechanics are obstacle patterns (no reward, no earn gate); RoadSpawner.MechanicStep reserves their clean stretch.
+/// Everything follows the runner's position or scaled time, so pause freezes it.
+/// </summary>
+public class RunMechanics : MonoBehaviour
+{
+    public static RunMechanics Instance { get; private set; }
+    public static void Ensure() { if (Instance == null) Instance = new GameObject("RunMechanics").AddComponent<RunMechanics>(); }
+    public static bool FeverActive => Instance != null && Instance.feverLeft > 0f;
+    public static bool Busy => Instance != null && Instance.mech != null;
+
+    public const int FeverAt = 40;
+    const float FeverSeconds = 8f;
+
+    PlayerController player;
+    int streak; float feverLeft; bool feverClean; float lastRun;
+
+    void Awake() { Instance = this; CoinCollectible.Collected += OnCoin; }
+    void OnDestroy() { CoinCollectible.Collected -= OnCoin; if (Instance == this) Instance = null; }
+
+    // ================================================================ streak + fever
+    void OnCoin(Vector3 at)
+    {
+        streak++;
+        if (feverLeft <= 0f && streak >= FeverAt) StartFever();
+        UpdateStreakUI(true);
+    }
+
+    void StartFever()
+    {
+        feverLeft = FeverSeconds; feverClean = true;
+        RunFx.Shout("RELIC FEVER! x2", MalolosUI.Yellow);
+        RunFun.Fireworks(2); AudioManager.PlayAccent(1.5f, .7f);
+        ShowGlow(true);
+    }
+
+    void Miss()
+    {
+        if (streak >= 10) RunFx.Say("STREAK " + streak + "!", MalolosUI.Cream);
+        streak = 0;
+        if (feverLeft > 0f) feverClean = false;
+        UpdateStreakUI(false);
+    }
+
+    void StreakUpdate()
+    {
+        // a coin that went past the runner uncollected breaks the streak (judged once per coin)
+        var pp = player.transform.position; var fw = player.ForwardDirection; var rt = player.RightDirection;
+        var live = CoinCollectible.Live;
+        for (int i = live.Count - 1; i >= 0; i--)
+        {
+            var c = live[i];
+            if (c == null || c.streakJudged) continue;
+            if (c.IsCollected) { c.streakJudged = true; continue; }
+            Vector3 d = c.transform.position - pp;
+            float ahead = Vector3.Dot(d, fw);
+            if (ahead > -2.5f || ahead < -12f) continue;
+            c.streakJudged = true;
+            if (Mathf.Abs(Vector3.Dot(d, rt)) < 6f && Mathf.Abs(d.y) < 4f) { Miss(); break; }
+        }
+        if (feverLeft > 0f)
+        {
+            feverLeft -= Time.deltaTime;
+            if (glow != null) { var c = glow.color; c.a = .55f + .25f * Mathf.Sin(Time.time * 6f); glow.color = c; }
+            if (feverLeft <= 0f)
+            {
+                ShowGlow(false);
+                if (feverClean && GameManager.Instance != null && GameManager.Instance.AddHeritageRelic())
+                {
+                    RunFx.Shout("FEVER BONUS! +1 HERITAGE KEY", new Color(.35f, .65f, 1f));
+                    RunFx.Burst(pp + Vector3.up * 1.4f, new Color(.35f, .65f, 1f), 26);
+                    AudioManager.PlayAccent(1.6f, .7f);
+                }
+                streak = 0; UpdateStreakUI(false);
+            }
+        }
+    }
+
+    // ================================================================ road mechanics
+    class Mech { public MechKind kind; public Vector3 o, f, r; public float[] lanes; public float len; public int green; public float t; }
+    Mech mech;
+    readonly List<GameObject> props = new List<GameObject>();
+    readonly List<Renderer> lamps = new List<Renderer>();   // per lane: red, yellow, green
+    bool lightsSet;
+    struct Mover { public Transform t; public float along, x, toX, speed; public bool rolling; }
+    readonly List<Mover> movers = new List<Mover>();
+
+    public static float StretchLength(MechKind k) => k == MechKind.TrafficLight ? 90f : k == MechKind.MarketCart ? 95f : 120f;
+
+    public void Place(MechKind kind, Vector3 origin, Vector3 forward, Vector3 right, float[] laneX, int greenLane)
+    {
+        ClearMech();
+        if (player == null) player = FindFirstObjectByType<PlayerController>();
+        mech = new Mech { kind = kind, o = origin, f = forward, r = right, lanes = laneX, len = StretchLength(kind), green = greenLane };
+        switch (kind)
+        {
+            case MechKind.TrafficLight: BuildLights(); break;
+            case MechKind.MarketCart: BuildCarts(); break;
+            case MechKind.Parade: BuildParade(); break;
+        }
+    }
+    /// <summary>Tests: a mechanic 'metres' ahead of the runner, no spawner reservation.</summary>
+    public void DebugPlaceAhead(MechKind kind, float metres, int greenLane = 1)
+    {
+        if (player == null) player = FindFirstObjectByType<PlayerController>();
+        var fw = player.ForwardDirection; var rt = player.RightDirection;
+        Vector3 o = player.transform.position + fw * metres; o -= rt * Vector3.Dot(player.transform.position - player.SegmentOrigin, rt); o.y = 0f;
+        Place(kind, o, fw, rt, new[] { -2.7f, 0f, 2.7f }, greenLane);
+    }
+    public int SafeLaneAt(Vector3 w)
+    {   // tests: a lane with no mover ahead within 25 m
+        if (mech == null) return -1;
+        if (mech.kind == MechKind.TrafficLight) return mech.green;
+        float a = Along(w); bool[] blocked = new bool[3];
+        foreach (var m in movers) { float d = m.along - a; if (d > -3f && d < 28f) for (int i = 0; i < 3; i++) if (Mathf.Abs(mech.lanes[i] - m.x) < 1.6f || (m.rolling && Mathf.Abs(mech.lanes[i] - m.toX) < 1.6f)) blocked[i] = true; }
+        int cur = player != null ? player.CurrentLaneIndex : 1;
+        if (!blocked[cur]) return cur;
+        for (int k = 1; k < 3; k++) { if (cur - k >= 0 && !blocked[cur - k]) return cur - k; if (cur + k < 3 && !blocked[cur + k]) return cur + k; }
+        return cur;
+    }
+
+    float Along(Vector3 w) => Vector3.Dot(w - mech.o, mech.f);
+    Vector3 At(float along, float x, float y) { var p = mech.o + mech.f * along + mech.r * x; p.y = mech.o.y + y; return p; }
+
+    void Update()
+    {
+        if (player == null) { player = FindFirstObjectByType<PlayerController>(); if (player == null) return; }
+        var gm = GameManager.Instance;
+        if (player.CurrentDistance + 20f < lastRun) { streak = 0; feverLeft = 0f; ShowGlow(false); ClearMech(); UpdateStreakUI(false); }   // a new run
+        lastRun = player.CurrentDistance;
+        if (player.IsGameOver || (gm != null && gm.IsGameOver)) { if (feverLeft > 0f) { feverLeft = 0f; ShowGlow(false); } ClearMech(); return; }
+        if (gm != null && !gm.HasRunStarted) return;
+        StreakUpdate();
+        if (mech == null) return;
+
+        float a = Along(player.transform.position);
+        mech.t += Time.deltaTime;
+        switch (mech.kind)
+        {
+            case MechKind.TrafficLight:
+                if (!lightsSet && a > 20f - 72f) { lightsSet = true; SetLights(false); AudioManager.PlayAccent(.9f, .4f); }
+                else if (!lightsSet) SetLights(true);
+                break;
+            case MechKind.MarketCart:
+                for (int i = 0; i < movers.Count; i++)
+                {
+                    var m = movers[i]; if (m.t == null) continue;
+                    float p = Mathf.Clamp01((a - (m.along - 48f)) / 22f);   // rolls in while the runner is 48 m -> 26 m away
+                    float x = Mathf.Lerp(m.x, m.toX, Mathf.SmoothStep(0f, 1f, p));
+                    m.t.position = At(m.along, x, 0f);
+                    m.rolling = p > 0f && p < 1f; movers[i] = m;
+                }
+                break;
+            case MechKind.Parade:
+                for (int i = 0; i < movers.Count; i++)
+                {
+                    var m = movers[i]; if (m.t == null) continue;
+                    if (a > -60f) m.along += m.speed * Time.deltaTime;   // the floats start rolling when the runner comes near
+                    m.t.position = At(m.along, m.x, 0f);
+                    var dancers = m.t.Find("Dancers");
+                    if (dancers != null) foreach (Transform d in dancers) d.localPosition = new Vector3(d.localPosition.x, 1.05f + .12f * Mathf.Abs(Mathf.Sin(Time.time * 7f + d.GetSiblingIndex())), d.localPosition.z);
+                    movers[i] = m;
+                }
+                break;
+        }
+        if (a > mech.len + 25f) ClearMech();
+    }
+
+    void ClearMech()
+    {
+        mech = null; lightsSet = false;
+        foreach (var p in props) if (p != null) Destroy(p);
+        props.Clear(); lamps.Clear(); movers.Clear();
+    }
+
+    // ---- art helpers
+    static Material lit, unlit; static MaterialPropertyBlock mpb;
+    static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    GameObject Prim(PrimitiveType type, Transform parent, Vector3 lp, Vector3 s, Color c, Quaternion? rot = null, bool glowing = false)
+    {
+        if (lit == null) { lit = new Material(Shader.Find("Universal Render Pipeline/Lit")) { enableInstancing = true }; }
+        if (unlit == null) { var sh = Shader.Find("Universal Render Pipeline/Unlit"); unlit = new Material(sh != null ? sh : lit.shader) { enableInstancing = true }; }
+        if (mpb == null) mpb = new MaterialPropertyBlock();
+        var g = GameObject.CreatePrimitive(type); Destroy(g.GetComponent<Collider>());
+        g.transform.SetParent(parent, false); g.transform.localPosition = lp; g.transform.localScale = s; if (rot.HasValue) g.transform.localRotation = rot.Value;
+        var mr = g.GetComponent<MeshRenderer>(); mr.sharedMaterial = glowing ? unlit : lit; mpb.SetColor(BaseColorId, c); mr.SetPropertyBlock(mpb);
+        mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return g;
+    }
+    static void Paint(Renderer r, Color c) { if (mpb == null) mpb = new MaterialPropertyBlock(); mpb.SetColor(BaseColorId, c); r.SetPropertyBlock(mpb); }
+    Transform Root(string name, Vector3 at)
+    {
+        var go = new GameObject(name); go.transform.SetPositionAndRotation(at, Quaternion.LookRotation(mech.f, Vector3.up));
+        go.AddComponent<PooledObject>(); props.Add(go);
+        return go.transform;
+    }
+    GameObject Solid(Transform t, Vector3 center, Vector3 size)
+    {   // a real obstacle: front and side hits end the run, like any road obstacle
+        t.gameObject.tag = "Obstacle"; int layer = LayerMask.NameToLayer("Obstacle"); if (layer >= 0) t.gameObject.layer = layer;
+        var col = t.gameObject.AddComponent<BoxCollider>(); col.center = center; col.size = size;
+        var rb = t.gameObject.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.useGravity = false;
+        return t.gameObject;
+    }
+
+    // ---- Traffic Light Challenge
+    static readonly Color Red = new Color(1f, .12f, .1f), Amber = new Color(1f, .72f, .1f), Go = new Color(.2f, 1f, .35f), Off = new Color(.12f, .12f, .13f);
+    void BuildLights()
+    {
+        float half = Mathf.Abs(mech.lanes[2] - mech.lanes[0]) * .5f + 2.4f;
+        var g = Root("TrafficGantry", At(20f, 0f, 0f));
+        Color steel = new Color(.55f, .57f, .6f);
+        foreach (float x in new[] { -half, half }) Prim(PrimitiveType.Cylinder, g, new Vector3(x, 3.3f, 0f), new Vector3(.3f, 3.3f, .3f), steel);
+        Prim(PrimitiveType.Cube, g, new Vector3(0f, 6.4f, 0f), new Vector3(half * 2f + .4f, .3f, .3f), steel);
+        lamps.Clear();
+        for (int i = 0; i < 3; i++)
+        {
+            float x = mech.lanes[i];
+            Prim(PrimitiveType.Cube, g, new Vector3(x, 5.4f, 0f), new Vector3(.7f, 1.9f, .45f), new Color(.1f, .1f, .12f));
+            for (int k = 0; k < 3; k++)
+            {
+                var lamp = Prim(PrimitiveType.Sphere, g, new Vector3(x, 6.0f - k * .6f, -.25f), new Vector3(.44f, .44f, .12f), Off, null, true);
+                lamps.Add(lamp.GetComponent<Renderer>());
+            }
+            // a lane arrow on the road under each light
+        }
+        // white stop line across the red lanes, then stopped cars just past it
+        var stop = Root("StopLine", At(58f, 0f, .03f));
+        Prim(PrimitiveType.Cube, stop, Vector3.zero, new Vector3(half * 2f - 4.6f, .02f, .35f), Color.white);
+        var cars = ThemedArt != null ? ThemedArt.stoppedCars : null;
+        int ci = 0;
+        for (int i = 0; i < 3; i++)
+        {
+            if (i == mech.green || cars == null || cars.Length == 0) continue;
+            var pre = cars[ci++ % cars.Length]; if (pre == null) continue;
+            var go = Instantiate(pre, At(i == (mech.green + 1) % 3 ? 63f : 70f, mech.lanes[i], 0f), Quaternion.LookRotation(mech.f, Vector3.up) * pre.transform.rotation);
+            props.Add(go);
+            var vm = go.GetComponent<VehicleMover>(); if (vm != null) vm.Park(mech.f);
+        }
+        SetLights(true);
+    }
+    void SetLights(bool waiting)
+    {
+        for (int i = 0; i < 3 && lamps.Count >= 9; i++)
+        {
+            bool blink = waiting && Mathf.Repeat(Time.time, .8f) < .4f;
+            Paint(lamps[i * 3 + 0], !waiting && i != mech.green ? Red : Off);
+            Paint(lamps[i * 3 + 1], waiting ? (blink ? Amber : Off) : Off);
+            Paint(lamps[i * 3 + 2], !waiting && i == mech.green ? Go : Off);
+        }
+    }
+
+    // ---- Market Cart Escape
+    void BuildCarts()
+    {
+        var ms = Resources.Load<PistaMeshySet>("Pista/PistaMeshySet");
+        float edge = Mathf.Abs(mech.lanes[2] - mech.lanes[0]) * .5f + 2.2f;
+        // cart A from the left sidewalk into the centre lane; cart B from the right sidewalk into the right lane (the left lane stays open)
+        AddCart(ms, 40f, -edge, mech.lanes[1]);
+        AddCart(ms, 78f, edge, mech.lanes[2]);
+    }
+    void AddCart(PistaMeshySet ms, float along, float fromX, float toX)
+    {
+        var t = Root("VendorCart", At(along, fromX, 0f));
+        if (ms != null && ms.cart != null) { var g = Instantiate(ms.cart, t, false); g.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); g.transform.localScale = Vector3.one * 2.4f; }
+        else Prim(PrimitiveType.Cube, t, new Vector3(0f, .8f, 0f), new Vector3(1.6f, 1.6f, 1.2f), new Color(.95f, .6f, .1f));
+        // a striped awning so it reads as a market cart from far away
+        for (int k = 0; k < 4; k++) Prim(PrimitiveType.Cube, t, new Vector3(-.6f + k * .4f, 2.35f, 0f), new Vector3(.4f, .06f, 1.4f), k % 2 == 0 ? new Color(1f, .85f, .1f) : Color.white);
+        Solid(t, new Vector3(0f, 1.1f, 0f), new Vector3(1.8f, 2.2f, 1.6f));
+        movers.Add(new Mover { t = t, along = along, x = fromX, toX = toX });
+    }
+
+    // ---- Festival Parade
+    static readonly Color[] Fiesta = { new Color(.95f, .2f, .45f), new Color(1f, .75f, .1f), new Color(.2f, .6f, 1f), new Color(.3f, .8f, .3f) };
+    void BuildParade()
+    {
+        int[] lane = { 0, 2, 1 }; float[] at = { 30f, 62f, 96f };
+        for (int i = 0; i < 3; i++) AddFloat(at[i], mech.lanes[lane[i]], i);
+        // spectators waving on both sidewalks
+        float edge = Mathf.Abs(mech.lanes[2] - mech.lanes[0]) * .5f + 2.4f;
+        for (int k = 0; k < 8; k++)
+        {
+            var t = Root("Spectator", At(10f + k * 13f, (k % 2 == 0 ? -1f : 1f) * (edge + .4f), 0f));
+            Person(t, Vector3.zero, Fiesta[k % 4], .9f);
+        }
+    }
+    void AddFloat(float along, float x, int idx)
+    {
+        var t = Root("ParadeFloat", At(along, x, 0f));
+        Color body = Fiesta[idx % 4], trim = Fiesta[(idx + 1) % 4];
+        Prim(PrimitiveType.Cube, t, new Vector3(0f, .55f, 0f), new Vector3(2.2f, .9f, 4.4f), body);
+        for (int k = 0; k < 6; k++) Prim(PrimitiveType.Cube, t, new Vector3(0f, .2f, -2.0f + k * .8f), new Vector3(2.26f, .3f, .4f), k % 2 == 0 ? trim : Color.white);
+        foreach (float sx in new[] { -1f, 1f }) foreach (float sz in new[] { -1.5f, 1.5f })
+            Prim(PrimitiveType.Cylinder, t, new Vector3(sx * 1.15f, .3f, sz), new Vector3(.6f, .1f, .6f), new Color(.15f, .15f, .15f), Quaternion.Euler(0f, 0f, 90f));
+        // a flower arch over the deck
+        foreach (float sx in new[] { -.95f, .95f }) Prim(PrimitiveType.Cylinder, t, new Vector3(sx, 2.1f, 1.4f), new Vector3(.12f, 1.1f, .12f), new Color(.78f, .68f, .32f));
+        for (int k = 0; k < 9; k++)
+        {
+            float ang = Mathf.PI * k / 8f;
+            Prim(PrimitiveType.Sphere, t, new Vector3(Mathf.Cos(ang) * .95f, 3.1f + Mathf.Sin(ang) * .6f, 1.4f), Vector3.one * .4f, Fiesta[k % 4]);
+        }
+        var dancers = new GameObject("Dancers").transform; dancers.SetParent(t, false);
+        for (int k = 0; k < 3; k++) Person(dancers, new Vector3(-.6f + k * .6f, 1.05f, -.6f + (k % 2) * .5f), Fiesta[(idx + k + 2) % 4], .85f);
+        Solid(t, new Vector3(0f, 1.5f, 0f), new Vector3(2.2f, 3f, 4.4f));
+        movers.Add(new Mover { t = t, along = along, x = x, toX = x, speed = 5f });
+    }
+    void Person(Transform parent, Vector3 lp, Color shirt, float scale)
+    {
+        var p = new GameObject("Person").transform; p.SetParent(parent, false); p.localPosition = lp; p.localScale = Vector3.one * scale;
+        Prim(PrimitiveType.Capsule, p, new Vector3(0f, .55f, 0f), new Vector3(.4f, .45f, .3f), new Color(.2f, .25f, .45f));
+        Prim(PrimitiveType.Capsule, p, new Vector3(0f, 1.05f, 0f), new Vector3(.46f, .32f, .34f), shirt);
+        Prim(PrimitiveType.Sphere, p, new Vector3(0f, 1.48f, 0f), Vector3.one * .3f, new Color(.78f, .58f, .42f));
+        Prim(PrimitiveType.Sphere, p, new Vector3(0f, 1.58f, .02f), new Vector3(.32f, .16f, .32f), new Color(.1f, .08f, .07f));
+        foreach (float sx in new[] { -1f, 1f }) Prim(PrimitiveType.Capsule, p, new Vector3(sx * .3f, 1.35f, 0f), new Vector3(.12f, .3f, .12f), shirt, Quaternion.Euler(0f, 0f, sx * -30f));
+    }
+
+    KaratigRushSet art; bool artTried;
+    KaratigRushSet ThemedArt { get { if (!artTried) { artTried = true; art = Resources.Load<KaratigRushSet>("Karatig/KaratigRushSet"); } return art; } }
+
+    // ================================================================ UI: streak chip and the Fever glow
+    Canvas canvas; RectTransform chip; TMP_Text chipText; Image glow;
+    void BuildUI()
+    {
+        var go = new GameObject("RunMechanicsUI"); go.transform.SetParent(transform, false);
+        canvas = ShowcaseQuiz.MakeCanvas(go); canvas.sortingOrder = 150;
+        var root = MalolosUI.Rect(go.transform, "Root"); MalolosUI.Stretch(root);
+        glow = MalolosUI.Img(root, "FeverGlow", GlowSprite(), new Color(1f, .78f, .2f, .6f)); MalolosUI.Stretch(glow.rectTransform);
+        glow.raycastTarget = false; glow.preserveAspect = false; glow.gameObject.SetActive(false);   // stretched to the screen edges
+        var sa = Screen.safeArea; float topInset = Screen.height > 0 ? (Screen.height - sa.yMax) / Screen.height * 1920f : 0f;
+        chip = MalolosUI.Rect(root, "Streak");
+        chip.anchorMin = chip.anchorMax = new Vector2(0f, 1f); chip.pivot = new Vector2(0f, 1f);
+        chip.sizeDelta = new Vector2(300f, 64f); chip.anchoredPosition = new Vector2(28f, -420f - topInset);
+        var bg = MalolosUI.Img(chip, "Bg", MalolosUI.Rounded, MalolosUI.Glass); MalolosUI.Stretch(bg.rectTransform);
+        chipText = MalolosUI.Text(chip, "", 38, MalolosUI.TitleFont, MalolosUI.Cream); MalolosUI.Outlined(chipText, .22f, .6f); MalolosUI.Stretch(chipText.rectTransform);
+        chipText.alignment = TextAlignmentOptions.Center;
+        chip.gameObject.SetActive(false);
+    }
+    void UpdateStreakUI(bool pulse)
+    {
+        if (canvas == null) BuildUI();
+        bool show = streak >= 10 || feverLeft > 0f;
+        chip.gameObject.SetActive(show);
+        if (!show) return;
+        chipText.text = feverLeft > 0f ? "<color=#FFC430>FEVER</color>  " + streak : "STREAK <color=#FFC430>" + streak + "</color>/" + FeverAt;
+        if (pulse) chip.localScale = Vector3.one * 1.08f;
+    }
+    void LateUpdate() { if (chip != null && chip.localScale.x > 1f) chip.localScale = Vector3.one * Mathf.MoveTowards(chip.localScale.x, 1f, Time.unscaledDeltaTime * .8f); }
+    void ShowGlow(bool on) { if (canvas == null) BuildUI(); if (glow != null) glow.gameObject.SetActive(on); }
+    static Sprite glowSprite;
+    static Sprite GlowSprite()
+    {   // a soft gold frame: clear in the middle, glowing at the screen edges
+        if (glowSprite != null) return glowSprite;
+        const int N = 64; var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+        {
+            float dx = Mathf.Abs(x - (N - 1) * .5f) / (N * .5f), dy = Mathf.Abs(y - (N - 1) * .5f) / (N * .5f);
+            float e = Mathf.Max(dx, dy); float a = Mathf.Clamp01((e - .62f) / .38f); a *= a;
+            tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+        }
+        tex.Apply();
+        glowSprite = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(.5f, .5f));
+        return glowSprite;
+    }
+}

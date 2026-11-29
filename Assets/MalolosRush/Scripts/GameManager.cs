@@ -258,7 +258,7 @@ public class GameManager : MonoBehaviour
     {
         if (isGameOver || baseValue <= 0) return;
         // 15 Nov 2026 (pack 1): Double Pera counts every coin twice (coins and the Inipit bonus score both use the doubled value)
-        if ((PowerUpManager.Instance != null && PowerUpManager.Instance.IsDoublePeraActive) || Bilis.Active) baseValue *= 2;   // 21 Nov: the BILIS gate doubles coins too
+        if ((PowerUpManager.Instance != null && PowerUpManager.Instance.IsDoublePeraActive) || Bilis.Active || RunMechanics.FeverActive) baseValue *= 2;   // 21 Nov: the BILIS gate doubles coins too; 28 Nov: so does Relic Fever
         AddCoins(baseValue);
         powerUpBonusScore = (int)System.Math.Min(int.MaxValue,
             (long)powerUpBonusScore + (long)baseValue * Mathf.Max(0, bonusPerCoin));

@@ -327,7 +327,8 @@ public sealed class RelicSetHUD : MonoBehaviour
         RunFun.Ensure();          // 21 Nov: Lakas meter, close-call slow-mo, sabit, fireworks, cheering crowd
         PistaGames.Ensure();      // 22 Nov: the Pista mini-games (Palosebo, Basag-Palayok, Pabitin, Patintero)
         FlyoverSkyRun.Ensure();   // 23 Nov: the flyover sky run (DON: pads + bus/hauler/transit roofs before the jam)
-        KaratigRush.Ensure();     // 28 Nov: Karatig Jeepney Rush (DON's mini-game expansion pack, event 1)
+        ThemedEvents.Ensure();    // 28 Nov: the expansion-pack mini-games, themed by place (Karatig, Kalesa, Singkaban, Market, Band, Photo)
+        RunMechanics.Ensure();    // 28 Nov: coin streak + Relic Fever, traffic lights, market carts, festival parade
         streak.text = "KNOWLEDGE x" + RunLedger.DelicacyMultiplier;
         var catalog = RelicAlbumCatalog.Load(); collection.text = (catalog != null ? catalog.DiscoveredCount : 0) + "/7";
         // 3 Nov: DON removed the big goal card (distracting in the middle of the screen).

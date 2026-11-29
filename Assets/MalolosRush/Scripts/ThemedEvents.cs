@@ -1,0 +1,567 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+public enum ThemedKind { Karatig, Kalesa, Singkaban, Market, Band, Photo }
+
+/// <summary>
+/// 28 Nov 2026: DON's Mini-Game Expansion Pack, all six events, each THEMED BY PLACE (DON's pick) and EARNED (DON: "it's a dessert, work for it
+/// first"): no mini-game (these or the Pista games) before EarnAt metres of the run, and MiniGameGap metres of normal road between any two.
+///   Karatig Jeepney Rush (MacArthur)  - a Karatig jeepney leads a gold coin trail; 65% of the trail = +1 Heritage Key, 90% = +2.
+///   Kalesa Escort (Casa Real, old outer road) - the same with a kalesa.
+///   Singkaban Festival (Paseo)       - collect 3 ribbons of the called colour, then pass under a Singkaban arch = +1 key.
+///   Market Order (Public Market)     - collect 3 of the ordered pastry (ensaymada or inipit) = +1 key; the wrong one just doesn't count.
+///   Marching Band (Cathedral, Bahay Paaralan) - the band plays on the sidewalks; jump over 4 of 6 drum rings = +1 key.
+///   Heritage Photo (approaching a landmark showcase) - a camera frame; tap when it turns green = +1 key. No real camera is used.
+/// Rewards go through GameManager.AddHeritageRelic (the existing key count, banked at Game Over), at most once per event. Missing never hurts.
+/// RoadSpawner.ThemedEventStep picks the kind for the zone and reserves a clean stretch (no hazards, power-ups, pads or oncoming traffic);
+/// Photo needs no stretch (the showcase approach is already clear) and is started here. Everything follows the runner's position, so pause freezes it.
+/// </summary>
+public class ThemedEvents : MonoBehaviour
+{
+    public static ThemedEvents Instance { get; private set; }
+    public static void Ensure() { if (Instance == null) Instance = new GameObject("ThemedEvents").AddComponent<ThemedEvents>(); }
+    public static bool Busy => Instance != null && Instance.state != State.Idle;
+
+    // ---- the "dessert" rule, shared with the Pista games
+    public const float EarnAt = 1200f, MiniGameGap = 600f;
+    static float lastMiniGameAt = -1e9f, lastPlayerRun;
+    /// <summary>True when the run has gone far enough for a mini-game and the last one was MiniGameGap metres ago.</summary>
+    public static bool Earned(float run) => run >= EarnAt && run - lastMiniGameAt >= MiniGameGap;
+    public static void MarkMiniGame(float run) => lastMiniGameAt = run;
+
+    // ---- which event belongs where (zone indices from LandmarkZoneManager; the market has its own profile)
+    public static bool KindForZone(int zone, bool market, out ThemedKind kind)
+    {
+        kind = ThemedKind.Karatig;
+        if (market) { kind = ThemedKind.Market; return true; }
+        switch (zone)
+        {
+            case 0: case 1: kind = ThemedKind.Karatig; return true;      // STI College, flyover: MacArthur
+            case 2: kind = ThemedKind.Singkaban; return true;            // Paseo del Congreso
+            case 4: case 7: kind = ThemedKind.Kalesa; return true;       // Casa Real, the old outer road
+            case 5: case 6: kind = ThemedKind.Band; return true;         // Cathedral, Bahay Paaralan
+        }
+        return false;                                                     // Barasoain (3): the Heritage Photo instead
+    }
+    public static float StretchLength(ThemedKind k) => k == ThemedKind.Karatig || k == ThemedKind.Kalesa ? 120f : 100f;
+    public static bool UsesCoinTrail(ThemedKind k) => k == ThemedKind.Karatig || k == ThemedKind.Kalesa;
+    public const float TrailSpacing = 3.2f;
+
+    // ---- the guide route (Karatig, Kalesa): centre, left, right, centre, 30 m legs, smooth 7 m lane changes
+    static readonly int[] Route = { 1, 0, 2, 1 };
+    const float Leg = 30f, Change = 7f, Lead = 20f;
+    public static float TrailX(float along, float[] laneX)
+    {
+        int leg = Mathf.Clamp(Mathf.FloorToInt(along / Leg), 0, Route.Length - 1);
+        float x = laneX[Route[leg]], into = along - leg * Leg;
+        if (leg > 0 && into < Change) x = Mathf.Lerp(laneX[Route[leg - 1]], x, Mathf.SmoothStep(0f, 1f, into / Change));
+        return x;
+    }
+
+    enum State { Idle, Waiting, Active }
+    State state;
+    ThemedKind kind;
+    Vector3 origin, f, r; float[] lanes; float length;
+    int total, got, target; bool rewarded;
+    PlayerController player; float placedRun;
+    readonly List<GameObject> props = new List<GameObject>();
+    Transform guide; Quaternion guideTurn = Quaternion.identity;
+    KaratigRushSet set; bool setTried;
+    static readonly Color KeyBlue = new Color(.35f, .65f, 1f);
+
+    // objective pickups (Singkaban ribbons, Market pastries) and band rows
+    struct Item { public Transform t; public float along; public int lane; public bool good, taken; }
+    readonly List<Item> items = new List<Item>();
+    int wantColour;   // Singkaban: 0 red, 1 yellow, 2 blue; Market: 0 ensaymada, 1 inipit
+    static readonly string[] ColourName = { "PULA", "DILAW", "ASUL" };
+    static readonly Color[] ColourRGB = { new Color(.9f, .15f, .15f), new Color(1f, .8f, .1f), new Color(.15f, .4f, .95f) };
+    static readonly string[] ColourHex = { "#FF4646", "#FFC430", "#4C8CFF" };
+    static readonly string[] PastryName = { "ENSAYMADA", "INIPIT" };
+
+    void Awake() { Instance = this; CoinCollectible.Collected += OnCoin; }
+    void OnDestroy() { CoinCollectible.Collected -= OnCoin; if (Instance == this) Instance = null; }
+
+    // ================================================================ placing
+    public void Place(ThemedKind k, Vector3 stretchOrigin, Vector3 forward, Vector3 right, float[] laneX, int trailCoins)
+    {
+        Clear();
+        kind = k; origin = stretchOrigin; f = forward; r = right; lanes = laneX; length = StretchLength(k);
+        got = 0; rewarded = false; state = State.Waiting;
+        if (player == null) player = FindFirstObjectByType<PlayerController>();
+        placedRun = player != null ? player.CurrentDistance : 0f;
+        switch (k)
+        {
+            case ThemedKind.Karatig: case ThemedKind.Kalesa:
+                total = Mathf.Max(1, trailCoins); target = Mathf.Max(1, Mathf.RoundToInt(total * .65f)); break;
+            case ThemedKind.Band: total = 6; target = 4; break;
+            default: total = 6; target = 3; break;
+        }
+        wantColour = Random.Range(0, k == ThemedKind.Market ? 2 : 3);
+    }
+
+    /// <summary>Tests: place an event 'metres' ahead of the runner with no spawner reservation (coin events then have no coin trail).</summary>
+    public void DebugPlaceAhead(ThemedKind k, float metres)
+    {
+        if (player == null) player = FindFirstObjectByType<PlayerController>();
+        if (player == null) return;
+        var fw = player.ForwardDirection; var rt = player.RightDirection;
+        Vector3 o = player.transform.position + fw * metres; o.y = 0f;
+        float lane = 2.7f; float px = Vector3.Dot(player.transform.position - player.SegmentOrigin, rt);
+        o -= rt * px;   // the stretch origin sits on the road centre line
+        Place(k, o + rt * 0f, fw, rt, new[] { -lane, 0f, lane }, k == ThemedKind.Karatig || k == ThemedKind.Kalesa ? 37 : 0);
+    }
+
+    float Along(Vector3 w) => Vector3.Dot(w - origin, f);
+    float Side(Vector3 w) => Vector3.Dot(w - origin, r);
+    Vector3 At(float along, float x, float y) { var p = origin + f * along + r * x; p.y = origin.y + y; return p; }
+
+    // read-only (tests, hints)
+    public int CoinsGot => got; public int Target => target; public int Total => total; public bool Active => state == State.Active; public ThemedKind Kind => kind;
+    public int RouteLaneAt(Vector3 w, float ahead)
+    {
+        if (state == State.Idle) return -1;
+        if (kind == ThemedKind.Singkaban || kind == ThemedKind.Market)
+        {   // the lane of the next good item ahead
+            float a = Along(w); int best = -1; float bd = 1e9f;
+            foreach (var it in items) if (it.good && !it.taken && it.along > a - .5f && it.along - a < bd) { bd = it.along - a; best = it.lane; }
+            return best;
+        }
+        float aa = Mathf.Clamp(Along(w) + ahead, 0f, length - .01f);
+        return Route[Mathf.Clamp(Mathf.FloorToInt(aa / Leg), 0, Route.Length - 1)];
+    }
+    /// <summary>Tests (Band): metres to the next drum row ahead, or -1.</summary>
+    public float NextBeatAhead(Vector3 w)
+    {
+        if (state != State.Active || kind != ThemedKind.Band) return -1f;
+        float a = Along(w), best = -1f;
+        foreach (var it in items) if (!it.taken && it.lane == 1 && it.along > a) { float d = it.along - a; if (best < 0f || d < best) best = d; }
+        return best;
+    }
+
+    // ================================================================ running
+    void Update()
+    {
+        if (player == null) { player = FindFirstObjectByType<PlayerController>(); if (player == null) return; }
+        if (player.CurrentDistance + 20f < lastPlayerRun) { lastMiniGameAt = -1e9f; photoLastRun = -1e9f; }   // a new run: earn it again
+        lastPlayerRun = player.CurrentDistance;
+        var gm = GameManager.Instance;
+        if (state == State.Idle) { PhotoWatch(gm); return; }
+        if (player.IsGameOver || (gm != null && gm.IsGameOver) || player.CurrentDistance + 5f < placedRun) { Clear(); return; }
+        if (kind == ThemedKind.Photo) { PhotoUpdate(); return; }
+
+        var pp = player.transform.position;
+        float along = Along(pp);
+        if (state == State.Waiting)
+        {
+            if (along < -60f) return;
+            state = State.Active;
+            Begin();
+        }
+
+        if (guide != null)
+        {
+            float ja = along + Lead;
+            if (along > length - Lead) ja += (along - (length - Lead)) * 1.6f;   // pulls away at the end
+            float jx = TrailX(Mathf.Clamp(ja, 0f, length), lanes), jx2 = TrailX(Mathf.Clamp(ja + 2f, 0f, length), lanes);
+            Vector3 dir = (f * 2f + r * (jx2 - jx)).normalized;
+            guide.SetPositionAndRotation(At(ja, jx, 0f), Quaternion.LookRotation(dir, Vector3.up) * guideTurn);
+        }
+
+        // pickups and drum rows
+        float side = Side(pp), feet = pp.y - origin.y;
+        for (int i = 0; i < items.Count; i++)
+        {
+            var it = items[i];
+            if (it.taken || it.t == null) continue;
+            if (kind != ThemedKind.Band) { it.t.Rotate(0f, 120f * Time.deltaTime, 0f, Space.World); }
+            else { float s = 1f + .08f * Mathf.Sin(Time.time * 8f); it.t.localScale = new Vector3(1.9f * s, .04f, 1.9f * s); }
+            float d = along - it.along;
+            if (Mathf.Abs(d) > 1.1f) continue;
+            if (kind == ThemedKind.Band)
+            {
+                if (it.lane != 1) continue;   // one beat per row (any lane): the centre ring stands for the row
+                if (d < .9f) continue;        // judge just after the row passes under the runner
+                it.taken = true; items[i] = it;
+                if (feet > .35f) { got++; Beat(it.along, true); } else Beat(it.along, false);
+                UpdateLabel();
+                continue;
+            }
+            if (Mathf.Abs(side - lanes[it.lane]) > 1.1f) continue;
+            it.taken = true; items[i] = it;
+            it.t.gameObject.SetActive(false);
+            if (it.good)
+            {
+                got++;
+                RunFx.Burst(it.t.position, kind == ThemedKind.Singkaban ? ColourRGB[wantColour] : MalolosUI.Yellow, 10);
+                AudioManager.Play(AudioManager.Sfx.Coin); AudioManager.PlayAccent(1.1f + got * .1f, .5f);
+            }
+            else RunFx.Say(kind == ThemedKind.Market ? "HINDI 'YAN!" : "IBANG KULAY!", MalolosUI.Cream);
+            UpdateLabel();
+        }
+
+        if (along > length + 5f) Finish();
+    }
+
+    void Begin()
+    {
+        ShowPill(true);
+        switch (kind)
+        {
+            case ThemedKind.Karatig: SpawnGuide(true); RunFx.Shout("KARATIG JEEPNEY RUSH!", MalolosUI.Yellow); break;
+            case ThemedKind.Kalesa: SpawnGuide(false); RunFx.Shout("KALESA ESCORT!", MalolosUI.Yellow); break;
+            case ThemedKind.Singkaban: BuildRibbons(); BuildArch(); RunFx.Shout("SINGKABAN! KUNIN ANG " + ColourName[wantColour] + "!", ColourRGB[wantColour]); break;
+            case ThemedKind.Market: BuildPastries(); BuildStalls(); RunFx.Shout("ORDER: " + PastryName[wantColour] + "!", MalolosUI.Yellow); break;
+            case ThemedKind.Band: BuildDrums(); BuildBand(); RunFx.Shout("MARCHING BAND! TALON SA TAMBOL!", MalolosUI.Yellow); break;
+        }
+        AudioManager.PlayAccent(1.25f, .6f);
+        UpdateLabel();
+    }
+
+    void OnCoin(Vector3 at)
+    {
+        if (state != State.Active || rewarded || !UsesCoinTrail(kind)) return;
+        float a = Along(at);
+        if (a < -3f || a > length + 6f || Mathf.Abs(Side(at)) > 6f) return;
+        got++;
+        UpdateLabel();
+    }
+
+    void Beat(float along, bool hit)
+    {
+        if (hit)
+        {
+            AudioManager.PlayAccent(.8f + got * .12f, .8f);
+            if (player != null) RunFx.Burst(player.transform.position + Vector3.up * .3f, MalolosUI.Yellow, 8);
+            if (got == target) RunFx.Say("GALING!", MalolosUI.Yellow);
+        }
+    }
+
+    void Finish()
+    {
+        if (!rewarded)
+        {
+            rewarded = true;   // at most once per event
+            var gm = GameManager.Instance;
+            bool pass = got >= target;
+            if (pass && gm != null)
+            {
+                int keys = UsesCoinTrail(kind) && got >= Mathf.CeilToInt(total * .9f) ? 2 : 1;
+                int given = 0;
+                for (int i = 0; i < keys; i++) if (gm.AddHeritageRelic()) given++;
+                if (given > 0)
+                {
+                    RunFx.Shout(given == 2 ? "PERFECT! +2 HERITAGE KEYS" : "+1 HERITAGE KEY!", KeyBlue);
+                    if (player != null) RunFx.Burst(player.transform.position + Vector3.up * 1.4f, KeyBlue, 30);
+                    RunFun.Fireworks(given == 2 ? 4 : 2);
+                    AudioManager.PlayAccent(1.6f, .7f);
+                }
+            }
+            else RunFx.Say("SAYANG! " + got + "/" + target, MalolosUI.Cream);
+        }
+        Clear();
+    }
+
+    void Clear()
+    {
+        state = State.Idle;
+        if (guide != null) Destroy(guide.gameObject);
+        guide = null;
+        foreach (var p in props) if (p != null) Destroy(p);
+        props.Clear(); items.Clear();
+        ShowPill(false); ShowFrame(false);
+    }
+
+    // ================================================================ art
+    KaratigRushSet Set { get { if (!setTried) { setTried = true; set = Resources.Load<KaratigRushSet>("Karatig/KaratigRushSet"); } return set; } }
+
+    GameObject Visual(GameObject prefab)
+    {
+        var go = Instantiate(prefab);
+        foreach (var c in go.GetComponentsInChildren<Collider>(true)) Destroy(c);
+        foreach (var m in go.GetComponentsInChildren<MonoBehaviour>(true)) if (!(m is PooledObject) && m.GetType().Name != "KalesaHorseTrot") Destroy(m);
+        var fx = go.transform.Find("FX"); if (fx != null) fx.gameObject.SetActive(false);   // obstacle jump/slide chevrons
+        go.tag = "Untagged";
+        foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 0;
+        if (go.GetComponent<PooledObject>() == null) go.AddComponent<PooledObject>();
+        go.SetActive(false); go.SetActive(true);   // lets the world-bend adapter see it
+        return go;
+    }
+
+    void SpawnGuide(bool jeep)
+    {
+        GameObject prefab = jeep ? (Set != null ? Set.jeep : null) : Resources.Load<GameObject>("KalesaCore/Kalesa_Visual_v01");
+        if (prefab == null) return;
+        var go = Visual(prefab); go.name = jeep ? "Themed_Karatig" : "Themed_Kalesa";
+        // the Karatig game prefab is an oncoming vehicle (nose toward the runner): turn it round. The kalesa visual faces its own forward.
+        guideTurn = jeep ? Quaternion.Euler(0f, 180f, 0f) * prefab.transform.rotation : prefab.transform.rotation;
+        guide = go.transform;
+    }
+
+    static Material lit; static MaterialPropertyBlock mpb;
+    static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    GameObject Prim(PrimitiveType type, Transform parent, Vector3 lp, Vector3 s, Color c, Quaternion? rot = null)
+    {
+        if (lit == null) { var sh = Shader.Find("Universal Render Pipeline/Lit"); lit = new Material(sh); lit.enableInstancing = true; }
+        if (mpb == null) mpb = new MaterialPropertyBlock();
+        var g = GameObject.CreatePrimitive(type); Destroy(g.GetComponent<Collider>());
+        g.transform.SetParent(parent, false); g.transform.localPosition = lp; g.transform.localScale = s; if (rot.HasValue) g.transform.localRotation = rot.Value;
+        var mr = g.GetComponent<MeshRenderer>(); mr.sharedMaterial = lit; mpb.SetColor(BaseColorId, c); mr.SetPropertyBlock(mpb);
+        mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return g;
+    }
+    Transform Root(string name, Vector3 at)
+    {
+        var go = new GameObject(name); go.transform.SetPositionAndRotation(at, Quaternion.LookRotation(f, Vector3.up));
+        go.AddComponent<PooledObject>(); props.Add(go);
+        return go.transform;
+    }
+
+    // Singkaban: 6 rows, each with the called colour in one lane and another colour beside it
+    void BuildRibbons()
+    {
+        for (int row = 0; row < 6; row++)
+        {
+            float a = 14f + row * 13f;
+            int goodLane = Random.Range(0, 3), badLane = (goodLane + Random.Range(1, 3)) % 3;
+            AddRibbon(a, goodLane, wantColour, true);
+            AddRibbon(a, badLane, (wantColour + Random.Range(1, 3)) % 3, false);
+        }
+    }
+    void AddRibbon(float a, int lane, int colour, bool good)
+    {
+        var t = Root("Ribbon", At(a, lanes[lane], 1.2f)); t.localScale = Vector3.one * 1.5f;   // readable from the start of the stretch
+        Prim(PrimitiveType.Cube, t, Vector3.zero, new Vector3(.62f, .62f, .08f), ColourRGB[colour], Quaternion.Euler(0f, 0f, 45f));
+        Prim(PrimitiveType.Sphere, t, Vector3.zero, new Vector3(.26f, .26f, .14f), Color.white);
+        for (int i = -1; i <= 1; i++)
+            Prim(PrimitiveType.Cube, t, new Vector3(i * .16f, -.55f, 0f), new Vector3(.07f, .5f, .02f), i == 0 ? Color.white : ColourRGB[colour], Quaternion.Euler(0f, 0f, i * 12f));
+        items.Add(new Item { t = t, along = a, lane = lane, good = good });
+    }
+    void BuildArch()
+    {
+        var t = Root("SingkabanArch", At(length - 2f, 0f, 0f));
+        float half = Mathf.Abs(lanes[2] - lanes[0]) * .5f + 2.6f;
+        Color bamboo = new Color(.78f, .68f, .32f);
+        foreach (float x in new[] { -half, half })
+        {
+            Prim(PrimitiveType.Cylinder, t, new Vector3(x, 3.1f, 0f), new Vector3(.32f, 3.1f, .32f), bamboo);
+            for (int k = 0; k < 6; k++) Prim(PrimitiveType.Sphere, t, new Vector3(x, 1.2f + k * .85f, -.18f), new Vector3(.5f, .5f, .3f), ColourRGB[k % 3]);
+        }
+        Prim(PrimitiveType.Cube, t, new Vector3(0f, 6.2f, 0f), new Vector3(half * 2f + .6f, .34f, .34f), bamboo);
+        Prim(PrimitiveType.Cube, t, new Vector3(0f, 5.45f, -.05f), new Vector3(5.2f, 1.1f, .12f), new Color(.98f, .94f, .82f));
+        var sign = new GameObject("Label", typeof(RectTransform)); sign.transform.SetParent(t, false); sign.transform.localPosition = new Vector3(0f, 5.45f, -.13f);
+        var tm = sign.AddComponent<TextMeshPro>(); tm.text = "SINGKABAN"; tm.font = MalolosUI.TitleFont; tm.fontSize = 9f; tm.color = new Color(.75f, .12f, .1f);
+        tm.alignment = TextAlignmentOptions.Center; tm.rectTransform.sizeDelta = new Vector2(5f, 1.1f);
+        for (int k = 0; k < 13; k++)
+        {
+            float x = -half + k * (half * 2f / 12f), sag = .5f * (1f - Mathf.Pow((x / half), 2f));
+            Prim(PrimitiveType.Cube, t, new Vector3(x, 4.7f - sag, 0f), new Vector3(.36f, .36f, .03f), ColourRGB[k % 3], Quaternion.Euler(0f, 0f, 45f));
+        }
+    }
+
+    // Market: 6 rows, the ordered pastry in one lane and the other pastry beside it
+    void BuildPastries()
+    {
+        for (int row = 0; row < 6; row++)
+        {
+            float a = 14f + row * 13f;
+            int goodLane = Random.Range(0, 3), badLane = (goodLane + Random.Range(1, 3)) % 3;
+            AddPastry(a, goodLane, wantColour, true);
+            AddPastry(a, badLane, 1 - wantColour, false);
+        }
+    }
+    void AddPastry(float a, int lane, int type, bool good)
+    {
+        var t = Root(type == 0 ? "Ensaymada" : "Inipit", At(a, lanes[lane], 1.1f)); t.localScale = Vector3.one * 1.5f;
+        Prim(PrimitiveType.Cylinder, t, new Vector3(0f, -.22f, 0f), new Vector3(.75f, .03f, .75f), Color.white);   // a little plate
+        if (type == 0)
+        {   // ensaymada: a golden swirl dome, white sugar and cheese on top
+            Prim(PrimitiveType.Sphere, t, Vector3.zero, new Vector3(.62f, .36f, .62f), new Color(.95f, .72f, .35f));
+            Prim(PrimitiveType.Sphere, t, new Vector3(0f, .12f, 0f), new Vector3(.5f, .16f, .5f), new Color(1f, .98f, .92f));
+            for (int k = 0; k < 6; k++) Prim(PrimitiveType.Cube, t, new Vector3(Mathf.Cos(k) * .14f, .2f, Mathf.Sin(k) * .14f), new Vector3(.08f, .03f, .03f), new Color(1f, .85f, .2f), Quaternion.Euler(0f, k * 50f, 0f));
+        }
+        else
+        {   // inipit: two soft chiffon layers with a cream filling, cut in a square
+            Prim(PrimitiveType.Cube, t, new Vector3(0f, -.1f, 0f), new Vector3(.6f, .14f, .44f), new Color(.92f, .74f, .42f));
+            Prim(PrimitiveType.Cube, t, new Vector3(0f, -.01f, 0f), new Vector3(.58f, .05f, .42f), new Color(1f, .95f, .78f));
+            Prim(PrimitiveType.Cube, t, new Vector3(0f, .08f, 0f), new Vector3(.6f, .14f, .44f), new Color(.92f, .74f, .42f));
+        }
+        items.Add(new Item { t = t, along = a, lane = lane, good = good });
+    }
+    void BuildStalls()
+    {
+        var ms = Resources.Load<PistaMeshySet>("Pista/PistaMeshySet");
+        if (ms == null) return;
+        float edge = Mathf.Abs(lanes[2] - lanes[0]) * .5f + 2.6f;
+        for (int i = 0; i < 3; i++)
+        {
+            var pre = i % 2 == 0 ? ms.stall : ms.cart; if (pre == null) continue;
+            foreach (float s in new[] { -1f, 1f })
+            {
+                var t = Root("MarketProp", At(18f + i * 30f + (s > 0 ? 9f : 0f), s * (edge + (i % 2 == 0 ? 2.2f : 1.8f)), 0f));
+                var g = Instantiate(pre, t, false); g.transform.localRotation = Quaternion.Euler(0f, s > 0 ? -90f : 90f, 0f); g.transform.localScale = Vector3.one * (i % 2 == 0 ? 2.8f : 2.4f);
+            }
+        }
+    }
+
+    // Band: 6 drum rows (a gold ring in each lane), 14 m apart: jump as you pass over one
+    void BuildDrums()
+    {
+        for (int row = 0; row < 6; row++)
+        {
+            float a = 16f + row * 14f;
+            for (int lane = 0; lane < 3; lane++)
+            {
+                var t = Root("DrumRing", At(a, lanes[lane], .05f));
+                var ring = Prim(PrimitiveType.Cylinder, t, Vector3.zero, new Vector3(1.9f, .04f, 1.9f), new Color(1f, .78f, .15f));
+                Prim(PrimitiveType.Cylinder, t, new Vector3(0f, .02f, 0f), new Vector3(1.3f, .04f, 1.3f), new Color(.85f, .12f, .12f));
+                Prim(PrimitiveType.Cylinder, t, new Vector3(0f, .04f, 0f), new Vector3(.9f, .04f, .9f), new Color(.98f, .96f, .9f));
+                items.Add(new Item { t = ring.transform, along = a, lane = lane, good = true });
+            }
+        }
+    }
+    void BuildBand()
+    {
+        if (Set == null || Set.band == null || Set.band.Length == 0) return;
+        float edge = Mathf.Abs(lanes[2] - lanes[0]) * .5f + 2.4f;
+        for (int i = 0; i < 4; i++)
+        {
+            var pre = Set.band[i % Set.band.Length]; if (pre == null) continue;
+            float s = i % 2 == 0 ? -1f : 1f;
+            var g = Visual(pre); g.name = "Themed_Band";
+            g.transform.SetPositionAndRotation(At(20f + i * 22f, s * edge, 0f), Quaternion.LookRotation(f, Vector3.up) * pre.transform.rotation);
+            props.Add(g);
+        }
+    }
+
+    // ================================================================ Heritage Photo
+    float photoLastRun = -1e9f; Transform photoTarget; bool photoTried, photoTapped;
+    LandmarkShowcaseTrigger[] triggers;
+    void PhotoWatch(GameManager gm)
+    {
+        if (gm == null || !gm.HasRunStarted || gm.IsPaused || gm.IsGameOver || Time.timeScale <= 0f || player.IsGameOver) return;
+        float run = player.CurrentDistance;
+        if (run - photoLastRun < 2000f || !Earned(run)) return;   // at most one photo per lap-ish
+        if (PistaGames.Busy) return;
+        if (triggers == null) triggers = FindObjectsByType<LandmarkShowcaseTrigger>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        var fw = player.ForwardDirection; var pp = player.transform.position;
+        foreach (var t in triggers)
+        {
+            if (t == null) continue;
+            Vector3 d = t.transform.position - pp;
+            float ahead = Vector3.Dot(d, fw), side = Vector3.Dot(d, player.RightDirection);
+            if (ahead < 125f || ahead > 140f || Mathf.Abs(side) > 25f) continue;
+            StartPhoto(t.transform, run);
+            return;
+        }
+    }
+    public void DebugStartPhoto()
+    {
+        if (player == null) player = FindFirstObjectByType<PlayerController>();
+        if (player == null) return;
+        var go = new GameObject("PhotoTarget"); go.transform.position = player.transform.position + player.ForwardDirection * 130f;
+        StartPhoto(go.transform, player.CurrentDistance);
+        props.Add(go);   // after StartPhoto (its Clear() empties props)
+    }
+    void StartPhoto(Transform landmarkTrigger, float run)
+    {
+        Clear();
+        kind = ThemedKind.Photo; state = State.Active; photoTarget = landmarkTrigger; photoLastRun = run; MarkMiniGame(run);
+        placedRun = run; got = 0; total = 1; target = 1; rewarded = false; photoTried = false; photoTapped = false;
+        ShowFrame(true);
+        RunFx.Shout("HERITAGE PHOTO!", MalolosUI.Yellow);
+        AudioManager.PlayAccent(1.25f, .6f);
+    }
+    /// <summary>Tests: the tap the player would make.</summary>
+    public void DebugTap() => photoTapped = true;
+    bool TapThisFrame()
+    {
+        if (photoTapped) { photoTapped = false; return true; }
+        for (int i = 0; i < Input.touchCount; i++) { var t = Input.GetTouch(i); if (t.phase == TouchPhase.Ended && t.deltaPosition.sqrMagnitude < 400f) return true; }
+        return Input.touchCount == 0 && Input.GetMouseButtonUp(0);
+    }
+    void PhotoUpdate()
+    {
+        if (photoTarget == null) { Clear(); return; }
+        float ahead = Vector3.Dot(photoTarget.position - player.transform.position, player.ForwardDirection);
+        bool green = ahead <= 100f && ahead >= 66f;
+        SetFrameColour(green);
+        if (!photoTried && TapThisFrame())
+        {
+            photoTried = true;
+            if (green && GameManager.Instance != null && GameManager.Instance.AddHeritageRelic())
+            {
+                FlashFrame();
+                RunFx.FlashScreen(Color.white, .7f);
+                got = 1;
+                RunFx.Shout("SNAP! +1 HERITAGE KEY", KeyBlue);
+                RunFun.Fireworks(2); AudioManager.PlayAccent(1.6f, .7f);
+            }
+            else RunFx.Say("MALABO! (blurry)", MalolosUI.Cream);
+            rewarded = true;
+        }
+        if (ahead < 60f || photoTried) { photoDoneAt = photoDoneAt < 0f ? Time.time : photoDoneAt; }
+        if (photoDoneAt >= 0f && Time.time - photoDoneAt > .6f) { photoDoneAt = -1f; Clear(); }
+    }
+    float photoDoneAt = -1f;
+
+    // ================================================================ UI: one pill under the HUD, and the photo frame
+    Canvas canvas; RectTransform pill, frame; TMP_Text label, frameText; readonly List<Image> corners = new List<Image>();
+    void BuildUI()
+    {
+        var go = new GameObject("ThemedEventsUI"); go.transform.SetParent(transform, false);
+        canvas = ShowcaseQuiz.MakeCanvas(go); canvas.sortingOrder = 185;
+        var root = MalolosUI.Rect(go.transform, "Root"); MalolosUI.Stretch(root);
+        var sa = Screen.safeArea; float topInset = Screen.height > 0 ? (Screen.height - sa.yMax) / Screen.height * 1920f : 0f;
+        pill = MalolosUI.Rect(root, "Pill");
+        pill.anchorMin = pill.anchorMax = new Vector2(.5f, 1f); pill.pivot = new Vector2(.5f, 1f);
+        pill.sizeDelta = new Vector2(520f, 86f); pill.anchoredPosition = new Vector2(0f, -236f - topInset);
+        var bg = MalolosUI.Img(pill, "Bg", MalolosUI.Rounded, MalolosUI.Glass); MalolosUI.Stretch(bg.rectTransform);
+        var edge = MalolosUI.Img(pill, "Edge", MalolosUI.Rounded, MalolosUI.Yellow); MalolosUI.Stretch(edge.rectTransform);
+        edge.rectTransform.offsetMax = new Vector2(0f, -80f);
+        label = MalolosUI.Text(pill, "", 44, MalolosUI.TitleFont, MalolosUI.Cream); MalolosUI.Outlined(label, .22f, .6f); MalolosUI.Stretch(label.rectTransform);
+        label.alignment = TextAlignmentOptions.Center;
+        // photo frame: four white corner brackets around the middle of the screen, a short hint under them
+        frame = MalolosUI.Rect(root, "Frame");
+        frame.anchorMin = frame.anchorMax = new Vector2(.5f, .5f); frame.sizeDelta = new Vector2(760f, 600f); frame.anchoredPosition = new Vector2(0f, 230f);
+        foreach (var c in new[] { new Vector2(-1, 1), new Vector2(1, 1), new Vector2(-1, -1), new Vector2(1, -1) })
+        {
+            for (int k = 0; k < 2; k++)
+            {
+                var im = MalolosUI.Img(frame, "Corner", null, Color.white);
+                var rt = im.rectTransform; rt.anchorMin = rt.anchorMax = new Vector2(.5f + c.x * .5f, .5f + c.y * .5f); rt.pivot = new Vector2(c.x > 0 ? 1f : 0f, c.y > 0 ? 1f : 0f);
+                rt.sizeDelta = k == 0 ? new Vector2(120f, 14f) : new Vector2(14f, 120f);
+                corners.Add(im);
+            }
+        }
+        frameText = MalolosUI.Text(frame, "TAP KAPAG BERDE!", 50, MalolosUI.TitleFont, MalolosUI.Cream); MalolosUI.Outlined(frameText, .22f, .6f);
+        var ft = frameText.rectTransform; ft.anchorMin = ft.anchorMax = new Vector2(.5f, 0f); ft.sizeDelta = new Vector2(760f, 80f); ft.anchoredPosition = new Vector2(0f, -60f);
+        frameText.alignment = TextAlignmentOptions.Center;
+        pill.gameObject.SetActive(false); frame.gameObject.SetActive(false);
+    }
+    void ShowPill(bool on) { if (on && canvas == null) BuildUI(); if (pill != null) pill.gameObject.SetActive(on); }
+    void ShowFrame(bool on) { if (on && canvas == null) BuildUI(); if (frame != null) frame.gameObject.SetActive(on); }
+    void SetFrameColour(bool green)
+    {
+        var c = green ? new Color(.35f, .95f, .4f) : Color.white;
+        foreach (var im in corners) if (im != null) im.color = c;
+        if (frameText != null) frameText.text = green ? "TAP NA!" : "TAP KAPAG BERDE!";
+    }
+    void FlashFrame() { foreach (var im in corners) if (im != null) im.color = MalolosUI.Yellow; }
+    void UpdateLabel()
+    {
+        if (label == null) return;
+        string title;
+        switch (kind)
+        {
+            case ThemedKind.Karatig: title = "<color=#FFC430>KARATIG RUSH</color>"; break;
+            case ThemedKind.Kalesa: title = "<color=#FFC430>KALESA ESCORT</color>"; break;
+            case ThemedKind.Singkaban: title = "<color=#FFC430>SINGKABAN</color> <color=" + ColourHex[wantColour] + ">" + ColourName[wantColour] + "</color>"; break;
+            case ThemedKind.Market: title = "<color=#FFC430>ORDER:</color> " + PastryName[wantColour]; break;
+            case ThemedKind.Band: title = "<color=#FFC430>TAMBOL</color>"; break;
+            default: title = ""; break;
+        }
+        label.text = title + "  " + got + "/" + target;
+    }
+}
