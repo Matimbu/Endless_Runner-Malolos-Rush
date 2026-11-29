@@ -9,7 +9,7 @@ using UnityEngine;
 static class EventPropsBuilder
 {
     const string Root = "Assets/MalolosRush/Art/EventProps_v01";
-    static readonly string[] Models = { "EP_TrafficGantry", "EP_ParadeFloat_Pink", "EP_ParadeFloat_Yellow", "EP_ParadeFloat_Blue", "EP_SingkabanArch", "EP_SingkabanRibbon", "EP_Ensaymada", "EP_Inipit", "EP_DrumPad" };
+    static readonly string[] Models = { "EP_TrafficGantry", "EP_ParadeFloat_Pink", "EP_ParadeFloat_Yellow", "EP_ParadeFloat_Blue", "EP_SingkabanArch", "EP_SingkabanRibbon", "EP_Ensaymada", "EP_Inipit", "EP_DrumPad", "EP_KidCrouch", "EP_Lata", "EP_Tsinelas", "EP_BakaKid0", "EP_BakaKid1", "EP_BakaKid2", "EP_BakaKid3" };
 
     [MenuItem("Tools/Malolos Rush/Event Props: Build")]
     public static void Build()
@@ -38,7 +38,9 @@ static class EventPropsBuilder
                         m = AssetDatabase.LoadAssetAtPath<Material>(path);
                         Color c = src.HasProperty("_BaseColor") ? src.GetColor("_BaseColor") : src.HasProperty("_Color") ? src.GetColor("_Color") : Color.white;
                         if (m == null) { m = new Material(shader); AssetDatabase.CreateAsset(m, path); }
-                        m.shader = shader; m.SetColor("_BaseColor", new Color(c.r, c.g, c.b, 1f)); m.SetFloat("_Smoothness", src.name == "EP_Steel" || src.name == "EP_Gold" ? .4f : .2f);
+                        m.shader = shader; m.SetColor("_BaseColor", new Color(c.r, c.g, c.b, 1f));
+                        // 29 Nov: textured models (DON's Meshy Luksong Baka kids) keep their colour map
+                        if (src.mainTexture != null) { m.SetTexture("_BaseMap", src.mainTexture); m.SetColor("_BaseColor", Color.white); } m.SetFloat("_Smoothness", src.name == "EP_Steel" || src.name == "EP_Gold" ? .4f : .2f);
                         m.SetFloat("_Metallic", 0f); m.enableInstancing = true; EditorUtility.SetDirty(m);
                         mats[src.name] = m;
                     }

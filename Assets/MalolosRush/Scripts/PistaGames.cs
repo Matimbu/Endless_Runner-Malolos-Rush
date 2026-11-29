@@ -186,6 +186,86 @@ public sealed class PistaGames : MonoBehaviour
         return go.transform;
     }
 
+    // ---- 29 Nov 2026 (DON: "continue the pista game props polish"): rounded, modelled pieces instead of boxes
+    /// <summary>A Rounded Style 03 model from Resources/EventProps (Art/EventProps_v01), its materials swapped for the bent Pista
+    /// materials of the same colours (so it curves with the world like every other Pista prop); EP_Tint takes 'tint'. Null if missing.</summary>
+    Transform PropModel(string name, Transform parent, Vector3 pos, Vector3 scale, float yaw = 0f, Color? tint = null)
+    {
+        var pre = Resources.Load<GameObject>("EventProps/" + name); if (pre == null) return null;
+        var go = Instantiate(pre, parent, false);
+        go.transform.localPosition = pos; go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f); go.transform.localScale = scale;
+        foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+        {
+            var ms = r.sharedMaterials;
+            for (int i = 0; i < ms.Length; i++)
+            {
+                if (ms[i] == null) continue;
+                var tex = ms[i].HasProperty("_BaseMap") ? ms[i].GetTexture("_BaseMap") : null;
+                if (tex != null) { ms[i] = TexMat(tex); continue; }   // textured (Meshy) models keep their colour map on a bent material
+                Color c = tint.HasValue && ms[i].name.StartsWith("EP_Tint") ? tint.Value : ms[i].HasProperty("_BaseColor") ? ms[i].GetColor("_BaseColor") : Color.white;
+                ms[i] = Mat(c);
+            }
+            r.sharedMaterials = ms; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        return go.transform;
+    }
+
+    readonly Dictionary<Texture, Material> texMats = new Dictionary<Texture, Material>();
+    Material TexMat(Texture tex)
+    {
+        if (texMats.TryGetValue(tex, out var m) && m != null) return m;
+        if (baseMat == null) baseMat = Resources.Load<Material>("Pista/M_PistaBase");
+        m = baseMat != null ? new Material(baseMat) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        m.SetTexture("_BaseMap", tex); m.SetColor("_BaseColor", Color.white);
+        texMats[tex] = m; mats[new Color(-1f, texMats.Count, 0f, 0f)] = m;   // also listed in mats so it is destroyed with them
+        return m;
+    }
+
+    static readonly Dictionary<Vector3, Mesh> roundRects = new Dictionary<Vector3, Mesh>();
+    /// <summary>A w x h rounded rectangle, 'depth' thick, centred, facing -Z (the runner).</summary>
+    static Mesh RoundRect(float w, float h, float r, float depth)
+    {
+        var key = new Vector3(Mathf.Round(w * 100f), Mathf.Round(h * 100f), Mathf.Round(depth * 1000f + r * 10f));
+        if (roundRects.TryGetValue(key, out var cached) && cached != null) return cached;
+        r = Mathf.Min(r, Mathf.Min(w, h) * .5f - .001f);
+        var outline = new List<Vector2>(); const int seg = 5;
+        Vector2[] centres = { new Vector2(w * .5f - r, h * .5f - r), new Vector2(-w * .5f + r, h * .5f - r), new Vector2(-w * .5f + r, -h * .5f + r), new Vector2(w * .5f - r, -h * .5f + r) };
+        for (int c = 0; c < 4; c++) for (int i = 0; i <= seg; i++) { float a = (c * 90f + i * 90f / seg) * Mathf.Deg2Rad; outline.Add(centres[c] + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r); }
+        int n = outline.Count; var v = new List<Vector3>(); var t = new List<int>();
+        float zf = -depth * .5f, zb = depth * .5f;
+        v.Add(new Vector3(0f, 0f, zf)); for (int i = 0; i < n; i++) v.Add(new Vector3(outline[i].x, outline[i].y, zf));
+        for (int i = 0; i < n; i++) { t.Add(0); t.Add(1 + (i + 1) % n); t.Add(1 + i); }            // front
+        int b0 = v.Count; v.Add(new Vector3(0f, 0f, zb)); for (int i = 0; i < n; i++) v.Add(new Vector3(outline[i].x, outline[i].y, zb));
+        for (int i = 0; i < n; i++) { t.Add(b0); t.Add(b0 + 1 + i); t.Add(b0 + 1 + (i + 1) % n); }  // back
+        int s0 = v.Count;
+        for (int i = 0; i < n; i++) { var o = outline[i]; var o2 = outline[(i + 1) % n]; int k = v.Count;
+            v.Add(new Vector3(o.x, o.y, zf)); v.Add(new Vector3(o2.x, o2.y, zf)); v.Add(new Vector3(o2.x, o2.y, zb)); v.Add(new Vector3(o.x, o.y, zb));
+            t.Add(k); t.Add(k + 1); t.Add(k + 2); t.Add(k); t.Add(k + 2); t.Add(k + 3); }
+        var m = new Mesh { name = "PistaRoundRect" }; m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds();
+        roundRects[key] = m; return m;
+    }
+    static Mesh pennant;
+    /// <summary>A small triangle pennant hanging from its top edge (pivot at the top centre), facing -Z.</summary>
+    static Mesh Pennant
+    {
+        get
+        {
+            if (pennant != null) return pennant;
+            float w = .36f, h = .44f, d = .015f;
+            var v = new List<Vector3> { new Vector3(-w * .5f, 0f, -d), new Vector3(w * .5f, 0f, -d), new Vector3(0f, -h, -d), new Vector3(-w * .5f, 0f, d), new Vector3(w * .5f, 0f, d), new Vector3(0f, -h, d) };
+            var t = new List<int> { 0, 1, 2, 3, 5, 4, 0, 3, 4, 0, 4, 1, 1, 4, 5, 1, 5, 2, 2, 5, 3, 2, 3, 0 };
+            pennant = new Mesh { name = "PistaPennant" }; pennant.SetVertices(v); pennant.SetTriangles(t, 0); pennant.RecalculateNormals(); pennant.RecalculateBounds();
+            return pennant;
+        }
+    }
+    Transform MeshPart(Transform parent, Mesh mesh, Vector3 pos, Color c, Quaternion? rot = null, bool glow = false)
+    {
+        var g = new GameObject(mesh.name); g.transform.SetParent(parent, false); g.transform.localPosition = pos; g.transform.localRotation = rot ?? Quaternion.identity;
+        g.AddComponent<MeshFilter>().sharedMesh = mesh; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = Mat(c, glow);
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return g.transform;
+    }
+
     Transform Node(Transform parent, string name, Vector3 pos)
     {
         var t = new GameObject(name).transform; t.SetParent(parent, false); t.localPosition = pos; return t;
@@ -197,12 +277,19 @@ public sealed class PistaGames : MonoBehaviour
         Prim(p, PrimitiveType.Cylinder, new Vector3(x, height * .5f, z), new Vector3(radius * 2f, height * .5f, radius * 2f), Bamboo);
         for (float ny = .9f; ny < height - .2f; ny += .9f)
             Prim(p, PrimitiveType.Cylinder, new Vector3(x, ny, z), new Vector3(radius * 2.25f, .03f, radius * 2.25f), BambooDark);
+        // 29 Nov polish: a rounded top, a cream rope lashing and a small leaf tuft
+        Prim(p, PrimitiveType.Sphere, new Vector3(x, height, z), new Vector3(radius * 2.1f, radius * 1.4f, radius * 2.1f), BambooDark);
+        Prim(p, PrimitiveType.Cylinder, new Vector3(x, height - .5f, z), new Vector3(radius * 2.4f, .07f, radius * 2.4f), Cream);
+        for (int k = 0; k < 3; k++) Prim(p, PrimitiveType.Sphere, new Vector3(x + (k - 1) * .16f, height + .12f + (k % 2) * .08f, z), new Vector3(.34f, .1f, .16f), new Color(.27f, .55f, .26f), Quaternion.Euler(0f, k * 60f, (k - 1) * 30f));
     }
 
     /// <summary>A horizontal bamboo across the road (along x) at height y.</summary>
     void BambooBeamX(Transform p, float x0, float x1, float y, float z)
     {
         Prim(p, PrimitiveType.Cylinder, new Vector3((x0 + x1) * .5f, y, z), new Vector3(.2f, (x1 - x0) * .5f, .2f), Bamboo, Quaternion.Euler(0f, 0f, 90f));
+        // 29 Nov polish: node rings along it and cream rope lashings where it meets the poles
+        for (float nx = x0 + 1f; nx < x1 - .6f; nx += 1.1f) Prim(p, PrimitiveType.Cylinder, new Vector3(nx, y, z), new Vector3(.225f, .025f, .225f), BambooDark, Quaternion.Euler(0f, 0f, 90f));
+        foreach (float lx in new[] { x0 + .3f, x1 - .3f }) Prim(p, PrimitiveType.Cylinder, new Vector3(lx, y, z), new Vector3(.25f, .09f, .25f), Cream, Quaternion.Euler(0f, 0f, 90f));
     }
 
     /// <summary>A string of banderitas (little festival flags) across the road at height y, sagging in the middle.</summary>
@@ -218,8 +305,8 @@ public sealed class PistaGames : MonoBehaviour
                 var a = new Vector3(x, yy, z); var b = new Vector3(x2, y2, z); var mid = (a + b) * .5f;
                 float ang = Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg;
                 Prim(p, PrimitiveType.Cube, mid, new Vector3(Vector3.Distance(a, b), .025f, .025f), new Color(.95f, .95f, .9f), Quaternion.Euler(0f, 0f, ang));
-                // the flag: a diamond hung by its top corner (reads as a triangle pennant from the road)
-                Prim(p, PrimitiveType.Cube, new Vector3(mid.x, mid.y - .2f, z), new Vector3(.32f, .32f, .02f), Festival[i % Festival.Length], Quaternion.Euler(0f, 0f, 45f));
+                // 29 Nov polish: a real triangle pennant hanging from the rope (was a diamond cube)
+                MeshPart(p, Pennant, new Vector3(mid.x, mid.y - .01f, z), Festival[i % Festival.Length], Quaternion.Euler(0f, 0f, ang * .6f));
             }
         }
     }
@@ -274,8 +361,13 @@ public sealed class PistaGames : MonoBehaviour
         var holder = Node(p, "Sign", at);
         holder.localRotation = Quaternion.identity;
         float k = scale * .8f, w = text.Length * .42f * k + .9f, hgt = 1.15f * k;
-        Prim(holder, PrimitiveType.Cube, new Vector3(0f, 0f, .02f), new Vector3(w + .16f, hgt + .16f, .06f), Red, null, true);
-        Prim(holder, PrimitiveType.Cube, Vector3.zero, new Vector3(w, hgt, .08f), Cream, null, true);
+        // 29 Nov polish: a rounded cream board on a rounded red rim, bamboo bars along the top and bottom, two ropes up to the beam
+        MeshPart(holder, RoundRect(w + .2f, hgt + .2f, .22f * k, .06f), new Vector3(0f, 0f, .03f), Red, null, true);
+        MeshPart(holder, RoundRect(w, hgt, .16f * k, .08f), Vector3.zero, Cream, null, true);
+        foreach (float by in new[] { hgt * .5f + .12f, -hgt * .5f - .12f })
+            Prim(holder, PrimitiveType.Cylinder, new Vector3(0f, by, -.02f), new Vector3(.12f, w * .5f + .25f, .12f), Bamboo, Quaternion.Euler(0f, 0f, 90f));
+        foreach (float rx in new[] { -w * .38f, w * .38f })
+            Prim(holder, PrimitiveType.Cylinder, new Vector3(rx, hgt * .5f + .55f, 0f), new Vector3(.035f, .42f, .035f), Cream);
         var tgo = new GameObject("Text"); tgo.transform.SetParent(holder, false);
         tgo.transform.localPosition = new Vector3(0f, 0f, -.06f); tgo.transform.localRotation = Quaternion.identity;
         var tmp = tgo.AddComponent<TextMeshPro>();
@@ -437,91 +529,16 @@ public sealed class PistaGames : MonoBehaviour
             body.gameObject.AddComponent<PistaBob>().phase = i * 1.3f;
         }
     }
-    /// <summary>29 Nov 2026 (DON's references: kids playing sipa in a barrio yard): a morning sky, a far tree line with coconut palms, a
-    /// river glimpse, a bamboo clump on the left, a bahay kubo on stilts on the right, a dirt yard with grass tufts, two kids and a puppy
-    /// watching. Flat 2D shapes in the game's UI style (no textures to load). Fully covers the run and eats taps meant for it.</summary>
     void BarrioBackdrop(Ui ui)
     {
-        var holder = MalolosUI.Rect(ui.canvas, "Backdrop"); MalolosUI.Stretch(holder); holder.SetAsFirstSibling();
-        var baseImg = MalolosUI.Img(holder, "Base", null, new Color32(240, 228, 190, 255), true); MalolosUI.Stretch(baseImg.rectTransform);
-        var grad = new Texture2D(1, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-        for (int y = 0; y < 64; y++) grad.SetPixel(0, y, Color.Lerp(new Color32(246, 232, 190, 255), new Color32(132, 192, 236, 255), Mathf.Pow(y / 63f, .8f)));
-        grad.Apply(); textures.Add(grad);
-        var gtex = new GameObject("Sky", typeof(RectTransform), typeof(RawImage)); gtex.transform.SetParent(holder, false);
-        MalolosUI.Stretch((RectTransform)gtex.transform); var raw = gtex.GetComponent<RawImage>(); raw.texture = grad; raw.raycastTarget = false;
-        var d = ui.design; float bleed = MalolosUI.Bleed(d), W = 760f + bleed * 2f, h = ui.h, ground = h - 250f, yard = ground - 150f, horizon = yard - 170f;
-        Color32 leafDark = new Color32(46, 104, 52, 255), leaf = new Color32(70, 140, 66, 255), leafLight = new Color32(112, 176, 86, 255);
-        Color32 trunk = new Color32(120, 86, 56, 255), straw = new Color32(196, 156, 92, 255), strawDark = new Color32(160, 120, 66, 255), bamboo = new Color32(184, 170, 96, 255);
-        // soft morning sun
-        Shape(d, "Sun", Circle, new Color(1f, .96f, .78f, .55f), 520f, horizon - 330f, 340f, 340f);
-        // far tree line (behind everything)
-        var rnd = new System.Random(7);
-        for (int i = 0; i < 22; i++)
-        {
-            float x = -bleed + i * W / 21f + (float)rnd.NextDouble() * 30f, size = 150f + (float)rnd.NextDouble() * 120f;
-            Shape(d, "FarTree", Circle, i % 3 == 0 ? leafDark : leaf, x, horizon - size * .25f, size, size * .85f);
-        }
-        // coconut palms poking above the trees
-        void Palm(float x, float baseY, float height, float lean)
-        {
-            var t = Shape(d, "PalmTrunk", MalolosUI.Rounded, trunk, x, baseY - height * .5f, 16f, height, lean);
-            float topX = x - Mathf.Sin(lean * Mathf.Deg2Rad) * height * .5f * 2f * .5f, topY = baseY - height;
-            for (int k = 0; k < 7; k++) Shape(d, "Frond", Circle, k % 2 == 0 ? leafDark : leaf, topX + Mathf.Cos(k * .9f) * 50f, topY + 10f + Mathf.Abs(Mathf.Sin(k * .9f)) * 20f, 150f, 34f, -60f + k * 20f);
-        }
-        Palm(120f, horizon - 40f, 260f, 6f); Palm(250f, horizon - 30f, 300f, -4f); Palm(560f, horizon - 30f, 240f, 5f);
-        // a glimpse of the river between the trees and the yard
-        Shape(d, "River", MalolosUI.Rounded, new Color32(150, 196, 206, 255), 200f, horizon + 30f, 560f, 60f);
-        Shape(d, "RiverShine", MalolosUI.Rounded, new Color(1f, 1f, 1f, .35f), 170f, horizon + 24f, 220f, 8f);
-        // the grass bank and the dirt yard
-        Shape(d, "Grass", MalolosUI.Rounded, leafLight, 380f, yard + 40f, W + 80f, 190f);
-        Shape(d, "Dirt", MalolosUI.Rounded, new Color32(190, 142, 96, 255), 380f, ground + 200f, W + 60f, 600f);
-        Shape(d, "DirtLight", Circle, new Color32(208, 164, 116, 255), 300f, ground + 40f, 520f, 120f);
-        Shape(d, "DirtDark", Circle, new Color32(168, 122, 80, 255), 620f, ground + 150f, 260f, 70f);
-        // bamboo clump on the left
-        for (int i = 0; i < 6; i++)
-        {
-            float x = -bleed + 20f + i * 26f, ht = 520f + (i % 3) * 90f, rot = (i - 2.5f) * 2.2f;
-            var stalk = Shape(d, "Bamboo", MalolosUI.Rounded, i % 2 == 0 ? bamboo : new Color32(150, 160, 80, 255), x, yard + 40f - ht * .5f, 18f, ht, rot);
-            for (int k = 1; k < 6; k++) Shape(stalk.transform, "Node", null, new Color32(120, 120, 60, 255), 9f, ht * k / 6f, 22f, 4f);
-        }
-        for (int i = 0; i < 6; i++) Shape(d, "BambooLeaves", Circle, i % 2 == 0 ? leaf : leafDark, -bleed + 40f + i * 30f, yard - 520f + (i % 3) * 70f, 150f, 60f, -20f + i * 12f);
-        // bahay kubo on stilts, right
-        float kx = 640f, floorY = yard - 40f;
-        for (int i = 0; i < 4; i++) Shape(d, "Stilt", MalolosUI.Rounded, trunk, kx - 110f + i * 73f, floorY + 45f, 14f, 100f);
-        Shape(d, "KuboFloor", MalolosUI.Rounded, strawDark, kx, floorY, 270f, 18f);
-        var wall = Shape(d, "KuboWall", MalolosUI.Rounded, new Color32(214, 182, 120, 255), kx, floorY - 85f, 240f, 160f);
-        for (int i = 1; i < 12; i++) Shape(wall.transform, "Slat", null, new Color32(186, 150, 92, 255), i * 20f, 80f, 3f, 156f);
-        Shape(d, "Window", MalolosUI.Rounded, new Color32(70, 50, 34, 255), kx - 50f, floorY - 95f, 70f, 60f);
-        Shape(d, "Door", MalolosUI.Rounded, new Color32(90, 64, 42, 255), kx + 60f, floorY - 75f, 56f, 120f);
-        var roof = Shape(d, "Roof", Tri, straw, kx, floorY - 230f, 360f, 170f, 180f);   // the shared triangle points down: turned to point up
-        for (int i = 0; i < 4; i++) Shape(d, "Thatch", MalolosUI.Rounded, strawDark, kx, floorY - 175f - i * 34f, 300f - i * 70f, 5f);
-        Shape(d, "Ladder", MalolosUI.Rounded, trunk, kx + 60f, floorY + 50f, 40f, 90f, -12f);
-        // bushes and grass tufts along the yard edge
-        for (int i = 0; i < 8; i++) Shape(d, "Bush", Circle, i % 2 == 0 ? leaf : leafDark, -bleed + 60f + i * W / 7.5f, yard + 10f, 120f + (i % 3) * 30f, 70f);
-        for (int i = 0; i < 26; i++)
-        {
-            float x = -bleed + (float)rnd.NextDouble() * W, y = ground - 60f + (float)rnd.NextDouble() * 260f;
-            for (int k = -1; k <= 1; k++) Shape(d, "Tuft", Tri, i % 2 == 0 ? leaf : leafLight, x + k * 8f, y, 10f, 30f, 180f + k * 18f);
-        }
-        // kids watching (one each side) and a puppy
-        void Kid(float x, float y, Color shirt, Color shorts, float s)
-        {
-            var k = MalolosUI.Rect(d, "Kid"); MalolosUI.PlaceC(k, x, y, 10f, 10f); k.localScale = Vector3.one * s;
-            Shape(k, "LegL", MalolosUI.Rounded, new Color32(214, 160, 118, 255), -12f, 110f, 18f, 70f); Shape(k, "LegR", MalolosUI.Rounded, new Color32(214, 160, 118, 255), 22f, 110f, 18f, 70f);
-            Shape(k, "Shorts", MalolosUI.Rounded, shorts, 5f, 70f, 64f, 40f);
-            Shape(k, "Shirt", MalolosUI.Rounded, shirt, 5f, 20f, 70f, 80f);
-            var hd = Shape(k, "Head", Circle, new Color32(224, 172, 128, 255), 5f, -50f, 70f, 70f);
-            Shape(hd.transform, "Hair", Circle, new Color32(40, 28, 22, 255), 35f, 18f, 72f, 40f);
-            Shape(hd.transform, "Smile", MalolosUI.Rounded, new Color32(110, 50, 40, 255), 35f, 50f, 22f, 6f);
-            k.gameObject.AddComponent<PistaBob>().phase = x * .01f;
-        }
-        Kid(30f, ground - 200f, new Color32(246, 201, 60, 255), new Color32(140, 140, 140, 255), .9f);
-        Kid(726f, ground - 190f, new Color32(47, 127, 216, 255), new Color32(150, 150, 150, 255), .95f);
-        var dog = MalolosUI.Rect(d, "Puppy"); MalolosUI.PlaceC(dog, 110f, ground - 70f, 10f, 10f);
-        Shape(dog, "Body", Circle, new Color32(196, 140, 84, 255), 0f, 0f, 70f, 44f); Shape(dog, "Head", Circle, new Color32(210, 156, 98, 255), 34f, -20f, 40f, 38f);
-        Shape(dog, "Ear", Circle, new Color32(140, 96, 56, 255), 42f, -36f, 16f, 22f); Shape(dog, "Tail", MalolosUI.Rounded, new Color32(196, 140, 84, 255), -36f, -10f, 8f, 26f, 30f);
-        dog.gameObject.AddComponent<PistaBob>().phase = 2f;
+        var holder = MalolosUI.Rect(ui.canvas, "Riverside");
+        MalolosUI.Stretch(holder);
+        holder.SetAsFirstSibling();
+        var art = holder.gameObject.AddComponent<RawImage>();
+        art.texture = Resources.Load<Texture2D>("SipaArt/Riverside");
+        art.raycastTarget = true;
     }
+
     readonly List<Texture2D> textures = new List<Texture2D>();
 
     void Confetti(Ui ui, Vector2 at, int n, float power = 1f)
@@ -880,16 +897,20 @@ public sealed class PistaGames : MonoBehaviour
         for (int i = 0; i < BakaRows.Length; i++)
         {
             var b = new Baka { z = BakaRows[i], h = BakaHeights[i], index = i, kids = new Transform[3] };
-            for (int l = 0; l < 3; l++) b.kids[l] = CrouchKid(p, new Vector3(e.lanes[l], 0f, b.z), b.h, Festival[(i * 3 + l) % Festival.Length]);
+            for (int l = 0; l < 3; l++) b.kids[l] = CrouchKid(p, new Vector3(e.lanes[l], 0f, b.z), b.h, Festival[(i * 3 + l) % Festival.Length], i * 3 + l + Random.Range(0, 4));
             Sign(p, (i + 1).ToString(), new Vector3(e.edgeL + .2f, 1.7f, b.z), .9f);   // the round number at the curb
             e.bakas.Add(b);
         }
     }
 
     /// <summary>A kid bent forward with a flat back (facing away from the runner); the top of the back is at height h.</summary>
-    Transform CrouchKid(Transform parent, Vector3 at, float h, Color shirt)
+    Transform CrouchKid(Transform parent, Vector3 at, float h, Color shirt, int variant = 0)
     {
         var k = Node(parent, "Baka", at);
+        // 29 Nov (DON's 4 Meshy kids, "add it in game"): one of the four, top of the back at h (their back is at 1 m); turned a little for life
+        if (PropModel("EP_BakaKid" + (variant & 3), k, Vector3.zero, Vector3.one * h, Random.Range(-8f, 8f)) != null) return k;
+        // 29 Nov polish: the Rounded Style kid (back at 1 m), scaled so the top of its back is at h; its shirt takes the row colour
+        if (PropModel("EP_KidCrouch", k, Vector3.zero, Vector3.one * h, 0f, shirt) != null) return k;
         float hip = Mathf.Max(.3f, h - .3f);
         Prim(k, PrimitiveType.Cube, new Vector3(-.17f, hip * .5f, -.15f), new Vector3(.17f, hip, .17f), Shorts);
         Prim(k, PrimitiveType.Cube, new Vector3(.17f, hip * .5f, -.15f), new Vector3(.17f, hip, .17f), Shorts);
@@ -977,73 +998,10 @@ public sealed class PistaGames : MonoBehaviour
     // TILT the phone (the accelerometer; Editor: arrow keys / A-D or drag) to move YOUR runner left and right under the falling sipa. When it
     // comes down to your foot and you are under it, you kick it back up automatically; every kick flies a bit higher and drifts more to the
     // side, so you keep chasing it. On the ground = "Nahulog!" and it drops again. The runner is a 2D picture of the equipped outfit
-    // (RunnerSnapshot renders the real runner in its frozen running pose). 15 s; 2 coins a kick, +10 at SipaGood kicks, +20 at SipaGreat.
+    // in its illustrated Sipa-ready pose. 15 s; 2 coins a kick, +10 at SipaGood kicks, +20 at SipaGreat.
     public const float SipaSeconds = 15f;
     public const int SipaGood = 7, SipaGreat = 11;
     const float SipaMinX = 90f, SipaMaxX = 670f;
-
-    /// <summary>A transparent picture of the runner as it is now (equipped outfit, frozen pose), seen from the front. Null if there is no runner.</summary>
-    static RenderTexture RunnerSnapshot(int size = 512)
-    {
-        var player = FindFirstObjectByType<PlayerController>(); if (player == null) return null;
-        var rends = player.GetComponentsInChildren<Renderer>(false);   // only active ones
-        if (rends.Length == 0) return null;
-        const int Layer = 31;
-        var layers = new int[rends.Length];
-        Bounds bb = default; bool first = true;
-        for (int i = 0; i < rends.Length; i++)
-        {
-            layers[i] = rends[i].gameObject.layer; rends[i].gameObject.layer = Layer;
-            if (rends[i] is ParticleSystemRenderer || rends[i] is TrailRenderer || rends[i] is LineRenderer) continue;
-            if (first) { bb = rends[i].bounds; first = false; } else bb.Encapsulate(rends[i].bounds);
-        }
-        var rt = new RenderTexture(size, size, 24, RenderTextureFormat.ARGB32) { name = "RunnerSnapshot" };
-        var camGo = new GameObject("RunnerSnapshotCam"); var cam = camGo.AddComponent<Camera>();
-        // skinned bounds can be huge (2 km on School_Boy), so aim with the skeleton: feet to head, else a 1.8 m runner at the player
-        Vector3 f = player.ForwardDirection; float height = 1.8f; Vector3 aim = player.transform.position + Vector3.up * .95f;
-        var anim = player.GetComponentInChildren<Animator>();
-        if (anim != null && anim.isHuman)
-        {
-            var head = anim.GetBoneTransform(HumanBodyBones.Head); var footL = anim.GetBoneTransform(HumanBodyBones.LeftFoot); var footR = anim.GetBoneTransform(HumanBodyBones.RightFoot);
-            if (head != null && footL != null && footR != null)
-            {
-                float bottom = Mathf.Min(footL.position.y, footR.position.y) - .08f, topY = head.position.y + .25f;
-                height = Mathf.Max(.8f, topY - bottom); aim = new Vector3(head.position.x, (bottom + topY) * .5f, head.position.z);
-            }
-        } cam.transform.position = aim + f * (height * 2.4f) + Vector3.up * height * .1f;
-        cam.transform.LookAt(aim); cam.fieldOfView = 26f; cam.nearClipPlane = .05f; cam.farClipPlane = height * 8f;
-        cam.cullingMask = 1 << Layer; cam.allowHDR = false; cam.allowMSAA = false; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
-        cam.targetTexture = rt; cam.enabled = false;
-        // the runner's skinned bounds are broken (km away and moving), so this camera would often cull it: for the shot give each skinned
-        // mesh a sane box around the runner, then put everything back
-        var smrs = player.GetComponentsInChildren<SkinnedMeshRenderer>(false);
-        var oldBounds = new Bounds[smrs.Length]; var oldOff = new bool[smrs.Length];
-        for (int i = 0; i < smrs.Length; i++)
-        {
-            oldBounds[i] = smrs[i].localBounds; oldOff[i] = smrs[i].updateWhenOffscreen; smrs[i].updateWhenOffscreen = false;
-            var basis = smrs[i].rootBone != null ? smrs[i].rootBone : smrs[i].transform;
-            Vector3 sc = basis.lossyScale; float k = Mathf.Max(1e-4f, Mathf.Min(Mathf.Abs(sc.x), Mathf.Abs(sc.y), Mathf.Abs(sc.z)));
-            smrs[i].localBounds = new Bounds(basis.InverseTransformPoint(aim), Vector3.one * (height * 3f / k));
-        }
-        try { cam.Render(); }
-        finally
-        {
-            for (int i = 0; i < smrs.Length; i++) if (smrs[i] != null) { smrs[i].localBounds = oldBounds[i]; smrs[i].updateWhenOffscreen = oldOff[i]; }
-            for (int i = 0; i < rends.Length; i++) if (rends[i] != null) rends[i].gameObject.layer = layers[i];
-            Destroy(camGo);
-        }
-        return rt;
-    }
-
-    /// <summary>Copies a render texture into a normal texture (render textures can be wiped later) and says if it holds a picture.</summary>
-    static Texture2D Keep(RenderTexture rt, out bool hasPixels)
-    {
-        var prev = RenderTexture.active; RenderTexture.active = rt;
-        var tx = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false); tx.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); tx.Apply(false);
-        RenderTexture.active = prev;
-        int n = 0; var px = tx.GetPixels32(); for (int i = 0; i < px.Length; i += 7) if (px[i].a > 10 && ++n > 40) break;
-        hasPixels = n > 40; return tx;
-    }
 
     IEnumerator SipaGame(Ui ui)
     {
@@ -1053,29 +1011,18 @@ public sealed class PistaGames : MonoBehaviour
         float groundY = h - 250f, kickY = groundY - 150f;
         // the ground: a chalk circle on the plaza
         var spot = Shape(d, "Spot", Circle, new Color(1f, .97f, .85f, .35f), 380f, groundY + 10f, 620f, 70f);
-        // the player: a 2D picture of the equipped runner (a flat kid as the fallback)
         float px = 380f, pv = 0f;
-        var me = MalolosUI.Rect(d, "Me"); MalolosUI.PlaceC(me, px, groundY - 150f, 300f, 300f);
-        // the picture is taken a frame or more after the screen opens, and checked: an empty picture (the runner not drawn yet) is retaken
-        Texture2D snap = null;
-        for (int tries = 0; tries < 10 && snap == null; tries++)
-        {
-            yield return null;
-            var rtSnap = RunnerSnapshot(); if (rtSnap == null) continue;
-            var kept = Keep(rtSnap, out bool ok); rtSnap.Release(); Destroy(rtSnap);
-            if (ok) snap = kept; else Destroy(kept);
-        }
-        if (snap != null)
-        {
-            var go = new GameObject("Runner", typeof(RectTransform), typeof(RawImage)); go.transform.SetParent(me, false);
-            var ri = go.GetComponent<RawImage>(); ri.texture = snap; ri.raycastTarget = false; MalolosUI.Stretch((RectTransform)go.transform);
-        }
-        else
-        {
-            Shape(me, "Body", MalolosUI.Rounded, new Color32(70, 170, 90, 255), 150f, 150f, 100f, 130f);
-            var head = Shape(me, "Head", Circle, Skin, 150f, 60f, 88f, 88f); Shape(head.transform, "Hair", Circle, Hair, 44f, 22f, 86f, 48f);
-            Shape(me, "Legs", MalolosUI.Rounded, Shorts, 150f, 250f, 70f, 110f);
-        }
+        var me = MalolosUI.Rect(d, "Me");
+        MalolosUI.PlaceC(me, px, groundY - 150f, 300f, 300f);
+        var skinId = SkinShop.GetEquippedId();
+        var portrait = string.IsNullOrEmpty(skinId) ? null : Resources.Load<Texture2D>("SipaArt/" + skinId);
+        if (portrait == null) portrait = Resources.Load<Texture2D>("SipaArt/Skin_Student");
+        var runner = MalolosUI.Rect(me, "SipaReady");
+        const float height = 295f;
+        MalolosUI.PlaceC(runner, 150f, 300f - height * .5f, height * portrait.width / portrait.height, height);
+        var picture = runner.gameObject.AddComponent<RawImage>();
+        picture.texture = portrait;
+        picture.raycastTarget = false;
         var shadow = Shape(d, "MeShadow", Circle, new Color(0f, 0f, 0f, .25f), px, groundY + 8f, 160f, 30f);
         shadow.transform.SetSiblingIndex(me.GetSiblingIndex());
         // the sipa: a gold washer with festival streamers
@@ -1154,7 +1101,6 @@ public sealed class PistaGames : MonoBehaviour
         if (kicks >= SipaGood) { Confetti(ui, new Vector2(380f, h * .4f), 50, 1.2f); ui.shake = 12f; RunFun.Fireworks(3); AudioManager.PlayAccent(1.6f, .7f); }
         else AudioManager.PlayAccent(kicks > 0 ? 1.2f : .75f, .5f);
         yield return Hold(ui, 1.9f, BigResult(ui, kicks >= SipaGood ? "GALING! " + kicks + " SIPA +" + coins : kicks > 0 ? kicks + " SIPA! +" + coins : "SUBUKAN ULIT! +" + coins, kicks >= SipaGood ? Gold : Cream));
-        if (snap != null) Destroy(snap);
     }
 
     /// <summary>Tests: where the player and the sipa are in the Sipa game (x of each), or -1 when no Sipa game runs.</summary>
@@ -1180,9 +1126,14 @@ public sealed class PistaGames : MonoBehaviour
         float x = e.edgeR - 1.2f;
         Prim(p, PrimitiveType.Cylinder, new Vector3(x, .02f, 4f), new Vector3(2.4f, .01f, 2.4f), new Color(.97f, .97f, .95f), null, true);
         Prim(p, PrimitiveType.Cylinder, new Vector3(x, .03f, 4f), new Vector3(2.1f, .01f, 2.1f), new Color(.35f, .35f, .38f));
-        Prim(p, PrimitiveType.Cylinder, new Vector3(x, .7f, 4f), new Vector3(.8f, .68f, .8f), new Color(.78f, .8f, .84f), null, true);
-        Prim(p, PrimitiveType.Cylinder, new Vector3(x, .75f, 4f), new Vector3(.82f, .25f, .82f), Red, null, true);
-        Prim(p, PrimitiveType.Cube, new Vector3(x - 1.6f, .06f, 2.2f), new Vector3(.5f, .08f, 1.1f), new Color(.2f, .45f, .9f), Quaternion.Euler(0f, 25f, 0f));
+        // 29 Nov polish: the modelled lata (ribbed tin, red label) and tsinelas; the old blocks if the models are missing
+        if (PropModel("EP_Lata", p, new Vector3(x, .03f, 4f), Vector3.one) == null)
+        {
+            Prim(p, PrimitiveType.Cylinder, new Vector3(x, .7f, 4f), new Vector3(.8f, .68f, .8f), new Color(.78f, .8f, .84f), null, true);
+            Prim(p, PrimitiveType.Cylinder, new Vector3(x, .75f, 4f), new Vector3(.82f, .25f, .82f), Red, null, true);
+        }
+        if (PropModel("EP_Tsinelas", p, new Vector3(x - 1.6f, .02f, 2.2f), Vector3.one, 25f) == null)
+            Prim(p, PrimitiveType.Cube, new Vector3(x - 1.6f, .06f, 2.2f), new Vector3(.5f, .08f, 1.1f), new Color(.2f, .45f, .9f), Quaternion.Euler(0f, 25f, 0f));
     }
 
     IEnumerator PresoGame(Ui ui)

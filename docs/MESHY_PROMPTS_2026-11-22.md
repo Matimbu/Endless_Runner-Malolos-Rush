@@ -70,3 +70,12 @@ After making these, send the FBX zips; Claude Code swaps them in for the simple 
 34. **Parade float:** "Small Filipino fiesta parade float on wheels, decorated with paper flowers, banderitas and a bamboo flower arch, bright pink yellow and blue, flat top platform for dancers, stylized cartoon game prop, 4 meters long"
 35. **Waving spectator (any age):** "Stylized cartoon Filipino townsperson waving one hand, casual t-shirt and shorts, slippers, smiling, full body, game character" (rig it; several colour versions are fine)
 Tips: one object per generation, cartoon style, keep "stylized cartoon" in every prompt so it matches the game.
+
+## G. Luksong Baka kid (29 Nov 2026, DON: "the luksong baka people I should create in Meshy")
+Pose reference (front / back / left / right): `docs/images/luksong_baka_kid_turnaround_2026-11-29.png` (single views: `docs/images/luksong_baka_kid_front|back|left|right.png`). For image-to-3D, the LEFT view shows the pose best.
+
+36. **Luksong Baka kid (the "baka"), in the game's Rounded Style 03:** "Stylized 3D cartoon Filipino kid about 9 years old in the luksong baka pose: bending forward at the waist with the back flat and level like a little table, both hands resting on the knees, knees slightly bent, head tucked down looking at the ground. Chunky toy-like proportions, big round head, short black hair, rounded smooth shapes with soft bevels, no sharp edges, no realistic detail. Plain light grey t-shirt, navy blue shorts, white sneakers, warm tan skin. Matte painted colors, warm and bright, soft clay-like shading, clean simple surfaces, mobile game asset, low poly, full body, neutral background"
+    - Negative prompt (if Meshy asks): "realistic, photorealistic, noisy texture, wrinkles, sharp polygons, blocky, voxel, logos, text, extra limbs, standing upright"
+- Shirt in ONE plain color (white or light grey) so the game can recolor it per row. No logos, no text.
+- Keep it under about 5k triangles if Meshy lets you pick; I will decimate and bake if needed.
+- When it is ready, drop the .glb/.fbx in the project and say so: I put it in place of `EP_KidCrouch` (rows scale it so the top of the back is at 0.6 / 0.82 / 1.02 / 1.22 m).
