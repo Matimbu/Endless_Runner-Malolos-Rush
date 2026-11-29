@@ -176,7 +176,7 @@ public class ThemedEvents : MonoBehaviour
             var it = items[i];
             if (it.taken || it.t == null) continue;
             if (kind != ThemedKind.Band) { it.t.Rotate(0f, 120f * Time.deltaTime, 0f, Space.World); }
-            else { float s = 1f + .08f * Mathf.Sin(Time.time * 8f); it.t.localScale = new Vector3(1.9f * s, .04f, 1.9f * s); }
+            else { float s = 1f + .08f * Mathf.Sin(Time.time * 8f); it.t.localScale = it.t.name == "DrumPulse" ? new Vector3(s, 1f, s) : new Vector3(1.9f * s, .04f, 1.9f * s); }
             float d = along - it.along;
             if (Mathf.Abs(d) > 1.1f) continue;
             if (kind == ThemedKind.Band)
@@ -405,6 +405,14 @@ public class ThemedEvents : MonoBehaviour
     void AddPastry(float a, int lane, int type, bool good)
     {
         var t = Root(type == 0 ? "Ensaymada" : "Inipit", At(a, lanes[lane], 1.1f)); t.localScale = Vector3.one * 1.5f;
+        var model = Resources.Load<GameObject>("EventProps/" + (type == 0 ? "EP_Ensaymada" : "EP_Inipit"));
+        if (model != null)
+        {   // 29 Nov (round 2): Rounded Style 03 pastries on a plate with a pink fluted liner
+            Instantiate(model, t, false);
+            t.gameObject.SetActive(false); t.gameObject.SetActive(true);
+            items.Add(new Item { t = t, along = a, lane = lane, good = good });
+            return;
+        }
         Prim(PrimitiveType.Cylinder, t, new Vector3(0f, -.22f, 0f), new Vector3(.75f, .03f, .75f), Color.white);   // a little plate
         if (type == 0)
         {   // ensaymada: a golden swirl dome, white sugar and cheese on top
@@ -445,6 +453,14 @@ public class ThemedEvents : MonoBehaviour
             for (int lane = 0; lane < 3; lane++)
             {
                 var t = Root("DrumRing", At(a, lanes[lane], .05f));
+                var model = Resources.Load<GameObject>("EventProps/EP_DrumPad");
+                if (model != null)
+                {   // 29 Nov (round 2): a marching drum lying on the road (gold rims, cream head, red target, crossed sticks); pulses to the beat
+                    var m = Instantiate(model, t, false); m.name = "DrumPulse";
+                    t.gameObject.SetActive(false); t.gameObject.SetActive(true);
+                    items.Add(new Item { t = m.transform, along = a, lane = lane, good = true });
+                    continue;
+                }
                 var ring = Prim(PrimitiveType.Cylinder, t, Vector3.zero, new Vector3(1.9f, .04f, 1.9f), new Color(1f, .78f, .15f));
                 Prim(PrimitiveType.Cylinder, t, new Vector3(0f, .02f, 0f), new Vector3(1.3f, .04f, 1.3f), new Color(.85f, .12f, .12f));
                 Prim(PrimitiveType.Cylinder, t, new Vector3(0f, .04f, 0f), new Vector3(.9f, .04f, .9f), new Color(.98f, .96f, .9f));

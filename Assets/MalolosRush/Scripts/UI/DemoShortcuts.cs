@@ -72,12 +72,12 @@ public sealed class DemoShortcuts : MonoBehaviour
             case Act.Parade: why = rs != null ? rs.DemoMechanic(MechKind.Parade) : "no road"; break;
             case Act.Photo:
                 ThemedEvents.Ensure();
-                if (ThemedEvents.Busy || RunMechanics.BonanzaActive) why = "another event is on";
+                if (ThemedEvents.Busy || RunMechanics.BonanzaSoon) why = "another event is on";
                 else ThemedEvents.Instance.DebugStartPhoto();
                 break;
             case Act.Bonanza:
                 RunMechanics.Ensure();
-                if (ThemedEvents.Busy || RunMechanics.Busy || RunMechanics.BonanzaActive) why = "another event is on";
+                if (ThemedEvents.Busy || RunMechanics.Busy || RunMechanics.BonanzaSoon) why = "another event is on";
                 else RunMechanics.Instance.StartBonanza(.3f);
                 break;
             case Act.Fever:

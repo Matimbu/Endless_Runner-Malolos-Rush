@@ -9,7 +9,7 @@ using UnityEngine;
 static class EventPropsBuilder
 {
     const string Root = "Assets/MalolosRush/Art/EventProps_v01";
-    static readonly string[] Models = { "EP_TrafficGantry", "EP_ParadeFloat_Pink", "EP_ParadeFloat_Yellow", "EP_ParadeFloat_Blue", "EP_SingkabanArch", "EP_SingkabanRibbon" };
+    static readonly string[] Models = { "EP_TrafficGantry", "EP_ParadeFloat_Pink", "EP_ParadeFloat_Yellow", "EP_ParadeFloat_Blue", "EP_SingkabanArch", "EP_SingkabanRibbon", "EP_Ensaymada", "EP_Inipit", "EP_DrumPad" };
 
     [MenuItem("Tools/Malolos Rush/Event Props: Build")]
     public static void Build()

@@ -111,7 +111,7 @@ public class HowToPlayScreen : MenuScreen
         string[] gNames = { "KARATIG & KALESA", "SINGKABAN", "MARKET ORDER", "MARCHING BAND", "HERITAGE PHOTO", "TRAFFIC LIGHTS", "PISTA BONANZA", "RELIC FEVER" };
         string[] gEffects = { "Follow the jeepney or kalesa and grab its coins.", "Grab the ribbons of the colour it calls.", "Grab the pastry the vendor orders.",
                               "Jump over the drums on the beat.", "Tap when the camera frame turns green.", "Red lane is blocked. Run in the green lane!",
-                              "Win a mini-game perfectly: all lanes full of coins!", "Grab 40 coins in a row: every coin counts x2." };
+                              "Win a mini-game perfectly, then follow the gold coin path!", "Grab 40 coins in a row: every coin counts x2." };
         float y0 = GamesTop + IntroH + Gap;
         for (int g = 0; g < gNames.Length; g++)
         {

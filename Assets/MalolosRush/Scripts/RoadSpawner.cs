@@ -1469,7 +1469,7 @@ public class RoadSpawner : MonoBehaviour
         if (!ThemedEvents.Earned(run)) { Count("pista: not earned yet"); return; }   // 28 Nov (DON: mini-games are the dessert - run first)
         Count("pista: due row");
         var pm = PowerUpManager.Instance;
-        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive) || Bilis.Active || PistaGames.Busy || ThemedEvents.Busy) { Count("pista: ride, bilis or a game on"); return; }
+        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive) || Bilis.Active || PistaGames.Busy || ThemedEvents.Busy || RunMechanics.BonanzaSoon) { Count("pista: ride, bilis or a game on"); return; }
         var kind = PistaGames.PeekNext;
         // 22 Nov test: waiting for 145 m that HAPPEN to be clean placed one game in 3.2 km. Like the Tanong gate, the game now RESERVES its stretch
         // beyond the planning frontier (nothing is planned there yet), so only corners, no-spawn boxes, gates, risky stretches, pads and floods refuse it.
@@ -1536,7 +1536,7 @@ public class RoadSpawner : MonoBehaviour
         else return;
         Count("mech: due row " + kind);
         var pm = PowerUpManager.Instance;
-        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive) || Bilis.Active || PistaGames.Busy || ThemedEvents.Busy || RunMechanics.Busy) { Count("mech: ride or another event on"); return; }
+        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive) || Bilis.Active || PistaGames.Busy || ThemedEvents.Busy || RunMechanics.Busy || RunMechanics.BonanzaSoon) { Count("mech: ride or another event on"); return; }
         float len = RunMechanics.StretchLength(kind), at = segmentDist + 42f;
         if (Baha.Floods(run) || Baha.Floods(run + len + 60f)) { Count("mech: baha"); return; }
         if (!ChoiceStretchClear(at - 20f, at + len + 10f, AllLanes, "mech " + kind)) return;
@@ -1627,7 +1627,7 @@ public class RoadSpawner : MonoBehaviour
         if (playerController == null || playerController.IsGameOver) return "no run";
         var pm = PowerUpManager.Instance;
         if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive)) return "ride is on";
-        if (ThemedEvents.Busy || RunMechanics.Busy || PistaGames.Busy || RunMechanics.BonanzaActive) return "another event is on";
+        if (ThemedEvents.Busy || RunMechanics.Busy || PistaGames.Busy || RunMechanics.BonanzaSoon) return "another event is on";
         float s0 = playerController.SegmentDistance;
         at = s0 + DemoAhead;
         float from = at - 20f, to = at + len + 10f;
@@ -1688,7 +1688,7 @@ public class RoadSpawner : MonoBehaviour
         if (themedLastAt.TryGetValue(kind, out float last) && run - last < themedRepeat) return;
         Count("themed: due row " + kind);
         var pm = PowerUpManager.Instance;
-        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive) || Bilis.Active || PistaGames.Busy || ThemedEvents.Busy) { Count("themed: ride, bilis or another event on"); return; }
+        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive) || Bilis.Active || PistaGames.Busy || ThemedEvents.Busy || RunMechanics.BonanzaSoon) { Count("themed: ride, bilis or another event on"); return; }
         float len = ThemedEvents.StretchLength(kind), at = segmentDist + 42f;
         if (Baha.Floods(run) || Baha.Floods(run + len + 80f)) { Count("themed: baha"); return; }
         if (!ChoiceStretchClear(at - 20f, at + len + 10f, AllLanes, "themed " + kind)) return;

@@ -374,11 +374,13 @@ public class RunMechanics : MonoBehaviour
 
     // ================================================================ Pista Bonanza (29 Nov, DON: bonus round, option 1)
     // A PERFECT themed event (ThemedEvents.Finish) opens ~7 s of road with all three lanes full of gold coins and nothing to hit: the road
-    // ahead is reserved and cleared (RoadSpawner.ReserveBonusRoad), coin rows are built as the runner goes (lines, arcs, a carpet, a zig-zag),
+    // ahead is reserved and cleared (RoadSpawner.ReserveBonusRoad), coin rows are built as the runner goes (29 Nov: lane lines only - all lanes, then one gold path, then all lanes),
     // the runner cannot crash, the screen glows gold and a "+coins" total pops at the end. Bonus coins never break the coin streak.
     public static bool BonanzaActive => Instance != null && Instance.bonanza;
+    /// <summary>29 Nov: the Bonanza is on or about to start (the 1.2 s after a perfect event): no other event may be placed then.</summary>
+    public static bool BonanzaSoon => Instance != null && (Instance.bonanza || Instance.bonanzaPending);
     const float BonanzaFrom = 22f, BonanzaLen = 150f, RowGap = 2.4f;
-    bool bonanza, bonanzaPending, keptInvincible; float bonanzaAt, bonanzaRun, bonanzaWanted, bLen = BonanzaLen; int bonanzaCoins, rowsMade;
+    bool bonanza, bonanzaPending, keptInvincible; float bonanzaAt, bonanzaRun, bonanzaWanted, bLen = BonanzaLen, bLeg = 35f, bLead = 10f; int bonanzaCoins, rowsMade;
     Vector3 bO, bF, bR; float bLane; GameObject bonusCoin;
     readonly List<GameObject> bonusCoins = new List<GameObject>();
 
@@ -428,6 +430,7 @@ public class RunMechanics : MonoBehaviour
         var so = player.SegmentOrigin;
         bO = so + bF * Vector3.Dot(player.transform.position - so, bF); bO.y = so.y;
         bonanza = true; bonanzaCoins = 0; rowsMade = 0; bonanzaRun = player.CurrentDistance;
+        float v = Mathf.Max(10f, player.EffectiveForwardSpeed); bLeg = Mathf.Clamp(v * 2f, 25f, 50f); bLead = Mathf.Clamp(v * .6f, 6f, 14f);
         keptInvincible = PowerUpManager.Instance != null && PowerUpManager.Instance.IsMotorcycleActive;
         player.SetInvincible(true);
         ShowGlow(true);
@@ -437,22 +440,38 @@ public class RunMechanics : MonoBehaviour
     void MakeRow(int i)
     {
         if (bonusCoin == null) return;
-        float a = BonanzaFrom + i * RowGap; int part = Mathf.FloorToInt((a - BonanzaFrom) / 37.5f);
-        float baseY = .9f;
+        // 29 Nov (DON: "only 3 lanes ... coins in between ... hard to track"): every coin sits on a lane line at running height (no in-between
+        // coins, no jump arcs). First 30 m and the last 30 m: all three lanes full. In between: ONE gold path that moves one lane at a time,
+        // about every 2 s at the runner's speed; the next lane's coins start ~0.6 s before the old lane stops, so the player sees where to swipe.
+        float a = BonanzaFrom + i * RowGap, d = a - BonanzaFrom;
+        const float y = .9f, Open = 30f;
+        float Leg = bLeg, Lead = bLead;
         for (int lane = -1; lane <= 1; lane++)
         {
-            float x = lane * bLane, y = baseY;
-            switch (part)
+            bool on;
+            if (d < Open || d > bLen - Open) on = true;
+            else
             {
-                case 1: if (lane == 0) y = baseY + 1.4f * Mathf.Max(0f, Mathf.Sin(a * .42f)); break;                         // arcs in the middle: jump for them
-                case 2: if (i % 2 == 1) { x += bLane * .5f; if (lane == 1) continue; } break;                                    // a carpet: every gap filled
-                case 3: x += Mathf.Sin(a * .3f) * bLane * .5f; break;                                                            // a zig-zag
+                float pd = d - Open; int leg = Mathf.FloorToInt(pd / Leg);
+                on = lane == PathLane(leg) || (pd - leg * Leg > Leg - Lead && lane == PathLane(leg + 1));
             }
+            if (!on) continue;
+            float x = lane * bLane;
             var p = bO + bF * a + bR * x; p.y = bO.y + y;
             var go = Instantiate(bonusCoin, p, Quaternion.LookRotation(bF, Vector3.up));
             go.SetActive(true); bonusCoins.Add(go);
         }
     }
+    /// <summary>Tests: the path lane (0-2) 'ahead' metres in front of the runner, or -1 where all lanes are full / no Bonanza.</summary>
+    public int DebugBonanzaLane(float ahead)
+    {
+        if (!bonanza || player == null) return -1;
+        float d = Vector3.Dot(player.transform.position - bO, bF) + ahead - BonanzaFrom;
+        if (d < 30f || d > bLen - 30f) return -1;
+        return PathLane(Mathf.FloorToInt((d - 30f) / bLeg)) + 1;
+    }
+    static readonly int[] BonanzaPath = { 0, -1, 0, 1, 0, 1, 0, -1 };   // centre, left, centre, right ... (always one swipe away)
+    static int PathLane(int leg) => BonanzaPath[((leg % BonanzaPath.Length) + BonanzaPath.Length) % BonanzaPath.Length];
     void EndBonanza(bool showTotal)
     {
         if (!bonanza) return;
