@@ -101,10 +101,38 @@ public class HowToPlayScreen : MenuScreen
             Copy(power, packEffects[k], 498, y + 26, 308, 64, 26);
         }
 
-        var museum = Rule(page, 5, "DISCOVER MALOLOS", 1748 + 4 * 152, 262);
+        // 29 Nov 2026 (DON: "do this"): the expansion-pack mini-games, the earn-it-first rule and the bonus rewards, same row style as the power-ups
+        // (photo = a real Play capture where there is one, else a navy word tile like the pack power-ups)
+        const float GamesTop = 1748 + 4 * 152, Rows = 8, GamesH = 252 + Rows * 152 - 64;
+        var games = Rule(page, 5, "PISTA MINI-GAMES", GamesTop, GamesH);
+        Copy(games, "Run far first: then a <b>mini-game</b> appears at its place in Malolos. Win it for <b>Heritage Keys</b>!", 350, 138, 640, 84, 26, TextAlignmentOptions.Center);
+        string[] gShots = { "EventKaratig", null, null, null, "EventPhoto", "EventTraffic", "EventBonanza", null };
+        string[] gWords = { "", "PULA\nDILAW\nASUL", "ENSAY-\nMADA", "TAMBOL", "", "", "", "x2" };
+        string[] gNames = { "KARATIG & KALESA", "SINGKABAN", "MARKET ORDER", "MARCHING BAND", "HERITAGE PHOTO", "TRAFFIC LIGHTS", "PISTA BONANZA", "RELIC FEVER" };
+        string[] gEffects = { "Follow it, grab its coins.", "Grab the called colour.", "Grab the ordered pastry.", "Jump on the drums.",
+                              "Tap when the frame is green.", "Run in the green lane.", "Win perfectly: lanes of coins!", "40 coins in a row = x2." };
+        for (int g = 0; g < Rows; g++)
+        {
+            float y = 256 + g * 152;
+            var row = MalolosUI.Img(games, "GameRow" + g, MalolosUI.Rounded, new Color(1, 1, 1, .65f)).rectTransform;
+            MalolosUI.PlaceC(row, 350, y, 648, 136);
+            if (gShots[g] != null) Photo(games, gShots[g], 186, y, 296, 116);
+            else
+            {
+                var tile = MalolosUI.Img(games, "GameTile" + g, MalolosUI.Rounded, MalolosUI.SkyDark).rectTransform;
+                MalolosUI.PlaceC(tile, 186, y, 296, 116);
+                MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(tile, gWords[g], g == 1 ? 28 : 40, TitleFont, MalolosUI.Yellow), .2f, .5f));
+            }
+            var gName = MalolosUI.Text(games, gNames[g], 30, TitleFont, MalolosUI.SkyDark, TextAlignmentOptions.Left);
+            MalolosUI.PlaceC(gName.rectTransform, 512, y - 30, 300, 44);
+            Copy(games, gEffects[g], 512, y + 26, 300, 64, 25);
+        }
+
+        const float MuseumTop = GamesTop + GamesH + 18;
+        var museum = Rule(page, 6, "DISCOVER MALOLOS", MuseumTop, 262);
         Copy(museum, "Visit the <b>Museum</b>\nfor stories, reels,\nand outfits.", 183, 168, 302, 112, 30);
         Photo(museum, "Museum", 532, 169, 296, 154);
-        SetScrollHeight(page, 2026 + 4 * 152);
+        SetScrollHeight(page, MuseumTop + 262 + 18);
 
         var button = MalolosUI.Chunky(Content, "LetsRun", MalolosUI.Green, MalolosUI.GreenDark, out var face, 8, 5, () =>
         {
@@ -177,9 +205,9 @@ public class HowToPlayScreen : MenuScreen
             float targetAspect = width / height;
             float u = Mathf.Min(1, targetAspect / sourceAspect);
             float v = Mathf.Min(1, sourceAspect / targetAspect);
-            float zoom = name == "Museum" ? 1 : name == "Singkaban" ? .85f : .5f;
+            float zoom = name == "Museum" || name.StartsWith("Event") ? 1 : name == "Singkaban" ? .85f : .5f;   // 29 Nov: event captures show their whole band
             u *= zoom; v *= zoom;
-            float focusY = name == "Museum" ? .76f : name == "Jump" ? .60f : name == "Slide" ? .37f : .42f;
+            float focusY = name == "Museum" ? .76f : name == "Jump" ? .60f : name == "Slide" ? .37f : name == "EventPhoto" ? .62f : name == "EventTraffic" ? .64f : name.StartsWith("Event") ? .5f : .42f;
             float focusX = name == "InipitCurrent" || name == "Inipit" || name == "Ensaymada" || name == "Salakot" ? .55f : .5f;
             picture.uvRect = new Rect(Mathf.Clamp(focusX - u / 2, 0, 1 - u), Mathf.Clamp(focusY - v / 2, 0, 1 - v), u, v);
         }

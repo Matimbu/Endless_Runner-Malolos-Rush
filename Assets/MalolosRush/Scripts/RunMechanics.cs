@@ -36,6 +36,7 @@ public class RunMechanics : MonoBehaviour
     // ================================================================ streak + fever
     void OnCoin(Vector3 at)
     {
+        if (bonanza) bonanzaCoins++;
         streak++;
         if (feverLeft <= 0f && streak >= FeverAt) StartFever();
         UpdateStreakUI(true);
@@ -71,6 +72,7 @@ public class RunMechanics : MonoBehaviour
             float ahead = Vector3.Dot(d, fw);
             if (ahead > -2.5f || ahead < -12f) continue;
             c.streakJudged = true;
+            if (bonanza) continue;   // the bonus round never breaks a streak
             if (Mathf.Abs(Vector3.Dot(d, rt)) < 6f && Mathf.Abs(d.y) < 4f) { Miss(); break; }
         }
         if (feverLeft > 0f)
@@ -79,7 +81,7 @@ public class RunMechanics : MonoBehaviour
             if (glow != null) { var c = glow.color; c.a = .55f + .25f * Mathf.Sin(Time.time * 6f); glow.color = c; }
             if (feverLeft <= 0f)
             {
-                ShowGlow(false);
+                if (!bonanza) ShowGlow(false);
                 if (feverClean && GameManager.Instance != null && GameManager.Instance.AddHeritageRelic())
                 {
                     RunFx.Shout("FEVER BONUS! +1 HERITAGE KEY", new Color(.35f, .65f, 1f));
@@ -141,11 +143,12 @@ public class RunMechanics : MonoBehaviour
     {
         if (player == null) { player = FindFirstObjectByType<PlayerController>(); if (player == null) return; }
         var gm = GameManager.Instance;
-        if (player.CurrentDistance + 20f < lastRun) { streak = 0; feverLeft = 0f; ShowGlow(false); ClearMech(); UpdateStreakUI(false); }   // a new run
+        if (player.CurrentDistance + 20f < lastRun) { streak = 0; feverLeft = 0f; ShowGlow(false); ClearMech(); EndBonanza(false); bonanzaPending = false; UpdateStreakUI(false); }   // a new run
         lastRun = player.CurrentDistance;
-        if (player.IsGameOver || (gm != null && gm.IsGameOver)) { if (feverLeft > 0f) { feverLeft = 0f; ShowGlow(false); } ClearMech(); return; }
+        if (player.IsGameOver || (gm != null && gm.IsGameOver)) { if (feverLeft > 0f) { feverLeft = 0f; ShowGlow(false); } ClearMech(); EndBonanza(false); return; }
         if (gm != null && !gm.HasRunStarted) return;
         StreakUpdate();
+        BonanzaUpdate();
         if (mech == null) return;
 
         float a = Along(player.transform.position);
@@ -330,6 +333,94 @@ public class RunMechanics : MonoBehaviour
 
     KaratigRushSet art; bool artTried;
     KaratigRushSet ThemedArt { get { if (!artTried) { artTried = true; art = Resources.Load<KaratigRushSet>("Karatig/KaratigRushSet"); } return art; } }
+
+    // ================================================================ Pista Bonanza (29 Nov, DON: bonus round, option 1)
+    // A PERFECT themed event (ThemedEvents.Finish) opens ~7 s of road with all three lanes full of gold coins and nothing to hit: the road
+    // ahead is reserved and cleared (RoadSpawner.ReserveBonusRoad), coin rows are built as the runner goes (lines, arcs, a carpet, a zig-zag),
+    // the runner cannot crash, the screen glows gold and a "+coins" total pops at the end. Bonus coins never break the coin streak.
+    public static bool BonanzaActive => Instance != null && Instance.bonanza;
+    const float BonanzaFrom = 22f, BonanzaLen = 150f, RowGap = 2.4f;
+    bool bonanza, bonanzaPending, keptInvincible; float bonanzaAt; int bonanzaCoins, rowsMade;
+    Vector3 bO, bF, bR; float bLane; GameObject bonusCoin;
+    readonly List<GameObject> bonusCoins = new List<GameObject>();
+
+    public void StartBonanza(float delay = 1.2f)
+    {
+        if (bonanza || bonanzaPending) return;
+        bonanzaPending = true; bonanzaAt = Time.time + delay;   // after the event's own reward has shown
+    }
+    void BonanzaUpdate()
+    {
+        if (bonanzaPending && Time.time >= bonanzaAt) { bonanzaPending = false; BeginBonanza(); }
+        if (!bonanza) return;
+        float a = Vector3.Dot(player.transform.position - bO, bF);
+        while (rowsMade * RowGap < Mathf.Min(BonanzaLen, a + 75f - BonanzaFrom)) { MakeRow(rowsMade); rowsMade++; }
+        for (int i = 0; i < bonusCoins.Count; i++) if (bonusCoins[i] != null) bonusCoins[i].transform.Rotate(0f, 160f * Time.deltaTime, 0f, Space.World);
+        // traffic that drives in from beyond the cleared road (oncoming jeepneys) poofs before it reaches the coins
+        if (Time.time >= nextSweep)
+        {
+            nextSweep = Time.time + .25f;
+            var pp = player.transform.position;
+            foreach (var v in FindObjectsByType<VehicleMover>(FindObjectsSortMode.None)) Sweep(v.gameObject, pp);
+            foreach (var o in GameObject.FindGameObjectsWithTag("Obstacle")) Sweep(o, pp);
+        }
+        if (a > BonanzaFrom + BonanzaLen + 4f) EndBonanza(true);
+    }
+    float nextSweep;
+    void Sweep(GameObject o, Vector3 pp)
+    {
+        if (o == null || !o.activeInHierarchy || props.Contains(o)) return;
+        float ahead = Vector3.Dot(o.transform.position - pp, bF);
+        if (ahead < 1f || ahead > 80f || Mathf.Abs(Vector3.Dot(o.transform.position - bO, bR)) > bLane * 1.5f + .8f) return;
+        if (o.GetComponentInChildren<CoinCollectible>(true) != null || o.GetComponentInChildren<PowerUpPickup>(true) != null || o.GetComponentInChildren<HeritageKeyPickup>(true) != null) return;
+        PoofFx.PlayFor(o);
+        if (RoadSpawner.Instance != null && o.GetComponent<PooledObject>() != null) RoadSpawner.Instance.CollectObject(o); else o.SetActive(false);
+    }
+    void BeginBonanza()
+    {
+        if (player == null || RoadSpawner.Instance == null || player.IsGameOver) return;
+        bonusCoin = RoadSpawner.Instance.ReserveBonusRoad(BonanzaFrom + BonanzaLen + 12f);
+        if (bonusCoin == null) return;
+        bF = player.ForwardDirection; bR = player.RightDirection; bLane = player.LaneDistance;
+        // the road's centre line (the segment origin's line), not the runner: a mid-swipe start would shift every row by a lane
+        var so = player.SegmentOrigin;
+        bO = so + bF * Vector3.Dot(player.transform.position - so, bF); bO.y = so.y;
+        bonanza = true; bonanzaCoins = 0; rowsMade = 0;
+        keptInvincible = PowerUpManager.Instance != null && PowerUpManager.Instance.IsMotorcycleActive;
+        player.SetInvincible(true);
+        ShowGlow(true);
+        RunFx.Shout("PISTA BONANZA!", MalolosUI.Yellow);
+        RunFun.Fireworks(3); AudioManager.PlayAccent(1.4f, .7f);
+    }
+    void MakeRow(int i)
+    {
+        if (bonusCoin == null) return;
+        float a = BonanzaFrom + i * RowGap; int part = Mathf.FloorToInt((a - BonanzaFrom) / 37.5f);
+        float baseY = .9f;
+        for (int lane = -1; lane <= 1; lane++)
+        {
+            float x = lane * bLane, y = baseY;
+            switch (part)
+            {
+                case 1: if (lane == 0) y = baseY + 1.4f * Mathf.Max(0f, Mathf.Sin(a * .42f)); break;                         // arcs in the middle: jump for them
+                case 2: if (i % 2 == 1) { x += bLane * .5f; if (lane == 1) continue; } break;                                    // a carpet: every gap filled
+                case 3: x += Mathf.Sin(a * .3f) * bLane * .5f; break;                                                            // a zig-zag
+            }
+            var p = bO + bF * a + bR * x; p.y = bO.y + y;
+            var go = Instantiate(bonusCoin, p, Quaternion.LookRotation(bF, Vector3.up));
+            go.SetActive(true); bonusCoins.Add(go);
+        }
+    }
+    void EndBonanza(bool showTotal)
+    {
+        if (!bonanza) return;
+        bonanza = false;
+        foreach (var c in bonusCoins) if (c != null) Destroy(c);
+        bonusCoins.Clear();
+        if (player != null && !keptInvincible && !(PowerUpManager.Instance != null && PowerUpManager.Instance.IsMotorcycleActive)) player.SetInvincible(false);
+        if (feverLeft <= 0f) ShowGlow(false);
+        if (showTotal) { RunFx.Shout("BONANZA! +" + bonanzaCoins, MalolosUI.Yellow); RunFun.Fireworks(2); AudioManager.PlayAccent(1.7f, .7f); }
+    }
 
     // ================================================================ UI: streak chip and the Fever glow
     Canvas canvas; RectTransform chip; TMP_Text chipText; Image glow;

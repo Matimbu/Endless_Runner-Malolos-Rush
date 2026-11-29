@@ -1565,6 +1565,35 @@ public class RoadSpawner : MonoBehaviour
         nextMechanicAt = run + Random.Range(mechanicGapMin, mechanicGapMax);
     }
 
+    /// <summary>29 Nov (Pista Bonanza): keep the next 'metres' of road clean (no hazards, power-ups, pads, oncoming traffic) and clear what is
+    /// already standing in the lanes there. Returns a coin prefab for the bonus coins (null if the zone has none).</summary>
+    public GameObject ReserveBonusRoad(float metres)
+    {
+        if (playerController == null) return null;
+        float from = playerController.SegmentDistance - 5f, to = playerController.SegmentDistance + metres;
+        gateZones.Add(new PadZone { lane = -1, from = from, to = to });
+        foreach (LaneType l in AllLanes) padZones.Add(new PadZone { lane = LaneIndex(l), from = from, to = to });
+        float run = playerController.CurrentDistance;
+        pistaRunZones.Add(new RunZone { from = run - 5f, to = run + metres });
+        var keep = new List<PlannedCoin>(plannedCoins);
+        foreach (LaneType l in AllLanes) ClearLaneCoins(LaneIndex(l), from, to, keep);
+        RequeueCoins(keep);
+        // already spawned hazards in the lanes ahead go away with a poof (never scenery, coins or pickups)
+        Vector3 pos = playerController.transform.position, fw = playerController.ForwardDirection, rt = playerController.RightDirection;
+        Vector3 centre = pos - rt * ((playerController.CurrentLaneIndex - 1) * playerController.LaneDistance);
+        for (int i = activeObjects.Count - 1; i >= 0; i--)
+        {
+            var o = activeObjects[i]; if (o == null || !o.activeInHierarchy) continue;
+            if (o.GetComponentInChildren<CoinCollectible>(true) != null || o.GetComponentInChildren<PowerUpPickup>(true) != null || o.GetComponentInChildren<HeritageKeyPickup>(true) != null) continue;
+            if (!o.CompareTag("Obstacle") && o.GetComponent<VehicleMover>() == null) continue;
+            float ahead = Vector3.Dot(o.transform.position - pos, fw);
+            if (ahead < 2f || ahead > metres || Mathf.Abs(Vector3.Dot(o.transform.position - centre, rt)) > playerController.LaneDistance * 1.5f + .6f) continue;
+            PoofFx.PlayFor(o); CollectObject(o);
+        }
+        var coin = PickWeightedItem(CoinItems, null, run, LaneType.Center);
+        return coin != null ? coin.prefab : null;
+    }
+
     /// <summary>True while this place's themed event is earned, due and not yet run this lap (and none is running).</summary>
     private bool ThemedOwedHere(float segmentDist)
     {

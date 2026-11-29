@@ -60,3 +60,13 @@ Copy each prompt into Meshy **Text to 3D**. Use the same settings for every mode
 27. **Sipa:** "Filipino sipa toy, small brass washer with colorful plastic streamers tied on top, stylized cartoon game prop"
 28. **Lata (Tumbang Preso):** "Dented tin can for the Filipino street game tumbang preso, silver with a faded red label, stylized cartoon game prop"
 29. **Tsinelas:** "Pair of blue rubber flip-flops (Filipino tsinelas) with red straps, stylized cartoon game prop"
+
+## F. Mini-game expansion (29 Nov): pastries and parade people
+After making these, send the FBX zips; Claude Code swaps them in for the simple shapes now used in the Market Order event and the Festival Parade.
+30. **Ensaymada:** "Filipino ensaymada pastry, soft round swirled brioche bun, golden brown, topped with white butter-sugar and grated yellow cheese, on a small white paper liner, stylized cartoon food prop, single object, appetizing"
+31. **Inipit:** "Filipino inipit pastry from Malolos Bulacan, two square layers of soft yellow chiffon cake with a creamy custard filling in the middle, cut neatly, wrapped halfway in clear plastic, stylized cartoon food prop, single object"
+32. **Parade dancer (girl):** "Stylized cartoon Filipino festival street dancer girl, colorful fiesta costume with a flower headdress, flowing skirt in red yellow and blue, holding a small fan, smiling, full body, game character, kid-friendly" (rig it; Claude Code uses a dance or idle clip)
+33. **Parade dancer (boy):** "Stylized cartoon Filipino festival street dancer boy, barong-inspired colorful festival shirt, red pants, bandana, holding a small drum stick, smiling, full body, game character, kid-friendly" (rig it)
+34. **Parade float:** "Small Filipino fiesta parade float on wheels, decorated with paper flowers, banderitas and a bamboo flower arch, bright pink yellow and blue, flat top platform for dancers, stylized cartoon game prop, 4 meters long"
+35. **Waving spectator (any age):** "Stylized cartoon Filipino townsperson waving one hand, casual t-shirt and shorts, slippers, smiling, full body, game character" (rig it; several colour versions are fine)
+Tips: one object per generation, cartoon style, keep "stylized cartoon" in every prompt so it matches the game.

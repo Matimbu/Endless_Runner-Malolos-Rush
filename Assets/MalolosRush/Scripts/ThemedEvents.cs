@@ -259,6 +259,9 @@ public class ThemedEvents : MonoBehaviour
                 }
             }
             else RunFx.Say("SAYANG! " + got + "/" + target, MalolosUI.Cream);
+            // 29 Nov (DON, option 1): a PERFECT event opens the Pista Bonanza bonus round
+            bool perfect = UsesCoinTrail(kind) ? got >= Mathf.CeilToInt(total * .9f) : got >= 5;
+            if (perfect && RunMechanics.Instance != null) RunMechanics.Instance.StartBonanza();
         }
         Clear();
     }
@@ -496,6 +499,7 @@ public class ThemedEvents : MonoBehaviour
                 RunFx.FlashScreen(Color.white, .7f);
                 got = 1;
                 RunFx.Shout("SNAP! +1 HERITAGE KEY", KeyBlue);
+                if (RunMechanics.Instance != null) RunMechanics.Instance.StartBonanza(1.6f);   // a perfect snap opens the bonus round too
                 RunFun.Fireworks(2); AudioManager.PlayAccent(1.6f, .7f);
             }
             else RunFx.Say("MALABO! (blurry)", MalolosUI.Cream);
