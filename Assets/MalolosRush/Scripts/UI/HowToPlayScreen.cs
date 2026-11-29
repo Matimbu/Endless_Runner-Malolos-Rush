@@ -101,35 +101,33 @@ public class HowToPlayScreen : MenuScreen
             Copy(power, packEffects[k], 498, y + 26, 308, 64, 26);
         }
 
-        // 29 Nov 2026 (DON: "do this"): the expansion-pack mini-games, the earn-it-first rule and the bonus rewards, same row style as the power-ups
-        // (photo = a real Play capture where there is one, else a navy word tile like the pack power-ups)
-        const float GamesTop = 1748 + 4 * 152, Rows = 8, GamesH = 252 + Rows * 152 - 64;
-        var games = Rule(page, 5, "PISTA MINI-GAMES", GamesTop, GamesH);
-        Copy(games, "Run far first: then a <b>mini-game</b> appears at its place in Malolos. Win it for <b>Heritage Keys</b>!", 350, 138, 640, 84, 26, TextAlignmentOptions.Center);
+        // 29 Nov 2026 (DON: "do this"): the expansion-pack mini-games. Later the same day (DON: "the cards are small, I can't read it"):
+        // one short intro card, then ONE BIG CARD PER MINI-GAME (wide picture + large text), scrolled like the MOVE / JUMP cards.
+        const float GamesTop = 1748 + 4 * 152, IntroH = 250, BigH = 480, Gap = 18;
+        var games = Rule(page, 5, "PISTA MINI-GAMES", GamesTop, IntroH);
+        Copy(games, "Run far first. Then a <b>mini-game</b> appears at its place in Malolos. Win it for <b>Heritage Keys</b>!", 350, 158, 630, 150, 32, TextAlignmentOptions.Center);
         string[] gShots = { "EventKaratig", null, null, null, "EventPhoto", "EventTraffic", "EventBonanza", null };
-        string[] gWords = { "", "PULA\nDILAW\nASUL", "ENSAY-\nMADA", "TAMBOL", "", "", "", "x2" };
+        string[] gWords = { "", "<color=#FF5A5A>PULA</color>  <color=#FFC430>DILAW</color>  <color=#7AB4FF>ASUL</color>", "ENSAYMADA  INIPIT", "TAMBOL", "", "", "", "x2" };
         string[] gNames = { "KARATIG & KALESA", "SINGKABAN", "MARKET ORDER", "MARCHING BAND", "HERITAGE PHOTO", "TRAFFIC LIGHTS", "PISTA BONANZA", "RELIC FEVER" };
-        string[] gEffects = { "Follow it, grab its coins.", "Grab the called colour.", "Grab the ordered pastry.", "Jump on the drums.",
-                              "Tap when the frame is green.", "Run in the green lane.", "Win perfectly: lanes of coins!", "40 coins in a row = x2." };
-        for (int g = 0; g < Rows; g++)
+        string[] gEffects = { "Follow the jeepney or kalesa and grab its coins.", "Grab the ribbons of the colour it calls.", "Grab the pastry the vendor orders.",
+                              "Jump over the drums on the beat.", "Tap when the camera frame turns green.", "Red lane is blocked. Run in the green lane!",
+                              "Win a mini-game perfectly: all lanes full of coins!", "Grab 40 coins in a row: every coin counts x2." };
+        float y0 = GamesTop + IntroH + Gap;
+        for (int g = 0; g < gNames.Length; g++)
         {
-            float y = 256 + g * 152;
-            var row = MalolosUI.Img(games, "GameRow" + g, MalolosUI.Rounded, new Color(1, 1, 1, .65f)).rectTransform;
-            MalolosUI.PlaceC(row, 350, y, 648, 136);
-            if (gShots[g] != null) Photo(games, gShots[g], 186, y, 296, 116);
+            var card = Rule(page, 6 + g, gNames[g], y0 + g * (BigH + Gap), BigH);
+            if (gShots[g] != null) Photo(card, gShots[g], 350, 232, 640, 280);
             else
             {
-                var tile = MalolosUI.Img(games, "GameTile" + g, MalolosUI.Rounded, MalolosUI.SkyDark).rectTransform;
-                MalolosUI.PlaceC(tile, 186, y, 296, 116);
-                MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(tile, gWords[g], g == 1 ? 28 : 40, TitleFont, MalolosUI.Yellow), .2f, .5f));
+                var tile = MalolosUI.Img(card, "GameTile" + g, MalolosUI.Rounded, MalolosUI.SkyDark).rectTransform;
+                MalolosUI.PlaceC(tile, 350, 232, 640, 280);
+                MalolosUI.Fill(MalolosUI.Outlined(MalolosUI.Text(tile, gWords[g], gWords[g].Length > 8 ? 60 : 96, TitleFont, MalolosUI.Yellow), .2f, .5f));
             }
-            var gName = MalolosUI.Text(games, gNames[g], 30, TitleFont, MalolosUI.SkyDark, TextAlignmentOptions.Left);
-            MalolosUI.PlaceC(gName.rectTransform, 512, y - 30, 300, 44);
-            Copy(games, gEffects[g], 512, y + 26, 300, 64, 25);
+            Copy(card, gEffects[g], 350, 420, 640, 90, 32, TextAlignmentOptions.Center);
         }
 
-        const float MuseumTop = GamesTop + GamesH + 18;
-        var museum = Rule(page, 6, "DISCOVER MALOLOS", MuseumTop, 262);
+        float MuseumTop = y0 + gNames.Length * (BigH + Gap);
+        var museum = Rule(page, 6 + gNames.Length, "DISCOVER MALOLOS", MuseumTop, 262);
         Copy(museum, "Visit the <b>Museum</b>\nfor stories, reels,\nand outfits.", 183, 168, 302, 112, 30);
         Photo(museum, "Museum", 532, 169, 296, 154);
         SetScrollHeight(page, MuseumTop + 262 + 18);

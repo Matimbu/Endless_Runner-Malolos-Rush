@@ -50,6 +50,9 @@ public class RunMechanics : MonoBehaviour
         ShowGlow(true);
     }
 
+    /// <summary>29 Nov (demo shortcut): start Relic Fever now, as if the streak had just reached FeverAt.</summary>
+    public void DemoFever() { if (feverLeft > 0f) return; streak = Mathf.Max(streak, FeverAt); StartFever(); UpdateStreakUI(true); }
+
     void Miss()
     {
         if (streak >= 10) RunFx.Say("STREAK " + streak + "!", MalolosUI.Cream);
@@ -94,7 +97,7 @@ public class RunMechanics : MonoBehaviour
     }
 
     // ================================================================ road mechanics
-    class Mech { public MechKind kind; public Vector3 o, f, r; public float[] lanes; public float len; public int green; public float t; }
+    class Mech { public MechKind kind; public Vector3 o, f, r; public float[] lanes; public float len; public int green; public float t, placedRun; }
     Mech mech;
     readonly List<GameObject> props = new List<GameObject>();
     readonly List<Renderer> lamps = new List<Renderer>();   // per lane: red, yellow, green
@@ -108,7 +111,7 @@ public class RunMechanics : MonoBehaviour
     {
         ClearMech();
         if (player == null) player = FindFirstObjectByType<PlayerController>();
-        mech = new Mech { kind = kind, o = origin, f = forward, r = right, lanes = laneX, len = StretchLength(kind), green = greenLane };
+        mech = new Mech { kind = kind, o = origin, f = forward, r = right, lanes = laneX, len = StretchLength(kind), green = greenLane, placedRun = player != null ? player.CurrentDistance : 0f };
         switch (kind)
         {
             case MechKind.TrafficLight: BuildLights(); break;
@@ -181,7 +184,10 @@ public class RunMechanics : MonoBehaviour
                 }
                 break;
         }
-        if (a > mech.len + 25f) ClearMech();
+        // 29 Nov: also ends after a corner (the runner's 'along' stops growing once the road turns, which left the market carts
+        // stuck as busy forever and blocked every later event) and, as a last guard, after enough run distance
+        bool turned = Vector3.Dot(player.ForwardDirection, mech.f) < .9f;
+        if (a > mech.len + 25f || turned || player.CurrentDistance - mech.placedRun > mech.len + 200f) ClearMech();
     }
 
     void ClearMech()
@@ -340,21 +346,21 @@ public class RunMechanics : MonoBehaviour
     // the runner cannot crash, the screen glows gold and a "+coins" total pops at the end. Bonus coins never break the coin streak.
     public static bool BonanzaActive => Instance != null && Instance.bonanza;
     const float BonanzaFrom = 22f, BonanzaLen = 150f, RowGap = 2.4f;
-    bool bonanza, bonanzaPending, keptInvincible; float bonanzaAt; int bonanzaCoins, rowsMade;
+    bool bonanza, bonanzaPending, keptInvincible; float bonanzaAt, bonanzaRun, bonanzaWanted, bLen = BonanzaLen; int bonanzaCoins, rowsMade;
     Vector3 bO, bF, bR; float bLane; GameObject bonusCoin;
     readonly List<GameObject> bonusCoins = new List<GameObject>();
 
     public void StartBonanza(float delay = 1.2f)
     {
         if (bonanza || bonanzaPending) return;
-        bonanzaPending = true; bonanzaAt = Time.time + delay;   // after the event's own reward has shown
+        bonanzaPending = true; bonanzaAt = Time.time + delay; bonanzaWanted = Time.time;   // after the event's own reward has shown
     }
     void BonanzaUpdate()
     {
         if (bonanzaPending && Time.time >= bonanzaAt) { bonanzaPending = false; BeginBonanza(); }
         if (!bonanza) return;
         float a = Vector3.Dot(player.transform.position - bO, bF);
-        while (rowsMade * RowGap < Mathf.Min(BonanzaLen, a + 75f - BonanzaFrom)) { MakeRow(rowsMade); rowsMade++; }
+        while (rowsMade * RowGap < Mathf.Min(bLen, a + 75f - BonanzaFrom)) { MakeRow(rowsMade); rowsMade++; }
         for (int i = 0; i < bonusCoins.Count; i++) if (bonusCoins[i] != null) bonusCoins[i].transform.Rotate(0f, 160f * Time.deltaTime, 0f, Space.World);
         // traffic that drives in from beyond the cleared road (oncoming jeepneys) poofs before it reaches the coins
         if (Time.time >= nextSweep)
@@ -364,7 +370,8 @@ public class RunMechanics : MonoBehaviour
             foreach (var v in FindObjectsByType<VehicleMover>(FindObjectsSortMode.None)) Sweep(v.gameObject, pp);
             foreach (var o in GameObject.FindGameObjectsWithTag("Obstacle")) Sweep(o, pp);
         }
-        if (a > BonanzaFrom + BonanzaLen + 4f) EndBonanza(true);
+        // 29 Nov: a corner also ends it ('a' stops growing once the road turns, which kept the runner invincible for good)
+        if (a > BonanzaFrom + bLen + 4f || Vector3.Dot(player.ForwardDirection, bF) < .9f || player.CurrentDistance - bonanzaRun > BonanzaFrom + bLen + 120f) EndBonanza(true);
     }
     float nextSweep;
     void Sweep(GameObject o, Vector3 pp)
@@ -379,13 +386,16 @@ public class RunMechanics : MonoBehaviour
     void BeginBonanza()
     {
         if (player == null || RoadSpawner.Instance == null || player.IsGameOver) return;
-        bonusCoin = RoadSpawner.Instance.ReserveBonusRoad(BonanzaFrom + BonanzaLen + 12f);
+        // 29 Nov: rows stop before the next corner; too close to one = start just after the turn
+        bLen = Mathf.Min(BonanzaLen, RoadSpawner.Instance.MetresToCorner - BonanzaFrom - 6f);
+        if (bLen < (Time.time - bonanzaWanted > 15f ? 20f : 45f)) { bonanzaPending = true; bonanzaAt = Time.time + .5f; return; }   // short old-town streets: a shorter round after 15 s
+        bonusCoin = RoadSpawner.Instance.ReserveBonusRoad(BonanzaFrom + bLen + 12f);
         if (bonusCoin == null) return;
         bF = player.ForwardDirection; bR = player.RightDirection; bLane = player.LaneDistance;
         // the road's centre line (the segment origin's line), not the runner: a mid-swipe start would shift every row by a lane
         var so = player.SegmentOrigin;
         bO = so + bF * Vector3.Dot(player.transform.position - so, bF); bO.y = so.y;
-        bonanza = true; bonanzaCoins = 0; rowsMade = 0;
+        bonanza = true; bonanzaCoins = 0; rowsMade = 0; bonanzaRun = player.CurrentDistance;
         keptInvincible = PowerUpManager.Instance != null && PowerUpManager.Instance.IsMotorcycleActive;
         player.SetInvincible(true);
         ShowGlow(true);

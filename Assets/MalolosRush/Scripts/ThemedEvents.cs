@@ -202,6 +202,7 @@ public class ThemedEvents : MonoBehaviour
         }
 
         if (along > length + 5f) Finish();
+        else if (Vector3.Dot(player.ForwardDirection, f) < .9f || player.CurrentDistance - placedRun > length + 220f) Finish();   // 29 Nov: a corner or a lost stretch never leaves it busy
     }
 
     void Begin()

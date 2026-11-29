@@ -1541,6 +1541,12 @@ public class RoadSpawner : MonoBehaviour
         if (Baha.Floods(run) || Baha.Floods(run + len + 60f)) { Count("mech: baha"); return; }
         if (!ChoiceStretchClear(at - 20f, at + len + 10f, AllLanes, "mech " + kind)) return;
         if (!FeatureRoom(at - 20f, at + len + 10f, "mech " + kind, run - nextMechanicAt)) return;
+        PlaceMechanicAt(kind, at, run);
+    }
+
+    private void PlaceMechanicAt(MechKind kind, float at, float run)
+    {
+        float len = RunMechanics.StretchLength(kind);
         MarkFeature(at - 20f, at + len + 10f);
         var zoneR = new PadZone { lane = -1, from = at - 20f, to = at + len + 10f };
         gateZones.Add(zoneR);
@@ -1594,6 +1600,61 @@ public class RoadSpawner : MonoBehaviour
         return coin != null ? coin.prefab : null;
     }
 
+    // ---- 29 Nov 2026 (DON, re-demo): DemoShortcuts places any mini-game / road mechanic right now, ~40 m ahead, on the same path the
+    // real schedule uses (zones, coin trail). It skips the earn-it-first and zone rules. Returns null when placed, else why not.
+    public const float DemoAhead = 40f;
+    /// <summary>Metres from the runner to where nothing may be built before the next corner (huge on a long straight).</summary>
+    public float MetresToCorner => playerController != null ? lastCornerLimit - playerController.SegmentDistance : 1e6f;
+    public string DemoThemed(ThemedKind kind)
+    {
+        string why = DemoRoom(ThemedEvents.StretchLength(kind), out float at); if (why != null) return why;
+        ThemedEvents.Ensure();
+        PlaceThemedAt(kind, at, playerController.CurrentDistance);
+        Count("demo: themed " + kind);
+        return null;
+    }
+    public string DemoMechanic(MechKind kind)
+    {
+        string why = DemoRoom(RunMechanics.StretchLength(kind), out float at); if (why != null) return why;
+        RunMechanics.Ensure();
+        PlaceMechanicAt(kind, at, playerController.CurrentDistance);
+        Count("demo: mech " + kind);
+        return null;
+    }
+    private string DemoRoom(float len, out float at)
+    {
+        at = 0f;
+        if (playerController == null || playerController.IsGameOver) return "no run";
+        var pm = PowerUpManager.Instance;
+        if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive)) return "ride is on";
+        if (ThemedEvents.Busy || RunMechanics.Busy || PistaGames.Busy || RunMechanics.BonanzaActive) return "another event is on";
+        float s0 = playerController.SegmentDistance;
+        at = s0 + DemoAhead;
+        float from = at - 20f, to = at + len + 10f;
+        if (to > lastCornerLimit) return "corner";
+        if (Baha.Floods(playerController.CurrentDistance + DemoAhead + len + 20f)) return "flood";
+        // planned hazards and features in the stretch are dropped; built ones poof (never coins, power-ups or keys)
+        for (int n = plannedSpawns.Count; n > 0; n--)
+        {
+            var q = plannedSpawns.Dequeue();
+            if (q.dist > from - 5f && q.dist < to + 5f && q.item.category != SpawnCategory.PowerUp) continue;
+            plannedSpawns.Enqueue(q);
+        }
+        Vector3 so = playerController.SegmentOrigin, fw = playerController.ForwardDirection, rt = playerController.RightDirection;
+        for (int i = activeObjects.Count - 1; i >= 0; i--)
+        {
+            var o = activeObjects[i]; if (o == null || !o.activeInHierarchy) continue;
+            if (o.GetComponentInChildren<CoinCollectible>(true) != null || o.GetComponentInChildren<PowerUpPickup>(true) != null || o.GetComponentInChildren<HeritageKeyPickup>(true) != null) continue;
+            var mover = o.GetComponent<VehicleMover>();
+            if (!o.CompareTag("Obstacle") && mover == null) continue;
+            Vector3 d = o.transform.position - so;
+            float z = Vector3.Dot(d, fw); bool oncoming = mover != null && mover.FacesPlayer && !mover.IsParked;
+            if (z < s0 + 2f || z > (oncoming ? to + 90f : to) || Mathf.Abs(Vector3.Dot(d, rt)) > playerController.LaneDistance * 1.5f + .6f) continue;
+            PoofFx.PlayFor(o); CollectObject(o);
+        }
+        return null;
+    }
+
     /// <summary>True while this place's themed event is earned, due and not yet run this lap (and none is running).</summary>
     private bool ThemedOwedHere(float segmentDist)
     {
@@ -1630,6 +1691,12 @@ public class RoadSpawner : MonoBehaviour
         if (Baha.Floods(run) || Baha.Floods(run + len + 80f)) { Count("themed: baha"); return; }
         if (!ChoiceStretchClear(at - 20f, at + len + 10f, AllLanes, "themed " + kind)) return;
         if (!FeatureRoom(at - 20f, at + len + 10f, "themed " + kind, 400f)) return;   // overdue: half the usual feature gap
+        PlaceThemedAt(kind, at, run);
+    }
+
+    private void PlaceThemedAt(ThemedKind kind, float at, float run)
+    {
+        float len = ThemedEvents.StretchLength(kind);
         MarkFeature(at - 20f, at + len + 10f);
         var zone = new PadZone { lane = -1, from = at - 20f, to = at + len + 10f };
         gateZones.Add(zone);
