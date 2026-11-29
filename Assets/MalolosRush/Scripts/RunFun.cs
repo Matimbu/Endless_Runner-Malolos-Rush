@@ -492,6 +492,24 @@ public sealed class RunFun : MonoBehaviour
         RunFx.Say("HOORAY!", new Color(1f, .85f, .4f));
     }
 
+    /// <summary>29 Nov (Festival Parade): the cheering crowd along a stretch (origin + forward f), alternating sides 'edge' metres from the
+    /// centre line, the first 'from' metres in and 'step' apart. False when no crowd can be made (no Cheer clip / outfits).</summary>
+    public static bool CrowdAlong(Vector3 origin, Vector3 f, Vector3 r, float edge, float from, float step)
+    {
+        if (Instance == null || !Instance.InitCrowd()) return false;
+        var c = Instance.crowd;
+        for (int i = 0; i < c.Count; i++)
+        {
+            var fan = c[i];
+            Vector3 at = origin + f * (from + i * step) + r * fan.side * (edge + Random.Range(0f, .6f));
+            if (Physics.Raycast(at + Vector3.up * 5f, Vector3.down, out var hit, 12f, ~0, QueryTriggerInteraction.Ignore)) at.y = hit.point.y;
+            fan.go.transform.SetPositionAndRotation(at, Quaternion.LookRotation(-f * .4f + r * -fan.side, Vector3.up));   // facing the road and the parade
+            fan.go.SetActive(true);
+        }
+        Instance.nextCrowdAt = Time.unscaledTime + 12f;
+        return true;
+    }
+
     void TickCrowd()
     {
         if (player == null) return;

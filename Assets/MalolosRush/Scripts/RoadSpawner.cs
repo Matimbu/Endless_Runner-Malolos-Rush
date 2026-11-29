@@ -1633,6 +1633,8 @@ public class RoadSpawner : MonoBehaviour
         float from = at - 20f, to = at + len + 10f;
         if (to > lastCornerLimit) return "corner";
         if (Baha.Floods(playerController.CurrentDistance + DemoAhead + len + 20f)) return "flood";
+        // no-spawn boxes (the flyover sky run, corners, hand-placed set pieces): wait until the road past them is free
+        for (float d = from; d <= to; d += 8f) foreach (LaneType l in AllLanes) if (IsBlockedByNoSpawnZone(l, d)) return "set piece";
         // planned hazards and features in the stretch are dropped; built ones poof (never coins, power-ups or keys)
         for (int n = plannedSpawns.Count; n > 0; n--)
         {

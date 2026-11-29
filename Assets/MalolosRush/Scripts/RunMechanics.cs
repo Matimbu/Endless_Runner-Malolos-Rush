@@ -232,21 +232,29 @@ public class RunMechanics : MonoBehaviour
     {
         float half = Mathf.Abs(mech.lanes[2] - mech.lanes[0]) * .5f + 2.4f;
         var g = Root("TrafficGantry", At(20f, 0f, 0f));
-        Color steel = new Color(.55f, .57f, .6f);
-        foreach (float x in new[] { -half, half }) Prim(PrimitiveType.Cylinder, g, new Vector3(x, 3.3f, 0f), new Vector3(.3f, 3.3f, .3f), steel);
-        Prim(PrimitiveType.Cube, g, new Vector3(0f, 6.4f, 0f), new Vector3(half * 2f + .4f, .3f, .3f), steel);
+        // 29 Nov (DON: polish to the game's art style): the Rounded Style 03 gantry model (Art/EventProps_v01); the old blocks stay as a fallback
+        var model = EventProp("EP_TrafficGantry");
+        if (model != null) { var m = Instantiate(model, g, false); m.transform.localScale = new Vector3(half / 5.1f, 1f, 1f); }
+        else
+        {
+            Color steel = new Color(.55f, .57f, .6f);
+            foreach (float x in new[] { -half, half }) Prim(PrimitiveType.Cylinder, g, new Vector3(x, 3.3f, 0f), new Vector3(.3f, 3.3f, .3f), steel);
+            Prim(PrimitiveType.Cube, g, new Vector3(0f, 6.4f, 0f), new Vector3(half * 2f + .4f, .3f, .3f), steel);
+        }
         lamps.Clear();
         for (int i = 0; i < 3; i++)
         {
             float x = mech.lanes[i];
-            Prim(PrimitiveType.Cube, g, new Vector3(x, 5.4f, 0f), new Vector3(.7f, 1.9f, .45f), new Color(.1f, .1f, .12f));
+            if (model == null) Prim(PrimitiveType.Cube, g, new Vector3(x, 5.4f, 0f), new Vector3(.7f, 1.9f, .45f), new Color(.1f, .1f, .12f));
             for (int k = 0; k < 3; k++)
             {
-                var lamp = Prim(PrimitiveType.Sphere, g, new Vector3(x, 6.0f - k * .6f, -.25f), new Vector3(.44f, .44f, .12f), Off, null, true);
+                var lamp = model != null
+                    ? Prim(PrimitiveType.Cylinder, g, new Vector3(x, 6.0f - k * .6f, -.2f), new Vector3(.38f, .012f, .38f), Off, Quaternion.Euler(90f, 0f, 0f), true)   // a flat lens inside the model's visor
+                    : Prim(PrimitiveType.Sphere, g, new Vector3(x, 6.0f - k * .6f, -.25f), new Vector3(.44f, .44f, .12f), Off, null, true);
                 lamps.Add(lamp.GetComponent<Renderer>());
             }
-            // a lane arrow on the road under each light
         }
+        g.gameObject.SetActive(false); g.gameObject.SetActive(true);   // lets the world-bend adapter see the model
         // white stop line across the red lanes, then stopped cars just past it
         var stop = Root("StopLine", At(58f, 0f, .03f));
         Prim(PrimitiveType.Cube, stop, Vector3.zero, new Vector3(half * 2f - 4.6f, .02f, .35f), Color.white);
@@ -301,15 +309,39 @@ public class RunMechanics : MonoBehaviour
         for (int i = 0; i < 3; i++) AddFloat(at[i], mech.lanes[lane[i]], i);
         // spectators waving on both sidewalks
         float edge = Mathf.Abs(mech.lanes[2] - mech.lanes[0]) * .5f + 2.4f;
-        for (int k = 0; k < 8; k++)
-        {
-            var t = Root("Spectator", At(10f + k * 13f, (k % 2 == 0 ? -1f : 1f) * (edge + .4f), 0f));
-            Person(t, Vector3.zero, Fiesta[k % 4], .9f);
-        }
+        // 29 Nov: the cheering crowd (other runner outfits playing Cheer, RunFun) lines the parade; block people only if it cannot be made
+        if (!RunFun.CrowdAlong(mech.o, mech.f, mech.r, edge + .4f, 12f, 24f))
+            for (int k = 0; k < 8; k++)
+            {
+                var t = Root("Spectator", At(10f + k * 13f, (k % 2 == 0 ? -1f : 1f) * (edge + .4f), 0f));
+                Person(t, Vector3.zero, Fiesta[k % 4], .9f);
+            }
     }
+    static readonly string[] FloatColour = { "Pink", "Yellow", "Blue" };
+    static readonly string[] DancerName = { "Parade_DancerF", "Parade_DancerM", "Parade_DancerF_Yellow" };
+    static GameObject EventProp(string name) => Resources.Load<GameObject>("EventProps/" + name);
     void AddFloat(float along, float x, int idx)
     {
         var t = Root("ParadeFloat", At(along, x, 0f));
+        var model = EventProp("EP_ParadeFloat_" + FloatColour[idx % 3]);
+        if (model != null)
+        {   // 29 Nov: Rounded Style 03 float + the existing rounded parade dancers and flower arch (SingkabanParade_v02)
+            Instantiate(model, t, false);
+            var arch = Resources.Load<GameObject>("SingkabanParade_v02/Parade_FlowerArch");
+            if (arch != null) { var a = Instantiate(arch, t, false); a.transform.localPosition = new Vector3(0f, 1.15f, -.2f); a.transform.localRotation = Quaternion.Euler(0f, 180f, 0f) * arch.transform.localRotation; a.transform.localScale = arch.transform.localScale * 1.25f; }
+            var crew = new GameObject("Dancers").transform; crew.SetParent(t, false); crew.localPosition = new Vector3(0f, .1f, 0f);
+            for (int k = 0; k < 3; k++)
+            {
+                var pre = Resources.Load<GameObject>("SingkabanParade_v02/" + DancerName[(idx + k) % 3]); if (pre == null) continue;
+                var d = Instantiate(pre, crew, false); d.transform.localPosition = new Vector3(-.65f + k * .65f, 1.05f, -1.2f + (k % 2) * .5f);
+                d.transform.localRotation = Quaternion.Euler(0f, 180f, 0f) * pre.transform.localRotation; d.transform.localScale = pre.transform.localScale * .85f;
+            }
+            foreach (var c in t.GetComponentsInChildren<Collider>(true)) Destroy(c);
+            Solid(t, new Vector3(0f, 1.5f, 0f), new Vector3(2.2f, 3f, 4.4f));
+            movers.Add(new Mover { t = t, along = along, x = x, toX = x, speed = 5f });
+            t.gameObject.SetActive(false); t.gameObject.SetActive(true);
+            return;
+        }
         Color body = Fiesta[idx % 4], trim = Fiesta[(idx + 1) % 4];
         Prim(PrimitiveType.Cube, t, new Vector3(0f, .55f, 0f), new Vector3(2.2f, .9f, 4.4f), body);
         for (int k = 0; k < 6; k++) Prim(PrimitiveType.Cube, t, new Vector3(0f, .2f, -2.0f + k * .8f), new Vector3(2.26f, .3f, .4f), k % 2 == 0 ? trim : Color.white);

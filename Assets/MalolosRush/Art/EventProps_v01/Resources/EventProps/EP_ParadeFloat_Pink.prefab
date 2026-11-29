@@ -1,0 +1,144 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8233870004169734294
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3488181076074356324}
+  m_Layer: 0
+  m_Name: EP_ParadeFloat_Pink
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3488181076074356324
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8233870004169734294}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7402125232246140186}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &7003969141153581809
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 3488181076074356324}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.82
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.26
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.4499999
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f287ca88be403de4dae606f3b1279772, type: 2}
+    - target: {fileID: -7511558181221131132, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0932d01adb2025844a59555e32b1f576, type: 2}
+    - target: {fileID: -7511558181221131132, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b2872fe580916b44488055fa4b4bcbf9, type: 2}
+    - target: {fileID: -7511558181221131132, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f4dc80c2bec6ec142956aee2386d268f, type: 2}
+    - target: {fileID: -7511558181221131132, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: bba398bd3d8927442b93fc23d61bb015, type: 2}
+    - target: {fileID: -7511558181221131132, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: 'm_Materials.Array.data[5]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 245307ba10da8c4479743af59a464d3d, type: 2}
+    - target: {fileID: -7511558181221131132, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: 'm_Materials.Array.data[6]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4f03289010d4a78498a2f788235ec72e, type: 2}
+    - target: {fileID: -7511558181221131132, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: 'm_Materials.Array.data[7]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 31c273e13b953a94faffa88dc66b8b35, type: 2}
+    - target: {fileID: -7511558181221131132, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: 'm_Materials.Array.data[8]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c7f8b02d574a91141a9740fee8df1bba, type: 2}
+    - target: {fileID: -7511558181221131132, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: 'm_Materials.Array.data[9]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e2f735a8c33a33945af015ca1b15ca29, type: 2}
+    - target: {fileID: -7511558181221131132, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: 'm_Materials.Array.data[10]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 3c11cfb0d4d1f1244aa42893c83a85b1, type: 2}
+    - target: {fileID: -7511558181221131132, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: 'm_Materials.Array.data[11]'
+      value: 
+      objectReference: {fileID: 2100000, guid: df77f252db14c5d4ca4444a61bc8cd63, type: 2}
+    - target: {fileID: 919132149155446097, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+      propertyPath: m_Name
+      value: EP_ParadeFloat_Pink
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+--- !u!4 &7402125232246140186 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: edc995846c447f44a803b0006ccd5899, type: 3}
+  m_PrefabInstance: {fileID: 7003969141153581809}
+  m_PrefabAsset: {fileID: 0}

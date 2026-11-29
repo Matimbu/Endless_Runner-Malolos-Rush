@@ -336,6 +336,20 @@ public class ThemedEvents : MonoBehaviour
     void AddRibbon(float a, int lane, int colour, bool good)
     {
         var t = Root("Ribbon", At(a, lanes[lane], 1.2f)); t.localScale = Vector3.one * 1.5f;   // readable from the start of the stretch
+        var model = Resources.Load<GameObject>("EventProps/EP_SingkabanRibbon");
+        if (model != null)
+        {   // 29 Nov: Rounded Style 03 rosette; its EP_Tint material takes the ribbon colour
+            var m = Instantiate(model, t, false); m.transform.localScale = Vector3.one * 1.15f; m.transform.localPosition = new Vector3(0f, .1f, 0f);
+            if (mpb == null) mpb = new MaterialPropertyBlock();
+            foreach (var r in m.GetComponentsInChildren<Renderer>())
+            {
+                var ms = r.sharedMaterials;
+                for (int i = 0; i < ms.Length; i++) if (ms[i] != null && ms[i].name.StartsWith("EP_Tint")) { mpb.Clear(); mpb.SetColor(BaseColorId, ColourRGB[colour]); r.SetPropertyBlock(mpb, i); }
+            }
+            t.gameObject.SetActive(false); t.gameObject.SetActive(true);
+            items.Add(new Item { t = t, along = a, lane = lane, good = good });
+            return;
+        }
         Prim(PrimitiveType.Cube, t, Vector3.zero, new Vector3(.62f, .62f, .08f), ColourRGB[colour], Quaternion.Euler(0f, 0f, 45f));
         Prim(PrimitiveType.Sphere, t, Vector3.zero, new Vector3(.26f, .26f, .14f), Color.white);
         for (int i = -1; i <= 1; i++)
@@ -346,6 +360,14 @@ public class ThemedEvents : MonoBehaviour
     {
         var t = Root("SingkabanArch", At(length - 2f, 0f, 0f));
         float half = Mathf.Abs(lanes[2] - lanes[0]) * .5f + 2.6f;
+        var model = Resources.Load<GameObject>("EventProps/EP_SingkabanArch");
+        if (model != null)
+        {   // 29 Nov: Rounded Style 03 bamboo arch with kayas curls and banderitas; the lettering stays a TextMeshPro
+            var m = Instantiate(model, t, false); m.transform.localScale = new Vector3(half / 5.3f, 1f, 1f);
+            ArchLabel(t);
+            t.gameObject.SetActive(false); t.gameObject.SetActive(true);
+            return;
+        }
         Color bamboo = new Color(.78f, .68f, .32f);
         foreach (float x in new[] { -half, half })
         {
@@ -354,14 +376,19 @@ public class ThemedEvents : MonoBehaviour
         }
         Prim(PrimitiveType.Cube, t, new Vector3(0f, 6.2f, 0f), new Vector3(half * 2f + .6f, .34f, .34f), bamboo);
         Prim(PrimitiveType.Cube, t, new Vector3(0f, 5.45f, -.05f), new Vector3(5.2f, 1.1f, .12f), new Color(.98f, .94f, .82f));
-        var sign = new GameObject("Label", typeof(RectTransform)); sign.transform.SetParent(t, false); sign.transform.localPosition = new Vector3(0f, 5.45f, -.13f);
-        var tm = sign.AddComponent<TextMeshPro>(); tm.text = "SINGKABAN"; tm.font = MalolosUI.TitleFont; tm.fontSize = 9f; tm.color = new Color(.75f, .12f, .1f);
-        tm.alignment = TextAlignmentOptions.Center; tm.rectTransform.sizeDelta = new Vector2(5f, 1.1f);
+        ArchLabel(t);
         for (int k = 0; k < 13; k++)
         {
             float x = -half + k * (half * 2f / 12f), sag = .5f * (1f - Mathf.Pow((x / half), 2f));
             Prim(PrimitiveType.Cube, t, new Vector3(x, 4.7f - sag, 0f), new Vector3(.36f, .36f, .03f), ColourRGB[k % 3], Quaternion.Euler(0f, 0f, 45f));
         }
+    }
+
+    void ArchLabel(Transform t)
+    {
+        var sign = new GameObject("Label", typeof(RectTransform)); sign.transform.SetParent(t, false); sign.transform.localPosition = new Vector3(0f, 5.45f, -.13f);
+        var tm = sign.AddComponent<TextMeshPro>(); tm.text = "SINGKABAN"; tm.font = MalolosUI.TitleFont; tm.fontSize = 9f; tm.color = new Color(.75f, .12f, .1f);
+        tm.alignment = TextAlignmentOptions.Center; tm.rectTransform.sizeDelta = new Vector2(5f, 1.1f);
     }
 
     // Market: 6 rows, the ordered pastry in one lane and the other pastry beside it
