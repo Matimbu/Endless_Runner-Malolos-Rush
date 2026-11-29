@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
@@ -21,6 +22,68 @@ public static class ShowcaseQuiz
     /// <summary>DON (15 Nov): the jigsaw round. 9 pieces, 5 seconds. Tap two pieces to swap them. Shuffled with this many swaps (each puts 2 pieces out of place).</summary>
     public static float JigsawSeconds => AgeBand.JigsawTimeSeconds;   // 5 s for 13-17 (DON), longer for younger bands
     public const int JigsawSwaps = 3, CoinsPerJigsaw = 10;
+    /// <summary>29 Nov: dragging 9 pieces from the tray takes longer than tapping swaps, so the drag jigsaw gets this many extra seconds.</summary>
+    public const float DragExtraSeconds = 8f;
+
+    /// <summary>29 Nov: a jigsaw piece mask (white, alpha = inside) w x h pixels with an m-pixel knob margin; sides top/right/bottom/left:
+    /// +1 knob out, -1 hole in, 0 flat. outline = only a 3 px band along the cut (the cardboard rim / the board outline).</summary>
+    static Texture2D PieceMask(int w, int h, float m, int top, int right, int bottom, int left, bool outline)
+    {
+        var tx = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+        float cx = w * .5f, cy = h * .5f, hw = w * .5f - m, hh = h * .5f - m, r = Mathf.Min(hw, hh) * .36f, off = r * .72f;
+        var px = new Color32[w * h];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                float fx = x + .5f, fy = y + .5f;
+                float d = Mathf.Max(Mathf.Abs(fx - cx) - hw, Mathf.Abs(fy - cy) - hh);
+                void Knob(int side, float nx, float ny, float ex, float ey)
+                {   // ex,ey = the side's midpoint; nx,ny = its outward normal
+                    if (side == 0) return;
+                    float kx = ex + nx * off * side, ky = ey + ny * off * side, dc = Mathf.Sqrt((fx - kx) * (fx - kx) + (fy - ky) * (fy - ky)) - r;
+                    d = side > 0 ? Mathf.Min(d, dc) : Mathf.Max(d, -dc);
+                }
+                Knob(top, 0f, 1f, cx, cy + hh); Knob(bottom, 0f, -1f, cx, cy - hh); Knob(right, 1f, 0f, cx + hw, cy); Knob(left, -1f, 0f, cx - hw, cy);
+                float a = outline ? Mathf.Clamp01(1.6f - Mathf.Abs(d + 1.6f)) : Mathf.Clamp01(.5f - d);
+                px[y * w + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+            }
+        tx.SetPixels32(px); tx.Apply(false, true);
+        return tx;
+    }
+    static IEnumerator Sparkle(RectTransform parent, Vector2 at)
+    {   // 8 little gold and cream diamonds fly out of a snapped piece and fade
+        var bits = new List<Image>(); var dirs = new List<Vector2>();
+        for (int i = 0; i < 8; i++)
+        {
+            var im = MalolosUI.Img(parent, "Spark", null, i % 2 == 0 ? (Color)Gold : (Color)Cream); im.raycastTarget = false;
+            MalolosUI.PlaceC(im.rectTransform, at.x, at.y, 16f, 16f); im.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            float ang = i * Mathf.PI / 4f + Random.Range(-.2f, .2f); bits.Add(im); dirs.Add(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)));
+        }
+        for (float t = 0f; t < .45f; t += Time.unscaledDeltaTime)
+        {
+            float k = t / .45f;
+            for (int i = 0; i < bits.Count; i++)
+            {
+                if (bits[i] == null) continue;
+                bits[i].rectTransform.anchoredPosition = new Vector2(at.x, -at.y) + dirs[i] * (20f + 70f * k);
+                bits[i].rectTransform.localScale = Vector3.one * (1.2f - k); var c = bits[i].color; c.a = 1f - k; bits[i].color = c;
+            }
+            yield return null;
+        }
+        foreach (var b in bits) if (b != null) Object.Destroy(b.gameObject);
+    }
+    static IEnumerator Pop(RectTransform rt)
+    {
+        for (float t = 0f; t < .22f && rt != null; t += Time.unscaledDeltaTime) { rt.localScale = Vector3.one * (1f + .12f * Mathf.Sin(t / .22f * Mathf.PI)); yield return null; }
+        if (rt != null) rt.localScale = Vector3.one;
+    }
+    static IEnumerator FlyHome(RectTransform rt, Vector2 home, float scale)
+    {
+        Vector2 from = rt.anchoredPosition, to = new Vector2(home.x, -home.y); float s0 = rt.localScale.x;
+        for (float t = 0f; t < .2f && rt != null; t += Time.unscaledDeltaTime)
+        { float k = Mathf.SmoothStep(0f, 1f, t / .2f); rt.anchoredPosition = Vector2.Lerp(from, to, k); rt.localScale = Vector3.one * Mathf.Lerp(s0, scale, k); yield return null; }
+        if (rt != null) { rt.anchoredPosition = to; rt.localScale = Vector3.one * scale; }
+    }
     /// <summary>22 Nov (DON: "the quick quiz have a timer too, a quick one like 8 seconds"): the Tanong Gate time, 8 s for 13-17, longer for kids.</summary>
     public static float TriviaSeconds => AgeBand.GateAnswerSeconds;
     /// <summary>Right in the first half of the time = "BILIS SAGOT!" and this many extra coins.</summary>
@@ -124,101 +187,156 @@ public static class ShowcaseQuiz
             var photo = set.photos[pickedQuestion.index]; var sprite = set.Load(pickedQuestion.index);
             var round3 = MalolosUI.Rect(design, "Jigsaw"); MalolosUI.Stretch(round3);
             var jcard = MalolosUI.Img(round3, "ClueCard", MalolosUI.Rounded, Cream); MalolosUI.PlaceC(jcard.rectTransform, 380f, 200f, 700f, 120f); CardLook(jcard);
-            var jk = MalolosUI.Text(jcard.transform, "BUILD THE PHOTO IN " + Mathf.RoundToInt(JigsawSeconds) + " SECONDS", 22, MalolosUI.TitleFont, Brown); MalolosUI.PlaceC(jk.rectTransform, 350f, 34f, 660f, 30f);
-            var jt = MalolosUI.Text(jcard.transform, "Tap two pieces to swap them", 27, MalolosUI.BodyFont, Ink); jt.fontStyle = FontStyles.Bold; MalolosUI.PlaceC(jt.rectTransform, 350f, 82f, 660f, 40f);
+            float jigSeconds = JigsawSeconds + DragExtraSeconds;
+            var jk = MalolosUI.Text(jcard.transform, "BUILD THE PHOTO IN " + Mathf.RoundToInt(jigSeconds) + " SECONDS", 22, MalolosUI.TitleFont, Brown); MalolosUI.PlaceC(jk.rectTransform, 350f, 34f, 660f, 30f);
+            var jt = MalolosUI.Text(jcard.transform, "Drag each piece onto the board", 27, MalolosUI.BodyFont, Ink); jt.fontStyle = FontStyles.Bold; MalolosUI.PlaceC(jt.rectTransform, 350f, 82f, 660f, 40f);
             var barBg = MalolosUI.Img(round3, "BarBg", MalolosUI.Rounded, new Color32(60, 70, 92, 255)); MalolosUI.PlaceC(barBg.rectTransform, 380f, 298f, 660f, 28f);
             var fill = MalolosUI.Img(barBg.transform, "Fill", MalolosUI.Rounded, Gold); var fr = fill.rectTransform; fr.anchorMin = Vector2.zero; fr.anchorMax = Vector2.one; fr.offsetMin = fr.offsetMax = Vector2.zero;
 
             Texture tex = sprite.texture; Rect sr = sprite.rect;
             float aspect = sr.width / sr.height; float boardW = aspect > 1f ? 660f : 400f, boardH = boardW / aspect;
             float tw = boardW / 3f, th = boardH / 3f, left = 380f - boardW * .5f, top = 350f + 16f;
-            int[] piece = new int[9]; for (int i = 0; i < 9; i++) piece[i] = i;
-            // shuffle with a few swaps of different pairs; never start solved
-            var free = new List<int>(); for (int i = 0; i < 9; i++) free.Add(i);
-            for (int s = 0; s < JigsawSwaps && free.Count >= 2; s++)
+            // 29 Nov (DON: "drag ... from the below, a section table ... 9 grid at the center"; then "polish it more so it doesn't look too plain"):
+            // real jigsaw pieces (knobs and holes, cut by PieceMask) on a wooden mesa under the postcard board. The board shows a faint ghost of the
+            // photo and the piece outlines. Drag a piece onto its place: snap + pop + gold sparkle; anywhere else it flies back to the mesa.
+            float cwU = sr.width / 3f / tex.width, chU = sr.height / 3f / tex.height;
+            float m = Mathf.Min(tw, th) * .26f;                              // the knob margin around each piece, in design units
+            float mxU = m / tw * cwU, myU = m / th * chU;
+            Rect UVx(int pc) { int c = pc % 3, r = pc / 3; return new Rect(sr.x / tex.width + c * cwU - mxU, sr.y / tex.height + (2 - r) * chU - myU, cwU + 2f * mxU, chU + 2f * myU); }
+            // knobs: +1 out, -1 in, 0 flat (border). sides = top, right, bottom, left
+            var hTab = new int[3, 2]; var vTab = new int[2, 3];
+            for (int r = 0; r < 3; r++) for (int c = 0; c < 2; c++) hTab[r, c] = Random.value < .5f ? 1 : -1;
+            for (int r = 0; r < 2; r++) for (int c = 0; c < 3; c++) vTab[r, c] = Random.value < .5f ? 1 : -1;
+            var temp = new List<Object>();
+            Sprite MaskFor(int pc, bool outline)
             {
-                int a = free[Random.Range(0, free.Count)]; free.Remove(a); int b = free[Random.Range(0, free.Count)]; free.Remove(b);
-                (piece[a], piece[b]) = (piece[b], piece[a]);
+                int c = pc % 3, r = pc / 3;
+                int top = r == 0 ? 0 : -vTab[r - 1, c], bottom = r == 2 ? 0 : vTab[r, c], leftS = c == 0 ? 0 : -hTab[r, c - 1], rightS = c == 2 ? 0 : hTab[r, c];
+                var tx = PieceMask(Mathf.RoundToInt((tw + 2f * m) * 1.1f), Mathf.RoundToInt((th + 2f * m) * 1.1f), m * 1.1f, top, rightS, bottom, leftS, outline);
+                var sp = Sprite.Create(tx, new Rect(0, 0, tx.width, tx.height), new Vector2(.5f, .5f), 100f); temp.Add(tx); temp.Add(sp); return sp;
             }
-            Rect UV(int pc) { float cw = sr.width / 3f, ch = sr.height / 3f; int c = pc % 3, r = pc / 3; return new Rect((sr.x + c * cw) / tex.width, (sr.y + (2 - r) * ch) / tex.height, cw / tex.width, ch / tex.height); }
-            var tiles = new RawImage[9]; var tframes = new Image[9]; var holders = new RectTransform[9]; var tshadows = new Image[9];
-            int selected = -1; bool built = false, finished = false;
-            // 22 Nov (DON: "can the puzzle image be better design than the in-game one"): the board is a framed postcard, not a raw screenshot grid:
-            // a cream card with a shadow, a gold line around the photo, a navy "cut" between rounded pieces with their own shadows, a warm print tone,
-            // a small MALOLOS postmark and a caption. The picked piece lifts. When it is built the cuts close and the photo becomes whole.
-            const float Pad = 20f, CapH = 46f, Gap = 6f;
+            bool built = false, finished = false; int placedCount = 0;
+            const float Pad = 20f, CapH = 46f;
             float boardCy = top + boardH * .5f, cardCy = boardCy + CapH * .5f, cardW = boardW + Pad * 2f, cardH = boardH + Pad * 2f + CapH;
             var cardShadow = MalolosUI.Img(round3, "PostcardShadow", MalolosUI.Rounded, new Color(0f, 0f, 0f, .45f)); MalolosUI.PlaceC(cardShadow.rectTransform, 386f, cardCy + 12f, cardW, cardH);
             var post = MalolosUI.Img(round3, "Postcard", MalolosUI.Rounded, Cream); MalolosUI.PlaceC(post.rectTransform, 380f, cardCy, cardW, cardH);
+            // banderitas hanging over the postcard's top edge
+            float cardTop = cardCy - cardH * .5f;
+            var str = MalolosUI.Img(round3, "BanderitaString", null, new Color32(120, 84, 40, 255)); MalolosUI.PlaceC(str.rectTransform, 380f, cardTop + 2f, cardW - 30f, 3f);
+            Color[] flagCols = { new Color32(232, 43, 58, 255), new Color32(246, 201, 60, 255), new Color32(47, 127, 216, 255), new Color32(61, 190, 90, 255), new Color32(243, 120, 170, 255) };
+            int nFlags = Mathf.RoundToInt((cardW - 40f) / 34f);
+            for (int k = 0; k < nFlags; k++)
+            {
+                var fl = MalolosUI.Img(round3, "Banderita" + k, null, flagCols[k % flagCols.Length]); MalolosUI.PlaceC(fl.rectTransform, 380f - (cardW - 40f) * .5f + (k + .5f) * (cardW - 40f) / nFlags, cardTop + 4f, 20f, 20f);
+                fl.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f); fl.raycastTarget = false;
+            }
             var goldLine = MalolosUI.Img(round3, "GoldLine", null, Gold); MalolosUI.PlaceC(goldLine.rectTransform, 380f, boardCy, boardW + 8f, boardH + 8f);
-            var grout = MalolosUI.Img(round3, "Cuts", null, Navy); MalolosUI.PlaceC(grout.rectTransform, 380f, boardCy, boardW + 2f, boardH + 2f);
+            var grout = MalolosUI.Img(round3, "Board", null, new Color32(34, 46, 76, 255)); MalolosUI.PlaceC(grout.rectTransform, 380f, boardCy, boardW, boardH);
+            var ghostGo = new GameObject("Ghost", typeof(RectTransform), typeof(RawImage)); ghostGo.transform.SetParent(round3, false);
+            var ghost = ghostGo.GetComponent<RawImage>(); ghost.texture = tex; ghost.uvRect = new Rect(sr.x / tex.width, sr.y / tex.height, sr.width / tex.width, sr.height / tex.height);
+            ghost.color = new Color(1f, 1f, 1f, .14f); ghost.raycastTarget = false; MalolosUI.PlaceC(ghost.rectTransform, 380f, boardCy, boardW, boardH);
             var cap = MalolosUI.Text(round3, set.landmark.ToUpperInvariant() + "  ·  MALOLOS, BULACAN", 19, MalolosUI.TitleFont, Brown); MalolosUI.PlaceC(cap.rectTransform, 380f, top + boardH + Pad + CapH * .5f - 6f, boardW, 30f);
             cap.characterSpacing = 4f;
             Color warm = new Color32(255, 244, 226, 255);
+            var slotCentre = new Vector2[9]; var maskSp = new Sprite[9]; var lineSp = new Sprite[9]; var outlines = new Image[9];
             for (int p = 0; p < 9; p++)
+            {   // the piece outlines drawn on the board
+                slotCentre[p] = new Vector2(left + (p % 3 + .5f) * tw, top + (p / 3 + .5f) * th);
+                maskSp[p] = MaskFor(p, false); lineSp[p] = MaskFor(p, true);
+                var ol = MalolosUI.Img(round3, "Outline" + p, lineSp[p], new Color(1f, .96f, .86f, .38f)); ol.preserveAspect = false; ol.raycastTarget = false;
+                MalolosUI.PlaceC(ol.rectTransform, slotCentre[p].x, slotCentre[p].y, tw + 2f * m, th + 2f * m); outlines[p] = ol;
+            }
+            // the mesa (the table under the board): wooden planks, a lip, a pieces counter
+            float below = top + boardH + Pad + CapH;
+            const float TrayScale = .58f;
+            float pw = (tw + 2f * m) * TrayScale, ph = (th + 2f * m) * TrayScale;
+            int perRow = pw * 5f + 4f * 6f <= 690f ? 5 : 4; int rows = Mathf.CeilToInt(9f / perRow);
+            float trayTop = below + 34f, trayH = rows * (ph + 8f) + 34f;
+            var trayShadow = MalolosUI.Img(round3, "TrayShadow", MalolosUI.Rounded, new Color(0f, 0f, 0f, .4f)); MalolosUI.PlaceC(trayShadow.rectTransform, 384f, trayTop + trayH * .5f + 10f, 724f, trayH);
+            var tray = MalolosUI.Img(round3, "Tray", MalolosUI.Rounded, new Color32(176, 124, 72, 255)); MalolosUI.PlaceC(tray.rectTransform, 380f, trayTop + trayH * .5f, 724f, trayH);
+            var trayDeco = new List<GameObject> { tray.gameObject, trayShadow.gameObject };
+            for (int k = 1; k <= 3; k++)
             {
-                float cx = left + (p % 3 + .5f) * tw, cy = top + (p / 3 + .5f) * th;
-                var fr2 = MalolosUI.Img(round3, "TileFrame" + p, MalolosUI.Rounded, new Color(Gold.r, Gold.g, Gold.b, 0f)); MalolosUI.PlaceC(fr2.rectTransform, cx, cy, tw + 8f, th + 8f); tframes[p] = fr2;
-                var tsh = MalolosUI.Img(round3, "TileShadow" + p, MalolosUI.Rounded, new Color(0f, 0f, 0f, .5f)); MalolosUI.PlaceC(tsh.rectTransform, cx, cy + 4f, tw - Gap, th - Gap); tshadows[p] = tsh;
-                var hold = MalolosUI.Img(round3, "Tile" + p, MalolosUI.Rounded, Color.white); MalolosUI.PlaceC(hold.rectTransform, cx, cy, tw - Gap, th - Gap);
-                hold.gameObject.AddComponent<Mask>().showMaskGraphic = false; holders[p] = hold.rectTransform;
+                var plank = MalolosUI.Img(round3, "Plank" + k, null, new Color32(150, 102, 56, 255)); MalolosUI.PlaceC(plank.rectTransform, 380f, trayTop + k * trayH / 4f, 700f, 3f); plank.raycastTarget = false; trayDeco.Add(plank.gameObject);
+            }
+            var lipTop = MalolosUI.Img(round3, "TrayLipTop", MalolosUI.Rounded, new Color32(222, 172, 110, 255)); MalolosUI.PlaceC(lipTop.rectTransform, 380f, trayTop + 6f, 704f, 10f); trayDeco.Add(lipTop.gameObject);
+            var lipFront = MalolosUI.Img(round3, "TrayLipFront", MalolosUI.Rounded, new Color32(128, 84, 44, 255)); MalolosUI.PlaceC(lipFront.rectTransform, 380f, trayTop + trayH - 8f, 704f, 14f); trayDeco.Add(lipFront.gameObject);
+            var chip = MalolosUI.Img(round3, "PiecesChip", MalolosUI.Rounded, new Color32(22, 33, 64, 255)); MalolosUI.PlaceC(chip.rectTransform, 380f + 724f * .5f - 100f, trayTop - 6f, 180f, 42f);
+            var chipT = MalolosUI.Text(chip.transform, "PIECES 0/9", 24, MalolosUI.TitleFont, Gold); MalolosUI.Stretch(chipT.rectTransform); trayDeco.Add(chip.gameObject);
+            var order = new List<int>(); for (int i = 0; i < 9; i++) order.Add(i);
+            for (int i = 8; i > 0; i--) { int j = Random.Range(0, i + 1); (order[i], order[j]) = (order[j], order[i]); }
+            var home = new Vector2[9]; var pieces = new RectTransform[9]; var placed = new bool[9];
+            for (int k = 0; k < 9; k++)
+            {
+                int pc = order[k], row = k / perRow, col = k % perRow, inRow = Mathf.Min(perRow, 9 - row * perRow);
+                float rowW = inRow * pw + (inRow - 1) * 6f;
+                home[pc] = new Vector2(380f - rowW * .5f + pw * .5f + col * (pw + 6f), trayTop + 20f + ph * .5f + row * (ph + 8f));
+                // the piece: an invisible grab area, its shadow, the cut photo (masked to the jigsaw shape) and a cardboard rim
+                var root = MalolosUI.Img(round3, "Piece" + pc, null, new Color(1f, 1f, 1f, 0f), true); MalolosUI.PlaceC(root.rectTransform, home[pc].x, home[pc].y, tw + 2f * m, th + 2f * m);
+                root.rectTransform.localScale = Vector3.one * TrayScale;
+                var shad = MalolosUI.Img(root.transform, "Shadow", maskSp[pc], new Color(0f, 0f, 0f, .5f)); shad.preserveAspect = false; MalolosUI.Stretch(shad.rectTransform); shad.rectTransform.anchoredPosition = new Vector2(5f, -8f);
+                var hold = MalolosUI.Img(root.transform, "Cut", maskSp[pc], Color.white); hold.preserveAspect = false; MalolosUI.Stretch(hold.rectTransform);
+                hold.gameObject.AddComponent<Mask>().showMaskGraphic = false;
                 var pic = new GameObject("Pic", typeof(RectTransform), typeof(RawImage)); pic.transform.SetParent(hold.transform, false); MalolosUI.Stretch((RectTransform)pic.transform);
-                var ri = pic.GetComponent<RawImage>(); ri.texture = tex; ri.uvRect = UV(piece[p]); ri.color = warm; tiles[p] = ri;
-                int pp = p;
-                MalolosUI.Clickable(ri, () =>
+                var ri = pic.GetComponent<RawImage>(); ri.texture = tex; ri.uvRect = UVx(pc); ri.color = warm; ri.raycastTarget = false;
+                var rim = MalolosUI.Img(root.transform, "Rim", lineSp[pc], new Color32(255, 248, 230, 230)); rim.preserveAspect = false; MalolosUI.Stretch(rim.rectTransform);
+                shad.raycastTarget = hold.raycastTarget = rim.raycastTarget = false;
+                pieces[pc] = root.rectTransform;
+                var drag = root.gameObject.AddComponent<JigsawDrag>(); drag.area = round3; int me = pc;
+                drag.onBegin = () => { if (finished || placed[me]) return false; pieces[me].SetAsLastSibling(); pieces[me].localScale = Vector3.one * 1.04f; AudioManager.PlayAccent(1.2f, .25f); return true; };
+                drag.onEnd = () =>
                 {
-                    if (finished) return;
-                    if (selected < 0) { selected = pp; Lift(pp, true); return; }
-                    if (selected == pp) { Lift(pp, false); selected = -1; return; }
-                    (piece[selected], piece[pp]) = (piece[pp], piece[selected]);
-                    tiles[selected].uvRect = UV(piece[selected]); tiles[pp].uvRect = UV(piece[pp]);
-                    Lift(selected, false); selected = -1;
-                    bool all = true; for (int i = 0; i < 9; i++) if (piece[i] != i) all = false;
-                    if (all) { built = true; finished = true; }
-                });
+                    if (finished || placed[me]) return;
+                    var at = new Vector2(pieces[me].anchoredPosition.x, -pieces[me].anchoredPosition.y);
+                    if (Vector2.Distance(at, slotCentre[me]) < Mathf.Min(tw, th) * .55f)
+                    {   // right place: snap in with a pop and a gold sparkle
+                        placed[me] = true; placedCount++;
+                        pieces[me].anchoredPosition = new Vector2(slotCentre[me].x, -slotCentre[me].y);
+                        pieces[me].GetComponent<Image>().raycastTarget = false;
+                        var sh2 = pieces[me].Find("Shadow"); if (sh2 != null) sh2.gameObject.SetActive(false);
+                        drag.StartCoroutine(Pop(pieces[me]));
+                        drag.StartCoroutine(Sparkle(round3, slotCentre[me]));
+                        chipT.text = "PIECES " + placedCount + "/9";
+                        AudioManager.Play(AudioManager.Sfx.Coin); AudioManager.PlayAccent(1f + placedCount * .07f, .5f);
+                        if (placedCount >= 9) { built = true; finished = true; }
+                    }
+                    else drag.StartCoroutine(FlyHome(pieces[me], home[me], TrayScale));   // wrong place: back to the mesa
+                };
             }
-            void Lift(int i, bool on)
-            {
-                tframes[i].color = new Color(Gold.r, Gold.g, Gold.b, on ? 1f : 0f);
-                holders[i].localScale = tframes[i].rectTransform.localScale = Vector3.one * (on ? 1.07f : 1f);
-                tshadows[i].rectTransform.anchoredPosition += new Vector2(0f, on ? -6f : 6f);
-            }
+
             // the postmark: a small tilted red-ink stamp on the card's top right corner
             var pm = MalolosUI.Img(round3, "Postmark", MalolosUI.Rounded, new Color(Cream.r, Cream.g, Cream.b, .92f)); MalolosUI.PlaceC(pm.rectTransform, 380f + boardW * .5f - 70f, top - 6f, 150f, 42f);
             pm.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -8f); pm.raycastTarget = false;
             var pmo = pm.gameObject.AddComponent<Outline>(); pmo.effectColor = Red; pmo.effectDistance = new Vector2(3f, -3f);
             var pmt = MalolosUI.Text(pm.transform, "MALOLOS", 22, MalolosUI.TitleFont, new Color32(198, 40, 40, 255)); MalolosUI.PlaceC(pmt.rectTransform, 75f, 21f, 140f, 36f); pmt.raycastTarget = false;
-            float below = top + boardH + Pad + CapH;
             var jtoast = MalolosUI.Text(round3, "", 38, MalolosUI.TitleFont, Gold); MalolosUI.PlaceC(jtoast.rectTransform, 380f, below + 44f, 700f, 52f);
             var jfact = MalolosUI.Text(round3, "", 22, MalolosUI.BodyFont, Cream); jfact.textWrappingMode = TextWrappingModes.Normal; MalolosUI.PlaceC(jfact.rectTransform, 380f, below + 132f, 680f, 90f);
             var jsrc = MalolosUI.Text(round3, "", 14, MalolosUI.BodyFont, new Color32(190, 198, 210, 255)); jsrc.textWrappingMode = TextWrappingModes.Normal; MalolosUI.PlaceC(jsrc.rectTransform, 380f, below + 200f, 680f, 40f);
 
-            // a short look at the shuffled photo, then the 5 seconds start
             yield return new WaitForSecondsRealtime(.5f);
             float t = 0f;
-            while (!finished && !skipped && t < JigsawSeconds)
+            while (!finished && !skipped && t < jigSeconds)
             {
                 t += Time.unscaledDeltaTime;
-                fr.anchorMax = new Vector2(Mathf.Clamp01(1f - t / JigsawSeconds), 1f);
-                fill.color = t > JigsawSeconds * .66f ? Red : Gold;
+                fr.anchorMax = new Vector2(Mathf.Clamp01(1f - t / jigSeconds), 1f);
+                fill.color = t > jigSeconds * .66f ? Red : Gold;
                 yield return null;
             }
             if (!skipped)
             {
                 finished = true;
-                for (int i = 0; i < 9; i++)
-                {
-                    piece[i] = i; tiles[i].uvRect = UV(i); tframes[i].color = new Color(Gold.r, Gold.g, Gold.b, 0f);
-                    // the cuts close: whole photo, square pieces, no shadows
-                    holders[i].localScale = Vector3.one; holders[i].sizeDelta = new Vector2(tw, th); holders[i].GetComponent<Image>().sprite = null; tshadows[i].enabled = false;
-                }
-                grout.enabled = false;
+                // the pieces join into one whole photo
+                foreach (var pr in pieces) pr.gameObject.SetActive(false);
+                foreach (var ol in outlines) ol.enabled = false;
+                foreach (var g in trayDeco) g.SetActive(false);
+                ghost.color = Color.white; grout.enabled = false;
                 if (built) { right++; GameManager.Instance?.AddCoins(CoinsPerJigsaw); }
                 jtoast.text = built ? "Built it! +" + CoinsPerJigsaw + " coins" : "Time's up! Here it is.";
                 jtoast.color = built ? Green : Red;
                 jfact.text = photo.label + ": " + photo.fact; jsrc.text = "SOURCE: " + photo.source;
                 yield return new WaitForSecondsRealtime(2.2f);
             }
+            foreach (var o in temp) if (o != null) Object.Destroy(o);
             Object.Destroy(round3.gameObject);
         }
 
@@ -377,4 +495,26 @@ public static class ShowcaseQuiz
             yield return null;
         }
     }
+}
+
+/// <summary>29 Nov 2026: drag one jigsaw piece with a finger or the mouse inside 'area' (the jigsaw round). onBegin returns false to refuse.</summary>
+public sealed class JigsawDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerDownHandler
+{
+    public RectTransform area; public System.Func<bool> onBegin; public System.Action onEnd;
+    bool dragging; Vector2 grab;
+    RectTransform Rt => (RectTransform)transform;
+    bool Local(PointerEventData e, out Vector2 ap)
+    {   // the pointer in the area's top-left anchored space (what MalolosUI.PlaceC uses)
+        ap = default;
+        if (area == null || !RectTransformUtility.ScreenPointToLocalPointInRectangle(area, e.position, e.pressEventCamera, out var local)) return false;
+        var r = area.rect; ap = new Vector2(local.x - r.xMin, local.y - r.yMax); return true;
+    }
+    public void OnPointerDown(PointerEventData e) { }
+    public void OnBeginDrag(PointerEventData e)
+    {
+        dragging = onBegin == null || onBegin();
+        if (dragging && Local(e, out var ap)) grab = Rt.anchoredPosition - ap;
+    }
+    public void OnDrag(PointerEventData e) { if (dragging && Local(e, out var ap)) Rt.anchoredPosition = ap + grab * .3f; }   // the piece sits a little under the finger, centred
+    public void OnEndDrag(PointerEventData e) { if (!dragging) return; dragging = false; onEnd?.Invoke(); }
 }

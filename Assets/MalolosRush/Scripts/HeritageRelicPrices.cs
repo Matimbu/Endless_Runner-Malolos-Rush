@@ -54,5 +54,20 @@ public sealed class HeritageRelicPrices : ScriptableObject
     }
 
     public static int Outfit(string skinId) => Find(Table.outfits, skinId);
+    /// <summary>29 Nov 2026 (DON: "the mix of coins and keys for skins"): the top outfits also cost coins, so the bigger coin income
+    /// (Bonanza, Relic Fever) has a real use. Keys stay the main gate; the cheap outfits (15-25 keys) stay keys only.</summary>
+    public static int OutfitCoins(string skinId)
+    {
+        switch (skinId)
+        {
+            case "SK_Barong_M": return 800;
+            case "SK_Officer1899_M": return 1200;
+            case "SK_DelPilar_M": return 1500;
+            case "SK_Festival_M": return 2000;
+            case "SK_HeneralLuna_M": return 3000;
+            case "Skin_Singkaban_F_Test": return 4000;
+            default: return 0;
+        }
+    }
     public static int Museum(string entryId) => Find(Table.museum, entryId);
 }

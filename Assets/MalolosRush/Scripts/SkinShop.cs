@@ -55,12 +55,16 @@ public static class SkinShop
 
     /// <summary>True when this outfit is bought with Heritage Relics (never coins).</summary>
     public static bool UsesRelics(SkinDefinition skin) => RelicCost(skin) > 0;
+    /// <summary>29 Nov: the coins a keys outfit ALSO costs (0 = keys only). See HeritageRelicPrices.OutfitCoins.</summary>
+    public static int CoinCost(SkinDefinition skin) => UsesRelics(skin) ? HeritageRelicPrices.OutfitCoins(skin.skinId) : 0;
+    /// <summary>"65 KEYS" or "65 KEYS + 3,000 COINS".</summary>
+    public static string KeysAndCoins(SkinDefinition skin) { int c = CoinCost(skin); return RelicCost(skin) + " KEYS" + (c > 0 ? $" + {c:N0} COINS" : ""); }
 
     public static bool CanAfford(SkinDefinition skin)
     {
         if (skin == null) return false;
         if (skin.unlockMethod == SkinDefinition.UnlockMethod.CollectionCompletion) return false;
-        if (UsesRelics(skin)) return IsVisualReady(skin) && RelicWallet.Balance >= RelicCost(skin);
+        if (UsesRelics(skin)) return IsVisualReady(skin) && RelicWallet.Balance >= RelicCost(skin) && GetCoins() >= CoinCost(skin);
         if (skin.unlockMethod == SkinDefinition.UnlockMethod.RelicTokens) return false;   // no price yet
         return skin.price > 0 && GetCoins() >= skin.price;   // a locked outfit with no price yet is not free
     }
@@ -86,7 +90,7 @@ public static class SkinShop
         if (skin == null) return "UNAVAILABLE";
         if (skin.unlockMethod == SkinDefinition.UnlockMethod.CollectionCompletion)
             return "Complete all 7 landmark entries";
-        if (UsesRelics(skin)) return $"{RelicCost(skin)} RELICS";
+        if (UsesRelics(skin)) return KeysAndCoins(skin);
         if (skin.unlockMethod == SkinDefinition.UnlockMethod.RelicTokens) return "RELICS - COMING SOON";
         return skin.price > 0 ? $"{skin.price:N0} COINS" : "COMING SOON";
     }
@@ -98,7 +102,7 @@ public static class SkinShop
         if (IsOwned(skin)) return "EQUIP";
         if (skin != null && skin.unlockMethod == SkinDefinition.UnlockMethod.CollectionCompletion) return "COMPLETE COLLECTIONS";
         if (skin != null && skin.unlockMethod == SkinDefinition.UnlockMethod.RelicTokens && !UsesRelics(skin)) return "COMING SOON";
-        if (UsesRelics(skin)) return $"UNLOCK - {RelicCost(skin)} RELICS";
+        if (UsesRelics(skin)) return CoinCost(skin) > 0 ? "UNLOCK" : $"UNLOCK - {RelicCost(skin)} RELICS";
         return RequirementLabel(skin);
     }
 
@@ -111,7 +115,14 @@ public static class SkinShop
         if (!CloudSave.CanMutate) return false;
         if (skin == null || string.IsNullOrWhiteSpace(skin.skinId) || IsOwned(skin) || !CanAfford(skin)) return false;
         // Relic outfits: balance and ownership are written together by the shared wallet.
-        if (UsesRelics(skin)) return RelicWallet.TryBuy(OWNED_PREFIX + skin.skinId, RelicCost(skin));
+        if (UsesRelics(skin))
+        {   // 29 Nov: keys AND coins for the top outfits; nothing is spent unless both are there
+            int coinCost = CoinCost(skin), have = GetCoins();
+            if (have < coinCost) return false;
+            if (!RelicWallet.TryBuy(OWNED_PREFIX + skin.skinId, RelicCost(skin))) return false;
+            if (coinCost > 0) { PlayerPrefs.SetInt(GameManager.TOTAL_COINS_KEY, have - coinCost); PlayerPrefs.Save(); CloudSave.ProgressChanged(); }
+            return true;
+        }
 
         int coins = GetCoins();
         if (coins < skin.price) return false;

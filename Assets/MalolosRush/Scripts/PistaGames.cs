@@ -314,7 +314,7 @@ public sealed class PistaGames : MonoBehaviour
         var canvas = ShowcaseQuiz.MakeCanvas(go);
         float h; var design = MalolosUI.DesignRoot(canvas.transform as RectTransform, "Design", out h, 1340f);
         var ui = new Ui { design = design, h = h, canvas = canvas.transform as RectTransform };
-        FiestaBackdrop(ui);
+        if (kind == PistaKind.Sipa) BarrioBackdrop(ui); else FiestaBackdrop(ui);   // 29 Nov: Sipa plays in a barrio yard (DON's references)
         // 22 Nov polish: the game screen does not just appear - a gold flash wipes in while the screen fades and settles, and it fades out at the end
         var cg = go.AddComponent<CanvasGroup>(); cg.alpha = 0f;
         Vector3 baseScale = design.localScale;
@@ -436,6 +436,91 @@ public sealed class PistaGames : MonoBehaviour
             Shape(head.transform, "Hair", Circle, new Color32(40, 28, 22, 255), 26f, 14f, 50f, 30f);
             body.gameObject.AddComponent<PistaBob>().phase = i * 1.3f;
         }
+    }
+    /// <summary>29 Nov 2026 (DON's references: kids playing sipa in a barrio yard): a morning sky, a far tree line with coconut palms, a
+    /// river glimpse, a bamboo clump on the left, a bahay kubo on stilts on the right, a dirt yard with grass tufts, two kids and a puppy
+    /// watching. Flat 2D shapes in the game's UI style (no textures to load). Fully covers the run and eats taps meant for it.</summary>
+    void BarrioBackdrop(Ui ui)
+    {
+        var holder = MalolosUI.Rect(ui.canvas, "Backdrop"); MalolosUI.Stretch(holder); holder.SetAsFirstSibling();
+        var baseImg = MalolosUI.Img(holder, "Base", null, new Color32(240, 228, 190, 255), true); MalolosUI.Stretch(baseImg.rectTransform);
+        var grad = new Texture2D(1, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        for (int y = 0; y < 64; y++) grad.SetPixel(0, y, Color.Lerp(new Color32(246, 232, 190, 255), new Color32(132, 192, 236, 255), Mathf.Pow(y / 63f, .8f)));
+        grad.Apply(); textures.Add(grad);
+        var gtex = new GameObject("Sky", typeof(RectTransform), typeof(RawImage)); gtex.transform.SetParent(holder, false);
+        MalolosUI.Stretch((RectTransform)gtex.transform); var raw = gtex.GetComponent<RawImage>(); raw.texture = grad; raw.raycastTarget = false;
+        var d = ui.design; float bleed = MalolosUI.Bleed(d), W = 760f + bleed * 2f, h = ui.h, ground = h - 250f, yard = ground - 150f, horizon = yard - 170f;
+        Color32 leafDark = new Color32(46, 104, 52, 255), leaf = new Color32(70, 140, 66, 255), leafLight = new Color32(112, 176, 86, 255);
+        Color32 trunk = new Color32(120, 86, 56, 255), straw = new Color32(196, 156, 92, 255), strawDark = new Color32(160, 120, 66, 255), bamboo = new Color32(184, 170, 96, 255);
+        // soft morning sun
+        Shape(d, "Sun", Circle, new Color(1f, .96f, .78f, .55f), 520f, horizon - 330f, 340f, 340f);
+        // far tree line (behind everything)
+        var rnd = new System.Random(7);
+        for (int i = 0; i < 22; i++)
+        {
+            float x = -bleed + i * W / 21f + (float)rnd.NextDouble() * 30f, size = 150f + (float)rnd.NextDouble() * 120f;
+            Shape(d, "FarTree", Circle, i % 3 == 0 ? leafDark : leaf, x, horizon - size * .25f, size, size * .85f);
+        }
+        // coconut palms poking above the trees
+        void Palm(float x, float baseY, float height, float lean)
+        {
+            var t = Shape(d, "PalmTrunk", MalolosUI.Rounded, trunk, x, baseY - height * .5f, 16f, height, lean);
+            float topX = x - Mathf.Sin(lean * Mathf.Deg2Rad) * height * .5f * 2f * .5f, topY = baseY - height;
+            for (int k = 0; k < 7; k++) Shape(d, "Frond", Circle, k % 2 == 0 ? leafDark : leaf, topX + Mathf.Cos(k * .9f) * 50f, topY + 10f + Mathf.Abs(Mathf.Sin(k * .9f)) * 20f, 150f, 34f, -60f + k * 20f);
+        }
+        Palm(120f, horizon - 40f, 260f, 6f); Palm(250f, horizon - 30f, 300f, -4f); Palm(560f, horizon - 30f, 240f, 5f);
+        // a glimpse of the river between the trees and the yard
+        Shape(d, "River", MalolosUI.Rounded, new Color32(150, 196, 206, 255), 200f, horizon + 30f, 560f, 60f);
+        Shape(d, "RiverShine", MalolosUI.Rounded, new Color(1f, 1f, 1f, .35f), 170f, horizon + 24f, 220f, 8f);
+        // the grass bank and the dirt yard
+        Shape(d, "Grass", MalolosUI.Rounded, leafLight, 380f, yard + 40f, W + 80f, 190f);
+        Shape(d, "Dirt", MalolosUI.Rounded, new Color32(190, 142, 96, 255), 380f, ground + 200f, W + 60f, 600f);
+        Shape(d, "DirtLight", Circle, new Color32(208, 164, 116, 255), 300f, ground + 40f, 520f, 120f);
+        Shape(d, "DirtDark", Circle, new Color32(168, 122, 80, 255), 620f, ground + 150f, 260f, 70f);
+        // bamboo clump on the left
+        for (int i = 0; i < 6; i++)
+        {
+            float x = -bleed + 20f + i * 26f, ht = 520f + (i % 3) * 90f, rot = (i - 2.5f) * 2.2f;
+            var stalk = Shape(d, "Bamboo", MalolosUI.Rounded, i % 2 == 0 ? bamboo : new Color32(150, 160, 80, 255), x, yard + 40f - ht * .5f, 18f, ht, rot);
+            for (int k = 1; k < 6; k++) Shape(stalk.transform, "Node", null, new Color32(120, 120, 60, 255), 9f, ht * k / 6f, 22f, 4f);
+        }
+        for (int i = 0; i < 6; i++) Shape(d, "BambooLeaves", Circle, i % 2 == 0 ? leaf : leafDark, -bleed + 40f + i * 30f, yard - 520f + (i % 3) * 70f, 150f, 60f, -20f + i * 12f);
+        // bahay kubo on stilts, right
+        float kx = 640f, floorY = yard - 40f;
+        for (int i = 0; i < 4; i++) Shape(d, "Stilt", MalolosUI.Rounded, trunk, kx - 110f + i * 73f, floorY + 45f, 14f, 100f);
+        Shape(d, "KuboFloor", MalolosUI.Rounded, strawDark, kx, floorY, 270f, 18f);
+        var wall = Shape(d, "KuboWall", MalolosUI.Rounded, new Color32(214, 182, 120, 255), kx, floorY - 85f, 240f, 160f);
+        for (int i = 1; i < 12; i++) Shape(wall.transform, "Slat", null, new Color32(186, 150, 92, 255), i * 20f, 80f, 3f, 156f);
+        Shape(d, "Window", MalolosUI.Rounded, new Color32(70, 50, 34, 255), kx - 50f, floorY - 95f, 70f, 60f);
+        Shape(d, "Door", MalolosUI.Rounded, new Color32(90, 64, 42, 255), kx + 60f, floorY - 75f, 56f, 120f);
+        var roof = Shape(d, "Roof", Tri, straw, kx, floorY - 230f, 360f, 170f, 180f);   // the shared triangle points down: turned to point up
+        for (int i = 0; i < 4; i++) Shape(d, "Thatch", MalolosUI.Rounded, strawDark, kx, floorY - 175f - i * 34f, 300f - i * 70f, 5f);
+        Shape(d, "Ladder", MalolosUI.Rounded, trunk, kx + 60f, floorY + 50f, 40f, 90f, -12f);
+        // bushes and grass tufts along the yard edge
+        for (int i = 0; i < 8; i++) Shape(d, "Bush", Circle, i % 2 == 0 ? leaf : leafDark, -bleed + 60f + i * W / 7.5f, yard + 10f, 120f + (i % 3) * 30f, 70f);
+        for (int i = 0; i < 26; i++)
+        {
+            float x = -bleed + (float)rnd.NextDouble() * W, y = ground - 60f + (float)rnd.NextDouble() * 260f;
+            for (int k = -1; k <= 1; k++) Shape(d, "Tuft", Tri, i % 2 == 0 ? leaf : leafLight, x + k * 8f, y, 10f, 30f, 180f + k * 18f);
+        }
+        // kids watching (one each side) and a puppy
+        void Kid(float x, float y, Color shirt, Color shorts, float s)
+        {
+            var k = MalolosUI.Rect(d, "Kid"); MalolosUI.PlaceC(k, x, y, 10f, 10f); k.localScale = Vector3.one * s;
+            Shape(k, "LegL", MalolosUI.Rounded, new Color32(214, 160, 118, 255), -12f, 110f, 18f, 70f); Shape(k, "LegR", MalolosUI.Rounded, new Color32(214, 160, 118, 255), 22f, 110f, 18f, 70f);
+            Shape(k, "Shorts", MalolosUI.Rounded, shorts, 5f, 70f, 64f, 40f);
+            Shape(k, "Shirt", MalolosUI.Rounded, shirt, 5f, 20f, 70f, 80f);
+            var hd = Shape(k, "Head", Circle, new Color32(224, 172, 128, 255), 5f, -50f, 70f, 70f);
+            Shape(hd.transform, "Hair", Circle, new Color32(40, 28, 22, 255), 35f, 18f, 72f, 40f);
+            Shape(hd.transform, "Smile", MalolosUI.Rounded, new Color32(110, 50, 40, 255), 35f, 50f, 22f, 6f);
+            k.gameObject.AddComponent<PistaBob>().phase = x * .01f;
+        }
+        Kid(30f, ground - 200f, new Color32(246, 201, 60, 255), new Color32(140, 140, 140, 255), .9f);
+        Kid(726f, ground - 190f, new Color32(47, 127, 216, 255), new Color32(150, 150, 150, 255), .95f);
+        var dog = MalolosUI.Rect(d, "Puppy"); MalolosUI.PlaceC(dog, 110f, ground - 70f, 10f, 10f);
+        Shape(dog, "Body", Circle, new Color32(196, 140, 84, 255), 0f, 0f, 70f, 44f); Shape(dog, "Head", Circle, new Color32(210, 156, 98, 255), 34f, -20f, 40f, 38f);
+        Shape(dog, "Ear", Circle, new Color32(140, 96, 56, 255), 42f, -36f, 16f, 22f); Shape(dog, "Tail", MalolosUI.Rounded, new Color32(196, 140, 84, 255), -36f, -10f, 8f, 26f, 30f);
+        dog.gameObject.AddComponent<PistaBob>().phase = 2f;
     }
     readonly List<Texture2D> textures = new List<Texture2D>();
 
@@ -888,85 +973,192 @@ public sealed class PistaGames : MonoBehaviour
         Sign(p, "SIPA!", new Vector3(0f, 7.4f, -.2f), 2.4f);
     }
 
-    public const float SipaSeconds = 12f;
-    public const int SipaGood = 8, SipaGreat = 11;   // perfect taps reach about 10 in 12 s (tested), so GALING at 8 and ASTIG at 11
+    // 29 Nov 2026 (DON: "instead of tap, the gyro tilt the phone ... new mechanics"; "use the in-game selected skin as a 2D model"):
+    // TILT the phone (the accelerometer; Editor: arrow keys / A-D or drag) to move YOUR runner left and right under the falling sipa. When it
+    // comes down to your foot and you are under it, you kick it back up automatically; every kick flies a bit higher and drifts more to the
+    // side, so you keep chasing it. On the ground = "Nahulog!" and it drops again. The runner is a 2D picture of the equipped outfit
+    // (RunnerSnapshot renders the real runner in its frozen running pose). 15 s; 2 coins a kick, +10 at SipaGood kicks, +20 at SipaGreat.
+    public const float SipaSeconds = 15f;
+    public const int SipaGood = 7, SipaGreat = 11;
+    const float SipaMinX = 90f, SipaMaxX = 670f;
+
+    /// <summary>A transparent picture of the runner as it is now (equipped outfit, frozen pose), seen from the front. Null if there is no runner.</summary>
+    static RenderTexture RunnerSnapshot(int size = 512)
+    {
+        var player = FindFirstObjectByType<PlayerController>(); if (player == null) return null;
+        var rends = player.GetComponentsInChildren<Renderer>(false);   // only active ones
+        if (rends.Length == 0) return null;
+        const int Layer = 31;
+        var layers = new int[rends.Length];
+        Bounds bb = default; bool first = true;
+        for (int i = 0; i < rends.Length; i++)
+        {
+            layers[i] = rends[i].gameObject.layer; rends[i].gameObject.layer = Layer;
+            if (rends[i] is ParticleSystemRenderer || rends[i] is TrailRenderer || rends[i] is LineRenderer) continue;
+            if (first) { bb = rends[i].bounds; first = false; } else bb.Encapsulate(rends[i].bounds);
+        }
+        var rt = new RenderTexture(size, size, 24, RenderTextureFormat.ARGB32) { name = "RunnerSnapshot" };
+        var camGo = new GameObject("RunnerSnapshotCam"); var cam = camGo.AddComponent<Camera>();
+        // skinned bounds can be huge (2 km on School_Boy), so aim with the skeleton: feet to head, else a 1.8 m runner at the player
+        Vector3 f = player.ForwardDirection; float height = 1.8f; Vector3 aim = player.transform.position + Vector3.up * .95f;
+        var anim = player.GetComponentInChildren<Animator>();
+        if (anim != null && anim.isHuman)
+        {
+            var head = anim.GetBoneTransform(HumanBodyBones.Head); var footL = anim.GetBoneTransform(HumanBodyBones.LeftFoot); var footR = anim.GetBoneTransform(HumanBodyBones.RightFoot);
+            if (head != null && footL != null && footR != null)
+            {
+                float bottom = Mathf.Min(footL.position.y, footR.position.y) - .08f, topY = head.position.y + .25f;
+                height = Mathf.Max(.8f, topY - bottom); aim = new Vector3(head.position.x, (bottom + topY) * .5f, head.position.z);
+            }
+        } cam.transform.position = aim + f * (height * 2.4f) + Vector3.up * height * .1f;
+        cam.transform.LookAt(aim); cam.fieldOfView = 26f; cam.nearClipPlane = .05f; cam.farClipPlane = height * 8f;
+        cam.cullingMask = 1 << Layer; cam.allowHDR = false; cam.allowMSAA = false; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
+        cam.targetTexture = rt; cam.enabled = false;
+        // the runner's skinned bounds are broken (km away and moving), so this camera would often cull it: for the shot give each skinned
+        // mesh a sane box around the runner, then put everything back
+        var smrs = player.GetComponentsInChildren<SkinnedMeshRenderer>(false);
+        var oldBounds = new Bounds[smrs.Length]; var oldOff = new bool[smrs.Length];
+        for (int i = 0; i < smrs.Length; i++)
+        {
+            oldBounds[i] = smrs[i].localBounds; oldOff[i] = smrs[i].updateWhenOffscreen; smrs[i].updateWhenOffscreen = false;
+            var basis = smrs[i].rootBone != null ? smrs[i].rootBone : smrs[i].transform;
+            Vector3 sc = basis.lossyScale; float k = Mathf.Max(1e-4f, Mathf.Min(Mathf.Abs(sc.x), Mathf.Abs(sc.y), Mathf.Abs(sc.z)));
+            smrs[i].localBounds = new Bounds(basis.InverseTransformPoint(aim), Vector3.one * (height * 3f / k));
+        }
+        try { cam.Render(); }
+        finally
+        {
+            for (int i = 0; i < smrs.Length; i++) if (smrs[i] != null) { smrs[i].localBounds = oldBounds[i]; smrs[i].updateWhenOffscreen = oldOff[i]; }
+            for (int i = 0; i < rends.Length; i++) if (rends[i] != null) rends[i].gameObject.layer = layers[i];
+            Destroy(camGo);
+        }
+        return rt;
+    }
+
+    /// <summary>Copies a render texture into a normal texture (render textures can be wiped later) and says if it holds a picture.</summary>
+    static Texture2D Keep(RenderTexture rt, out bool hasPixels)
+    {
+        var prev = RenderTexture.active; RenderTexture.active = rt;
+        var tx = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false); tx.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); tx.Apply(false);
+        RenderTexture.active = prev;
+        int n = 0; var px = tx.GetPixels32(); for (int i = 0; i < px.Length; i += 7) if (px[i].a > 10 && ++n > 40) break;
+        hasPixels = n > 40; return tx;
+    }
 
     IEnumerator SipaGame(Ui ui)
     {
         var d = ui.design; float h = ui.h;
-        var sub = Stamp(ui, "SIPA!", "TAP when the sipa drops into the ring!");
+        var sub = Stamp(ui, "SIPA!", Application.isMobilePlatform ? "TILT your phone to keep the sipa up!" : "TILT (or arrows / drag) to keep it up!");
         var fill = TimerBar(ui, out var secs);
-        float footY = h - 300f, ringX = 480f, top = 460f;
-        // the kid stands left of the ring on one leg; the other leg (drawn in front) swings up to kick
-        var kid = MalolosUI.Rect(d, "Kid"); MalolosUI.PlaceC(kid, 290f, h - 430f, 10f, 10f);
-        Shape(kid, "Stand", MalolosUI.Rounded, Shorts, -15f, 130f, 30f, 120f);
-        Shape(kid, "Body", MalolosUI.Rounded, new Color32(70, 170, 90, 255), 5f, 20f, 100f, 120f);
-        var hipPivot = MalolosUI.Rect(kid, "Hip"); MalolosUI.PlaceC(hipPivot, 30f, 75f, 10f, 10f);
-        Shape(hipPivot, "KickLeg", MalolosUI.Rounded, Shorts, 5f, 60f, 30f, 120f);
-        Shape(hipPivot, "Foot", MalolosUI.Rounded, new Color32(240, 240, 235, 255), 18f, 118f, 46f, 20f);
-        var head = Shape(kid, "Head", Circle, Skin, 5f, -78f, 88f, 88f);
-        Shape(head.transform, "Hair", Circle, Hair, 44f, 22f, 86f, 48f);
-        Shape(head.transform, "EyeL", Circle, Navy, 30f, 48f, 10f, 10f); Shape(head.transform, "EyeR", Circle, Navy, 58f, 48f, 10f, 10f);
-        Shape(head.transform, "Smile", MalolosUI.Rounded, Navy, 44f, 70f, 26f, 6f);
-        // the kick ring
-        var ring = Shape(d, "Ring", Circle, new Color(1f, .85f, .3f, .35f), ringX, footY - 80f, 230f, 230f);
-        ring.transform.SetSiblingIndex(kid.GetSiblingIndex());   // behind the kid
+        float groundY = h - 250f, kickY = groundY - 150f;
+        // the ground: a chalk circle on the plaza
+        var spot = Shape(d, "Spot", Circle, new Color(1f, .97f, .85f, .35f), 380f, groundY + 10f, 620f, 70f);
+        // the player: a 2D picture of the equipped runner (a flat kid as the fallback)
+        float px = 380f, pv = 0f;
+        var me = MalolosUI.Rect(d, "Me"); MalolosUI.PlaceC(me, px, groundY - 150f, 300f, 300f);
+        // the picture is taken a frame or more after the screen opens, and checked: an empty picture (the runner not drawn yet) is retaken
+        Texture2D snap = null;
+        for (int tries = 0; tries < 10 && snap == null; tries++)
+        {
+            yield return null;
+            var rtSnap = RunnerSnapshot(); if (rtSnap == null) continue;
+            var kept = Keep(rtSnap, out bool ok); rtSnap.Release(); Destroy(rtSnap);
+            if (ok) snap = kept; else Destroy(kept);
+        }
+        if (snap != null)
+        {
+            var go = new GameObject("Runner", typeof(RectTransform), typeof(RawImage)); go.transform.SetParent(me, false);
+            var ri = go.GetComponent<RawImage>(); ri.texture = snap; ri.raycastTarget = false; MalolosUI.Stretch((RectTransform)go.transform);
+        }
+        else
+        {
+            Shape(me, "Body", MalolosUI.Rounded, new Color32(70, 170, 90, 255), 150f, 150f, 100f, 130f);
+            var head = Shape(me, "Head", Circle, Skin, 150f, 60f, 88f, 88f); Shape(head.transform, "Hair", Circle, Hair, 44f, 22f, 86f, 48f);
+            Shape(me, "Legs", MalolosUI.Rounded, Shorts, 150f, 250f, 70f, 110f);
+        }
+        var shadow = Shape(d, "MeShadow", Circle, new Color(0f, 0f, 0f, .25f), px, groundY + 8f, 160f, 30f);
+        shadow.transform.SetSiblingIndex(me.GetSiblingIndex());
         // the sipa: a gold washer with festival streamers
-        var sipa = MalolosUI.Rect(d, "Sipa"); MalolosUI.PlaceC(sipa, ringX, top, 10f, 10f);
+        var sipa = MalolosUI.Rect(d, "Sipa"); MalolosUI.PlaceC(sipa, 380f, 420f, 10f, 10f);
         for (int i = 0; i < 5; i++) { var st = Shape(sipa, "Streamer", MalolosUI.Rounded, Festival[i % Festival.Length], 5f + (i - 2) * 12f, -40f, 12f, 80f, (i - 2) * 14f); st.gameObject.AddComponent<PistaSwayUi>().phase = i; }
         Shape(sipa, "Washer", Circle, Gold, 5f, 5f, 60f, 34f);
         Shape(sipa, "Hole", Circle, new Color(.55f, .4f, .1f), 5f, 5f, 18f, 12f);
-        var count = PillLabel(d, "0", 64, Gold, 600f, 420f, 150f, 100f);
-        var tap = TapArea(ui);
+        var marker = Shape(d, "Marker", Circle, new Color(1f, .85f, .3f, .5f), 380f, groundY + 8f, 70f, 18f);   // where the sipa will land
+        var count = PillLabel(d, "0", 64, Gold, 640f, 420f, 150f, 100f);
         yield return ReadyGo(ui);
-        float total = SipaSeconds, left = total, sy = top, vy = 0f, g = 1500f, kickT = 0f, dropPause = 0f;
-        float win = AgeBand.Index == 0 ? 280f : 240f;
-        int kicks = 0;
-        tap.count = 0;
+        float total = SipaSeconds, left = total, sx = 380f, sy = 420f, vx = Random.Range(-120f, 120f), vy = 0f, g = 2100f, kickT = 0f, dropPause = 0f;
+        float reach = AgeBand.Index == 0 ? 120f : 95f;   // how close (design units) your foot must be; wider for the youngest band
+        int kicks = 0; bool dragging = false;
         while (left > 0f)
         {
             float dt = Time.unscaledDeltaTime; left -= dt;
+            // ---- move: tilt first, then keys, then a finger / mouse drag
+            float input = Mathf.Clamp(Input.acceleration.x * 2.2f, -1f, 1f);
+            if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A)) input = -1f;
+            if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D)) input = 1f;
+            bool touching = Input.touchCount > 0 || Input.GetMouseButton(0);
+            if (touching && Mathf.Abs(Input.acceleration.x) < .05f)
+            {   // no tilt sensor (Editor, some tablets): follow the finger
+                Vector2 sp = Input.touchCount > 0 ? Input.GetTouch(0).position : (Vector2)Input.mousePosition;
+                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(d, sp, ui.canvas.GetComponentInParent<Canvas>()?.worldCamera, out var lp))
+                { float tx = lp.x - d.rect.xMin; input = Mathf.Clamp((tx - px) / 120f, -1f, 1f); dragging = true; }
+            }
+            if (!float.IsNaN(DebugSipaSteer)) input = DebugSipaSteer;   // tests
+            pv = Mathf.Lerp(pv, input * 900f, dt * 10f);
+            px = Mathf.Clamp(px + pv * dt, SipaMinX, SipaMaxX);
+            // ---- the sipa
             if (dropPause > 0f)
             {
-                dropPause -= dt; tap.count = 0;
-                if (dropPause <= 0f) { sy = top; vy = 0f; sub.text = "TAP when the sipa drops into the ring!"; }
+                dropPause -= dt;
+                if (dropPause <= 0f) { sx = Random.Range(200f, 560f); sy = 420f; vx = Random.Range(-120f, 120f); vy = 0f; sub.text = "Keep it up!"; }
             }
             else
             {
-                vy += g * dt; sy += vy * dt;
-                bool inWindow = vy > 0f && sy > footY - 80f - win * .75f && sy < footY - 80f + win * .25f;
-                ring.color = inWindow ? new Color(.4f, 1f, .45f, .5f) : new Color(1f, .85f, .3f, .35f);
-                if (tap.count > 0)
-                {
-                    tap.count = 0; kickT = .2f;
-                    if (inWindow)
-                    {
-                        kicks++; vy = -(1000f + kicks * 15f); g = 1500f + kicks * 40f;
-                        count.text = kicks.ToString(); Root(count).localScale = Vector3.one * 1.25f;
-                        Confetti(ui, new Vector2(ringX, sy), kicks % 5 == 0 ? 26 : 6, kicks % 5 == 0 ? 1f : .5f);
-                        AudioManager.PlayAccent(1f + Mathf.Min(kicks, 20) * .03f, .35f);
-                        if (kicks == 5 || kicks == SipaGood || kicks == SipaGreat) { ui.shake = 6f; sub.text = kicks >= SipaGreat ? "ASTIG!" : kicks >= SipaGood ? "GALING!" : "Keep going!"; }
-                    }
-                    else ui.shake = Mathf.Max(ui.shake, 3f);
+                vy += g * dt; sy += vy * dt; sx += vx * dt;
+                if (sx < SipaMinX - 30f) { sx = SipaMinX - 30f; vx = Mathf.Abs(vx); }
+                if (sx > SipaMaxX + 30f) { sx = SipaMaxX + 30f; vx = -Mathf.Abs(vx); }
+                if (vy > 0f && sy >= kickY && sy < kickY + 60f && Mathf.Abs(sx - px) < reach)
+                {   // a kick
+                    kicks++; kickT = .22f;
+                    vy = -(1150f + Mathf.Min(kicks, 15) * 18f);
+                    float drift = 160f + Mathf.Min(kicks, 15) * 22f;   // more sideways each kick: keep moving
+                    vx = (Random.value < .5f ? -1f : 1f) * Random.Range(drift * .5f, drift);
+                    if (sx + vx * 1.1f < SipaMinX || sx + vx * 1.1f > SipaMaxX) vx = -vx;   // never kick it out of reach
+                    count.text = kicks.ToString(); Root(count).localScale = Vector3.one * 1.25f;
+                    Confetti(ui, new Vector2(sx, sy), kicks % 5 == 0 ? 26 : 6, kicks % 5 == 0 ? 1f : .5f);
+                    AudioManager.PlayAccent(1f + Mathf.Min(kicks, 20) * .03f, .35f);
+                    if (kicks == 3 || kicks == SipaGood || kicks == SipaGreat) { ui.shake = 6f; sub.text = kicks >= SipaGreat ? "ASTIG!" : kicks >= SipaGood ? "GALING!" : "Nice! Keep it up!"; }
                 }
-                if (sy > footY + 40f) { dropPause = .7f; sub.text = "Nahulog! Again!"; AudioManager.PlayAccent(.7f, .4f); ui.shake = 6f; }
+                if (sy > groundY) { dropPause = .7f; sub.text = "Nahulog! Again!"; AudioManager.PlayAccent(.7f, .4f); ui.shake = 6f; }
             }
+            // ---- draw
             kickT = Mathf.MoveTowards(kickT, 0f, dt);
-            hipPivot.localRotation = Quaternion.Euler(0f, 0f, 70f * Mathf.Sin(Mathf.Clamp01(kickT / .2f) * Mathf.PI));
+            float k = Mathf.Sin(Mathf.Clamp01(kickT / .22f) * Mathf.PI);
+            me.anchoredPosition = new Vector2(px, -(groundY - 150f) + k * 26f);
+            me.localScale = new Vector3(1f + k * .08f, 1f - k * .06f + .015f * Mathf.Sin(Time.unscaledTime * 9f), 1f);
+            me.localRotation = Quaternion.Euler(0f, 0f, -pv * .012f + k * 8f * Mathf.Sign(sx - px));
+            shadow.rectTransform.anchoredPosition = new Vector2(px, -(groundY + 8f));
             Root(count).localScale = Vector3.Lerp(Root(count).localScale, Vector3.one, dt * 8f);
-            sipa.anchoredPosition = new Vector2(ringX + Mathf.Sin(Time.unscaledTime * 2f) * 18f, -sy);
-            sipa.localRotation = Quaternion.Euler(0f, 0f, Mathf.Clamp(vy * .02f, -25f, 25f));
+            sipa.anchoredPosition = new Vector2(sx, -sy);
+            sipa.localRotation = Quaternion.Euler(0f, 0f, Mathf.Clamp(vx * .05f, -30f, 30f));
+            marker.enabled = dropPause <= 0f && vy > 0f;
+            marker.rectTransform.anchoredPosition = new Vector2(Mathf.Clamp(sx + vx * Mathf.Max(0f, (kickY - sy) / Mathf.Max(200f, vy)), SipaMinX - 30f, SipaMaxX + 30f), -(groundY + 8f));
+            DebugSipaPlayerX = px; DebugSipaX = sx; DebugSipaKicks = kicks;
             SetTimer(fill, secs, left, total);
             TickUi(ui, dt);
             yield return null;
         }
-        Destroy(tap.gameObject);
+        DebugSipaPlayerX = DebugSipaX = -1f;
         int coins = Mathf.Max(2, kicks * 2 + (kicks >= SipaGreat ? 20 : kicks >= SipaGood ? 10 : 0));
         Pay(coins, "sipa");
         if (kicks >= SipaGood) { Confetti(ui, new Vector2(380f, h * .4f), 50, 1.2f); ui.shake = 12f; RunFun.Fireworks(3); AudioManager.PlayAccent(1.6f, .7f); }
         else AudioManager.PlayAccent(kicks > 0 ? 1.2f : .75f, .5f);
         yield return Hold(ui, 1.9f, BigResult(ui, kicks >= SipaGood ? "GALING! " + kicks + " SIPA +" + coins : kicks > 0 ? kicks + " SIPA! +" + coins : "SUBUKAN ULIT! +" + coins, kicks >= SipaGood ? Gold : Cream));
+        if (snap != null) Destroy(snap);
     }
+
+    /// <summary>Tests: where the player and the sipa are in the Sipa game (x of each), or -1 when no Sipa game runs.</summary>
+    public static float DebugSipaPlayerX = -1f, DebugSipaX = -1f, DebugSipaSteer = float.NaN; public static int DebugSipaKicks;
 
     // ============================================================================================ TUMBANG PRESO (world cue + screen game)
     // 23 Nov (DON: "build tumbang preso too", from his Singkaban Laro ng Lahi list): a tin can (lata) on a chalk circle beside the road with a
