@@ -695,3 +695,38 @@ All changes are made by `FlyoverSkyRun.cs` at runtime; the scene file is untouch
 - Market (`ThemedEvents.cs`, backup `docs/backup_market_polish_2026-11-30/`): an ORDER board over the road at the stretch start (bamboo posts, pink frame, pennants, "ORDER: <pastry>" text, the ordered pastry spinning on top); pastries 1.5 -> 2.0 scale, each on a woven bilao tray on the road (`Bilao`, `OrderBoard`).
 - Carts (`RunMechanics.cs`): cart model 2.4 -> 3.0 scale; awning and "!" sign raised to match. Collider unchanged.
 - Checked in an Editor Play capture (`docs/images/minigames_2026-11-30/6_market_carts_polish.png`); saves restored. Not phone-tested, not committed.
+
+## UPDATE 56 (30 Nov 2026, Claude Code): studio-quality mini-game pass (DON goal: "polish all mini games assets ... multimillion company style")
+Backups: `docs/backup_overlay_portraits_2026-11-30/` (PistaGames.cs, ThemedEvents.cs).
+- Screen games (Palosebo, Palayok, Tumbang Preso): the block kids are replaced by the illustrated outfit pictures in `UI/Resources/SipaArt` (`SkinArt`, `MyArt`, `Portrait`): the player is the equipped outfit, the Preso taya is SK_Street_M (mirrored); Palayok draws the red piring over the portrait's eyes. Block kids stay as a fallback if the art is missing.
+- Fiesta backdrop: the cheering crowd is 9 illustrated outfits (bobbing, waist-deep behind the grass) instead of block heads; a soft town skyline (`Skyline`: church with bell tower, bahay na bato with lit capiz windows, swaying palms) adds depth.
+- Props drawn properly: inked clay pot (belly shading, lip, dotted band, paper fringe), inked lata (ribs, rims, star label, shadow), Palosebo prize sack (gathered top, shading, shine, gold pole cap), tsinelas (rim, footbed, V strap).
+- `PistaSwayUi` now sways around each item's own starting angle (before, it reset everything to 0 deg).
+- Photo: a PHOTO SPOT arch with a camera on top stands where the tap window turns green (100 m before the landmark), plus white frame corners on the road (`ThemedEvents.PhotoArch`).
+- Singkaban: each rosette gets a gold medal halo and a matching colour spot on the road, and sways to face the runner instead of spinning edge-on.
+- IMPORTANT: `UI/Resources/SipaArt/*` (the outfit pictures + Riverside) was never committed; Sipa and now these screens load it. It must go in with the next push. Sipa also has a null guard now.
+- Checked in Editor Play captures (`docs/images/minigames_2026-11-30/7_studio_polish.png`); saves restored (3019 / 25 / 737 / 11974). The tsinelas redraw compiled but was not re-captured. Not phone-tested, not committed.
+
+## UPDATE 57 (30 Nov 2026, Claude Code): Sipa pictures back to Sipa only; Patintero court
+- DON: "don't use the Sipa characters on other mini-games". Palosebo, Palayok and Tumbang Preso are back to their drawn kids, and the fiesta crowd is back to the block fans (the helpers `SkinArt`/`MyArt`/`Portrait` were removed). Kept: skyline, inked pot/lata/sack/tsinelas, PHOTO SPOT arch, Singkaban medals.
+- New art is requested from Codex: `docs/CODEX_PROMPT_MINIGAME_ART_2026-11-30.md` (files go to `UI/Resources/PistaArt/`; Claude Code wires them in after).
+- Patintero: a chalk court the whole way (side lines, dashed lane lines), bolder cross lines with a colour edge, and a red ring + pennant under each guard (`TayaRing`, scaled against the skin's own scale). Seen from a distance in Play; the guards up close were not captured.
+- The UPDATE 56 portrait notes no longer apply. SipaArt still has to be committed for Sipa itself.
+- Patintero guards (follow-up): the guard skins now use `updateWhenOffscreen` and `AlwaysAnimate` (their skinned bounds are the same broken ones as the runner's). A Play log shows all 4 guards present and visible at their lines; from the runner camera they sit partly behind the centre-lane coin trail. The tsinelas redraw shows in a Tumbang Preso capture. Saves restored.
+
+## UPDATE 58 (30 Nov 2026, Claude Code): original drawn kids for the screen games
+- `PistaGames.DrawKid` / `Inked`: an original inked cartoon kid built from UI shapes (outline on every part, eyes with glints, brows, cheeks, smile, short hair or pigtails, shirt with collar and stripe, shorts, tsinelas; arms on shoulder pivots, 0 = hanging, 180 = up). No Sipa art.
+- Used for the Palosebo climber (arms up), the blindfolded Palayok hitter, the Tumbang Preso thrower and taya (arms out), and the fiesta crowd (11 cheering kids, mixed skin tones and hair, bobbing).
+- Checked in an Editor Play capture (`docs/images/minigames_2026-11-30/8_drawn_kids.png`); saves restored. Codex art (`docs/CODEX_PROMPT_MINIGAME_ART_2026-11-30.md`) can still replace these later.
+
+## UPDATE 59 (30 Nov 2026, Claude Code): environment art for the screen games (DON: "improve the environment art")
+Backup: `docs/backup_screen_env_2026-11-30/PistaGames.cs`. The single blue silhouette skyline (`Skyline`) is replaced by `Environment(d, h, bleed, kind)`: drifting clouds (`PistaDriftUi`), two layers of hills, then a place per game, drawn from UI shapes with inked outlines and a light haze (`Hz`) so the game pieces stay brightest:
+- Palosebo `TownPlaza`: stone plaza, cream church with pediment, rose window and three-tier bell tower, bahay na bato (stone ground floor, wooden upper floor with capiz windows, terracotta roofs), trees, lamp posts with string lights.
+- Palayok `BarrioYard`: dirt yard with grass tufts, two nipa huts on stilts (woven walls, thatch roof with fringe, ladder), coconut palms with swaying fronds, banana plants, bamboo fence.
+- Tumbang Preso `BarrioStreet`: sari-sari store (goods, grille, striped awning, bench), houses with GI roofs, a basketball ring, power posts and wires, a low wall with bougainvillea.
+Checked in an Editor Play capture (`docs/images/minigames_2026-11-30/9_screen_environments.png`); the hills were made a little stronger after it (compiled, not re-captured). Saves restored. Not committed.
+
+## UPDATE 60 (30 Nov 2026, Claude Code): screen kids come alive; Pabitin parol (DON: "more changes" - mini-game screens + road mini-games)
+- `PistaKidLife` on every drawn kid (`DrawKid`): breathing, blinking eyes, gentle arm sway; the crowd cheers with waving arms. `Pulse()`: the Palosebo climber swaps arms on every tap, the Palayok hitter swings both arms with the stick, the Tumbang Preso thrower throws. Backup `docs/backup_screen_env_2026-11-30/PistaGames_before_kidlife.cs`. Capture: `docs/images/minigames_2026-11-30/10_screen_kids_alive.png` (motion is not visible in stills).
+- Pabitin: a glowing paper star lantern (parol) with tails hangs between the lanes on every beam, above the prizes (no colliders, breathes). Capture: `11_pabitin_parol.png`.
+- Saves restored after every test. Not committed, not phone-tested.

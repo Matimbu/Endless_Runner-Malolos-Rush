@@ -175,7 +175,8 @@ public class ThemedEvents : MonoBehaviour
         {
             var it = items[i];
             if (it.taken || it.t == null) continue;
-            if (kind != ThemedKind.Band) { it.t.Rotate(0f, 120f * Time.deltaTime, 0f, Space.World); }
+            if (kind == ThemedKind.Singkaban) it.t.rotation = Quaternion.LookRotation(f, Vector3.up) * Quaternion.Euler(0f, 28f * Mathf.Sin(Time.time * 2.2f + it.along), 0f);
+            else if (kind != ThemedKind.Band) { it.t.Rotate(0f, 120f * Time.deltaTime, 0f, Space.World); }
             else { float s = 1f + .08f * Mathf.Sin(Time.time * 8f); it.t.localScale = it.t.name == "DrumPulse" ? new Vector3(s, 1f, s) : new Vector3(1.9f * s, .04f, 1.9f * s); }
             float d = along - it.along;
             if (Mathf.Abs(d) > 1.1f) continue;
@@ -346,6 +347,12 @@ public class ThemedEvents : MonoBehaviour
                 var ms = r.sharedMaterials;
                 for (int i = 0; i < ms.Length; i++) if (ms[i] != null && ms[i].name.StartsWith("EP_Tint")) { mpb.Clear(); mpb.SetColor(BaseColorId, ColourRGB[colour]); r.SetPropertyBlock(mpb, i); }
             }
+            // 30 Nov polish: a gold medal halo behind the rosette and a matching colour spot on the road, so each lane reads as a colour
+            // from far away (the rosette alone looked like a little figure); the rosette now sways to face the runner instead of spinning
+            Prim(PrimitiveType.Cylinder, t, new Vector3(0f, .12f, .07f), new Vector3(1.02f, .015f, 1.02f), new Color(1f, .8f, .25f), Quaternion.Euler(90f, 0f, 0f));
+            Prim(PrimitiveType.Cylinder, t, new Vector3(0f, .12f, .08f), new Vector3(1.12f, .012f, 1.12f), new Color(.98f, .94f, .82f), Quaternion.Euler(90f, 0f, 0f));
+            Prim(PrimitiveType.Cylinder, t, new Vector3(0f, -.79f, 0f), new Vector3(1.25f, .01f, 1.25f), new Color(.98f, .94f, .82f));
+            Prim(PrimitiveType.Cylinder, t, new Vector3(0f, -.785f, 0f), new Vector3(1.05f, .01f, 1.05f), ColourRGB[colour]);
             t.gameObject.SetActive(false); t.gameObject.SetActive(true);
             items.Add(new Item { t = t, along = a, lane = lane, good = good });
             return;
@@ -557,9 +564,55 @@ public class ThemedEvents : MonoBehaviour
         kind = ThemedKind.Photo; state = State.Active; photoTarget = landmarkTrigger; photoLastRun = run; MarkMiniGame(run);
         placedRun = run; got = 0; total = 1; target = 1; rewarded = false; photoTried = false; photoTapped = false;
         ShowFrame(true);
+        PhotoArch(landmarkTrigger);
         RunFx.Shout("HERITAGE PHOTO!", MalolosUI.Yellow);
         AudioManager.PlayAccent(1.25f, .6f);
     }
+    // 30 Nov (DON goal: studio-quality mini-games): a PHOTO SPOT arch with a big camera on top stands where the tap window turns green
+    // (100 m before the landmark), so the road itself says "get ready to snap" and passing under it = TAP NOW
+    void PhotoArch(Transform target)
+    {
+        if (player == null || target == null) return;
+        f = player.ForwardDirection; r = player.RightDirection;
+        float ahead = Vector3.Dot(target.position - player.transform.position, f);
+        if (ahead < 112f) return;
+        origin = player.transform.position + f * (ahead - 100f);
+        origin -= r * Vector3.Dot(player.transform.position - player.SegmentOrigin, r); origin.y = player.SegmentOrigin.y;
+        float half = player.LaneDistance + 2.4f;
+        var t = Root("PhotoArch", At(0f, 0f, 0f));
+        Color navy = new Color(.09f, .13f, .25f), gold = new Color(1f, .78f, .2f), cream = new Color(.98f, .94f, .82f);
+        foreach (float x in new[] { -half, half })
+        {
+            Prim(PrimitiveType.Cube, t, new Vector3(x, 2.9f, 0f), new Vector3(.36f, 5.8f, .36f), navy);
+            Prim(PrimitiveType.Cube, t, new Vector3(x, .15f, 0f), new Vector3(.7f, .3f, .7f), gold);
+        }
+        Prim(PrimitiveType.Cube, t, new Vector3(0f, 5.5f, 0f), new Vector3(half * 2f + .5f, .4f, .4f), navy);
+        Prim(PrimitiveType.Cube, t, new Vector3(0f, 4.75f, -.05f), new Vector3(5.6f, 1.2f, .12f), cream);
+        Prim(PrimitiveType.Cube, t, new Vector3(0f, 4.75f, -.02f), new Vector3(5.9f, 1.45f, .08f), gold);
+        var sign = new GameObject("Label", typeof(RectTransform)); sign.transform.SetParent(t, false); sign.transform.localPosition = new Vector3(0f, 4.75f, -.13f);
+        var tm = sign.AddComponent<TextMeshPro>(); tm.text = "PHOTO SPOT"; tm.font = MalolosUI.TitleFont; tm.fontSize = 9f; tm.color = navy;
+        tm.alignment = TextAlignmentOptions.Center; tm.rectTransform.sizeDelta = new Vector2(5.4f, 1.1f);
+        // the camera on top: body, grip, lens rings, flash and shutter button
+        var cam = new GameObject("Camera").transform; cam.SetParent(t, false); cam.localPosition = new Vector3(0f, 6.6f, 0f);
+        Prim(PrimitiveType.Cube, cam, Vector3.zero, new Vector3(2.2f, 1.3f, .7f), navy);
+        Prim(PrimitiveType.Cube, cam, new Vector3(0f, .05f, -.02f), new Vector3(2.24f, .36f, .72f), new Color(.85f, .25f, .25f));
+        Prim(PrimitiveType.Cube, cam, new Vector3(-.55f, .8f, 0f), new Vector3(.6f, .3f, .5f), navy);
+        Prim(PrimitiveType.Cylinder, cam, new Vector3(0f, 0f, -.45f), new Vector3(.95f, .2f, .95f), gold, Quaternion.Euler(90f, 0f, 0f));
+        Prim(PrimitiveType.Cylinder, cam, new Vector3(0f, 0f, -.58f), new Vector3(.7f, .1f, .7f), new Color(.15f, .2f, .35f), Quaternion.Euler(90f, 0f, 0f));
+        Prim(PrimitiveType.Sphere, cam, new Vector3(-.15f, .15f, -.66f), Vector3.one * .18f, Color.white);
+        Prim(PrimitiveType.Cube, cam, new Vector3(.75f, .45f, -.36f), new Vector3(.36f, .22f, .04f), new Color(1f, .97f, .75f));
+        Prim(PrimitiveType.Cylinder, cam, new Vector3(.7f, .72f, 0f), new Vector3(.24f, .06f, .24f), gold);
+
+        // white corner brackets on the road just past the arch: the "frame" you run into
+        foreach (float sx in new[] { -1f, 1f }) foreach (float sz in new[] { 0f, 1f })
+        {
+            float x = sx * (half - .9f), z = 1.5f + sz * 6f, dz = sz > 0f ? -1f : 1f;
+            Prim(PrimitiveType.Cube, t, new Vector3(x, .03f, z + dz * .6f), new Vector3(.22f, .02f, 1.4f), Color.white);
+            Prim(PrimitiveType.Cube, t, new Vector3(x - sx * .6f, .03f, z), new Vector3(1.4f, .02f, .22f), Color.white);
+        }
+        t.gameObject.SetActive(false); t.gameObject.SetActive(true);
+    }
+
     /// <summary>Tests: the tap the player would make.</summary>
     public void DebugTap() => photoTapped = true;
     bool TapThisFrame()
