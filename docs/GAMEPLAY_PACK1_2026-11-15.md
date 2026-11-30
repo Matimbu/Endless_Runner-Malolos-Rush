@@ -690,3 +690,8 @@ All changes are made by `FlyoverSkyRun.cs` at runtime; the scene file is untouch
 - DON flagged Carts / Parade / Bonanza screenshots with no props. Cause: the capture grabbed 1.6 s after the DEMO press, but DEMO waits (up to 30 s) for a straight road after a turn. Recaptured with a hook that waits until the event is really on: all four show their props (`docs/images/minigames_2026-11-30/5_road_events_recapture.png`, rows Traffic, Carts, Parade, Bonanza).
 - "What is happening" cues (`RunMechanics.cs`, backup `docs/backup_road_cues_2026-11-30/`): a title shout ~55 m before the stretch ("TRAFFIC LIGHT! RUN THE GREEN LANE", "KARITON! CARTS ROLLING IN", "PARADA! DODGE THE FLOATS"), a cheer + 1 firework when passed ("GREEN LIGHT, GALING!" / "LIGTAS! NICE DODGE!"; not on a turn-cut end), and a bobbing yellow "!" sign over each market cart (shrinks once the cart has stopped).
 - Tested: Play capture run, saves restored (3019 / 25 / 737 / 11974). Shout text is screen UI and does not show in the camera grabs. Not phone-tested, not committed.
+
+## UPDATE 55 (30 Nov 2026, Claude Code): Market and Carts polish (DON: "polish others")
+- Market (`ThemedEvents.cs`, backup `docs/backup_market_polish_2026-11-30/`): an ORDER board over the road at the stretch start (bamboo posts, pink frame, pennants, "ORDER: <pastry>" text, the ordered pastry spinning on top); pastries 1.5 -> 2.0 scale, each on a woven bilao tray on the road (`Bilao`, `OrderBoard`).
+- Carts (`RunMechanics.cs`): cart model 2.4 -> 3.0 scale; awning and "!" sign raised to match. Collider unchanged.
+- Checked in an Editor Play capture (`docs/images/minigames_2026-11-30/6_market_carts_polish.png`); saves restored. Not phone-tested, not committed.

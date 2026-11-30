@@ -394,6 +394,7 @@ public class ThemedEvents : MonoBehaviour
     // Market: 6 rows, the ordered pastry in one lane and the other pastry beside it
     void BuildPastries()
     {
+        OrderBoard();
         for (int row = 0; row < 6; row++)
         {
             float a = 14f + row * 13f;
@@ -404,11 +405,12 @@ public class ThemedEvents : MonoBehaviour
     }
     void AddPastry(float a, int lane, int type, bool good)
     {
-        var t = Root(type == 0 ? "Ensaymada" : "Inipit", At(a, lanes[lane], 1.1f)); t.localScale = Vector3.one * 1.5f;
+        var t = Root(type == 0 ? "Ensaymada" : "Inipit", At(a, lanes[lane], 1.1f)); t.localScale = Vector3.one * 2f;
         var model = Resources.Load<GameObject>("EventProps/" + (type == 0 ? "EP_Ensaymada" : "EP_Inipit"));
         if (model != null)
         {   // 29 Nov (round 2): Rounded Style 03 pastries on a plate with a pink fluted liner
             Instantiate(model, t, false);
+            Bilao(t, 2f);
             t.gameObject.SetActive(false); t.gameObject.SetActive(true);
             items.Add(new Item { t = t, along = a, lane = lane, good = good });
             return;
@@ -427,6 +429,44 @@ public class ThemedEvents : MonoBehaviour
             Prim(PrimitiveType.Cube, t, new Vector3(0f, .08f, 0f), new Vector3(.6f, .14f, .44f), new Color(.92f, .74f, .42f));
         }
         items.Add(new Item { t = t, along = a, lane = lane, good = good });
+    }
+    // 30 Nov (DON: polish, "what is happening"): a woven bilao tray on the road under each pastry so it reads from far away
+    void Bilao(Transform t, float scale)
+    {
+        float y = -1.08f / scale;
+        Prim(PrimitiveType.Cylinder, t, new Vector3(0f, y, 0f), new Vector3(2.1f, .02f, 2.1f) / scale, new Color(.62f, .43f, .2f));
+        Prim(PrimitiveType.Cylinder, t, new Vector3(0f, y + .012f, 0f), new Vector3(1.7f, .02f, 1.7f) / scale, new Color(.86f, .68f, .38f));
+        for (int k = 0; k < 4; k++) Prim(PrimitiveType.Cube, t, new Vector3(0f, y + .022f, 0f), new Vector3(1.66f, .01f, .07f) / scale, new Color(.7f, .5f, .25f), Quaternion.Euler(0f, k * 45f, 0f));
+    }
+    // 30 Nov: an ORDER board over the road at the start of the market stretch, with the ordered pastry on top
+    void OrderBoard()
+    {
+        float half = Mathf.Abs(lanes[2] - lanes[0]) * .5f + 2.2f;
+        var t = Root("OrderBoard", At(2f, 0f, 0f));
+        Color bamboo = new Color(.78f, .68f, .32f), pink = new Color(.95f, .45f, .6f);
+        foreach (float x in new[] { -half, half })
+        {
+            Prim(PrimitiveType.Cylinder, t, new Vector3(x, 2.9f, 0f), new Vector3(.3f, 2.9f, .3f), bamboo);
+            Prim(PrimitiveType.Sphere, t, new Vector3(x, 5.9f, 0f), Vector3.one * .45f, pink);
+        }
+        Prim(PrimitiveType.Cube, t, new Vector3(0f, 5.3f, 0f), new Vector3(half * 2f + .5f, .3f, .3f), bamboo);
+        Prim(PrimitiveType.Cube, t, new Vector3(0f, 4.55f, -.05f), new Vector3(6.4f, 1.3f, .12f), new Color(.98f, .94f, .82f));
+        Prim(PrimitiveType.Cube, t, new Vector3(0f, 4.55f, -.02f), new Vector3(6.7f, 1.55f, .08f), pink);
+        for (int k = 0; k < 11; k++)
+        {   // little pennants under the board
+            float x = -half + k * (half * 2f / 10f);
+            Prim(PrimitiveType.Cube, t, new Vector3(x, 3.6f, 0f), new Vector3(.32f, .32f, .03f), k % 2 == 0 ? pink : new Color(1f, .8f, .15f), Quaternion.Euler(0f, 0f, 45f));
+        }
+        var sign = new GameObject("Label", typeof(RectTransform)); sign.transform.SetParent(t, false); sign.transform.localPosition = new Vector3(0f, 4.55f, -.13f);
+        var tm = sign.AddComponent<TextMeshPro>(); tm.text = "ORDER: " + PastryName[wantColour]; tm.font = MalolosUI.TitleFont; tm.fontSize = 8f; tm.color = new Color(.55f, .12f, .25f);
+        tm.alignment = TextAlignmentOptions.Center; tm.rectTransform.sizeDelta = new Vector2(6.2f, 1.2f);
+        var model = Resources.Load<GameObject>("EventProps/" + (wantColour == 0 ? "EP_Ensaymada" : "EP_Inipit"));
+        if (model != null)
+        {
+            var top = new GameObject("OrderPastry").transform; top.SetParent(t, false); top.localPosition = new Vector3(0f, 6.1f, 0f); top.localScale = Vector3.one * 2.6f;
+            Instantiate(model, top, false); top.gameObject.AddComponent<PickupSpin>();
+        }
+        t.gameObject.SetActive(false); t.gameObject.SetActive(true);
     }
     void BuildStalls()
     {

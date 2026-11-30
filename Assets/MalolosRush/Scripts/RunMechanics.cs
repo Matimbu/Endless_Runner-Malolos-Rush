@@ -171,7 +171,7 @@ public class RunMechanics : MonoBehaviour
                     m.t.position = At(m.along, x, 0f);
                     m.rolling = p > 0f && p < 1f; movers[i] = m;
                     var w = m.t.Find("Warn");
-                    if (w != null) { w.localPosition = new Vector3(0f, 3.4f + .18f * Mathf.Sin(Time.time * 6f + i), 0f); w.localScale = Vector3.one * (p >= 1f ? .7f : 1f + .12f * Mathf.Abs(Mathf.Sin(Time.time * 8f))); }
+                    if (w != null) { w.localPosition = new Vector3(0f, 4f + .18f * Mathf.Sin(Time.time * 6f + i), 0f); w.localScale = Vector3.one * (p >= 1f ? .7f : 1f + .12f * Mathf.Abs(Mathf.Sin(Time.time * 8f))); }
                 }
                 break;
             case MechKind.Parade:
@@ -303,12 +303,12 @@ public class RunMechanics : MonoBehaviour
     void AddCart(PistaMeshySet ms, float along, float fromX, float toX)
     {
         var t = Root("VendorCart", At(along, fromX, 0f));
-        if (ms != null && ms.cart != null) { var g = Instantiate(ms.cart, t, false); g.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); g.transform.localScale = Vector3.one * 2.4f; }
+        if (ms != null && ms.cart != null) { var g = Instantiate(ms.cart, t, false); g.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); g.transform.localScale = Vector3.one * 3f; }
         else Prim(PrimitiveType.Cube, t, new Vector3(0f, .8f, 0f), new Vector3(1.6f, 1.6f, 1.2f), new Color(.95f, .6f, .1f));
         // a striped awning so it reads as a market cart from far away
-        for (int k = 0; k < 4; k++) Prim(PrimitiveType.Cube, t, new Vector3(-.6f + k * .4f, 2.35f, 0f), new Vector3(.4f, .06f, 1.4f), k % 2 == 0 ? new Color(1f, .85f, .1f) : Color.white);
+        for (int k = 0; k < 4; k++) Prim(PrimitiveType.Cube, t, new Vector3(-.6f + k * .4f, 2.95f, 0f), new Vector3(.4f, .06f, 1.4f), k % 2 == 0 ? new Color(1f, .85f, .1f) : Color.white);
         // 30 Nov: a bobbing yellow "!" sign over each cart so the player sees it is about to roll into a lane
-        var warn = new GameObject("Warn").transform; warn.SetParent(t, false); warn.localPosition = new Vector3(0f, 3.4f, 0f);
+        var warn = new GameObject("Warn").transform; warn.SetParent(t, false); warn.localPosition = new Vector3(0f, 4f, 0f);
         Prim(PrimitiveType.Cube, warn, Vector3.zero, new Vector3(.95f, .95f, .12f), new Color(1f, .82f, .1f), Quaternion.Euler(0f, 0f, 45f), true);
         Prim(PrimitiveType.Cube, warn, new Vector3(0f, .1f, -.08f), new Vector3(.14f, .42f, .04f), new Color(.1f, .1f, .12f), null, true);
         Prim(PrimitiveType.Cube, warn, new Vector3(0f, -.24f, -.08f), new Vector3(.14f, .13f, .04f), new Color(.1f, .1f, .12f), null, true);
