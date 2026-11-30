@@ -8,13 +8,16 @@ using UnityEngine.SceneManagement;
 public static class WorldLook
 {
     public const string PrefKey = "WorldLook_v01";
+    /// <summary>false = keep the scene's own light (DON's pick, 30 Nov); true = the tried warmer light below.</summary>
+    public const bool ChangeLight = false;
     public static bool Enabled => PlayerPrefs.GetInt(PrefKey, 1) == 1;
 
     // 30 Nov: DON tried a warmer / brighter light ("warmer, golden sun, softer shadows, brighter overall") and then said "too bright, revert it":
     // back to the first World Look light
-    public static readonly Color SunColor = new Color(1f, .93f, .80f);
-    public const float SunIntensity = 1.12f, ShadowStrength = .62f;
-    public static readonly Color AmbSky = new Color(.74f, .82f, .95f), AmbEquator = new Color(.80f, .78f, .72f), AmbGround = new Color(.50f, .45f, .40f);
+    // 30 Nov (DON again: "too bright tho"): a calmer sun and a dimmer ambient than the first World Look
+    public static readonly Color SunColor = new Color(1f, .94f, .84f);
+    public const float SunIntensity = .98f, ShadowStrength = .66f;
+    public static readonly Color AmbSky = new Color(.60f, .67f, .80f), AmbEquator = new Color(.64f, .62f, .58f), AmbGround = new Color(.40f, .36f, .32f);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Init()
@@ -52,10 +55,15 @@ public static class WorldLook
             oldLight = l0; if (l0 != null) { oldSun = l0.color; oldSunInt = l0.intensity; oldShadow = l0.shadowStrength; }
         }
         if (sky != null) RenderSettings.skybox = sky;
-        var sun = RenderSettings.sun;
-        if (sun == null) foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) { sun = l; break; }
-        if (sun != null) { sun.color = SunColor; sun.intensity = SunIntensity; sun.shadowStrength = ShadowStrength; }
-        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = AmbSky; RenderSettings.ambientEquatorColor = AmbEquator; RenderSettings.ambientGroundColor = AmbGround;
+        // 30 Nov: DON compared three lights and picked "A (original)": the scene's own sun and ambient stay exactly as they were;
+        // World Look now only swaps in the painted sky. (The light constants above are kept only for reference.)
+        if (ChangeLight)
+        {
+            var sun = RenderSettings.sun;
+            if (sun == null) foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) { sun = l; break; }
+            if (sun != null) { sun.color = SunColor; sun.intensity = SunIntensity; sun.shadowStrength = ShadowStrength; }
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = AmbSky; RenderSettings.ambientEquatorColor = AmbEquator; RenderSettings.ambientGroundColor = AmbGround;
+        }
     }
 }

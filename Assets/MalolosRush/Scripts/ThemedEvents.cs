@@ -167,7 +167,9 @@ public class ThemedEvents : MonoBehaviour
             float jx = TrailX(Mathf.Clamp(ja, 0f, length), lanes), jx2 = TrailX(Mathf.Clamp(ja + 2f, 0f, length), lanes);
             Vector3 dir = (f * 2f + r * (jx2 - jx)).normalized;
             guide.SetPositionAndRotation(At(ja, jx, 0f), Quaternion.LookRotation(dir, Vector3.up) * guideTurn);
+            GuideFx(dir);
         }
+        TickFx();
 
         // pickups and drum rows
         float side = Side(pp), feet = pp.y - origin.y;
@@ -213,8 +215,8 @@ public class ThemedEvents : MonoBehaviour
         {
             case ThemedKind.Karatig: SpawnGuide(true); RunFx.Shout("KARATIG JEEPNEY RUSH!", MalolosUI.Yellow); break;
             case ThemedKind.Kalesa: SpawnGuide(false); RunFx.Shout("KALESA ESCORT!", MalolosUI.Yellow); break;
-            case ThemedKind.Singkaban: BuildRibbons(); BuildArch(); RunFx.Shout("SINGKABAN! KUNIN ANG " + ColourName[wantColour] + "!", ColourRGB[wantColour]); break;
-            case ThemedKind.Market: BuildPastries(); BuildStalls(); RunFx.Shout("ORDER: " + PastryName[wantColour] + "!", MalolosUI.Yellow); break;
+            case ThemedKind.Singkaban: BuildRibbons(); BuildArch(); CheerCrowd(2.6f); RunFx.Shout("SINGKABAN! KUNIN ANG " + ColourName[wantColour] + "!", ColourRGB[wantColour]); break;
+            case ThemedKind.Market: BuildPastries(); BuildStalls(); CheerCrowd(2.6f); RunFx.Shout("ORDER: " + PastryName[wantColour] + "!", MalolosUI.Yellow); break;
             case ThemedKind.Band: BuildDrums(); BuildBand(); RunFx.Shout("MARCHING BAND! TALON SA TAMBOL!", MalolosUI.Yellow); break;
         }
         AudioManager.PlayAccent(1.25f, .6f);
@@ -230,12 +232,57 @@ public class ThemedEvents : MonoBehaviour
         UpdateLabel();
     }
 
+    // ---- 30 Nov (DON: polish the road mini-games): music notes float up from the Karatig jeepney (its radio), dust puffs kick up
+    // behind the kalesa. A small pool of shapes, no colliders, gone when the event clears.
+    struct Fx { public Transform t; public float age, life; public Vector3 vel; public float spin; }
+    readonly List<Fx> fx = new List<Fx>(); float nextFx;
+    void GuideFx(Vector3 dir)
+    {
+        if (Time.time < nextFx || (kind != ThemedKind.Karatig && kind != ThemedKind.Kalesa)) return;
+        bool jeep = kind == ThemedKind.Karatig;
+        nextFx = Time.time + (jeep ? .32f : .16f);
+        Transform t;
+        if (jeep)
+        {
+            t = Root("Note", guide.position + Vector3.up * 3.1f + r * Random.Range(-.6f, .6f));
+            Color c = Random.value < .5f ? new Color(1f, .82f, .15f) : new Color(.95f, .3f, .55f);
+            Prim(PrimitiveType.Sphere, t, Vector3.zero, new Vector3(.34f, .26f, .1f), c, Quaternion.Euler(0f, 0f, -20f));
+            Prim(PrimitiveType.Cube, t, new Vector3(.15f, .3f, 0f), new Vector3(.06f, .6f, .06f), c);
+            Prim(PrimitiveType.Cube, t, new Vector3(.25f, .55f, 0f), new Vector3(.22f, .08f, .06f), c, Quaternion.Euler(0f, 0f, -25f));
+            t.gameObject.SetActive(false); t.gameObject.SetActive(true);   // the bend adapter picks it up
+            fx.Add(new Fx { t = t, life = 1.3f, vel = Vector3.up * 1.6f + r * Random.Range(-.5f, .5f), spin = Random.Range(-40f, 40f) });
+        }
+        else
+        {
+            t = Root("Dust", guide.position - dir * 1.8f + r * Random.Range(-.5f, .5f) + Vector3.up * .25f);
+            Prim(PrimitiveType.Sphere, t, Vector3.zero, new Vector3(1.4f, .7f, 1.1f) * Random.Range(.22f, .34f), new Color(.93f, .89f, .8f));   // flat, pale dust
+            t.gameObject.SetActive(false); t.gameObject.SetActive(true);   // the bend adapter picks it up
+            fx.Add(new Fx { t = t, life = .7f, vel = Vector3.up * .6f - dir * .6f + r * Random.Range(-.4f, .4f), spin = 0f });
+        }
+    }
+    void TickFx()
+    {
+        for (int i = fx.Count - 1; i >= 0; i--)
+        {
+            var e = fx[i];
+            if (e.t == null) { fx.RemoveAt(i); continue; }
+            e.age += Time.deltaTime;
+            if (e.age >= e.life) { props.Remove(e.t.gameObject); Destroy(e.t.gameObject); fx.RemoveAt(i); continue; }
+            float k = e.age / e.life;
+            e.t.position += e.vel * Time.deltaTime; e.t.Rotate(0f, 0f, e.spin * Time.deltaTime, Space.Self);
+            e.t.localScale = Vector3.one * (k < .2f ? k / .2f : 1f - Mathf.Max(0f, k - .6f) / .4f) * (e.spin == 0f ? 1f + k : 1f);
+            fx[i] = e;
+        }
+    }
+
     void Beat(float along, bool hit)
     {
         if (hit)
         {
             AudioManager.PlayAccent(.8f + got * .12f, .8f);
             if (player != null) RunFx.Burst(player.transform.position + Vector3.up * .3f, MalolosUI.Yellow, 8);
+            // 30 Nov: festival confetti on every good beat (pink and blue on top of the gold)
+            if (player != null) { RunFx.Burst(player.transform.position + Vector3.up * .8f, new Color(.95f, .3f, .55f), 10); RunFx.Burst(player.transform.position + Vector3.up * .8f, new Color(.25f, .6f, 1f), 10); }
             if (got == target) RunFx.Say("GALING!", MalolosUI.Yellow);
         }
     }
@@ -268,8 +315,13 @@ public class ThemedEvents : MonoBehaviour
         Clear();
     }
 
+    // 30 Nov (DON: polish Market / Singkaban): the cheering crowd (other runner outfits, RunFun) lines the street, in front of the stalls
+    void CheerCrowd(float off) { float edge = Mathf.Abs(lanes[2] - lanes[0]) * .5f + off; RunFun.CrowdAlong(origin, f, r, edge, 12f, 16f); }
+
     void Clear()
     {
+        foreach (var e in fx) if (e.t != null) Destroy(e.t.gameObject);
+        fx.Clear();
         state = State.Idle;
         if (guide != null) Destroy(guide.gameObject);
         guide = null;

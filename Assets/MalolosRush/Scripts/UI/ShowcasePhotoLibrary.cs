@@ -26,7 +26,11 @@ public static class ShowcasePhotoLibrary
     {
         public string landmark, key, tagline;
         public Photo[] photos;
+        public int? jigsawPhotoIndex;
         public Quiz[] quiz;
+        /// <summary>30 Nov 2026: photo credit per photo (real photos from Wikimedia Commons; free licences that need the author named).</summary>
+        public string[] credits;
+        public string Credit(int i) => credits != null && i >= 0 && i < credits.Length ? credits[i] : null;
         public Sprite Load(int i) => Resources.Load<Sprite>("ShowcasePhotos/" + key + "_" + (i + 1));
     }
 
@@ -35,6 +39,17 @@ public static class ShowcasePhotoLibrary
         ["Barasoain Church"] = new Set
         {
             landmark = "Barasoain Church", key = "barasoain", tagline = "Cradle of Democracy in the East",
+            jigsawPhotoIndex = 0,
+            // 30 Nov 2026 (DON: "make it more HD", real life): real photos from Wikimedia Commons, cropped (see docs/CREDITS_PHOTOS.md)
+            credits = new[]
+            {
+                "Photo: LMP 2001 / Wikimedia Commons, CC BY-SA 4.0",
+                "Photo: Patrickroque01 / Wikimedia Commons, CC BY-SA 4.0",
+                "Photo (crop): LMP 2001 / Wikimedia Commons, CC BY-SA 4.0",
+                "Photo: Ramon FVelasquez / Wikimedia Commons, CC BY-SA 3.0",
+                "Photo: Patrickroque01 / Wikimedia Commons, CC BY-SA 4.0",
+                "Photo: Ralff Nestor Nacor / Wikimedia Commons, CC BY-SA 4.0",
+            },
             photos = new[]
             {
                 new Photo("The facade", "This facade was once pictured on the 200-peso bill.", "Wikipedia: Barasoain Church", "the front of the church, seen straight on"),

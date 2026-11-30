@@ -156,7 +156,8 @@ public class ShowcaseAlbum : MonoBehaviour
         var bl = MalolosUI.Text(back, photo.label.ToUpperInvariant(), 15, MalolosUI.TitleFont, Brown); MalolosUI.PlaceC(bl.rectTransform, cardW * .5f, 28f, cardW - 24f, 24f);
         var bf = MalolosUI.Text(back, photo.fact, photo.portrait ? 19 : 21, MalolosUI.BodyFont, Ink, TextAlignmentOptions.Top);
         bf.textWrappingMode = TextWrappingModes.Normal; MalolosUI.PlaceC(bf.rectTransform, cardW * .5f, cardH * .5f - 6f, cardW - 36f, cardH - 100f);
-        var bs = MalolosUI.Text(back, "SOURCE: " + photo.source, 11, MalolosUI.BodyFont, new Color32(95, 85, 60, 255), TextAlignmentOptions.Bottom);
+        string credit = set.Credit(index);
+        var bs = MalolosUI.Text(back, "SOURCE: " + photo.source + (credit != null ? "\n" + credit : ""), 11, MalolosUI.BodyFont, new Color32(95, 85, 60, 255), TextAlignmentOptions.Bottom);
         bs.textWrappingMode = TextWrappingModes.Normal; MalolosUI.PlaceC(bs.rectTransform, cardW * .5f, cardH - 30f, cardW - 30f, 44f);
 
         MalolosUI.Clickable(card, () => StartCoroutine(Flip(holder, front.gameObject, back.gameObject, index)));

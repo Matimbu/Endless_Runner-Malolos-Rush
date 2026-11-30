@@ -121,7 +121,11 @@ public static class ShowcaseQuiz
         {
             // DON (15 Nov, seeing the screen): "the question is wtf" - the tap-the-photo clue fits several near-identical photos, so it is OUT of the rotation.
             // The code stays (switch below) in case better, clearly different photos make it worth bringing back.
-            if (k < set.photos.Length) { if (IncludeTapPhotoPuzzle) pool.Add((0, k)); pool.Add((1, k)); }
+            if (k < set.photos.Length)
+            {
+                if (IncludeTapPhotoPuzzle) pool.Add((0, k));
+                pool.Add((1, set.jigsawPhotoIndex ?? k));
+            }
             if (k < set.quiz.Length) pool.Add((2, k));
         }
         string rotKey = "ShowcaseQuiz_" + set.key;
@@ -191,10 +195,14 @@ public static class ShowcaseQuiz
             var jk = MalolosUI.Text(jcard.transform, "BUILD THE PHOTO IN " + Mathf.RoundToInt(jigSeconds) + " SECONDS", 22, MalolosUI.TitleFont, Brown); MalolosUI.PlaceC(jk.rectTransform, 350f, 34f, 660f, 30f);
             var jt = MalolosUI.Text(jcard.transform, "Drag each piece onto the board", 27, MalolosUI.BodyFont, Ink); jt.fontStyle = FontStyles.Bold; MalolosUI.PlaceC(jt.rectTransform, 350f, 82f, 660f, 40f);
             var barBg = MalolosUI.Img(round3, "BarBg", MalolosUI.Rounded, new Color32(60, 70, 92, 255)); MalolosUI.PlaceC(barBg.rectTransform, 380f, 298f, 660f, 28f);
+            string jcredit = set.Credit(pickedQuestion.index);
+            if (jcredit != null) { var jc = MalolosUI.Text(round3, jcredit, 13, MalolosUI.BodyFont, Cream); MalolosUI.PlaceC(jc.rectTransform, 380f, 321f, 680f, 16f); }
             var fill = MalolosUI.Img(barBg.transform, "Fill", MalolosUI.Rounded, Gold); var fr = fill.rectTransform; fr.anchorMin = Vector2.zero; fr.anchorMax = Vector2.one; fr.offsetMin = fr.offsetMax = Vector2.zero;
 
             Texture tex = sprite.texture; Rect sr = sprite.rect;
-            float aspect = sr.width / sr.height; float boardW = aspect > 1f ? 660f : 400f, boardH = boardW / aspect;
+            float aspect = sr.width / sr.height;
+            float boardW = Mathf.Min(aspect > 1f ? 660f : 400f, 600f * aspect);
+            float boardH = boardW / aspect;
             float tw = boardW / 3f, th = boardH / 3f, left = 380f - boardW * .5f, top = 350f + 16f;
             // 29 Nov (DON: "drag ... from the below, a section table ... 9 grid at the center"; then "polish it more so it doesn't look too plain"):
             // real jigsaw pieces (knobs and holes, cut by PieceMask) on a wooden mesa under the postcard board. The board shows a faint ghost of the
