@@ -97,7 +97,7 @@ public class RunMechanics : MonoBehaviour
     }
 
     // ================================================================ road mechanics
-    class Mech { public MechKind kind; public Vector3 o, f, r; public float[] lanes; public float len; public int green; public float t, placedRun; }
+    class Mech { public MechKind kind; public Vector3 o, f, r; public float[] lanes; public float len; public int green; public float t, placedRun; public bool announced; }
     Mech mech;
     readonly List<GameObject> props = new List<GameObject>();
     readonly List<Renderer> lamps = new List<Renderer>();   // per lane: red, yellow, green
@@ -170,6 +170,8 @@ public class RunMechanics : MonoBehaviour
                     float x = Mathf.Lerp(m.x, m.toX, Mathf.SmoothStep(0f, 1f, p));
                     m.t.position = At(m.along, x, 0f);
                     m.rolling = p > 0f && p < 1f; movers[i] = m;
+                    var w = m.t.Find("Warn");
+                    if (w != null) { w.localPosition = new Vector3(0f, 3.4f + .18f * Mathf.Sin(Time.time * 6f + i), 0f); w.localScale = Vector3.one * (p >= 1f ? .7f : 1f + .12f * Mathf.Abs(Mathf.Sin(Time.time * 8f))); }
                 }
                 break;
             case MechKind.Parade:
@@ -186,8 +188,16 @@ public class RunMechanics : MonoBehaviour
         }
         // 29 Nov: also ends after a corner (the runner's 'along' stops growing once the road turns, which left the market carts
         // stuck as busy forever and blocked every later event) and, as a last guard, after enough run distance
+        // 30 Nov (DON: "what is happening"): a title as the runner comes up to the stretch, and a cheer once it is passed
+        if (!mech.announced && a > -55f)
+        {
+            mech.announced = true;
+            RunFx.Shout(mech.kind == MechKind.TrafficLight ? "TRAFFIC LIGHT! RUN THE GREEN LANE" : mech.kind == MechKind.MarketCart ? "KARITON! CARTS ROLLING IN" : "PARADA! DODGE THE FLOATS", MalolosUI.Yellow);
+            AudioManager.PlayAccent(1.2f, .5f);
+        }
         bool turned = Vector3.Dot(player.ForwardDirection, mech.f) < .9f;
-        if (a > mech.len + 25f || turned || player.CurrentDistance - mech.placedRun > mech.len + 200f) ClearMech();
+        if (a > mech.len + 25f) { RunFx.Say(mech.kind == MechKind.TrafficLight ? "GREEN LIGHT, GALING!" : "LIGTAS! NICE DODGE!", MalolosUI.Yellow); RunFun.Fireworks(1); ClearMech(); }
+        else if (turned || player.CurrentDistance - mech.placedRun > mech.len + 200f) ClearMech();
     }
 
     void ClearMech()
@@ -297,6 +307,11 @@ public class RunMechanics : MonoBehaviour
         else Prim(PrimitiveType.Cube, t, new Vector3(0f, .8f, 0f), new Vector3(1.6f, 1.6f, 1.2f), new Color(.95f, .6f, .1f));
         // a striped awning so it reads as a market cart from far away
         for (int k = 0; k < 4; k++) Prim(PrimitiveType.Cube, t, new Vector3(-.6f + k * .4f, 2.35f, 0f), new Vector3(.4f, .06f, 1.4f), k % 2 == 0 ? new Color(1f, .85f, .1f) : Color.white);
+        // 30 Nov: a bobbing yellow "!" sign over each cart so the player sees it is about to roll into a lane
+        var warn = new GameObject("Warn").transform; warn.SetParent(t, false); warn.localPosition = new Vector3(0f, 3.4f, 0f);
+        Prim(PrimitiveType.Cube, warn, Vector3.zero, new Vector3(.95f, .95f, .12f), new Color(1f, .82f, .1f), Quaternion.Euler(0f, 0f, 45f), true);
+        Prim(PrimitiveType.Cube, warn, new Vector3(0f, .1f, -.08f), new Vector3(.14f, .42f, .04f), new Color(.1f, .1f, .12f), null, true);
+        Prim(PrimitiveType.Cube, warn, new Vector3(0f, -.24f, -.08f), new Vector3(.14f, .13f, .04f), new Color(.1f, .1f, .12f), null, true);
         Solid(t, new Vector3(0f, 1.1f, 0f), new Vector3(1.8f, 2.2f, 1.6f));
         movers.Add(new Mover { t = t, along = along, x = fromX, toX = toX });
     }
