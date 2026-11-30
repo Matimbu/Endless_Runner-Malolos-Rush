@@ -68,7 +68,7 @@ public sealed class PistaGames : MonoBehaviour
         public readonly List<Prize> prizes = new List<Prize>();
         public readonly List<Guard> guards = new List<Guard>();
         public readonly List<Baka> bakas = new List<Baka>();
-        public int gifts, giftsTaken, lusot, tagged, lukso, bangga;
+        public int gifts, giftsTaken, lusot, tagged, lukso, bangga, goldBaka;
     }
     Event ev;
     PlayerController player; float lastDistance;
@@ -886,7 +886,10 @@ public sealed class PistaGames : MonoBehaviour
     // 29 Nov (DON: "the bent kids are too small, awkward"): kid-sized backs on every row (were .6/.82/1.02/1.22, the first two toddler-sized).
     // The 20 m between rows stays: at Pista speeds (24-32 m/s) one jump flies 15-20 m, closer rows would land you on the next kid.
     public static readonly float[] BakaHeights = { .88f, .98f, 1.08f, 1.2f };
-    class Baka { public float z, h; public int index; public bool resolved; public Transform[] kids; }
+    /// <summary>30 Nov: back heights of the small / medium / tall kid in a row (+3 cm each later row) and their coins.</summary>
+    public static readonly float[] BakaSizeHeights = { .8f, .98f, 1.18f };
+    public static readonly int[] BakaSizeCoins = { 5, 9, 15 };
+    class Baka { public float z, h; public int index, gold; public bool resolved; public Transform[] kids; public float[] hs; public int[] size; }
     static readonly Color Skin = new Color(.88f, .67f, .5f), Hair = new Color(.16f, .11f, .08f), Shorts = new Color(.16f, .24f, .48f);
 
     void BuildLuksongBaka(Event e)
@@ -898,8 +901,23 @@ public sealed class PistaGames : MonoBehaviour
         Sign(p, "LUKSONG BAKA!", new Vector3(0f, 7f, 2f), 2.4f);
         for (int i = 0; i < BakaRows.Length; i++)
         {
-            var b = new Baka { z = BakaRows[i], h = BakaHeights[i], index = i, kids = new Transform[3] };
-            for (int l = 0; l < 3; l++) b.kids[l] = CrouchKid(p, new Vector3(e.lanes[l], 0f, b.z), b.h, Festival[(i * 3 + l) % Festival.Length], i * 3 + l + Random.Range(0, 4));
+            // 30 Nov (DON picked 1 + 2): every row is a choice. Each lane has a SMALL / MEDIUM / TALL kid (shuffled): small = easy, few coins;
+            // tall = harder timing, big coins. One kid per row is the GOLD BAKA (gold banig, spinning star): double coins, in a different lane
+            // each row, so you swipe AND jump. All four gold kids cleared = a Heritage Key.
+            var b = new Baka { z = BakaRows[i], h = BakaHeights[i], index = i, kids = new Transform[3], hs = new float[3], size = new int[3] };
+            var order = new List<int> { 0, 1, 2 }; for (int q = 2; q > 0; q--) { int j = Random.Range(0, q + 1); (order[q], order[j]) = (order[j], order[q]); }
+            int prevGold = i > 0 ? e.bakas[i - 1].gold : -1;
+            do b.gold = Random.Range(0, 3); while (b.gold == prevGold);
+            for (int l = 0; l < 3; l++)
+            {
+                b.size[l] = order[l]; b.hs[l] = BakaSizeHeights[order[l]] + i * .03f;
+                b.kids[l] = CrouchKid(p, new Vector3(e.lanes[l], 0f, b.z), b.hs[l], l == b.gold ? Gold : Festival[(i * 3 + l) % Festival.Length], i * 3 + l + Random.Range(0, 4));
+                if (l == b.gold)
+                {   // the gold baka: a glowing spinning star over its back
+                    var star = Prim(b.kids[l], PrimitiveType.Cube, new Vector3(0f, b.hs[l] + .75f, 0f), new Vector3(.34f, .34f, .08f), Gold, Quaternion.Euler(0f, 0f, 45f), true);
+                    star.gameObject.AddComponent<PickupSpin>().degreesPerSecond = 160f;
+                }
+            }
             Sign(p, (i + 1).ToString(), new Vector3(e.edgeL + .2f, 1.7f, b.z), .9f);   // the round number at the curb
             // 29 Nov (DON: "luksong baka looks awkward, what's missing"): gold jump chevrons on the road before each kid
             for (int l = 0; l < 3; l++)
@@ -942,21 +960,23 @@ public sealed class PistaGames : MonoBehaviour
 
     void TickBaka(float z, float x, float y)
     {
-        if (!ev.announced && z > -60f) { ev.announced = true; RunFx.Shout("LUKSONG BAKA!", Gold); RunFx.Say("JUMP over the kids!", Cream); AudioManager.PlayAccent(1.2f, .5f); }
+        if (!ev.announced && z > -60f) { ev.announced = true; RunFx.Shout("LUKSONG BAKA!", Gold); RunFx.Say("Tall kid = more coins. GOLD = x2!", Cream); AudioManager.PlayAccent(1.2f, .5f); }
         foreach (var b in ev.bakas)
         {
             if (b.resolved || z < b.z - .3f) continue;
             b.resolved = true;
             int lane = 0; float best = 99f;
             for (int l = 0; l < 3; l++) { float dx = Mathf.Abs(x - ev.lanes[l]); if (dx < best) { best = dx; lane = l; } }
-            var kid = b.kids[lane];
-            if (y > b.h - .15f)
+            var kid = b.kids[lane]; float kh = b.hs != null ? b.hs[lane] : b.h; bool gold = lane == b.gold;
+            if (y > kh - .15f)
             {
                 ev.lukso++;
-                int coins = 6 + 3 * b.index;
-                Vector3 at = kid != null ? kid.position + Vector3.up * (b.h + .6f) : player.transform.position;
+                int coins = (b.size != null ? BakaSizeCoins[b.size[lane]] : 6 + 3 * b.index) * (gold ? 2 : 1);
+                if (gold) ev.goldBaka++;
+                Vector3 at = kid != null ? kid.position + Vector3.up * (kh + .6f) : player.transform.position;
                 GameManager.Instance?.AddCoinPickup(coins, 0); RunFx.Coin(at, coins);
-                RunFx.Burst(at, Festival[b.index * 2 % Festival.Length], 22); RunFx.Say("LUKSO! +" + coins, Gold);
+                RunFx.Burst(at, gold ? Gold : Festival[b.index * 2 % Festival.Length], gold ? 40 : 22);
+                RunFx.Say(gold ? "GOLD BAKA! +" + coins : (b.size != null && b.size[lane] == 2 ? "ANG TAAS! +" : "LUKSO! +") + coins, Gold);
                 Lakas.Add(.2f, "luksong baka"); AudioManager.PlayAccent(1.2f + b.index * .1f, .5f);
                 if (kid != null) StartCoroutine(Squash(kid));
             }
@@ -972,6 +992,7 @@ public sealed class PistaGames : MonoBehaviour
         if (!ev.finished && z > end)
         {
             ev.finished = true;
+            if (ev.goldBaka == BakaRows.Length && GameManager.Instance != null && GameManager.Instance.AddHeritageRelic()) RunFx.Shout("4 GOLD BAKA! +1 KEY", Gold);
             if (ev.lukso == BakaRows.Length) { GameManager.Instance?.AddCoinPickup(30, 0); RunFx.Shout("BAKA MASTER! +30", Gold); RunFun.Fireworks(4); RunFun.Crowd(); AudioManager.PlayAccent(1.7f, .7f); }
             else RunFx.Say(ev.lukso == 0 ? "Sayang! TALON over the baka!" : ev.lukso + "/" + BakaRows.Length + " LUKSO!", Cream);
         }
