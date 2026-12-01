@@ -226,16 +226,25 @@ public sealed partial class PistaGames
     {
         var root = MalolosUI.Rect(ui.design, "GestureHint"); MalolosUI.PlaceC(root, at.x, at.y, 10f, 10f);
         var ripple = Shape(root, "Ripple", RingSprite, new Color(1f, 1f, 1f, 0f), 5f, 5f, 90f, 90f);
-        var hand = MalolosUI.Rect(root, "Hand"); MalolosUI.PlaceC(hand, 5f, 5f, 10f, 10f);
-        // a white glove pointing up: index finger, palm with a cuff, thumb (ink outline on each part)
-        HintInked(hand, "Finger", MalolosUI.Rounded, Color.white, 5f, 5f + 34f, 26f, 66f, 0f, 9f);
-        HintInked(hand, "Palm", MalolosUI.Rounded, Color.white, 5f + 8f, 5f + 84f, 66f, 62f, 0f, 9f);
-        HintInked(hand, "Thumb", MalolosUI.Rounded, Color.white, 5f - 26f, 5f + 82f, 22f, 44f, 35f, 9f);
-        HintInked(hand, "Cuff", MalolosUI.Rounded, MalolosUI.Sky, 5f + 8f, 5f + 122f, 72f, 20f, 0f, 9f);
-        for (int k = 0; k < 2; k++) Shape(hand, "Knuckle", MalolosUI.Rounded, MalolosUI.Grey, 5f + 18f + k * 16f, 5f + 62f, 4f, 16f);
-        if (kind == HintKind.Tilt)
-            foreach (var s in new[] { -1f, 1f }) HintInked(root, "Arrow", Tri, MalolosUI.Yellow, 5f + s * 92f, 5f + 70f, 40f, 40f, s * -90f, 8f);
-        if (kind == HintKind.SwipeUp) HintInked(root, "Arrow", Tri, MalolosUI.Yellow, 5f, 5f - 250f, 46f, 46f, 0f, 8f);
+        var hand = MalolosUI.Rect(root, "Arrow"); MalolosUI.PlaceC(hand, 5f, 5f, 10f, 10f);
+        // 1 Dec (DON: "white arrow instead of a hand/finger"): a white arrow with an ink outline (the triangle sprite points down at 0 deg)
+        Color w = Color.white;
+        switch (kind)
+        {
+            case HintKind.Tap:       // points down at the spot to tap
+                HintInked(hand, "Shaft", MalolosUI.Rounded, w, 5f, 5f - 92f, 26f, 76f, 0f, 10f);
+                HintInked(hand, "Head", Tri, w, 5f, 5f - 34f, 70f, 54f, 0f, 10f);
+                break;
+            case HintKind.SwipeUp:   // points up and slides up
+                HintInked(hand, "Shaft", MalolosUI.Rounded, w, 5f, 5f - 40f, 26f, 90f, 0f, 10f);
+                HintInked(hand, "Head", Tri, w, 5f, 5f - 104f, 70f, 54f, 180f, 10f);
+                break;
+            default:                 // tilt: a double arrow, left and right
+                HintInked(hand, "Shaft", MalolosUI.Rounded, w, 5f, 5f, 150f, 24f, 0f, 10f);
+                HintInked(hand, "HeadL", Tri, w, 5f - 92f, 5f, 64f, 50f, -90f, 10f);
+                HintInked(hand, "HeadR", Tri, w, 5f + 92f, 5f, 64f, 50f, 90f, 10f);
+                break;
+        }
         var h = root.gameObject.AddComponent<PistaHint>(); h.kind = kind; h.hand = hand; h.ripple = ripple;
     }
 
@@ -311,7 +320,7 @@ public sealed class PistaHint : MonoBehaviour
             {
                 float c = (t * 1.6f) % 1f, press = c < .2f ? c / .2f : c < .4f ? 1f - (c - .2f) / .2f : 0f;
                 hand.localScale = Vector3.one * (1f - .14f * press);
-                hand.anchoredPosition = new Vector2(5f, -5f - 10f * press);
+                hand.anchoredPosition = new Vector2(5f, -5f - 16f * press);
                 float r = Mathf.Clamp01((c - .15f) / .6f);
                 if (ripple != null) { ripple.rectTransform.localScale = Vector3.one * (.5f + 1.3f * r); ripple.color = new Color(1f, 1f, 1f, c > .15f ? (1f - r) * .9f : 0f); }
                 break;
@@ -324,8 +333,7 @@ public sealed class PistaHint : MonoBehaviour
                 break;
             }
             case PistaGames.HintKind.Tilt:
-                hand.localRotation = Quaternion.Euler(0f, 0f, 22f * Mathf.Sin(t * 4f));
-                hand.anchoredPosition = new Vector2(5f + 40f * Mathf.Sin(t * 4f), -5f);
+                hand.anchoredPosition = new Vector2(5f + 50f * Mathf.Sin(t * 4f), -5f);
                 break;
         }
     }
