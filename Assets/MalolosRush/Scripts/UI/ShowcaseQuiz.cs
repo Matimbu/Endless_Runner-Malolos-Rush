@@ -360,7 +360,15 @@ public static class ShowcaseQuiz
             var tOl = tBg.gameObject.AddComponent<Outline>(); tOl.effectColor = new Color(Cream.r, Cream.g, Cream.b, .35f); tOl.effectDistance = new Vector2(2f, -2f);
             var tFill = MalolosUI.Img(tBg.transform, "Fill", MalolosUI.Rounded, Gold); var tfr = tFill.rectTransform; tfr.anchorMin = Vector2.zero; tfr.anchorMax = Vector2.one; tfr.offsetMin = tfr.offsetMax = Vector2.zero;
             var tNum = MalolosUI.Text(tBg.transform, Mathf.CeilToInt(TriviaSeconds).ToString(), 22, MalolosUI.TitleFont, Cream); MalolosUI.PlaceC(tNum.rectTransform, 330f, 14f, 120f, 28f);
-            var qt = MalolosUI.Text(qCard.transform, q.question, 32, MalolosUI.BodyFont, Ink); qt.textWrappingMode = TextWrappingModes.Normal; qt.fontStyle = FontStyles.Bold;
+            // 1 Dec (DON: "make the loading bar around the question for the puzzle"): the timer is now the question card's own border
+            // (a yellow ring draining around it, orange then red); the old bar stays hidden so the tick and shake code keeps working.
+            tBg.gameObject.SetActive(false);
+            // the ring replaces the card's own gold outline and drop shadow (two borders looked uneven); one soft shadow under the whole thing
+            foreach (var fx in qCard.GetComponents<UnityEngine.UI.Shadow>()) Object.Destroy(fx);   // Outline is a Shadow too
+            var qShadow = MalolosUI.Img(round2, "QuestionShadow", MalolosUI.Rounded, new Color(0f, 0f, 0f, .35f)); MalolosUI.PlaceC(qShadow.rectTransform, 380f, 280f, 724f, 294f);
+            qShadow.transform.SetSiblingIndex(qCard.transform.GetSiblingIndex());
+            var ring = PistaGames.BorderTimer(round2, 380f, 270f, 700f, 270f);
+                        var qt = MalolosUI.Text(qCard.transform, q.question, 32, MalolosUI.BodyFont, Ink); qt.textWrappingMode = TextWrappingModes.Normal; qt.fontStyle = FontStyles.Bold;
             MalolosUI.PlaceC(qt.rectTransform, 350f, 150f, 650f, 190f);
 
             // the first answer in the data is the right one; shuffle the order shown
@@ -400,6 +408,7 @@ public static class ShowcaseQuiz
                 tt += Time.unscaledDeltaTime;
                 float left = Mathf.Max(0f, TriviaSeconds - tt);
                 tfr.anchorMax = new Vector2(Mathf.Clamp01(left / TriviaSeconds), 1f);
+                PistaGames.SetBorderTimer(ring, left / TriviaSeconds);
                 bool hurry = left < 3f;
                 tFill.color = hurry ? Red : left < TriviaSeconds * .5f ? new Color32(250, 150, 60, 255) : Gold;
                 int secs = Mathf.CeilToInt(left);

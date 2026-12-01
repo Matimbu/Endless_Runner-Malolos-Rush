@@ -56,3 +56,24 @@ Nothing below is installed yet except the two Kalesa Ride fixes at the end. Each
 - Checked: all 5 games captured in portrait (play + result) in Editor Play; no errors; saves restored.
 - Not checked: a real phone, tablet or tall-phone shapes, safe-area notches on a device. The Kalesa hint hand overlaps the
   action bar's "HITS" label until the first tap.
+
+## UPDATE (1 Dec, spacing pass; DON: "be consistent - the spacing, the text alignment"; ui-ux-pro-max rules)
+- One layout grid in `PistaGames.Hud.cs`: full-width plates 640 (header, action bar, Kalesa beat track), 40 from the safe area
+  top and bottom, 18 between stacked plates, 14 inner padding everywhere.
+- One type scale: 60 titles, 40 buttons and coins, 32 labels, 28 main body, 24 secondary body, 18 source lines (was 14 sizes).
+- Action bar: a fixed status slot on the left (changing numbers never move the layout) and equal padding at both ends
+  (was 17 left / 10 right). The header instruction card has the same padding as the plate.
+- Result card: equal top and side insets, the same rhythm in every game, and the TAP TO CONTINUE button now sits about 28 units
+  above the bottom edge (was 7).
+- Checked in Editor Play, portrait, all 5 games (play + result). Round notices were captured mid pop-in, so they look small in
+  the test pictures. Not checked on a phone.
+
+## UPDATE (1 Dec, loading-screen elements, subtle bottom strip, puzzle ring timer)
+- DON: "consistent like the loading screen bar": every plate gets the loading bar's cream ring; the mini-game timer under the
+  header and the Kalesa beat track are the loading screen's capsule (LoadingBarPack art, MRLoadingBarView), not new art.
+- DON: "the bottom bar - people may think it's a button": the action bar is now a quiet glass strip (Ink 55%, no bevel, no fill,
+  no ring): status on the left, a thin divider, the cue words on the right (light yellow when it is time to act, muted while waiting).
+- DON: "make the timer around the question for the puzzle": the landmark showcase quiz's trivia timer is now a ring hugging the
+  question card (`PistaGames.BorderTimer` / `SetBorderTimer`), draining from the top centre, yellow then orange then red. The old
+  bar under the card is hidden (its tick sounds still play). The mini-games keep the loading-bar timer.
+- Checked in Editor Play, portrait. Not on a phone. Backups in docs/backup_minigame_ui_2026-12-01/.

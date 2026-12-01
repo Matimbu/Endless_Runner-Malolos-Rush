@@ -722,7 +722,7 @@ public sealed partial class PistaGames : MonoBehaviour
             Shape(d, "BambooNode", MalolosUI.Rounded, new Color32(107, 63, 37, 255), 380f, y, 42f, 6f);
         Shape(d, "Goal", RingSprite, new Color32(255, 216, 86, 242), 380f, top + 64f, 118f, 30f);
         var bag = PistaArt(d, "PrizePouch", PistaTexture("PrizePouch"), 380f, top - 32f, 146f, 155f);
-        var bagText = MalolosUI.Text(bag.transform, "+40", 38, MalolosUI.TitleFont, Cream);
+        var bagText = MalolosUI.Text(bag.transform, "+40", 40, MalolosUI.TitleFont, Cream);
         MalolosUI.PlaceC(bagText.rectTransform, bag.rectTransform.rect.width * .5f, bag.rectTransform.rect.height * .65f, 106f, 54f);
         var kid = MalolosUI.Rect(d, "Climber"); MalolosUI.PlaceC(kid, 380f, bottom, 10f, 10f);
         PistaArt(kid, "ClimbingPose", PistaTexture("Climber"), -54f, 4f, 205f, 206f);
@@ -764,7 +764,7 @@ public sealed partial class PistaGames : MonoBehaviour
                 secs.SetText("{0} s", seconds);
             }
             FillMeter(fill, left / total);
-            if (left < 3f) fill.color = MalolosUI.Red;
+
             TickUi(ui, dt);
             yield return null;
         }
@@ -1485,9 +1485,10 @@ public sealed partial class PistaGames : MonoBehaviour
         kalesa.anchoredPosition = new Vector2(380f, -(rideGround - kalesa.rect.height * .5f));
         FiestaHeader(ui, "KALESA RIDE", "Tap as each horseshoe enters the ring.");
         var cue = FiestaFooter(ui, "HITS 0 / 18", "GET READY", false);
-        float trackY = -cue.panel.anchoredPosition.y - 123f;
+        float trackY = -cue.panel.anchoredPosition.y - (FooterH * .5f + StackGap + CapVisualBottom(118f) + 59f);   // the same gap as everywhere
         const float ringX = 142f, pxPerSec = 360f, clipLeft = 65f, clipWidth = 630f;
-        var track = HudCard(d, "BeatTrack", 380f, trackY, 648f, 118f, HudPanel, new Color32(9, 20, 42, 255));
+        var trackCap = LoadingCapsule(d, "BeatTrack", 380f, trackY, PanelW, 118f); CloseCapsule(trackCap);   // the loading screen's capsule
+        var track = trackCap.root;
         track.SetSiblingIndex(cue.panel.GetSiblingIndex());
         Shape(track, "Lane", null, HudInset, 364f, 59f, 490f, 4f);
         var clip = MalolosUI.Rect(track, "NoteViewport");
