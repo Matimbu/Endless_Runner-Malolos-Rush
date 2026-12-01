@@ -1653,6 +1653,7 @@ public class RoadSpawner : MonoBehaviour
         if (Baha.Floods(playerController.CurrentDistance + DemoAhead + len + 20f)) return "flood";
         // no-spawn boxes (the flyover sky run, corners, hand-placed set pieces): wait until the road past them is free
         for (float d = from; d <= to; d += 8f) foreach (LaneType l in AllLanes) if (IsBlockedByNoSpawnZone(l, d)) return "set piece";
+        for (float d = from; d <= to; d += 8f) if (InGateZone(d)) return "Tanong gate ahead";   // 1 Dec: the DEMO picker never drops an event onto a booked gate
         // planned hazards and features in the stretch are dropped; built ones poof (never coins, power-ups or keys)
         for (int n = plannedSpawns.Count; n > 0; n--)
         {
@@ -1938,6 +1939,8 @@ public class RoadSpawner : MonoBehaviour
         if (nextTanongAt < 0f || nextTanongAt > run + tanongGapMax + 50f) { nextTanongAt = run + tanongFirstAt * Random.Range(.85f, 1.15f); gateZones.Clear(); lastGateRun = lastPowerUpEffectEndRun = lastPowerUpRun = -1f; gateReservedRun = -1f; }   // a new run starts the distance over
         if (run < nextTanongAt) return;
         Count("gate: due row");
+        // 1 Dec (DON's screenshot: a Tanong Gate rose in the middle of the Singkaban event): never reserve or raise a gate while any event runs
+        if (ThemedEvents.Busy || PistaGames.Busy || RunMechanics.Busy) { Count("gate: another event on"); DropGateReservation(); return; }
         var pm = PowerUpManager.Instance;
         if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive)) { Count("gate: kalesa ride"); DropGateReservation(); return; }
         // 21 Nov: a 170 s test run placed only 5 gates in 9.2 km (gaps up to 2.7 km): waiting for a row that HAPPENS to be clean almost never works in busy

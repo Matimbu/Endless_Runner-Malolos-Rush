@@ -221,7 +221,7 @@ public sealed class RunFx : MonoBehaviour
         }
         lastMsgAt = now;
         PopText(s, new Vector2(Random.Range(-30f, 30f), flash ? ShoutY : SayY), c, true);
-        texts[(nextText + texts.Length - 1) % texts.Length].t.fontSize = flash ? 96f : 62f;   // a say is smaller than a shout
+        { var tt = texts[(nextText + texts.Length - 1) % texts.Length].t; tt.fontSize = tt.fontSizeMax = flash ? 96f : 62f; tt.fontSizeMin = tt.fontSizeMax * .45f; }   // a say is smaller than a shout
         if (flash) Flash(c, .14f);
         return true;
     }
@@ -236,6 +236,8 @@ public sealed class RunFx : MonoBehaviour
         t.on = true; t.big = big; t.age = 0f; t.life = big ? 1.1f : .6f; t.pos = at; t.vel = new Vector2(0f, big ? 60f : 220f);
         MalolosUI.UseFont(t.t, nextFont, .28f, .8f);   // the street font only when asked; every other shout stays Barlow
         t.t.text = s; t.t.color = c; t.t.fontSize = big ? 96f : 46f;   // 22 Nov: was 120 (calmer screen)
+        // 1 Dec (demo): a long shout (the wider jeepney font especially) shrinks to fit the screen instead of running off both edges
+        t.t.enableAutoSizing = true; t.t.fontSizeMax = t.t.fontSize; t.t.fontSizeMin = t.t.fontSize * .45f;
         t.t.gameObject.SetActive(true);
         texts[(nextText + texts.Length - 1) % texts.Length] = t;
     }
