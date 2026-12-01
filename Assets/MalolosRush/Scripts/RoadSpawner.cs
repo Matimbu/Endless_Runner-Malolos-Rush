@@ -1474,23 +1474,52 @@ public class RoadSpawner : MonoBehaviour
         // 22 Nov test: waiting for 145 m that HAPPEN to be clean placed one game in 3.2 km. Like the Tanong gate, the game now RESERVES its stretch
         // beyond the planning frontier (nothing is planned there yet), so only corners, no-spawn boxes, gates, risky stretches, pads and floods refuse it.
         float len = PistaGames.StretchLength(kind), at = segmentDist + 42f;
-        if (Baha.Floods(run) || Baha.Floods(run + len + 80f)) { Count("pista: baha"); return; }
-        if (!ChoiceStretchClear(at - 30f, at + len + 15f, AllLanes, "pista")) return;
-        if (!FeatureRoom(at - 30f, at + len + 15f, "pista", run - nextPistaAt)) return;
-        MarkFeature(at - 30f, at + len + 15f);
-        var zone = new PadZone { lane = -1, from = at - 30f, to = at + len + 15f };
+        // 1 Dec (DON: "another room of breather than just running"): after a SCREEN game, about 3 s of calm road - no hazards, no traffic,
+        // a soft "HINGA MUNA" and a heart or smiley drawn in coins - before the run picks up again
+        bool overlay = PistaGames.IsOverlay(kind);
+        float breather = overlay ? Mathf.Max(40f, playerController.EffectiveForwardSpeed * 3f) : 0f, end = at + len + 15f + breather;
+        if (Baha.Floods(run) || Baha.Floods(run + len + 80f + breather)) { Count("pista: baha"); return; }
+        if (!ChoiceStretchClear(at - 30f, end, AllLanes, "pista")) return;
+        if (!FeatureRoom(at - 30f, end, "pista", run - nextPistaAt)) return;
+        MarkFeature(at - 30f, end);
+        var zone = new PadZone { lane = -1, from = at - 30f, to = end };
         gateZones.Add(zone);
         foreach (LaneType l in AllLanes) padZones.Add(new PadZone { lane = LaneIndex(l), from = zone.from, to = zone.to });
         pistaRunZones.Add(new RunZone { from = RowRunDistance(zone.from), to = RowRunDistance(zone.to) });
         var keep = new List<PlannedCoin>(plannedCoins);
-        float coinTo = PistaGames.IsOverlay(kind) ? at + 8f : at + len + 6f;   // after a screen game the coins come back right away
+        float coinTo = overlay ? at + 62f : at + len + 6f;   // after a screen game: the breather shape, then the trail comes back
         foreach (LaneType l in AllLanes) ClearLaneCoins(LaneIndex(l), at - 26f, coinTo, keep);
+        if (overlay) BreatherCoins(at + 16f, keep, run);
         // 30 Nov: no centre coin line over Luksong Baka any more: every lane is a choice now (kid sizes, the gold baka), the coins are on the kids
         RequeueCoins(keep);
         Vector3 o = playerController.SegmentOrigin + playerController.ForwardDirection * at; o.y = 0f;
         PistaGames.Instance.Place(kind, o, playerController.ForwardDirection, playerController.RightDirection, new[] { LaneXByIndex(0), LaneXByIndex(1), LaneXByIndex(2) });
         Count("pista: placed " + kind); ThemedEvents.MarkMiniGame(run);
         nextPistaAt = run + Random.Range(pistaGapMin, pistaGapMax);
+    }
+
+    /// <summary>1 Dec: a heart or a smiley drawn in coins on the calm road after a screen game (from 'at', about 40 m long - the runner camera
+    /// squashes depth, so a shorter one reads as a blob - all three lanes wide).</summary>
+    private void BreatherCoins(float at, List<PlannedCoin> keep, float run)
+    {
+        var coin = PickWeightedItem(CoinItems, null, run, LaneType.Center);
+        if (coin == null) return;
+        float half = Mathf.Abs(LaneXByIndex(2) - LaneXByIndex(0)) * .5f, mid = (LaneXByIndex(0) + LaneXByIndex(2)) * .5f, side = Mathf.Sign(LaneXByIndex(2) - LaneXByIndex(0));
+        void Add(float u, float v) => keep.Add(new PlannedCoin { item = coin, dist = at + v, x = mid + side * u * half, y = coin.heightOffset });   // u: -1..1 across, v: metres ahead
+        if (Random.value < .5f)
+        {   // heart: the point comes first, the two lobes farther on (they read as the top from the runner's camera)
+            for (int i = 0; i < 28; i++)
+            {
+                float t = i / 28f * Mathf.PI * 2f, sx = Mathf.Pow(Mathf.Sin(t), 3f), sy = (13f * Mathf.Cos(t) - 5f * Mathf.Cos(2f * t) - 2f * Mathf.Cos(3f * t) - Mathf.Cos(4f * t) + 17f) / 29f;
+                Add(sx * 1.05f, sy * 40f);
+            }
+        }
+        else
+        {   // smiley: a ring, two eyes far up, a smile near
+            for (int i = 0; i < 22; i++) { float t = i / 22f * Mathf.PI * 2f; Add(Mathf.Cos(t) * 1.05f, 20f + Mathf.Sin(t) * 20f); }
+            Add(-.4f, 29f); Add(.4f, 29f); Add(-.4f, 31.5f); Add(.4f, 31.5f);
+            for (int i = 0; i < 7; i++) { float t = Mathf.Lerp(-1f, 1f, i / 6f); Add(t * .55f, 13f - (1f - t * t) * 5f); }
+        }
     }
 
     // ---- 28 Nov 2026 (DON's Mini-Game Expansion Pack; reward = Heritage Keys; events THEMED BY PLACE and EARNED, both DON's picks):

@@ -72,7 +72,11 @@ public class ThemedEvents : MonoBehaviour
     static readonly Color KeyBlue = new Color(.35f, .65f, 1f);
 
     // objective pickups (Singkaban ribbons, Market pastries) and band rows
-    struct Item { public Transform t; public float along; public int lane; public bool good, taken; }
+    struct Item { public Transform t; public float along; public int lane, type; public bool good, taken; }
+    // 1 Dec (DON: "make the mini game mechanics unique"): Market = remember-the-order - three pastries in a set order, shown once
+    readonly int[] order = new int[3]; float revealUntil; bool revealShown;
+    // 1 Dec (DON picked "Kalesa Ride (breather)"): the Kalesa event opens a calm screen ride (PistaGames.KalesaRideGame) instead of an escort trail
+    bool rideAsked;
     readonly List<Item> items = new List<Item>();
     int wantColour;   // Singkaban: 0 red, 1 yellow, 2 blue; Market: 0 ensaymada, 1 inipit
     static readonly string[] ColourName = { "PULA", "DILAW", "ASUL" };
@@ -88,7 +92,7 @@ public class ThemedEvents : MonoBehaviour
     {
         Clear();
         kind = k; origin = stretchOrigin; f = forward; r = right; lanes = laneX; length = StretchLength(k);
-        got = 0; rewarded = false; state = State.Waiting;
+        got = 0; rewarded = false; state = State.Waiting; rideAsked = false;
         if (player == null) player = FindFirstObjectByType<PlayerController>();
         placedRun = player != null ? player.CurrentDistance : 0f;
         switch (k)
@@ -99,6 +103,7 @@ public class ThemedEvents : MonoBehaviour
             default: total = 6; target = 3; break;
         }
         wantColour = Random.Range(0, k == ThemedKind.Market ? 2 : 3);
+        if (k == ThemedKind.Market) { for (int i = 0; i < 3; i++) order[i] = Random.Range(0, 2); if (order[0] == order[1] && order[1] == order[2]) order[Random.Range(0, 3)] ^= 1; }
     }
 
     /// <summary>Tests: place an event 'metres' ahead of the runner with no spawner reservation (coin events then have no coin trail).</summary>
@@ -160,6 +165,27 @@ public class ThemedEvents : MonoBehaviour
             Begin();
         }
 
+        if (kind == ThemedKind.Kalesa)
+        {   // the ride opens near the start of the stretch, once the runner is calm (on the ground, no slow-mo, no showcase)
+            if (!rideAsked && along > -8f)
+            {
+                var show = LandmarkShowcaseManager.Instance;
+                bool calm = gm != null && !gm.IsPaused && !gm.IsGameOver && Time.timeScale > .95f && (show == null || !show.IsShowcasing) && !player.IsAirborne;
+                if (calm)
+                {
+                    PistaGames.Ensure();
+                    rideAsked = PistaGames.Instance.StartKalesaRide((kept, beats) =>
+                    {
+                        if (state == State.Idle) return;
+                        total = Mathf.Max(1, beats); got = kept; target = Mathf.CeilToInt(total * .6f);
+                        Finish();
+                    });
+                }
+                else if (along > 25f) { Clear(); return; }   // never got a calm moment: skip it quietly
+            }
+            if (!rideAsked && (Vector3.Dot(player.ForwardDirection, f) < .9f || player.CurrentDistance - placedRun > length + 220f)) Clear();
+            return;
+        }
         if (guide != null)
         {
             float ja = along + Lead;
@@ -192,7 +218,9 @@ public class ThemedEvents : MonoBehaviour
                 continue;
             }
             if (Mathf.Abs(side - lanes[it.lane]) > 1.1f) continue;
-            it.taken = true; items[i] = it;
+            it.taken = true;
+            if (kind == ThemedKind.Market) it.good = got < 3 && it.type == order[got];
+            items[i] = it;
             it.t.gameObject.SetActive(false);
             if (it.good)
             {
@@ -200,10 +228,11 @@ public class ThemedEvents : MonoBehaviour
                 RunFx.Burst(it.t.position, kind == ThemedKind.Singkaban ? ColourRGB[wantColour] : MalolosUI.Yellow, 10);
                 AudioManager.Play(AudioManager.Sfx.Coin); AudioManager.PlayAccent(1.1f + got * .1f, .5f);
             }
-            else RunFx.Say(kind == ThemedKind.Market ? "HINDI 'YAN!" : "IBANG KULAY!", MalolosUI.Cream);
+            else RunFx.Say(kind == ThemedKind.Market ? (got >= 3 ? "BUO NA ANG ORDER!" : "MALI ANG ORDER!") : "IBANG KULAY!", MalolosUI.Cream);
             UpdateLabel();
         }
 
+        if (kind == ThemedKind.Market && revealShown && Time.time >= revealUntil) { revealShown = false; UpdateLabel(); }
         if (along > length + 5f) Finish();
         else if (Vector3.Dot(player.ForwardDirection, f) < .9f || player.CurrentDistance - placedRun > length + 220f) Finish();   // 29 Nov: a corner or a lost stretch never leaves it busy
     }
@@ -214,9 +243,9 @@ public class ThemedEvents : MonoBehaviour
         switch (kind)
         {
             case ThemedKind.Karatig: SpawnGuide(true); RunFx.Shout("KARATIG JEEPNEY RUSH!", MalolosUI.Yellow); break;
-            case ThemedKind.Kalesa: SpawnGuide(false); RunFx.Shout("KALESA ESCORT!", MalolosUI.Yellow); break;
+            case ThemedKind.Kalesa: RunFx.Shout("KALESA RIDE!", MalolosUI.Yellow); break;
             case ThemedKind.Singkaban: BuildRibbons(); BuildArch(); CheerCrowd(2.6f); RunFx.Shout("SINGKABAN! KUNIN ANG " + ColourName[wantColour] + "!", ColourRGB[wantColour]); break;
-            case ThemedKind.Market: BuildPastries(); BuildStalls(); CheerCrowd(2.6f); RunFx.Shout("ORDER: " + PastryName[wantColour] + "!", MalolosUI.Yellow); break;
+            case ThemedKind.Market: BuildPastries(); BuildStalls(); CheerCrowd(2.6f); RunFx.Shout("TANDAAN ANG ORDER!", MalolosUI.Yellow); revealUntil = Time.time + 3.5f; revealShown = true; break;
             case ThemedKind.Band: BuildDrums(); BuildBand(); RunFx.Shout("MARCHING BAND! TALON SA TAMBOL!", MalolosUI.Yellow); break;
         }
         AudioManager.PlayAccent(1.25f, .6f);
@@ -457,9 +486,9 @@ public class ThemedEvents : MonoBehaviour
         for (int row = 0; row < 6; row++)
         {
             float a = 14f + row * 13f;
-            int goodLane = Random.Range(0, 3), badLane = (goodLane + Random.Range(1, 3)) % 3;
-            AddPastry(a, goodLane, wantColour, true);
-            AddPastry(a, badLane, 1 - wantColour, false);
+            int laneA = Random.Range(0, 3), laneB = (laneA + Random.Range(1, 3)) % 3;   // both pastries every row: pick the right NEXT one
+            AddPastry(a, laneA, 0, false);
+            AddPastry(a, laneB, 1, false);
         }
     }
     void AddPastry(float a, int lane, int type, bool good)
@@ -471,7 +500,7 @@ public class ThemedEvents : MonoBehaviour
             Instantiate(model, t, false);
             Bilao(t, 2f);
             t.gameObject.SetActive(false); t.gameObject.SetActive(true);
-            items.Add(new Item { t = t, along = a, lane = lane, good = good });
+            items.Add(new Item { t = t, along = a, lane = lane, type = type, good = good });
             return;
         }
         Prim(PrimitiveType.Cylinder, t, new Vector3(0f, -.22f, 0f), new Vector3(.75f, .03f, .75f), Color.white);   // a little plate
@@ -517,13 +546,21 @@ public class ThemedEvents : MonoBehaviour
             Prim(PrimitiveType.Cube, t, new Vector3(x, 3.6f, 0f), new Vector3(.32f, .32f, .03f), k % 2 == 0 ? pink : new Color(1f, .8f, .15f), Quaternion.Euler(0f, 0f, 45f));
         }
         var sign = new GameObject("Label", typeof(RectTransform)); sign.transform.SetParent(t, false); sign.transform.localPosition = new Vector3(0f, 4.55f, -.13f);
-        var tm = sign.AddComponent<TextMeshPro>(); tm.text = "ORDER: " + PastryName[wantColour]; tm.font = MalolosUI.TitleFont; tm.fontSize = 8f; tm.color = new Color(.55f, .12f, .25f);
+        var tm = sign.AddComponent<TextMeshPro>(); tm.text = "TANDAAN ANG ORDER!"; tm.font = MalolosUI.TitleFont; tm.fontSize = 7f; tm.color = new Color(.55f, .12f, .25f);
         tm.alignment = TextAlignmentOptions.Center; tm.rectTransform.sizeDelta = new Vector2(6.2f, 1.2f);
-        var model = Resources.Load<GameObject>("EventProps/" + (wantColour == 0 ? "EP_Ensaymada" : "EP_Inipit"));
-        if (model != null)
+        // the three pastries of the order on top of the board, left to right, with 1 2 3 tags
+        for (int k = 0; k < 3; k++)
         {
-            var top = new GameObject("OrderPastry").transform; top.SetParent(t, false); top.localPosition = new Vector3(0f, 6.1f, 0f); top.localScale = Vector3.one * 2.6f;
-            Instantiate(model, top, false); top.gameObject.AddComponent<PickupSpin>();
+            var model = Resources.Load<GameObject>("EventProps/" + (order[k] == 0 ? "EP_Ensaymada" : "EP_Inipit"));
+            float x = (k - 1) * 2.2f;
+            if (model != null)
+            {
+                var top = new GameObject("OrderPastry" + k).transform; top.SetParent(t, false); top.localPosition = new Vector3(x, 6.05f, 0f); top.localScale = Vector3.one * 2.2f;
+                Instantiate(model, top, false); top.gameObject.AddComponent<PickupSpin>();
+            }
+            Prim(PrimitiveType.Sphere, t, new Vector3(x - .75f, 6.55f, -.2f), new Vector3(.42f, .42f, .1f), pink);
+            var num = new GameObject("Num", typeof(RectTransform)); num.transform.SetParent(t, false); num.transform.localPosition = new Vector3(x - .75f, 6.55f, -.27f);
+            var nt = num.AddComponent<TextMeshPro>(); nt.text = (k + 1).ToString(); nt.font = MalolosUI.TitleFont; nt.fontSize = 4f; nt.color = Color.white; nt.alignment = TextAlignmentOptions.Center; nt.rectTransform.sizeDelta = new Vector2(.5f, .5f);
         }
         t.gameObject.SetActive(false); t.gameObject.SetActive(true);
     }
@@ -749,9 +786,20 @@ public class ThemedEvents : MonoBehaviour
         switch (kind)
         {
             case ThemedKind.Karatig: title = "<color=#FFC430>KARATIG RUSH</color>"; break;
-            case ThemedKind.Kalesa: title = "<color=#FFC430>KALESA ESCORT</color>"; break;
+            case ThemedKind.Kalesa: title = "<color=#FFC430>KALESA RIDE</color>"; break;
             case ThemedKind.Singkaban: title = "<color=#FFC430>SINGKABAN</color> <color=" + ColourHex[wantColour] + ">" + ColourName[wantColour] + "</color>"; break;
-            case ThemedKind.Market: title = "<color=#FFC430>ORDER:</color> " + PastryName[wantColour]; break;
+            case ThemedKind.Market:
+                {   // the full order for the first seconds, then only what is done; the rest is "???" (memory)
+                    var sb = new System.Text.StringBuilder("<size=80%>");
+                    for (int k = 0; k < 3; k++)
+                    {
+                        if (k > 0) sb.Append(" <color=#FFC430>></color> ");
+                        bool show = Time.time < revealUntil || k < got;
+                        sb.Append(k < got ? "<color=#7CE07C>" : "<color=#FFF4DC>").Append(show ? PastryName[order[k]] : "???").Append("</color>");
+                    }
+                    label.text = sb.Append("</size>").ToString();
+                    return;
+                }
             case ThemedKind.Band: title = "<color=#FFC430>TAMBOL</color>"; break;
             default: title = ""; break;
         }
