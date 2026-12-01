@@ -192,7 +192,7 @@ public class RunMechanics : MonoBehaviour
         if (!mech.announced && a > -55f)
         {
             mech.announced = true;
-            RunFx.Shout(mech.kind == MechKind.TrafficLight ? "TRAFFIC LIGHT! RUN THE GREEN LANE" : mech.kind == MechKind.MarketCart ? "KARITON! CARTS ROLLING IN" : "PARADA! DODGE THE FLOATS", MalolosUI.Yellow);
+            RunFx.StreetShout(mech.kind == MechKind.TrafficLight ? "TRAFFIC LIGHT! RUN THE GREEN LANE" : mech.kind == MechKind.MarketCart ? "KARITON! CARTS ROLLING IN" : "PARADA! DODGE THE FLOATS", MalolosUI.Yellow);   // 1 Dec: jeepney signboard font
             AudioManager.PlayAccent(1.2f, .5f);
         }
         bool turned = Vector3.Dot(player.ForwardDirection, mech.f) < .9f;

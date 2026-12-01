@@ -37,6 +37,19 @@ public static class MalolosUI
     public static MalolosUIArt Art => art != null ? art : art = Resources.Load<MalolosUIArt>("MalolosUIArt");
     public static TMP_FontAsset TitleFont => Art != null ? Art.titleFont : null;
     public static TMP_FontAsset BodyFont => Art != null ? Art.bodyFont : null;
+    /// <summary>1 Dec 2026 (DON): the jeepney signboard accent font - Jeepney Brush (Freeware, Non-Commercial; see UI/Fonts/JeepneyBrush_LICENSE.txt).
+    /// Only for street flavour: jeepney route boards, the Karatig Jeepney Rush event, road-event shouts. Never for menus, HUD numbers or body text.</summary>
+    public static TMP_FontAsset SignFont => signFont != null ? signFont : signFont = Resources.Load<TMP_FontAsset>("Fonts/JeepneyBrush SDF");
+    static TMP_FontAsset signFont;
+    /// <summary>Switches a label's font (Title by default) and re-applies the ink outline for the new font's material.</summary>
+    public static void UseFont(TMP_Text t, TMP_FontAsset font, float outline = .26f, float shadow = .8f)
+    {
+        if (t == null) return;
+        if (font == null) font = TitleFont;
+        if (t.font == font) return;
+        t.font = font;
+        Outlined(t, outline, shadow);
+    }
 
     // ---------------------------------------------------------------- generated sprites
 

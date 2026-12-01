@@ -17,8 +17,12 @@ public sealed class ZoneBanner : MonoBehaviour
         Red = new Color32(196, 34, 40, 255), Blue = new Color32(40, 100, 210, 255);
 
     const float Scale = .74f;   // fits above the streak / multiplier pills on a 9:16 phone (checked 30 Nov)
+    /// <summary>1 Dec (DON): while the Karatig jeepney signboard holds the top of the HUD, the arch banner stays away.</summary>
+    public static bool Suppressed;
+    public static void Hide() { if (instance != null && instance.group != null) { if (instance.running != null) instance.StopCoroutine(instance.running); instance.running = null; instance.group.alpha = 0f; } }
     public static void Show(string name, string line)
     {
+        if (Suppressed) return;
         if (instance == null) { var go = new GameObject("ZoneBanner"); instance = go.AddComponent<ZoneBanner>(); instance.Build(); }
         instance.Play(name, line);
     }

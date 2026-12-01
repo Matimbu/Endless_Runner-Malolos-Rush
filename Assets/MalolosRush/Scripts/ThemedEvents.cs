@@ -242,7 +242,7 @@ public class ThemedEvents : MonoBehaviour
         ShowPill(true);
         switch (kind)
         {
-            case ThemedKind.Karatig: SpawnGuide(true); RunFx.Shout("KARATIG JEEPNEY RUSH!", MalolosUI.Yellow); break;
+            case ThemedKind.Karatig: SpawnGuide(true); RunFx.StreetShout("KARATIG JEEPNEY RUSH!", MalolosUI.Yellow); break;   // 1 Dec: jeepney signboard font
             case ThemedKind.Kalesa: RunFx.Shout("KALESA RIDE!", MalolosUI.Yellow); break;
             case ThemedKind.Singkaban: BuildRibbons(); BuildArch(); CheerCrowd(2.6f); RunFx.Shout("SINGKABAN! KUNIN ANG " + ColourName[wantColour] + "!", ColourRGB[wantColour]); break;
             case ThemedKind.Market: BuildPastries(); BuildStalls(); CheerCrowd(2.6f); RunFx.Shout("TANDAAN ANG ORDER!", MalolosUI.Yellow); revealUntil = Time.time + 3.5f; revealShown = true; break;
@@ -738,6 +738,9 @@ public class ThemedEvents : MonoBehaviour
 
     // ================================================================ UI: one pill under the HUD, and the photo frame
     Canvas canvas; RectTransform pill, frame; TMP_Text label, frameText; readonly List<Image> corners = new List<Image>();
+    // 1 Dec (DON: "a sign board using that font, in the follow-the-jeep segment, instead of the arch"): during Karatig the top of the HUD
+    // shows a jeepney karatula (ink rim, red frame, cream board, Jeepney Brush lettering) in the arch banner's place, with the count on it
+    RectTransform signboard; TMP_Text signText;
     void BuildUI()
     {
         var go = new GameObject("ThemedEventsUI"); go.transform.SetParent(transform, false);
@@ -768,9 +771,44 @@ public class ThemedEvents : MonoBehaviour
         frameText = MalolosUI.Text(frame, "TAP KAPAG BERDE!", 50, MalolosUI.TitleFont, MalolosUI.Cream); MalolosUI.Outlined(frameText, .22f, .6f);
         var ft = frameText.rectTransform; ft.anchorMin = ft.anchorMax = new Vector2(.5f, 0f); ft.sizeDelta = new Vector2(760f, 80f); ft.anchoredPosition = new Vector2(0f, -60f);
         frameText.alignment = TextAlignmentOptions.Center;
-        pill.gameObject.SetActive(false); frame.gameObject.SetActive(false);
+        // the karatula, where the zone arch banner sits
+        signboard = MalolosUI.Rect(root, "KaratigSignboard");
+        signboard.anchorMin = signboard.anchorMax = new Vector2(.5f, 1f); signboard.pivot = new Vector2(.5f, 1f);
+        signboard.sizeDelta = new Vector2(540f, 140f); signboard.anchoredPosition = new Vector2(0f, -150f - topInset);   // DON: "make it larger a bit"
+        void Layer(string n, Color c, float inset, float down = 0f)
+        {
+            var im = MalolosUI.Img(signboard, n, MalolosUI.Rounded, c); var r = im.rectTransform; MalolosUI.Stretch(r);
+            r.offsetMin = new Vector2(inset, inset - down); r.offsetMax = new Vector2(-inset, -inset - down);
+        }
+        Layer("Shadow", new Color(0f, 0f, 0f, .3f), -4f, 8f);
+        Layer("Ink", MalolosUI.Ink, -4f);
+        Layer("RedFrame", new Color32(200, 40, 44, 255), 4f);
+        Layer("Board", new Color32(255, 246, 226, 255), 14f);
+        Layer("PinLine", MalolosUI.Ink, 20f);
+        Layer("BoardIn", new Color32(255, 246, 226, 255), 23f);
+        foreach (float bx in new[] { -1f, 1f })   // two bolts, like a board screwed on a jeep
+        {
+            var bolt = MalolosUI.Img(signboard, "Bolt", MalolosUI.Rounded, new Color32(150, 156, 170, 255)); var br = bolt.rectTransform;
+            br.anchorMin = br.anchorMax = new Vector2(.5f + bx * .5f, .5f); br.sizeDelta = new Vector2(12f, 12f); br.anchoredPosition = new Vector2(-bx * 9f, 0f);
+        }
+        signText = MalolosUI.Text(signboard, "", 58, MalolosUI.SignFont != null ? MalolosUI.SignFont : MalolosUI.TitleFont, new Color32(22, 33, 64, 255));
+        var st = signText.rectTransform; MalolosUI.Stretch(st); st.offsetMin = new Vector2(34f, 18f); st.offsetMax = new Vector2(-34f, -18f);
+        signText.alignment = TextAlignmentOptions.Center; signText.enableAutoSizing = true; signText.fontSizeMin = 30f; signText.fontSizeMax = 70f;
+        pill.gameObject.SetActive(false); frame.gameObject.SetActive(false); signboard.gameObject.SetActive(false);
     }
-    void ShowPill(bool on) { if (on && canvas == null) BuildUI(); if (pill != null) pill.gameObject.SetActive(on); }
+    void ShowPill(bool on)
+    {
+        if (on && canvas == null) BuildUI();
+        bool board = on && kind == ThemedKind.Karatig;   // Karatig: the karatula in the arch banner's place instead of the pill
+        if (pill != null) pill.gameObject.SetActive(on && !board);
+        if (signboard != null && signboard.gameObject.activeSelf != board)
+        {
+            signboard.gameObject.SetActive(board);
+            if (board) { signboard.localScale = Vector3.one; var pop = signboard.GetComponent<PistaPopIn>(); if (pop != null) Destroy(pop); signboard.gameObject.AddComponent<PistaPopIn>(); }
+        }
+        ZoneBanner.Suppressed = board;
+        if (board) ZoneBanner.Hide();
+    }
     void ShowFrame(bool on) { if (on && canvas == null) BuildUI(); if (frame != null) frame.gameObject.SetActive(on); }
     void SetFrameColour(bool green)
     {
@@ -803,6 +841,7 @@ public class ThemedEvents : MonoBehaviour
             case ThemedKind.Band: title = "<color=#FFC430>TAMBOL</color>"; break;
             default: title = ""; break;
         }
+        if (kind == ThemedKind.Karatig && signText != null) signText.text = "<color=#C8282C>KARATIG RUSH</color>  " + got + "/" + target;   // painted on the karatula
         label.text = title + "  " + got + "/" + target;
     }
 }

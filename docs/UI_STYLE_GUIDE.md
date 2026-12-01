@@ -75,6 +75,10 @@ Every coloured surface has a **darker edge colour** (its bottom bevel). Never us
 
 - **Titles, numbers, buttons:** Barlow Condensed ExtraBold, always UPPERCASE, white or yellow face, **ink outline 0.22–0.30** plus a hard ink drop shadow. Use the *Chunky* SDF asset (`BarlowCondensedExtraBold-Chunky SDF`, atlas padding 20), or thick outlines clip.
 - **Body text:** Montserrat Medium, sentence case, ink at about 80% (`#33405F`), no outline.
+- **Street accent (1 Dec 2026, DON):** Jeepney Brush (`UI/Fonts/JeepneyBrush.ttf`, `MalolosUI.SignFont`), for street flavour only:
+  jeepney route boards (baked PNGs, `Editor/JeepneySignBuilder.cs`), the Karatig Jeepney Rush shout and pill, road-event shouts
+  (`RunFx.StreetShout`). Never for menus, HUD numbers, instructions or quiz text. License: Freeware, Non-Commercial (school project
+  only; see `UI/Fonts/JeepneyBrush_LICENSE.txt`). For a commercial release swap to an OFL font such as "Barya lang po sa Umaga".
 - Big titles may use a vertical gradient (white → pale blue, yellow-light → yellow, peach → red).
 
 ### Shapes

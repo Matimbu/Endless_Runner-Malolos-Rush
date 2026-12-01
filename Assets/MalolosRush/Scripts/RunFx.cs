@@ -30,6 +30,9 @@ public sealed class RunFx : MonoBehaviour
     public static void Coin(Vector3 world, int value) { if (inst != null) inst.DoCoin(world, value); }
     public static void PadLaunch(Vector3 world) { if (inst != null) inst.DoPad(world); }
     public static void Shout(string text, Color c) { if (inst != null) inst.DoShout(text, c, true); }
+    /// <summary>1 Dec (DON: jeepney font for road events): a shout in the jeepney signboard font (MalolosUI.SignFont).</summary>
+    public static void StreetShout(string text, Color c) { if (inst != null) { inst.nextFont = MalolosUI.SignFont; inst.DoShout(text, c, true); inst.nextFont = null; } }
+    TMPro.TMP_FontAsset nextFont;
     /// <summary>21 Nov: a shout without the colour flash (Lakas level-ups, close calls handle their own flash).</summary>
     public static bool Say(string text, Color c) => inst != null && inst.DoShout(text, c, false);   // false = a praise word dropped (screen busy)
     public static void FlashScreen(Color c, float alpha) { if (inst != null) inst.Flash(c, alpha); }
@@ -231,6 +234,7 @@ public sealed class RunFx : MonoBehaviour
         if (big) for (int i = 0; i < texts.Length; i++) if (texts[i].on && texts[i].big) { texts[i].on = false; texts[i].t.gameObject.SetActive(false); }
         var t = texts[nextText]; nextText = (nextText + 1) % texts.Length;
         t.on = true; t.big = big; t.age = 0f; t.life = big ? 1.1f : .6f; t.pos = at; t.vel = new Vector2(0f, big ? 60f : 220f);
+        MalolosUI.UseFont(t.t, nextFont, .28f, .8f);   // the street font only when asked; every other shout stays Barlow
         t.t.text = s; t.t.color = c; t.t.fontSize = big ? 96f : 46f;   // 22 Nov: was 120 (calmer screen)
         t.t.gameObject.SetActive(true);
         texts[(nextText + texts.Length - 1) % texts.Length] = t;
