@@ -15,6 +15,16 @@ public static class RelicWallet
 
     static void SetBalance(int value) => PlayerPrefs.SetInt(SaveKey, Mathf.Max(0, value));
 
+    /// <summary>2 Dec 2026 (DON): Developer Mode only - the DEMO panel adds or takes Heritage Keys (never below 0). Returns the new balance.</summary>
+    public static int DevAdjust(int delta)
+    {
+        if (!AdminMode.UnlockAll || delta == 0) return Balance;
+        SetBalance((int)System.Math.Max(0L, System.Math.Min(int.MaxValue, (long)Balance + delta)));
+        PlayerPrefs.Save(); CloudSave.ProgressChanged();
+        Changed?.Invoke();
+        return Balance;
+    }
+
     // GameManager calls only after the answer and Continue have been accepted, and only for a set's first pass.
     public static bool TryAwardQuiz(RelicRunProgress run)
     {

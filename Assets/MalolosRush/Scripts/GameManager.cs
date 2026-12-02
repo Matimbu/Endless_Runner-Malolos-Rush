@@ -149,6 +149,16 @@ public class GameManager : MonoBehaviour
     {
         PlayerPrefs.DeleteKey(PendingCoinsKey); PlayerPrefs.DeleteKey(PendingRelicsKey); PlayerPrefs.DeleteKey(PendingRunKey);
     }
+    /// <summary>2 Dec 2026 (DON): Developer Mode only - the DEMO panel adds or takes saved coins (the bank, never below 0). The coins of
+    /// the run in progress are untouched and still bank at the end as usual. Returns the new bank.</summary>
+    public static int DevAdjustBank(int delta)
+    {
+        int bank = PlayerPrefs.GetInt(TOTAL_COINS_KEY, 0);
+        if (!AdminMode.UnlockAll || delta == 0) return bank;
+        bank = (int)System.Math.Max(0L, System.Math.Min(int.MaxValue, (long)bank + delta));
+        PlayerPrefs.SetInt(TOTAL_COINS_KEY, bank); PlayerPrefs.Save(); CloudSave.ProgressChanged();
+        return bank;
+    }
     /// <summary>Call once at app launch, before the city is prepared: banks the coins and relic keys of a run that was cut off.</summary>
     public static void RecoverInterruptedRun()
     {

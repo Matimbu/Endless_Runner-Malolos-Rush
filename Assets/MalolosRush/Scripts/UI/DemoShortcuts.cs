@@ -18,6 +18,7 @@ public sealed class DemoShortcuts : MonoBehaviour
     static readonly string[] Names = { "KARATIG", "KALESA", "SINGKABAN", "MARKET", "BAND", "PHOTO", "TRAFFIC", "CARTS", "PARADE", "BONANZA", "FEVER" };
 
     Canvas canvas; RectTransform button, panel;
+    TMP_InputField coinsIn, keysIn; TMP_Text walletText;
     bool open;
     int pending = -1; float pendingUntil, nextTry; string lastWhy;
 
@@ -36,6 +37,15 @@ public sealed class DemoShortcuts : MonoBehaviour
     void Update()
     {
         var gm = GameManager.Instance; var p = FindPlayer();
+        // 2 Dec (DON): Developer Mode off = no DEMO button and no panel at all (and an open panel closes and the run resumes)
+        if (!AdminMode.UnlockAll)
+        {
+            if (open) Close();
+            pending = -1;
+            if (canvas != null && canvas.gameObject.activeSelf) canvas.gameObject.SetActive(false);
+            return;
+        }
+        if (canvas != null && !canvas.gameObject.activeSelf) canvas.gameObject.SetActive(true);
         bool inRun = AdminMode.UnlockAll && gm != null && gm.HasRunStarted && !gm.IsGameOver && p != null && !p.IsGameOver;
         if (open && !inRun) open = false;   // the run ended under the panel
         bool live = RunLive() || open;
@@ -96,6 +106,7 @@ public sealed class DemoShortcuts : MonoBehaviour
     {
         if (open || !RunLive() || !GameManager.Instance.BeginOverlayPause()) return;   // the game's own freeze (no pause menu)
         open = true;
+        ShowWallet();
     }
     void Close()
     {
@@ -119,7 +130,7 @@ public sealed class DemoShortcuts : MonoBehaviour
         panel = MalolosUI.Rect(root, "Panel"); MalolosUI.Stretch(panel);
         var dim = MalolosUI.Img(panel, "Dim", null, new Color(0f, 0f, 0f, .55f), true); MalolosUI.Stretch(dim.rectTransform);
         var card = MalolosUI.Img(panel, "Card", MalolosUI.Rounded, new Color(.07f, .12f, .26f, .96f)).rectTransform;
-        card.anchorMin = card.anchorMax = new Vector2(.5f, .5f); card.sizeDelta = new Vector2(900f, 1080f); card.anchoredPosition = Vector2.zero;
+        card.anchorMin = card.anchorMax = new Vector2(.5f, .5f); card.sizeDelta = new Vector2(900f, 1290f);   // fits a 4:3 tablet too card.anchoredPosition = Vector2.zero;
         var title = MalolosUI.Text(card, "DEMO: START NOW", 58, MalolosUI.TitleFont, MalolosUI.Yellow); MalolosUI.Outlined(title, .2f, .5f);
         MalolosUI.PlaceC(title.rectTransform, 450f, 80f, 860f, 90f);
         for (int i = 0; i < Names.Length; i++)
@@ -128,11 +139,42 @@ public sealed class DemoShortcuts : MonoBehaviour
             bool mech = i >= (int)Act.Traffic && i <= (int)Act.Parade, bonus = i >= (int)Act.Bonanza;
             var fill = bonus ? new Color(.95f, .72f, .1f) : mech ? new Color(.2f, .42f, .78f) : new Color(.85f, .25f, .22f);
             var b = Btn(card, Names[i], 46, fill, MalolosUI.Cream, () => Pick(k));
-            MalolosUI.PlaceC(b, i % 2 == 0 ? 232f : 668f, 200f + (i / 2) * 150f, 400f, 124f);
+            MalolosUI.PlaceC(b, i % 2 == 0 ? 232f : 668f, 190f + (i / 2) * 130f, 400f, 110f);
         }
         var close = Btn(card, "CLOSE", 46, new Color(.3f, .3f, .34f), MalolosUI.Cream, Close);
-        MalolosUI.PlaceC(close, 668f, 200f + 5 * 150f, 400f, 124f);
+        MalolosUI.PlaceC(close, 668f, 190f + 5 * 130f, 400f, 110f);
+        // 2 Dec (DON): add or take saved coins and Heritage Keys - type a number, then + ADD or - TAKE
+        var line = MalolosUI.Img(card, "Divider", null, new Color(1f, 1f, 1f, .18f)); MalolosUI.PlaceC(line.rectTransform, 450f, 930f, 820f, 3f);
+        walletText = MalolosUI.Text(card, "", 34, MalolosUI.TitleFont, MalolosUI.Cream); MalolosUI.PlaceC(walletText.rectTransform, 450f, 972f, 840f, 50f);
+        coinsIn = WalletRow(card, "COINS", 1060f, d => { GameManager.DevAdjustBank(d); ShowWallet(); });
+        keysIn = WalletRow(card, "KEYS", 1180f, d => { RelicWallet.DevAdjust(d); ShowWallet(); });
         panel.gameObject.SetActive(false);
+    }
+
+    void ShowWallet()
+    {
+        if (walletText != null) walletText.text = "SAVED:  " + PlayerPrefs.GetInt(GameManager.TOTAL_COINS_KEY, 0).ToString("N0") + " COINS   ·   " + RelicWallet.Balance + " KEYS";
+    }
+
+    /// <summary>One row: label, a number box (number keypad on a phone), + ADD and - TAKE. The box keeps its number for repeat taps.</summary>
+    TMP_InputField WalletRow(RectTransform card, string label, float y, System.Action<int> apply)
+    {
+        var l = MalolosUI.Text(card, label, 40, MalolosUI.TitleFont, MalolosUI.Yellow); MalolosUI.Outlined(l, .2f, .4f); MalolosUI.PlaceC(l.rectTransform, 110f, y, 170f, 70f);
+        var box = MalolosUI.Img(card, label + "Input", MalolosUI.Rounded, MalolosUI.Cream, true); MalolosUI.PlaceC(box.rectTransform, 330f, y, 250f, 96f);
+        box.gameObject.SetActive(false);   // wire the field before it wakes up
+        var area = MalolosUI.Rect(box.transform, "Text Area"); MalolosUI.Stretch(area, 14f); area.gameObject.AddComponent<RectMask2D>();
+        var ph = MalolosUI.Text(area, "100", 44, MalolosUI.TitleFont, new Color(.45f, .5f, .6f)); MalolosUI.Stretch(ph.rectTransform);
+        var txt = MalolosUI.Text(area, "", 44, MalolosUI.TitleFont, MalolosUI.Ink); MalolosUI.Stretch(txt.rectTransform);
+        var input = box.gameObject.AddComponent<TMP_InputField>();
+        input.textViewport = area; input.textComponent = txt; input.placeholder = ph; input.targetGraphic = box;
+        input.contentType = TMP_InputField.ContentType.IntegerNumber; input.characterLimit = 7; input.text = "100";
+        box.gameObject.SetActive(true);
+        int Amount() { int.TryParse(input.text, out int n); return Mathf.Abs(n); }
+        var add = Btn(card, "+ ADD", 40, new Color(.18f, .62f, .3f), MalolosUI.Cream, () => apply(Amount()));
+        MalolosUI.PlaceC(add, 595f, y, 200f, 96f);
+        var take = Btn(card, "- TAKE", 40, new Color(.75f, .22f, .2f), MalolosUI.Cream, () => apply(-Amount()));
+        MalolosUI.PlaceC(take, 790f, y, 170f, 96f);
+        return input;
     }
 
     static RectTransform Btn(Transform parent, string label, float size, Color fill, Color textColour, UnityEngine.Events.UnityAction onClick)
@@ -147,4 +189,14 @@ public sealed class DemoShortcuts : MonoBehaviour
     public void DebugPick(int i) => Pick(i);
     public bool IsOpen => open;
     public void DebugOpen() => OpenPanel();
+    public void DebugClose() => Close();
+    public void DebugWallet(string coins, string keys, bool add)
+    {
+        if (coinsIn == null) return;
+        coinsIn.text = coins; keysIn.text = keys;
+        int c = int.Parse(coins), k = int.Parse(keys);
+        GameManager.DevAdjustBank(add ? c : -c); RelicWallet.DevAdjust(add ? k : -k); ShowWallet();
+    }
+    public string DebugWalletText => walletText != null ? walletText.text : "";
+    public bool DebugButtonVisible => canvas != null && canvas.gameObject.activeInHierarchy && button.gameObject.activeInHierarchy;
 }
