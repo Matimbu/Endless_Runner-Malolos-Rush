@@ -802,3 +802,11 @@ Backup: `docs/backup_minigame_mechanics_2026-12-01/` (PistaGames.cs, RoadSpawner
 ## UPDATE 71 (7 Dec 2026, Claude Code): Marching Band bigger and beside the lanes (DON: "why is the march too small and at the very edge" -> "bigger, closer to lanes")
 - `ThemedEvents.BuildBand`: the musicians were 1.3-1.4 m (kid height) in a deep block 4-7.7 m out. Now 1.35x (adult size) and re-formed into a marching column (2 files x 3 rows, 1.4 m apart) on the road shoulder: inner file 4.5 m, outer 5.5 m from the road centre; the outer lane edge is 4.1 m, so drums and runner stay clear. `BandMarch.Recache()` takes the new places as rest poses.
 - Tested in Editor Play (temporary hook, deleted): 4 groups at 4.5-5.5 m, 0 errors, saves restored. Pictures `Exports/MiniGame_Screens_2026-12-07/Marching_Band_Bigger_*.png`. Backup `docs/backup_band_size_2026-12-07/`. Phone not tested.
+
+## UPDATE 72 (7 Dec 2026, Claude Code): screen-game kids move with their whole body (DON: "not awkward")
+The kids are single drawings, so the motion is whole-body (no limb cuts), in `PistaGames.cs`:
+- **Palosebo:** each tap gathers (squash), pulls up (stretch) and leans to the other hand; without taps he clings, shakes and slips.
+- **Basag-Palayok:** sways and feels around with the stick while waiting; a tap winds up (stick back, lean back), swings with a lunge, settles; a miss leaves him dizzy.
+- **Tumbang Preso:** the taya steps (bounce, waddle) and turns to face where he walks, also when running to the can; the throw winds up as you pull back; on the grab the kid runs out to the slipper with each tap and carries it home (it no longer slides back by itself).
+- **Sipa:** running bounce and lean while moving, a bigger kick hop tilted toward the sipa.
+- Tested in Editor Play (temporary hook, deleted): all four open, auto-play and close, 0 errors, saves restored. GIFs `Exports/MiniGame_Screens_2026-12-07/Kid_*.gif`. Backup `docs/backup_kid_motion_2026-12-07/`. Phone / real touch not tested.

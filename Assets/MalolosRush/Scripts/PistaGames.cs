@@ -735,7 +735,7 @@ public sealed partial class PistaGames : MonoBehaviour
         yield return FiestaReady(ui);
         GestureHint(ui, HintKind.Tap, DesignCentre(d, cue.action.rectTransform));
         tap.count = 0;
-        float left = total, height = 0f, squash = 0f, lastTap = -9f; bool won = false;
+        float left = total, height = 0f, lastTap = -9f; bool won = false; int pulls = 0;
         int shownPercent = 0, shownSeconds = Mathf.CeilToInt(total);
         while (left > 0f && !won)
         {
@@ -743,16 +743,22 @@ public sealed partial class PistaGames : MonoBehaviour
             int taps = tap.count; tap.count = 0;
             if (taps > 0)
             {
-                height += taps * PaloseboStep; squash = 1f; lastTap = Time.unscaledTime;
+                height += taps * PaloseboStep; lastTap = Time.unscaledTime; pulls += taps;
                 AudioManager.PlayAccent(.9f + height * .008f, .22f);
                 if (Random.value < .5f) Confetti(ui, new Vector2(380f + Random.Range(-40f, 40f), Mathf.Lerp(bottom, top + 64f, height / 100f)), 2, .4f);
             }
             height = Mathf.Max(0f, height - PaloseboSlip * dt);   // the grease: always sliding down
             if (height >= 100f) { height = 100f; won = true; }
             float y = Mathf.Lerp(bottom, top + 64f, height / 100f);
-            kid.anchoredPosition = new Vector2(380f + (Time.unscaledTime - lastTap > .35f && height > 1f ? Mathf.Sin(Time.unscaledTime * 30f) * 3f : 0f), -y);
-            squash = Mathf.MoveTowards(squash, 0f, dt * 6f);
-            kid.localScale = new Vector3(1f + .12f * squash, 1f - .12f * squash, 1f);
+            // 7 Dec (DON: "not awkward"): hand over hand - each tap gathers (squash), pulls up (stretch) and leans to the other
+            // hand; with no taps he clings and slips down the grease (shakes, curls in a little)
+            float since = Time.unscaledTime - lastTap, k = Mathf.Clamp01(since / .26f);
+            float pull = k < .3f ? -.09f * (k / .3f) : .13f * Mathf.Sin((k - .3f) / .7f * Mathf.PI);
+            bool slipping = since > .35f && height > 1f;
+            float side = pulls % 2 == 0 ? 1f : -1f;
+            kid.anchoredPosition = new Vector2(380f + (slipping ? Mathf.Sin(Time.unscaledTime * 30f) * 3f : 0f), -y + (k < 1f ? pull * 60f : 0f));
+            kid.localScale = slipping ? new Vector3(1.03f, .96f, 1f) : new Vector3(1f - .55f * pull, 1f + pull, 1f);
+            kid.localRotation = Quaternion.Euler(0f, 0f, slipping ? 3f * Mathf.Sin(Time.unscaledTime * 11f) : side * 7f * (1f - k));
             int percent = Mathf.RoundToInt(height);
             if (percent != shownPercent)
             {
@@ -858,6 +864,9 @@ public sealed partial class PistaGames : MonoBehaviour
                 float dt = Time.unscaledDeltaTime; left -= dt; t += dt;
                 float ang = amp * Mathf.Sin(t * speed);
                 arm.localRotation = Quaternion.Euler(0f, 0f, ang);
+                // 7 Dec: blindfolded, he sways and feels around with the stick while he waits
+                kid.localRotation = Quaternion.Euler(0f, 0f, 3f * Mathf.Sin(t * 1.7f));
+                stickPivot.localRotation = Quaternion.Euler(0f, 0f, -35f + 5f * Mathf.Sin(t * 2.3f));
                 bool linedUp = Mathf.Abs(ang) < window;
                 ring.color = linedUp ? HudGood : Gold;
                 cue.Show(linedUp ? "TAP NOW" : "WAIT FOR THE RING", linedUp);
@@ -866,16 +875,35 @@ public sealed partial class PistaGames : MonoBehaviour
             }
             tap.count = 0;
             cue.Show("SWING!", false);
-            // the stick comes down
-            for (float a = 0f; a < .14f; a += Time.unscaledDeltaTime)
+            // 7 Dec (DON: "not awkward"): wind up (stick back, lean back), then the stick comes down with a lunge
+            float stick0 = stickPivot.localEulerAngles.z > 180f ? stickPivot.localEulerAngles.z - 360f : stickPivot.localEulerAngles.z;
+            for (float a = 0f; a < .1f; a += Time.unscaledDeltaTime)
             {
-                float swing = a / .14f;
-                stickPivot.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(-35f, 52f, swing));
-                kid.localRotation = Quaternion.Euler(0f, 0f, -9f * Mathf.Sin(swing * Mathf.PI));
+                float w = Mathf.SmoothStep(0f, 1f, a / .1f);
+                stickPivot.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(stick0, -72f, w));
+                kid.localRotation = Quaternion.Euler(0f, 0f, 7f * w);
+                kid.localScale = new Vector3(1f - .04f * w, 1f + .04f * w, 1f);
                 TickUi(ui, Time.unscaledDeltaTime);
                 yield return null;
             }
-            kid.localRotation = Quaternion.identity;
+            for (float a = 0f; a < .13f; a += Time.unscaledDeltaTime)
+            {
+                float swing = a / .13f;
+                stickPivot.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(-72f, 52f, swing * swing));
+                kid.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(7f, -11f, swing));
+                kid.localScale = new Vector3(1f + .06f * swing, 1f - .06f * swing, 1f);
+                TickUi(ui, Time.unscaledDeltaTime);
+                yield return null;
+            }
+            for (float a = 0f; a < .12f; a += Time.unscaledDeltaTime)
+            {   // settle back
+                float b = a / .12f;
+                kid.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(-11f, 0f, b));
+                kid.localScale = Vector3.Lerp(new Vector3(1.06f, .94f, 1f), Vector3.one, b);
+                TickUi(ui, Time.unscaledDeltaTime);
+                yield return null;
+            }
+            kid.localRotation = Quaternion.identity; kid.localScale = Vector3.one;
             stickPivot.localRotation = Quaternion.Euler(0f, 0f, -35f);
             if (hit)
             {
@@ -901,11 +929,14 @@ public sealed partial class PistaGames : MonoBehaviour
                 for (float a = 0f; a < .8f; a += Time.unscaledDeltaTime)
                 {
                     arm.localRotation = Quaternion.Euler(0f, 0f, arm.localEulerAngles.z + 260f * Time.unscaledDeltaTime);
+                    // 7 Dec: a miss leaves him dizzy (a wobble that fades)
+                    kid.localRotation = Quaternion.Euler(0f, 0f, 8f * (1f - a / .8f) * Mathf.Sin(a * 22f));
                     TickUi(ui, Time.unscaledDeltaTime); yield return null;
                 }
                 Destroy(res.gameObject);
             }
             Destroy(arm.gameObject);
+            kid.localRotation = Quaternion.identity;
             stickPivot.localRotation = Quaternion.Euler(0f, 0f, -35f);
         }
         Destroy(tap.gameObject); cue.panel.gameObject.SetActive(false);
@@ -1176,9 +1207,11 @@ public sealed partial class PistaGames : MonoBehaviour
             // ---- draw
             kickT = Mathf.MoveTowards(kickT, 0f, dt);
             float k = Mathf.Sin(Mathf.Clamp01(kickT / .22f) * Mathf.PI);
-            me.anchoredPosition = new Vector2(px, -(groundY - 150f) + k * 26f);
-            me.localScale = new Vector3(1f + k * .08f, 1f - k * .06f + .015f * Mathf.Sin(Time.unscaledTime * 9f), 1f);
-            me.localRotation = Quaternion.Euler(0f, 0f, -pv * .012f + k * 8f * Mathf.Sign(sx - px));
+            // 7 Dec (DON: "not awkward"): a running bounce while moving, a bigger kick hop that tilts toward the sipa, lean into the run
+            float run01 = Mathf.Clamp01(Mathf.Abs(pv) / 700f), stepBob = run01 * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 15f)) * 12f;
+            me.anchoredPosition = new Vector2(px, -(groundY - 150f) + k * 42f + stepBob);
+            me.localScale = new Vector3(1f + k * .07f - run01 * .02f, 1f - k * .05f + run01 * .02f + .015f * Mathf.Sin(Time.unscaledTime * 9f), 1f);
+            me.localRotation = Quaternion.Euler(0f, 0f, -pv * .018f + k * 15f * Mathf.Sign(sx - px));
             shadow.rectTransform.anchoredPosition = new Vector2(px, -(groundY + 8f));
             cue.status.rectTransform.localScale = Vector3.Lerp(cue.status.rectTransform.localScale, Vector3.one, dt * 8f);
             sipa.anchoredPosition = new Vector2(sx, -sy);
@@ -1246,9 +1279,21 @@ public sealed partial class PistaGames : MonoBehaviour
         var guard = MalolosUI.Rect(d, "Guard"); MalolosUI.PlaceC(guard, canX + 170f, canY + 135f, 10f, 10f);
         Shape(guard, "GuardShadow", Circle, new Color(.18f, .11f, .13f, .24f), 5f, 84f, 126f, 25f);
         var guardArt = PistaArt(guard, "TayaPose", PistaTexture("Guard"), 5f, 5f, 181f, 170f).rectTransform;
+        Vector2 guardArtHome = guardArt.anchoredPosition;
+        float guardFace = 1f;
+        // 7 Dec (DON: "not awkward"): the taya steps as he patrols (a bounce and a waddle) and turns to face where he walks
+        void GuardStep(float speedSign, float walk)
+        {
+            if (Mathf.Abs(speedSign) > .15f) guardFace = Mathf.MoveTowards(guardFace, Mathf.Sign(speedSign), Time.unscaledDeltaTime * 8f);
+            float ph = Time.unscaledTime * 13f;
+            guardArt.anchoredPosition = guardArtHome + new Vector2(0f, Mathf.Abs(Mathf.Sin(ph)) * 9f * walk);
+            guardArt.localRotation = Quaternion.Euler(0f, 0f, 5f * Mathf.Sin(ph) * walk);
+            guardArt.localScale = new Vector3(Mathf.Approximately(guardFace, 0f) ? .05f : guardFace, 1f, 1f);
+        }
         var kid = MalolosUI.Rect(d, "Thrower"); MalolosUI.PlaceC(kid, handX, h - 250f, 10f, 10f);
         Shape(kid, "ThrowerShadow", Circle, new Color(.18f, .11f, .13f, .23f), -60f, 95f, 170f, 33f);
         var thrower = PistaArt(kid, "FlickPose", PistaTexture("Thrower"), -64f, -24f, 240f, 235f).rectTransform;
+        Vector2 kidHome = kid.anchoredPosition;
         var arrow = MalolosUI.Rect(d, "Arrow"); MalolosUI.PlaceC(arrow, handX, handY, 10f, 10f);
         float reach = handY - canY - 40f;
         const float tipLength = 68f;
@@ -1266,7 +1311,7 @@ public sealed partial class PistaGames : MonoBehaviour
         // 1 Dec (DON: "make the mini game mechanics unique"): a FLICK throw instead of a timing tap (Palayok already is one). Swipe up from
         // anywhere: the swipe's direction aims, its length is the strength (too short falls short, too long flies over). The taya now
         // patrols in front of the lata, faster every round; a tsinelas that meets him is caught ("SALO!").
-        Vector2 canPos = new Vector2(canX, -canY), from = new Vector2(handX, -handY);
+        Vector2 canPos = new Vector2(canX, -canY), from = new Vector2(handX, -handY), handOff = from - kidHome;
         float fullReach = (canPos - from).magnitude, guardY = -(canY + 135f);
         var cvCam = ui.canvas.GetComponentInParent<Canvas>().rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : ui.canvas.GetComponentInParent<Canvas>().rootCanvas.worldCamera;
         for (int r = 0; r < 3; r++)
@@ -1274,6 +1319,7 @@ public sealed partial class PistaGames : MonoBehaviour
             cue.status.SetText("THROW {0} / 3", r + 1);
             cue.Show("SWIPE UP");
             can.anchoredPosition = canPos; can.localRotation = Quaternion.identity; can.gameObject.SetActive(true);
+            kid.anchoredPosition = kidHome; kid.localRotation = Quaternion.identity;
             slipper.rectTransform.anchoredPosition = from; slipper.rectTransform.localRotation = Quaternion.identity;
             arrow.gameObject.SetActive(false);
             tap.count = 0;
@@ -1284,7 +1330,7 @@ public sealed partial class PistaGames : MonoBehaviour
             {
                 float dt = Time.unscaledDeltaTime; left -= dt; t += dt;
                 guard.anchoredPosition = GuardAt(t);
-                guardArt.localRotation = Quaternion.Euler(0f, 0f, 4f * Mathf.Cos(t * patrol));
+                GuardStep(Mathf.Cos(t * patrol), Mathf.Clamp01(Mathf.Abs(Mathf.Cos(t * patrol)) * 1.5f));
                 // pointer in design units
                 bool down = false, up = false; Vector2 screen = Vector2.zero;
                 if (Input.touchCount > 0) { var tc = Input.GetTouch(0); screen = tc.position; down = tc.phase == TouchPhase.Began; up = tc.phase == TouchPhase.Ended || tc.phase == TouchPhase.Canceled; }
@@ -1304,6 +1350,7 @@ public sealed partial class PistaGames : MonoBehaviour
                         MalolosUI.PlaceC(shaft, 5f, 5f - stem * .5f, 12f, stem);
                         tip.anchoredPosition = new Vector2(5f, length - tipLength * .5f - 5f);
                         bool ready = aimPower >= .85f && aimPower <= 1.15f;
+                        thrower.localRotation = Quaternion.Euler(0f, 0f, -9f * Mathf.Clamp01(aimPower));   // 7 Dec: winds up as you pull back
                         cue.Show(ready ? "RELEASE TO THROW" : (aimPower > 1.15f ? "SWIPE TOO LONG" : "SWIPE FARTHER"), ready);
                     }
                     else
@@ -1311,7 +1358,7 @@ public sealed partial class PistaGames : MonoBehaviour
                         arrow.gameObject.SetActive(false);
                         cue.Show("SWIPE UP");
                     }
-                    if (up) { dragging = false; if (v.y > 30f) { flick = v; thrown = true; } arrow.gameObject.SetActive(false); }
+                    if (up) { dragging = false; if (v.y > 30f) { flick = v; thrown = true; } arrow.gameObject.SetActive(false); if (!thrown) thrower.localRotation = Quaternion.identity; }
                     if (up && !thrown) cue.Show("SWIPE UP");
                 }
                 if (DebugPresoFlick.HasValue) { flick = DebugPresoFlick.Value; thrown = true; DebugPresoFlick = null; }
@@ -1333,8 +1380,9 @@ public sealed partial class PistaGames : MonoBehaviour
             for (float a = 0f; a < .38f; a += Time.unscaledDeltaTime)
             {
                 float k = a / .38f; t += Time.unscaledDeltaTime;
-                thrower.localRotation = Quaternion.Euler(0f, 0f, 14f * Mathf.Sin(k * Mathf.PI));
+                thrower.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(-9f, 0f, Mathf.Clamp01(k * 4f)) + 16f * Mathf.Sin(k * Mathf.PI));
                 guard.anchoredPosition = GuardAt(t);
+                GuardStep(Mathf.Cos(t * patrol), Mathf.Clamp01(Mathf.Abs(Mathf.Cos(t * patrol)) * 1.5f));
                 at = Vector2.Lerp(from, to, k);
                 slipper.rectTransform.anchoredPosition = at + Vector2.up * (90f * 4f * k * (1f - k));
                 slipper.rectTransform.localRotation = Quaternion.Euler(0f, 0f, k * 720f);
@@ -1385,9 +1433,28 @@ public sealed partial class PistaGames : MonoBehaviour
                     cue.status.SetText("{0} / {1} TAPS", Mathf.Min(got, need), need);
                     tap.count = 0;
                 }
-                guard.anchoredPosition = Vector2.Lerp(guardHome, new Vector2(canX + 40f, -canY), a / race);
-                slipper.rectTransform.anchoredPosition = Vector2.Lerp(to, from, Mathf.Clamp01(got / (float)need));
+                var guardTo = new Vector2(canX + 40f, -canY);
+                guard.anchoredPosition = Vector2.Lerp(guardHome, guardTo, a / race);
+                GuardStep(guardTo.x - guardHome.x, 1f);
+                // 7 Dec (DON: "not awkward"): each tap is a running step - the kid runs out to the slipper (it no longer slides back
+                // by itself), bobbing and leaning forward; on the last tap he picks it up
+                float prog = Mathf.Clamp01(got / (float)need);
+                kid.anchoredPosition = Vector2.Lerp(kidHome, to - handOff, prog) + new Vector2(0f, prog > 0f && prog < 1f ? Mathf.Abs(Mathf.Sin(Time.unscaledTime * 16f)) * 10f : 0f);
+                kid.localRotation = Quaternion.Euler(0f, 0f, prog > 0f && prog < 1f ? -6f + 3f * Mathf.Sin(Time.unscaledTime * 16f) : 0f);
+                slipper.rectTransform.anchoredPosition = prog >= 1f ? kid.anchoredPosition + handOff : to;
                 TickUi(ui, Time.unscaledDeltaTime); yield return null;
+            }
+            {   // run back home (with the slipper if he got it)
+                Vector2 kidFrom = kid.anchoredPosition; bool carry = got >= need;
+                for (float a = 0f; a < .35f; a += Time.unscaledDeltaTime)
+                {
+                    float b = Mathf.SmoothStep(0f, 1f, a / .35f);
+                    kid.anchoredPosition = Vector2.Lerp(kidFrom, kidHome, b) + new Vector2(0f, Mathf.Abs(Mathf.Sin(a * 30f)) * 8f * (1f - b));
+                    kid.localRotation = Quaternion.Euler(0f, 0f, 4f * (1f - b));
+                    if (carry) slipper.rectTransform.anchoredPosition = kid.anchoredPosition + handOff;
+                    TickUi(ui, Time.unscaledDeltaTime); yield return null;
+                }
+                kid.anchoredPosition = kidHome; kid.localRotation = Quaternion.identity;
             }
             cue.Show("THROW COMPLETE", false);
             if (got >= need)
