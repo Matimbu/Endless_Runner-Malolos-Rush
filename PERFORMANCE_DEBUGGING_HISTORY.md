@@ -248,3 +248,9 @@ For scale: a whole gameplay frame draws 1.0-1.6 M triangles; one preview is 0.7-
 **Not measured:** the new APK size (needs a build) and phone memory / FPS in Runner Outfits (no phone connected).
 **Save note:** a plain Play entry auto-started a run (coins 3019 -> 3047, runs 741 -> 742); restored to 3019 / 741 by hand. Keys 25 and best 11974 unchanged.
 **Backups:** `docs/backup_preview_optimize_2026-12-07/` (original meshes and texture metas).
+
+## 7 Dec 2026 (Claude Code, night): bug check of the preview optimization STARTED, not finished (continue tomorrow)
+DON: "check if there's a bug in the optimization", then "push and we come back tomorrow".
+- Planned checks: (1) open edges / cracks where the restored original head meets the simplified body; (2) the preview in its idle animation pose, not only the T-pose (captures so far were bind pose only, so bone weights are not yet verified visually); (3) bone weights summing to 1, part (submesh) counts, bind poses; (4) the Android texture overrides.
+- The first check (a Unity command copying the original meshes into a temp `Assets/_TmpOrigPreview` folder and counting open edges) hung the Unity command channel for 30 minutes and was stopped by DON; nothing was measured. The temp folder was deleted (originals stay in `docs/backup_preview_optimize_2026-12-07/`). Next time: run the edge/weight count on the exported .bin files outside Unity (Blender or Python) instead of loading 50 MB meshes in a Unity command.
+- Unity may need a moment (or a restart) after the stopped command before the next session.
