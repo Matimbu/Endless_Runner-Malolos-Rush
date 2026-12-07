@@ -810,3 +810,7 @@ The kids are single drawings, so the motion is whole-body (no limb cuts), in `Pi
 - **Tumbang Preso:** the taya steps (bounce, waddle) and turns to face where he walks, also when running to the can; the throw winds up as you pull back; on the grab the kid runs out to the slipper with each tap and carries it home (it no longer slides back by itself).
 - **Sipa:** running bounce and lean while moving, a bigger kick hop tilted toward the sipa.
 - Tested in Editor Play (temporary hook, deleted): all four open, auto-play and close, 0 errors, saves restored. GIFs `Exports/MiniGame_Screens_2026-12-07/Kid_*.gif`. Backup `docs/backup_kid_motion_2026-12-07/`. Phone / real touch not tested.
+
+## UPDATE 73 (7 Dec 2026, Claude Code): Palosebo slides only when you stop (DON: "if not tapping he slides down by himself, but not difficult to win")
+- `PistaGames` Palosebo: no grease while you keep tapping (0.4 s grip after each tap); stop and he slides down on his own, slowly then faster (8 -> 24 %/s over 1.2 s). Each tap climbs 5.4% (was 4.6% against an always-on 7.5%/s slide): 19 taps win, about 2.5 taps a second over the 8 s.
+- Tested in Editor Play (temporary hook, deleted): tapping 2.6/s climbs about 13% a second with no loss; a 1.6 s stop slid 38% -> 15%; 0 errors, saves restored. Backup `docs/backup_kid_motion_2026-12-07/PistaGames_before_palosebo_slip.cs`. Phone not tested.

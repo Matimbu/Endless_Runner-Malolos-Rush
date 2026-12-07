@@ -700,7 +700,10 @@ public sealed partial class PistaGames : MonoBehaviour
     }
 
     // ============================================================================================ PALOSEBO (screen game)
-    public const float PaloseboStep = 4.6f, PaloseboSlip = 7.5f;
+    // 7 Dec (DON: "no tap = he slides down by himself, but not difficult to win"): no slipping while you keep tapping; stop for a moment and
+    // he slides down on his own, slowly at first, then faster (PaloseboSlip -> PaloseboSlipMax %/s). 19 taps reach the prize (was ~35 with the
+    // always-on grease), so about 2.5 taps a second in the 8 s wins.
+    public const float PaloseboStep = 5.4f, PaloseboSlip = 8f, PaloseboSlipMax = 24f, PaloseboGrip = .4f;
     static float PaloseboSeconds => Mathf.Max(8f, AgeBand.GateAnswerSeconds);
 
     IEnumerator PaloseboGame(Ui ui)
@@ -747,14 +750,15 @@ public sealed partial class PistaGames : MonoBehaviour
                 AudioManager.PlayAccent(.9f + height * .008f, .22f);
                 if (Random.value < .5f) Confetti(ui, new Vector2(380f + Random.Range(-40f, 40f), Mathf.Lerp(bottom, top + 64f, height / 100f)), 2, .4f);
             }
-            height = Mathf.Max(0f, height - PaloseboSlip * dt);   // the grease: always sliding down
+            float idle = Time.unscaledTime - lastTap - PaloseboGrip;   // the grease: only once you stop tapping
+            if (idle > 0f) height = Mathf.Max(0f, height - Mathf.Lerp(PaloseboSlip, PaloseboSlipMax, Mathf.Clamp01(idle / 1.2f)) * dt);
             if (height >= 100f) { height = 100f; won = true; }
             float y = Mathf.Lerp(bottom, top + 64f, height / 100f);
             // 7 Dec (DON: "not awkward"): hand over hand - each tap gathers (squash), pulls up (stretch) and leans to the other
             // hand; with no taps he clings and slips down the grease (shakes, curls in a little)
             float since = Time.unscaledTime - lastTap, k = Mathf.Clamp01(since / .26f);
             float pull = k < .3f ? -.09f * (k / .3f) : .13f * Mathf.Sin((k - .3f) / .7f * Mathf.PI);
-            bool slipping = since > .35f && height > 1f;
+            bool slipping = since > PaloseboGrip && height > 1f;
             float side = pulls % 2 == 0 ? 1f : -1f;
             kid.anchoredPosition = new Vector2(380f + (slipping ? Mathf.Sin(Time.unscaledTime * 30f) * 3f : 0f), -y + (k < 1f ? pull * 60f : 0f));
             kid.localScale = slipping ? new Vector3(1.03f, .96f, 1f) : new Vector3(1f - .55f * pull, 1f + pull, 1f);
