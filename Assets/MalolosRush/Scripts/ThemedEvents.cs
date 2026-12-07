@@ -455,6 +455,7 @@ public class ThemedEvents : MonoBehaviour
         {   // 29 Nov: Rounded Style 03 bamboo arch with kayas curls and banderitas; the lettering stays a TextMeshPro
             var m = Instantiate(model, t, false); m.transform.localScale = new Vector3(half / 5.3f, 1f, 1f);
             ArchLabel(t);
+            HudClearSign.Add(t.Find("Label"));   // 7 Dec (DON): never over the HUD
             t.gameObject.SetActive(false); t.gameObject.SetActive(true);
             return;
         }
@@ -467,6 +468,7 @@ public class ThemedEvents : MonoBehaviour
         Prim(PrimitiveType.Cube, t, new Vector3(0f, 6.2f, 0f), new Vector3(half * 2f + .6f, .34f, .34f), bamboo);
         Prim(PrimitiveType.Cube, t, new Vector3(0f, 5.45f, -.05f), new Vector3(5.2f, 1.1f, .12f), new Color(.98f, .94f, .82f));
         ArchLabel(t);
+        HudClearSign.GroupTop(t, 5f, 3.2f, 5.45f);   // 7 Dec (DON): the name board shrinks away before it covers the HUD
         for (int k = 0; k < 13; k++)
         {
             float x = -half + k * (half * 2f / 12f), sag = .5f * (1f - Mathf.Pow((x / half), 2f));
@@ -564,6 +566,7 @@ public class ThemedEvents : MonoBehaviour
             var num = new GameObject("Num", typeof(RectTransform)); num.transform.SetParent(t, false); num.transform.localPosition = new Vector3(x - .75f, 6.55f, -.27f);
             var nt = num.AddComponent<TextMeshPro>(); nt.text = (k + 1).ToString(); nt.font = MalolosUI.TitleFont; nt.fontSize = 4f; nt.color = Color.white; nt.alignment = TextAlignmentOptions.Center; nt.rectTransform.sizeDelta = new Vector2(.5f, .5f);
         }
+        HudClearSign.GroupTop(t, 4f, 3.5f, 4.55f);   // 7 Dec (DON): the order board and its pastries shrink away before they cover the HUD
         t.gameObject.SetActive(false); t.gameObject.SetActive(true);
     }
     void BuildStalls()
@@ -714,6 +717,7 @@ public class ThemedEvents : MonoBehaviour
         Prim(PrimitiveType.Sphere, cam, new Vector3(-.15f, .15f, -.66f), Vector3.one * .18f, Color.white);
         Prim(PrimitiveType.Cube, cam, new Vector3(.75f, .45f, -.36f), new Vector3(.36f, .22f, .04f), new Color(1f, .97f, .75f));
         Prim(PrimitiveType.Cylinder, cam, new Vector3(.7f, .72f, 0f), new Vector3(.24f, .06f, .24f), gold);
+        HudClearSign.GroupTop(t, 4f, 6.5f, 4.75f);   // 7 Dec (DON: "the arch and sign hide the coins and numbers"): the PHOTO SPOT board and camera shrink away near the HUD
 
         // white corner brackets on the road just past the arch: the "frame" you run into
         foreach (float sx in new[] { -1f, 1f }) foreach (float sz in new[] { 0f, 1f })
@@ -764,6 +768,9 @@ public class ThemedEvents : MonoBehaviour
     // 1 Dec (DON: "a sign board using that font, in the follow-the-jeep segment, instead of the arch"): during Karatig the top of the HUD
     // shows a jeepney karatula (ink rim, red frame, cream board, Jeepney Brush lettering) in the arch banner's place, with the count on it
     RectTransform signboard; TMP_Text signText;
+    /// <summary>7 Dec (DON: "the arch and sign hide the coins and numbers"): the top of the event UI, just under the score / coins / keys rows
+    /// (they end about 370 units down a 1920-high screen). ZoneBanner sits under the event label while an event runs.</summary>
+    public const float HudClearTop = 384f, EventUiHeight = 150f;
     void BuildUI()
     {
         var go = new GameObject("ThemedEventsUI"); go.transform.SetParent(transform, false);
@@ -772,7 +779,7 @@ public class ThemedEvents : MonoBehaviour
         var sa = Screen.safeArea; float topInset = Screen.height > 0 ? (Screen.height - sa.yMax) / Screen.height * 1920f : 0f;
         pill = MalolosUI.Rect(root, "Pill");
         pill.anchorMin = pill.anchorMax = new Vector2(.5f, 1f); pill.pivot = new Vector2(.5f, 1f);
-        pill.sizeDelta = new Vector2(520f, 86f); pill.anchoredPosition = new Vector2(0f, -236f - topInset);
+        pill.sizeDelta = new Vector2(520f, 86f); pill.anchoredPosition = new Vector2(0f, -HudClearTop - topInset);   // 7 Dec (DON): under the HUD rows, never over the coin / key numbers
         var bg = MalolosUI.Img(pill, "Bg", MalolosUI.Rounded, MalolosUI.Glass); MalolosUI.Stretch(bg.rectTransform);
         var edge = MalolosUI.Img(pill, "Edge", MalolosUI.Rounded, MalolosUI.Yellow); MalolosUI.Stretch(edge.rectTransform);
         edge.rectTransform.offsetMax = new Vector2(0f, -80f);
@@ -797,7 +804,7 @@ public class ThemedEvents : MonoBehaviour
         // the karatula, where the zone arch banner sits
         signboard = MalolosUI.Rect(root, "KaratigSignboard");
         signboard.anchorMin = signboard.anchorMax = new Vector2(.5f, 1f); signboard.pivot = new Vector2(.5f, 1f);
-        signboard.sizeDelta = new Vector2(540f, 140f); signboard.anchoredPosition = new Vector2(0f, -150f - topInset);   // DON: "make it larger a bit"
+        signboard.sizeDelta = new Vector2(540f, 140f); signboard.anchoredPosition = new Vector2(0f, -HudClearTop - topInset);   // DON: "make it larger a bit"; 7 Dec: under the HUD rows
         void Layer(string n, Color c, float inset, float down = 0f)
         {
             var im = MalolosUI.Img(signboard, n, MalolosUI.Rounded, c); var r = im.rectTransform; MalolosUI.Stretch(r);

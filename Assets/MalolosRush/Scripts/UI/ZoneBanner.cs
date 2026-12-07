@@ -137,7 +137,9 @@ public sealed class ZoneBanner : MonoBehaviour
 
     IEnumerator Run()
     {
-        float shown = -110f - topInset, hidden = 300f;
+        // 7 Dec (DON: "the arch hides the coins and numbers in the HUD"): the arch comes down under the HUD rows (it sat over the right ends
+        // of the coin and key bars), and under the event label / karatula when an event is on
+        float shown = -ThemedEvents.HudClearTop - (ThemedEvents.Busy ? ThemedEvents.EventUiHeight : 0f) - topInset, hidden = shown + 140f;   // drops in a short way (fading), so it never sweeps across the HUD
         for (float a = 0f; a < .38f; a += Time.unscaledDeltaTime)
         {
             float k = a / .38f, e = 1f - Mathf.Pow(1f - k, 3f);

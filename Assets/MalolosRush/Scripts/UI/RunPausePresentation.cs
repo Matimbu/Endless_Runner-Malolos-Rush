@@ -62,11 +62,13 @@ public sealed class RunPausePresentation : MonoBehaviour
         MalolosUI.PlaceC(ready.rectTransform,countdown.rect.width/2,countdown.rect.height/2+135,600,70);
         SetReading(false,false); countdown.gameObject.SetActive(false);
     }
-    public void SetReading(bool visible,bool paused)
+    public void SetReading(bool visible,bool paused,int secondsLeft=-1)
     {
         reading.gameObject.SetActive(visible && paused && !Counting);
         prompt.gameObject.SetActive(visible && !Counting);
-        promptText.text=paused ? "Tap screen to continue" : "Tap screen to pause and read";
+        // 7 Dec: a reading pause continues by itself; the prompt shows the seconds left
+        string text=paused ? (secondsLeft>0 ? "Continuing in "+secondsLeft+" · tap to go now" : "Tap screen to continue") : "Tap screen to pause and read";
+        if(promptText.text!=text) promptText.text=text;
     }
     public void ShowCount(int value)
     {

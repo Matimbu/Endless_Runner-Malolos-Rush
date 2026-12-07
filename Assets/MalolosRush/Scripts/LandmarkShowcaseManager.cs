@@ -41,6 +41,11 @@ public class LandmarkShowcaseManager : MonoBehaviour
 
     private Coroutine routine;
     public bool ReadingPaused { get; private set; }
+    // 7 Dec (DON: "auto tap continue"): a reading pause no longer waits forever for a tap - it carries on by itself (the prompt counts down);
+    // a tap still continues at once. The landmark's own reading stop is shorter than one the player asked for.
+    const float AutoHoldReadSeconds = 7f, PlayerReadSeconds = 12f;
+    float readHeld, readLimit = -1f;
+    public int ReadingSecondsLeft => ReadingPaused && readLimit > 0f ? Mathf.Max(1, Mathf.CeilToInt(readLimit - readHeld)) : -1;
     bool readingAvailable, finishReading, tapArmed;
     Vector2 tapStart;
     float beforeReading;
@@ -71,7 +76,7 @@ public class LandmarkShowcaseManager : MonoBehaviour
         var gm=GameManager.Instance;
         if(gm==null) return;
         if(IsShowcasing || readingAvailable)
-            gm.PausePresentation.SetReading(IsShowcasing && readingAvailable && !Paused,ReadingPaused);
+            gm.PausePresentation.SetReading(IsShowcasing && readingAvailable && !Paused,ReadingPaused,ReadingSecondsLeft);
         if(!IsShowcasing || !readingAvailable || Paused || Over) { tapArmed=false; return; }
         bool down=false,up=false; Vector2 position=Vector2.zero;
         if(Input.touchCount>0)
@@ -251,7 +256,7 @@ public class LandmarkShowcaseManager : MonoBehaviour
             bool autoHoldUsed = false;
             readingAvailable = autoHold || LearningSettings.PauseShowcase;
             float shotHold = shotCount > 1 ? ShotHold : holdDuration;
-            float held = 0f;
+            float held = 0f; readHeld = 0f; readLimit = -1f;
             while (held < shotHold && !finishReading)
             {
                 if (Over) { Abort(); yield break; }
@@ -260,9 +265,18 @@ public class LandmarkShowcaseManager : MonoBehaviour
                 {
                     autoHoldUsed = true;
                     ToggleReadingPause();
+                    readHeld = 0f; readLimit = AutoHoldReadSeconds;
                 }
+                if (ReadingPaused && !Paused)
+                {   // auto-continue
+                    if (readLimit < 0f) { readHeld = 0f; readLimit = PlayerReadSeconds; }   // the player tapped to read
+                    readHeld += Time.unscaledDeltaTime;
+                    if (readHeld >= readLimit) { ToggleReadingPause(); readLimit = -1f; }
+                }
+                else if (!ReadingPaused) readLimit = -1f;
                 yield return null;
             }
+            readLimit = -1f;
         }
 
         readingAvailable=false;

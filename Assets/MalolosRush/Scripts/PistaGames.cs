@@ -360,6 +360,7 @@ public sealed partial class PistaGames : MonoBehaviour
     {
         var holder = Node(p, "Sign", at);
         holder.localRotation = Quaternion.identity;
+        if (at.y > 4f) HudClearSign.Add(holder);   // 7 Dec (DON): the big overhead title signs shrink away before they cover the HUD
         float k = scale * .8f, w = text.Length * .42f * k + .9f, hgt = 1.15f * k;
         // 29 Nov polish: a rounded cream board on a rounded red rim, bamboo bars along the top and bottom, two ropes up to the beam
         MeshPart(holder, RoundRect(w + .2f, hgt + .2f, .22f * k, .06f), new Vector3(0f, 0f, .03f), Red, null, true);
