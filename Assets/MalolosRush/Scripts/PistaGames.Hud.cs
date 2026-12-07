@@ -19,10 +19,10 @@ public sealed partial class PistaGames
     // 1 Dec polish (DON: be consistent with the spacing and the text alignment; ui-ux-pro-max rules: one modular type scale, one spacing
     // unit, equal padding, stable slots for changing numbers). Every screen game uses only these.
     const float PanelW = 640f;        // full-width plates: header, action bar, beat track (60 units each side on the 760 design)
-    const float ScreenEdge = 40f;     // gap from the safe area to the header (top) and to the action bar (bottom)
+    const float ScreenEdge = 40f;     // visible edge of a HUD panel to the safe area
     const float StackGap = 18f;       // gap between stacked plates (header to timer, beat track to action bar)
     const float Pad = 14f;            // inner padding of a plate
-    const float HeaderH = 136f, TimerH = 50f, FooterH = 60f;
+    const float HeaderH = 140f, TimerH = 50f, FooterH = 64f;
     // a plate's ink outline + bevel reach past its rect (top / bottom); gaps are measured between what the eye sees
     const float PlateTop = 8f, PlateBottom = 16f;
     const float TTitle = 60f, TButton = 40f, TLabel = 32f, TBodyL = 28f, TBody = 24f, TCaption = 18f;   // type scale
@@ -33,6 +33,8 @@ public sealed partial class PistaGames
         float pixels = top ? Screen.height - Screen.safeArea.yMax : Screen.safeArea.yMin;
         return pixels / Screen.height * ui.h;
     }
+
+    static float HeaderTop(Ui ui) => SafeInset(ui, true) + ScreenEdge + PlateTop;
 
     /// <summary>A sticker plate: drop shadow, ink outline, darker bevel edge, face and a glossy top half. 'edge' is the bevel colour.</summary>
     static RectTransform HudCard(Transform parent, string name, float x, float y, float width, float height, Color face, Color edge)
@@ -68,13 +70,13 @@ public sealed partial class PistaGames
     static void FiestaHeader(Ui ui, string title, string instruction)
     {
         const float H = HeaderH;
-        float y = SafeInset(ui, true) + ScreenEdge + H * .5f;
+        float y = HeaderTop(ui) + H * .5f;
         var panel = HudCard(ui.design, "GameHeader", 380f, y, PanelW, H, MalolosUI.Sky, MalolosUI.SkyDark);
         YellowTitle(HudText(panel, title, TTitle, Color.white, PanelW * .5f, Pad + 31f, PanelW - Pad * 4f, 62f));
         // the instruction sits on a white card inside the plate (same inner padding all round): dark body text over any art
-        float cardW = PanelW - Pad * 2f, cardY = H - Pad - 20f;
+        float cardW = PanelW - Pad * 2f, cardY = H - Pad - 22f;
         Shape(panel, "HintCardEdge", MalolosUI.Rounded, MalolosUI.SkyDark, PanelW * .5f, cardY + 3f, cardW + 4f, 44f);
-        Shape(panel, "HintCard", MalolosUI.Rounded, Color.white, PanelW * .5f, cardY, cardW, 40f);
+        Shape(panel, "HintCard", MalolosUI.Rounded, Color.white, PanelW * .5f, cardY, cardW, 44f);
         HudText(panel, instruction, TBodyL, BodyInk, PanelW * .5f, cardY, cardW - Pad * 2f, 36f, true);
         panel.gameObject.AddComponent<PistaPopIn>();
     }
@@ -158,11 +160,11 @@ public sealed partial class PistaGames
     /// left, a thin divider, and the cue words on the right.</summary>
     static FiestaCue FiestaFooter(Ui ui, string status, string action, bool active = true)
     {
-        const float W = 520f, H = FooterH, StatusW = 170f;
+        const float W = PanelW, H = FooterH, StatusW = 188f;
         var panel = MalolosUI.Rect(ui.design, "ActionBar");
         MalolosUI.PlaceC(panel, 380f, ui.h - SafeInset(ui, false) - ScreenEdge - H * .5f, W, H);
-        Shape(panel, "Glass", MalolosUI.Rounded, new Color(MalolosUI.Ink.r, MalolosUI.Ink.g, MalolosUI.Ink.b, .55f), W * .5f, H * .5f, W, H).raycastTarget = false;
-        Shape(panel, "Divider", null, new Color(1f, 1f, 1f, .25f), StatusW, H * .5f, 2f, H - 24f).raycastTarget = false;
+        Shape(panel, "Glass", MalolosUI.Rounded, MalolosUI.Glass, W * .5f, H * .5f, W, H).raycastTarget = false;
+        Shape(panel, "Divider", null, new Color(1f, 1f, 1f, .25f), StatusW, H * .5f, 2f, H - Pad * 2f).raycastTarget = false;
         var cueRoot = MalolosUI.Rect(panel, "Cue"); MalolosUI.PlaceC(cueRoot, StatusW + (W - StatusW) * .5f, H * .5f, W - StatusW, H);
         var cue = new FiestaCue
         {
@@ -191,7 +193,7 @@ public sealed partial class PistaGames
     static UnityEngine.UI.Image FiestaTimer(Ui ui, out TMP_Text seconds)
     {
         const float W = 480f, H = TimerH;
-        float y = SafeInset(ui, true) + ScreenEdge + HeaderH + PlateBottom + StackGap + CapVisualTop(H) + H * .5f;   // under the header
+        float y = HeaderTop(ui) + HeaderH + PlateBottom + StackGap + CapVisualTop(H) + H * .5f;
         var cap = LoadingCapsule(ui.design, "ClimbTimer", 380f, y, W, H);
         var viewport = MalolosUI.Rect(cap.root, "FillViewport"); viewport.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
         var yellow = CapImage(viewport, "YellowFill", CapSprite(ref capFill, "LoadingBar_YellowFill_Solid", 58f));
@@ -291,10 +293,12 @@ public sealed partial class PistaGames
     static IEnumerator FiestaRound(Ui ui, float seconds, string title, string detail, Color color)
     {
         // below the header and the timer slot, the same gap as everywhere else
-        var notice = FiestaNotice(ui, title, detail, color, Mathf.Max(SafeInset(ui, true) + ScreenEdge + HeaderH + PlateBottom + StackGap * 2f + TimerH + 12f + PlateTop + 59f, ui.h * .285f));
+        var notice = FiestaNotice(ui, title, detail, color, RoundFeedbackY(ui));
         yield return Hold(ui, seconds);
         Destroy(notice.gameObject);
     }
+
+    static float RoundFeedbackY(Ui ui) => Mathf.Max(HeaderTop(ui) + HeaderH + PlateBottom + StackGap + PlateTop + 59f, ui.h * .285f);
 
     static IEnumerator FiestaRecap(Ui ui, float seconds, string title, string detail, int coins, string fact = null, string source = null)
     {
@@ -335,8 +339,9 @@ public sealed partial class PistaGames
         HudText(card, "ALAM MO BA?", TLabel, MalolosUI.Sky, cx, y0 + 34f, inner, 40f);
         var factLabel = HudText(card, fact, TBody, BodyInk, cx, y0 + 92f, inner, 72f, true);
         factLabel.textWrappingMode = TextWrappingModes.Normal;
-        HudText(card, source, TCaption, MalolosUI.GreyDark, cx, y0 + 146f, inner, 28f, true);
-        var cont = MalolosUI.Rect(card, "Continue"); MalolosUI.PlaceC(cont, cx, y0 + 198f, 300f, 46f);
+        var citation = HudText(card, source, TCaption, BodyInk, cx, y0 + 148f, inner, 36f, true);
+        citation.textWrappingMode = TextWrappingModes.Normal;
+        var cont = MalolosUI.Rect(card, "Continue"); MalolosUI.PlaceC(cont, cx, y0 + 208f, 300f, 46f);
         Shape(cont, "Outline", MalolosUI.Rounded, MalolosUI.Ink, 150f, 26f, 306f, 58f);
         Shape(cont, "Edge", MalolosUI.Rounded, MalolosUI.GreenDark, 150f, 27f, 300f, 50f);
         Shape(cont, "Face", MalolosUI.Rounded, MalolosUI.Green, 150f, 23f, 300f, 46f);
@@ -357,28 +362,28 @@ public sealed partial class PistaGames
     // ---------------------------------------------------------------- gesture hints (1 Dec, UX: show the gesture before the first try)
     public enum HintKind { Tap, SwipeUp, Tilt }
 
-    /// <summary>A cartoon glove that shows the gesture at 'at' (design units) until the first touch or a few seconds.</summary>
+    const float GestureArrowLength = 112f;
+
+    /// <summary>Shows the gesture with the shared white pointer until the first touch or a few seconds.</summary>
     static void GestureHint(Ui ui, HintKind kind, Vector2 at)
     {
         var root = MalolosUI.Rect(ui.design, "GestureHint"); MalolosUI.PlaceC(root, at.x, at.y, 10f, 10f);
         var ripple = Shape(root, "Ripple", RingSprite, new Color(1f, 1f, 1f, 0f), 5f, 5f, 90f, 90f);
-        var hand = MalolosUI.Rect(root, "Arrow"); MalolosUI.PlaceC(hand, 5f, 5f, 10f, 10f);
-        // 1 Dec (DON: a soft FULL arrow - one solid shape, a big head, the tail cut round - not a little arrow on a stick).
-        // One baked sprite (SoftArrowSprite, pointing up): white body, ink rim, soft rounded corners; a dark copy under it is the shadow.
+        var pointer = MalolosUI.Rect(root, "PointerMotion"); MalolosUI.PlaceC(pointer, 5f, 5f, 10f, 10f);
         switch (kind)
         {
             case HintKind.Tap:       // points down at the spot to tap
-                SoftArrow(hand, "Arrow", 5f, 5f - 74f, 128f, 180f);
+                SoftArrow(pointer, "TapArrow", 5f, 5f - 65f, GestureArrowLength, 180f);
                 break;
             case HintKind.SwipeUp:   // points up and slides up
-                SoftArrow(hand, "Arrow", 5f, 5f - 66f, 136f, 0f);
+                SoftArrow(pointer, "SwipeArrow", 5f, 5f - 65f, GestureArrowLength, 0f);
                 break;
             default:                 // tilt: two arrows back to back, left and right
-                SoftArrow(hand, "ArrowL", 5f - 60f, 5f, 108f, 90f);
-                SoftArrow(hand, "ArrowR", 5f + 60f, 5f, 108f, -90f);
+                SoftArrow(pointer, "TiltLeft", 5f - 63f, 5f, GestureArrowLength, 90f);
+                SoftArrow(pointer, "TiltRight", 5f + 63f, 5f, GestureArrowLength, -90f);
                 break;
         }
-        var h = root.gameObject.AddComponent<PistaHint>(); h.kind = kind; h.hand = hand; h.ripple = ripple;
+        var hint = root.gameObject.AddComponent<PistaHint>(); hint.kind = kind; hint.pointer = pointer; hint.ripple = ripple;
     }
 
     /// <summary>The soft full arrow: 'len' long (tail to tip), turned 'rot' degrees from pointing up; a soft shadow sits under it.</summary>
@@ -442,12 +447,6 @@ public sealed partial class PistaGames
     }
     static float Cross(Vector2 u, Vector2 v) => u.x * v.y - u.y * v.x;
 
-    static UnityEngine.UI.Image HintInked(Transform p, string n, Sprite sp, Color c, float x, float y, float w, float h, float rot = 0f, float pad = 8f)
-    {
-        Shape(p, n + "Ink", sp, MalolosUI.Ink, x, y, w + pad, h + pad, rot);
-        return Shape(p, n, sp, c, x, y, w, h, rot);
-    }
-
     static Sprite horseshoeSprite;
     static Sprite HorseshoeSprite
     {
@@ -494,7 +493,7 @@ public sealed class PistaPopIn : MonoBehaviour
 public sealed class PistaHint : MonoBehaviour
 {
     public PistaGames.HintKind kind;
-    public RectTransform hand;
+    public RectTransform pointer;
     public UnityEngine.UI.Image ripple;
     float t, fade = 1f; bool leaving;
     CanvasGroup group;
@@ -507,14 +506,14 @@ public sealed class PistaHint : MonoBehaviour
         if (leaving) { fade -= dt * 4f; if (fade <= 0f) { Destroy(gameObject); return; } }
         else fade = Mathf.Min(1f, t * 4f);
         group.alpha = fade;
-        if (hand == null) return;
+        if (pointer == null) return;
         switch (kind)
         {
             case PistaGames.HintKind.Tap:
             {
                 float c = (t * 1.6f) % 1f, press = c < .2f ? c / .2f : c < .4f ? 1f - (c - .2f) / .2f : 0f;
-                hand.localScale = Vector3.one * (1f - .14f * press);
-                hand.anchoredPosition = new Vector2(5f, -5f - 16f * press);
+                pointer.localScale = Vector3.one * (1f - .14f * press);
+                pointer.anchoredPosition = new Vector2(5f, -5f - 16f * press);
                 float r = Mathf.Clamp01((c - .15f) / .6f);
                 if (ripple != null) { ripple.rectTransform.localScale = Vector3.one * (.5f + 1.3f * r); ripple.color = new Color(1f, 1f, 1f, c > .15f ? (1f - r) * .9f : 0f); }
                 break;
@@ -522,12 +521,12 @@ public sealed class PistaHint : MonoBehaviour
             case PistaGames.HintKind.SwipeUp:
             {
                 float c = (t * .9f) % 1f, e = c < .7f ? Mathf.SmoothStep(0f, 1f, c / .7f) : 1f;
-                hand.anchoredPosition = new Vector2(5f, -5f + 230f * e);
-                hand.localScale = Vector3.one * (c > .85f ? 1f - (c - .85f) / .15f : 1f);
+                pointer.anchoredPosition = new Vector2(5f, -5f + 230f * e);
+                pointer.localScale = Vector3.one * (c > .85f ? 1f - (c - .85f) / .15f : 1f);
                 break;
             }
             case PistaGames.HintKind.Tilt:
-                hand.anchoredPosition = new Vector2(5f + 50f * Mathf.Sin(t * 4f), -5f);
+                pointer.anchoredPosition = new Vector2(5f + 40f * Mathf.Sin(t * 4f), -5f);
                 break;
         }
     }

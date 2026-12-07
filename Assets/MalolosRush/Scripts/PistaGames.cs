@@ -733,7 +733,7 @@ public sealed partial class PistaGames : MonoBehaviour
         var tap = TapArea(ui);
 
         yield return FiestaReady(ui);
-        GestureHint(ui, HintKind.Tap, new Vector2(380f, ui.h * .6f));
+        GestureHint(ui, HintKind.Tap, DesignCentre(d, cue.action.rectTransform));
         tap.count = 0;
         float left = total, height = 0f, squash = 0f, lastTap = -9f; bool won = false;
         int shownPercent = 0, shownSeconds = Mathf.CeilToInt(total);
@@ -829,7 +829,7 @@ public sealed partial class PistaGames : MonoBehaviour
         var cue = FiestaFooter(ui, "POT 1 / 3", "GET READY", false);
         var tap = TapArea(ui);
         yield return FiestaReady(ui);
-        GestureHint(ui, HintKind.Tap, new Vector2(380f, h * .62f));
+        GestureHint(ui, HintKind.Tap, new Vector2(380f, swingY + 90f));
 
         int broken = 0, earned = 0;
         for (int p = 0; p < 3; p++)
@@ -880,7 +880,7 @@ public sealed partial class PistaGames : MonoBehaviour
             if (hit)
             {
                 broken++; palayokBroken = broken; earned += PotCoins[p];
-                Vector2 c = PotCentre(d, pot.rectTransform);
+                Vector2 c = DesignCentre(d, pot.rectTransform);
                 // the pot shatters: shards, candies and coins
                 for (int s = 0; s < 10; s++)
                 {
@@ -897,7 +897,7 @@ public sealed partial class PistaGames : MonoBehaviour
             else
             {
                 AudioManager.PlayAccent(.7f, .45f);
-                var res = FiestaNotice(ui, swung ? "SABLAY!" : "ORAS NA!", swung ? "Wait for TAP NOW" : "The pot got away", Cream, h * .285f);
+                var res = FiestaNotice(ui, swung ? "SABLAY!" : "ORAS NA!", swung ? "Wait for TAP NOW" : "The pot got away", Cream, RoundFeedbackY(ui));
                 for (float a = 0f; a < .8f; a += Time.unscaledDeltaTime)
                 {
                     arm.localRotation = Quaternion.Euler(0f, 0f, arm.localEulerAngles.z + 260f * Time.unscaledDeltaTime);
@@ -923,8 +923,8 @@ public sealed partial class PistaGames : MonoBehaviour
         }
     }
 
-    /// <summary>The pot's centre in design coordinates (x from the left, y DOWN from the top), for effects.</summary>
-    static Vector2 PotCentre(RectTransform design, RectTransform pot)
+    /// <summary>The piece's centre in design coordinates (x from the left, y down from the top).</summary>
+    static Vector2 DesignCentre(RectTransform design, RectTransform pot)
     {
         Vector3 local = design.InverseTransformPoint(pot.TransformPoint(pot.rect.center));
         // design pivot is its centre; PlaceC measures from the top-left
@@ -1251,8 +1251,11 @@ public sealed partial class PistaGames : MonoBehaviour
         var thrower = PistaArt(kid, "FlickPose", PistaTexture("Thrower"), -64f, -24f, 240f, 235f).rectTransform;
         var arrow = MalolosUI.Rect(d, "Arrow"); MalolosUI.PlaceC(arrow, handX, handY, 10f, 10f);
         float reach = handY - canY - 40f;
-        Shape(arrow, "Shaft", MalolosUI.Rounded, new Color(1f, 1f, 1f, .9f), 5f, 5f - reach * .5f, 14f, reach);
-        var tip = Shape(arrow, "Tip", Tri, Gold, 5f, 5f - reach, 46f, 46f, 180f);
+        const float tipLength = 68f;
+        var shaftEdge = Shape(arrow, "ShaftOutline", MalolosUI.Rounded, MalolosUI.Ink, 5f, 5f, 22f, reach).rectTransform;
+        var shaft = Shape(arrow, "Shaft", MalolosUI.Rounded, Color.white, 5f, 5f, 12f, reach).rectTransform;
+        var tip = MalolosUI.Rect(arrow, "AimPointer"); MalolosUI.PlaceC(tip, 5f, 5f, 10f, 10f);
+        SoftArrow(tip, "AimArrow", 5f, 5f, tipLength, 0f);
         var slipper = PistaArt(d, "Tsinelas", PistaTexture("Tsinelas"), handX, handY, 47f, 81f);
         arrow.gameObject.SetActive(false);
         var cue = FiestaFooter(ui, "THROW 1 / 3", "GET READY", false);
@@ -1295,9 +1298,12 @@ public sealed partial class PistaGames : MonoBehaviour
                     {
                         arrow.gameObject.SetActive(true);
                         float ang = Mathf.Atan2(-v.x, v.y) * Mathf.Rad2Deg, aimPower = Mathf.Clamp(v.magnitude / 380f, .25f, 1.4f);
-                        arrow.localRotation = Quaternion.Euler(0f, 0f, ang); arrow.localScale = new Vector3(1f, aimPower, 1f);
+                        arrow.localRotation = Quaternion.Euler(0f, 0f, ang);
+                        float length = Mathf.Max(tipLength, reach * aimPower), stem = length - tipLength * .60f;
+                        MalolosUI.PlaceC(shaftEdge, 5f, 5f - stem * .5f, 22f, stem + 6f);
+                        MalolosUI.PlaceC(shaft, 5f, 5f - stem * .5f, 12f, stem);
+                        tip.anchoredPosition = new Vector2(5f, length - tipLength * .5f - 5f);
                         bool ready = aimPower >= .85f && aimPower <= 1.15f;
-                        tip.color = ready ? HudGood : Gold;
                         cue.Show(ready ? "RELEASE TO THROW" : (aimPower > 1.15f ? "SWIPE TOO LONG" : "SWIPE FARTHER"), ready);
                     }
                     else
@@ -1357,7 +1363,7 @@ public sealed partial class PistaGames : MonoBehaviour
             Pay(PresoCoins[r], "tumbang preso"); earned += PresoCoins[r];
             ui.shake = 10f; AudioManager.PlayAccent(1.3f + r * .1f, .65f);
             Confetti(ui, new Vector2(canX, canY), 24); Coins(ui, new Vector2(canX, canY), 6 + r * 2);
-            var res = FiestaNotice(ui, "TUMBA!", $"+{PresoCoins[r]} coins", HudGood, h * .285f);
+            var res = FiestaNotice(ui, "TUMBA!", $"+{PresoCoins[r]} coins", HudGood, RoundFeedbackY(ui));
             Vector2 cv = new Vector2(Random.Range(-260f, 260f), 900f); Vector2 cp = can.anchoredPosition;
             for (float a = 0f; a < .7f; a += Time.unscaledDeltaTime)
             {
@@ -1488,26 +1494,31 @@ public sealed partial class PistaGames : MonoBehaviour
         kalesa.anchoredPosition = new Vector2(380f, -(rideGround - kalesa.rect.height * .5f));
         FiestaHeader(ui, "KALESA RIDE", "Tap as each horseshoe enters the ring.");
         var cue = FiestaFooter(ui, "HITS 0 / 18", "GET READY", false);
-        float trackY = -cue.panel.anchoredPosition.y - (FooterH * .5f + StackGap + CapVisualBottom(118f) + 59f);   // the same gap as everywhere
-        const float ringX = 142f, pxPerSec = 360f, clipLeft = 65f, clipWidth = 630f;
-        var trackCap = LoadingCapsule(d, "BeatTrack", 380f, trackY, PanelW, 118f); CloseCapsule(trackCap);   // the loading screen's capsule
+        const float trackHeight = 118f, ringX = 142f, pxPerSec = 360f;
+        float trackY = -cue.panel.anchoredPosition.y - (FooterH * .5f + StackGap + CapVisualBottom(trackHeight) + trackHeight * .5f);
+        var trackCap = LoadingCapsule(d, "BeatTrack", 380f, trackY, PanelW, trackHeight);
         var track = trackCap.root;
         track.SetSiblingIndex(cue.panel.GetSiblingIndex());
-        Shape(track, "Lane", null, HudInset, 364f, 59f, 490f, 4f);
-        var clip = MalolosUI.Rect(track, "NoteViewport");
-        MalolosUI.PlaceC(clip, 324f, 59f, clipWidth, 104f);
+        var clip = trackCap.inner;
         clip.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
-        var target = Shape(track, "BeatTarget", RingSprite, Gold, 86f, 59f, 98f, 98f);
-        var ringGlow = Shape(track, "BeatFlash", Circle, new Color(1f, 1f, 1f, 0f), 86f, 59f, 71f, 71f);
+        float openingInset = CapOpenX * CapK(trackHeight);
+        float clipLeft = 380f - PanelW * .5f + openingInset, clipWidth = PanelW - 2f * openingInset;
+        float clipMidY = (trackHeight - (CapOpenTop + CapOpenBottom) * CapK(trackHeight)) * .5f;
+        float targetX = ringX - clipLeft;
+        float laneW = clipWidth - targetX - Pad;
+        Shape(clip, "Lane", null, HudInset, targetX + laneW * .5f, clipMidY, laneW, 4f);
+        var target = Shape(clip, "BeatTarget", RingSprite, Gold, targetX, clipMidY, 80f, 80f);
+        var ringGlow = Shape(clip, "BeatFlash", Circle, new Color(1f, 1f, 1f, 0f), targetX, clipMidY, 63f, 63f);
         var tap = TapArea(ui);
         var notes = new UnityEngine.UI.Image[beats]; var judged = new bool[beats]; var kept = new bool[beats];
         for (int i = 0; i < beats; i++)
         {
-            notes[i] = Shape(clip, "Horseshoe", HorseshoeSprite, Gold, -500f, 52f, 76f, 76f);
+            notes[i] = Shape(clip, "Horseshoe", HorseshoeSprite, Gold, -500f, clipMidY, 72f, 72f);
             notes[i].gameObject.SetActive(false);
         }
+        CloseCapsule(trackCap);
         yield return FiestaReady(ui);
-        GestureHint(ui, HintKind.Tap, new Vector2(ringX + 10f, trackY + 6f));
+        GestureHint(ui, HintKind.Tap, DesignCentre(d, target.rectTransform));
         // the ride
         float lead = 1.6f, t = -lead, end = (beats - 1) * beat + .8f, farX = 0f, nearX = 0f, speed = 1f, bob = 0f, glow = 0f;
         int hits = 0, perfect = 0, streak = 0, nextTick = 0;
@@ -1553,7 +1564,7 @@ public sealed partial class PistaGames : MonoBehaviour
                 if (!judged[i] && Mathf.Abs(timeUntil) <= okWin) inWindow = true;
                 var note = notes[i].rectTransform;
                 note.gameObject.SetActive(visible && !kept[i]);
-                if (visible && !kept[i]) note.anchoredPosition = new Vector2(x, -52f);
+                if (visible && !kept[i]) note.anchoredPosition = new Vector2(x, -clipMidY);
             }
             target.color = inWindow ? HudGood : Gold;
             cue.Show(inWindow ? "TAP NOW" : (glow > .15f ? lastBeat : "FOLLOW THE BEAT"), inWindow || glow > .15f);
