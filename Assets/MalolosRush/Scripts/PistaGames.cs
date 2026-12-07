@@ -1497,6 +1497,7 @@ public sealed partial class PistaGames : MonoBehaviour
         // little as it swings forward. The legs sit behind the body, and each reaches up under it, so a swing never opens a gap.
         var legs = new List<(RectTransform r, Vector2 at, float amp, float phase)>();
         var bodyTex = PistaTexture("Kalesa_Body");
+        RectTransform wheelSpin = null; float wheelR = 1f, wheelAngle = 0f;
         if (bodyTex != null)
         {
             float px = kalesa.rect.width / 864f;   // design units per source pixel (the art is 864 x 489)
@@ -1524,6 +1525,20 @@ public sealed partial class PistaGames : MonoBehaviour
                 var body = MalolosUI.Rect(kalesa, "KalesaBody"); var bimg = body.gameObject.AddComponent<RawImage>(); bimg.texture = bodyTex; bimg.raycastTarget = false;
                 MalolosUI.Stretch(body);
                 kalesa.GetComponent<RawImage>().enabled = false;   // the whole picture stays only for its size
+                // 7 Dec (DON: "make the kalesa wheels spin too"): the near wheel is its own piece (Kalesa_Wheel, stretched to a true circle so it
+                // can turn; the body has the gaps behind its spokes filled). It turns at the speed the cobblestones scroll.
+                var wheelTex = PistaTexture("Kalesa_Wheel");
+                if (wheelTex != null)
+                {
+                    const float wcx = 140.4f, wcy = 375.3f, wax = 107.5f, way = 110.5f;   // centre and radii in source pixels (drawn slightly narrow)
+                    var squash = MalolosUI.Rect(kalesa, "WheelSquash");
+                    squash.anchorMin = squash.anchorMax = new Vector2(.5f, .5f); squash.sizeDelta = Vector2.zero;
+                    squash.anchoredPosition = new Vector2((wcx - 432f) * px, (244.5f - wcy) * px); squash.localScale = new Vector3(wax / way, 1f, 1f);
+                    wheelSpin = MalolosUI.Rect(squash, "KalesaWheel"); var wimg = wheelSpin.gameObject.AddComponent<RawImage>(); wimg.texture = wheelTex; wimg.raycastTarget = false;
+                    wheelSpin.anchorMin = wheelSpin.anchorMax = new Vector2(.5f, .5f); wheelSpin.pivot = new Vector2(.5f, .5f);
+                    wheelSpin.sizeDelta = new Vector2(228f, 228f) * px;   // the sprite is 228 x 228 source pixels wheelSpin.anchoredPosition = Vector2.zero;
+                    wheelR = way * px;
+                }
             }
             else { foreach (var L in legs) Destroy(L.r.gameObject); legs.Clear(); }
         }
@@ -1613,6 +1628,7 @@ public sealed partial class PistaGames : MonoBehaviour
             float suspension = 5f * Mathf.Abs(Mathf.Sin(ph)) + 8f * bob;
             kalesa.anchoredPosition = new Vector2(380f, -(rideGround - kalesa.rect.height * .5f) + suspension);
             kalesa.localRotation = Quaternion.Euler(0f, 0f, 1.2f * Mathf.Sin(ph));
+            if (wheelSpin != null) { wheelAngle = Mathf.Repeat(wheelAngle - Mathf.Rad2Deg * 300f * speed * dt / wheelR, 360f); wheelSpin.localRotation = Quaternion.Euler(0f, 0f, wheelAngle); }
             foreach (var L in legs)
             {   // a trot: swing from the hip; lift a little while the leg comes forward
                 float sw = Mathf.Sin(ph + L.phase), fwd = Mathf.Cos(ph + L.phase);
