@@ -648,7 +648,7 @@ public class ThemedEvents : MonoBehaviour
         if (gm == null || !gm.HasRunStarted || gm.IsPaused || gm.IsGameOver || Time.timeScale <= 0f || player.IsGameOver) return;
         float run = player.CurrentDistance;
         if (run - photoLastRun < 2000f || !Earned(run)) return;   // at most one photo per lap-ish
-        if (PistaGames.Busy) return;
+        if (PistaGames.Busy || RunMechanics.Busy || RunMechanics.BonanzaSoon) return;   // 7 Dec bug check: also never during a road mechanic
         if (triggers == null) triggers = FindObjectsByType<LandmarkShowcaseTrigger>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
         var fw = player.ForwardDirection; var pp = player.transform.position;
         foreach (var t in triggers)
@@ -657,6 +657,7 @@ public class ThemedEvents : MonoBehaviour
             Vector3 d = t.transform.position - pp;
             float ahead = Vector3.Dot(d, fw), side = Vector3.Dot(d, player.RightDirection);
             if (ahead < 125f || ahead > 140f || Mathf.Abs(side) > 25f) continue;
+            if (TanongGate.AnyAhead(pp, fw, -15f, ahead + 20f)) return;   // 7 Dec bug check: a gate already on the road would overlap the photo
             StartPhoto(t.transform, run);
             return;
         }

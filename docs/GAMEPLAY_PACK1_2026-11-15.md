@@ -822,3 +822,9 @@ Read every new animation (horse, wheel, motorcycle, band, floats, carts, screen-
 - **Parade fallback float** (only if the float model is missing): its block dancers lost their bob when it moved to `FloatDancer`; they keep it again.
 - **Sipa:** the run lean plus kick could tip the runner about 31 deg; the lean is capped at 10 deg, the kick tilt 12.
 - Re-tested in Editor Play (temporary hook, deleted): Band, Tumbang Preso (won grab, frames checked), Sipa, Market Carts with a 1 s pause mid-roll, Parade: 0 errors, saves restored. Backup `docs/backup_anim_bugs_2026-12-07/`. Phone not tested.
+
+## UPDATE 75 (7 Dec 2026, Claude Code): bug check of the mini-games (DON: "check if there's a bug in the new mini games")
+- **Full run (temporary hook, deleted):** all 19 features through the real placement, screen games auto-played with taps (Palosebo won, Tumbang Preso grab, Sipa ASTIG): all start, finish and give control back, 0 errors, saves restored. Marching Band once "did not start": the DEMO picker found no free 130 m in 30 s (it started in 3 other runs).
+- **Fixed: Heritage Photo over a Tanong Gate.** The photo starts 125-140 m before a landmark and only checked Pista games, so a gate already on the road (or a road mechanic) could run inside it (881 frames in the run). `TanongGate.AnyAhead` (gates on the road now) + `ThemedEvents.PhotoWatch` skips the photo when a gate stands in its stretch, or a road mechanic / Bonanza is on; the DEMO Photo button checks the same.
+- Tidy: the Kalesa wheel's position line had slipped into a comment (worked by default, now explicit).
+- Re-test: Photo twice, Band, Kalesa Ride: no gate during the photo, 0 errors, saves restored. Backup `docs/backup_minigame_bugs_2026-12-07/`. Phone / real touch not tested.

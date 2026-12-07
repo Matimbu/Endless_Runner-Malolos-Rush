@@ -134,8 +134,18 @@ public class TanongGate : MonoBehaviour
         }
     }
 
+    // 7 Dec (bug check): the gates on the road right now, so a Heritage Photo never starts with a gate in its stretch
+    static readonly System.Collections.Generic.List<TanongGate> live = new System.Collections.Generic.List<TanongGate>();
+    /// <summary>True when an unanswered gate stands between 'from' and 'to' metres ahead of 'pos' along 'forward'.</summary>
+    public static bool AnyAhead(Vector3 pos, Vector3 forward, float from, float to)
+    {
+        foreach (var g in live) { if (g == null || g.answered) continue; float d = Vector3.Dot(g.transform.position - pos, forward); if (d > from && d < to) return true; }
+        return false;
+    }
+
     void OnEnable()
     {
+        if (!live.Contains(this)) live.Add(this);
         answered = false; bannerShown = false; zoomK = 0f;
         for (int i = 0; i < 3; i++) if (boards[i] != null) boards[i].localScale = Vector3.one;
         player =FindFirstObjectByType<PlayerController>();
@@ -203,6 +213,7 @@ public class TanongGate : MonoBehaviour
 
     void OnDisable()
     {
+        live.Remove(this);
         EndSlow();
         if (bannerShown) TanongHud.HideBanner(this);
         bannerShown = false;

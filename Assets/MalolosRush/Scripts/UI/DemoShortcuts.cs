@@ -82,7 +82,9 @@ public sealed class DemoShortcuts : MonoBehaviour
             case Act.Parade: why = rs != null ? rs.DemoMechanic(MechKind.Parade) : "no road"; break;
             case Act.Photo:
                 ThemedEvents.Ensure();
-                if (ThemedEvents.Busy || RunMechanics.BonanzaSoon) why = "another event is on";
+                var pl = Object.FindFirstObjectByType<PlayerController>();
+                if (ThemedEvents.Busy || RunMechanics.Busy || PistaGames.Busy || RunMechanics.BonanzaSoon) why = "another event is on";
+                else if (pl != null && TanongGate.AnyAhead(pl.transform.position, pl.ForwardDirection, -15f, 150f)) why = "Tanong gate ahead";
                 else ThemedEvents.Instance.DebugStartPhoto();
                 break;
             case Act.Bonanza:

@@ -1618,7 +1618,8 @@ public sealed partial class PistaGames : MonoBehaviour
                     squash.anchoredPosition = new Vector2((wcx - 432f) * px, (244.5f - wcy) * px); squash.localScale = new Vector3(wax / way, 1f, 1f);
                     wheelSpin = MalolosUI.Rect(squash, "KalesaWheel"); var wimg = wheelSpin.gameObject.AddComponent<RawImage>(); wimg.texture = wheelTex; wimg.raycastTarget = false;
                     wheelSpin.anchorMin = wheelSpin.anchorMax = new Vector2(.5f, .5f); wheelSpin.pivot = new Vector2(.5f, .5f);
-                    wheelSpin.sizeDelta = new Vector2(228f, 228f) * px;   // the sprite is 228 x 228 source pixels wheelSpin.anchoredPosition = Vector2.zero;
+                    wheelSpin.sizeDelta = new Vector2(228f, 228f) * px;   // the sprite is 228 x 228 source pixels
+                    wheelSpin.anchoredPosition = Vector2.zero;
                     wheelR = way * px;
                 }
             }
