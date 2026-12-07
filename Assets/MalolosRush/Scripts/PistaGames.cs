@@ -1215,7 +1215,7 @@ public sealed partial class PistaGames : MonoBehaviour
             float run01 = Mathf.Clamp01(Mathf.Abs(pv) / 700f), stepBob = run01 * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 15f)) * 12f;
             me.anchoredPosition = new Vector2(px, -(groundY - 150f) + k * 42f + stepBob);
             me.localScale = new Vector3(1f + k * .07f - run01 * .02f, 1f - k * .05f + run01 * .02f + .015f * Mathf.Sin(Time.unscaledTime * 9f), 1f);
-            me.localRotation = Quaternion.Euler(0f, 0f, -pv * .018f + k * 15f * Mathf.Sign(sx - px));
+            me.localRotation = Quaternion.Euler(0f, 0f, Mathf.Clamp(-pv * .018f, -10f, 10f) + k * 12f * Mathf.Sign(sx - px));
             shadow.rectTransform.anchoredPosition = new Vector2(px, -(groundY + 8f));
             cue.status.rectTransform.localScale = Vector3.Lerp(cue.status.rectTransform.localScale, Vector3.one, dt * 8f);
             sipa.anchoredPosition = new Vector2(sx, -sy);
@@ -1449,7 +1449,18 @@ public sealed partial class PistaGames : MonoBehaviour
                 TickUi(ui, Time.unscaledDeltaTime); yield return null;
             }
             {   // run back home (with the slipper if he got it)
-                Vector2 kidFrom = kid.anchoredPosition; bool carry = got >= need;
+                bool carry = got >= need;
+                if (carry)
+                {   // bug fix 7 Dec: the loop ends on the winning tap, so finish the last step to the slipper before picking it up
+                    Vector2 last = kid.anchoredPosition, pick = to - handOff;
+                    for (float a = 0f; a < .08f; a += Time.unscaledDeltaTime)
+                    {
+                        kid.anchoredPosition = Vector2.Lerp(last, pick, a / .08f);
+                        TickUi(ui, Time.unscaledDeltaTime); yield return null;
+                    }
+                    kid.anchoredPosition = pick;
+                }
+                Vector2 kidFrom = kid.anchoredPosition;
                 for (float a = 0f; a < .35f; a += Time.unscaledDeltaTime)
                 {
                     float b = Mathf.SmoothStep(0f, 1f, a / .35f);

@@ -170,7 +170,8 @@ public class RunMechanics : MonoBehaviour
                     float x = Mathf.Lerp(m.x, m.toX, Mathf.SmoothStep(0f, 1f, p));
                     // 7 Dec (DON: "not awkward"): a pushed cart, not a sliding box - it leans back as it gets going, jiggles over the
                     // road while it rolls, tips forward as it brakes and rocks to a stop (a spring on the lean)
-                    float dt = Mathf.Max(Time.deltaTime, 1e-4f), v = (x - m.lastX) / dt, acc = (v - m.lastV) / dt;
+                    if (Time.deltaTime <= 0f) { movers[i] = m; continue; }   // paused: keep the lean as it is (no jolt on resume)
+                    float dt = Time.deltaTime, v = (x - m.lastX) / dt, acc = (v - m.lastV) / dt;
                     float target = Mathf.Clamp(acc * .3f, -11f, 11f), speed01 = Mathf.Clamp01(Mathf.Abs(v) / 4f);
                     m.leanV += (180f * (target - m.lean) - 9f * m.leanV) * dt; m.lean += m.leanV * dt;
                     float jig = speed01 * 2.6f * Mathf.Sin(Time.time * 19f + i * 2f);
@@ -188,7 +189,9 @@ public class RunMechanics : MonoBehaviour
                     var m = movers[i]; if (m.t == null) continue;
                     if (a > -60f) m.along += m.speed * Time.deltaTime;   // the floats start rolling when the runner comes near
                     m.t.position = At(m.along, m.x, 0f);
-                    // 7 Dec: the dancers' hop is FloatDancer's now (this bob fought it)
+                    // 7 Dec: the model dancers' hop is FloatDancer's now (this bob fought it); the block dancers of the fallback float keep it
+                    var dancers = m.t.Find("Dancers");
+                    if (dancers != null) foreach (Transform d in dancers) if (d.GetComponent<FloatDancer>() == null) d.localPosition = new Vector3(d.localPosition.x, 1.05f + .12f * Mathf.Abs(Mathf.Sin(Time.time * 7f + d.GetSiblingIndex())), d.localPosition.z);
                     movers[i] = m;
                 }
                 break;

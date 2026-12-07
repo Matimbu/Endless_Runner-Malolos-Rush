@@ -814,3 +814,11 @@ The kids are single drawings, so the motion is whole-body (no limb cuts), in `Pi
 ## UPDATE 73 (7 Dec 2026, Claude Code): Palosebo slides only when you stop (DON: "if not tapping he slides down by himself, but not difficult to win")
 - `PistaGames` Palosebo: no grease while you keep tapping (0.4 s grip after each tap); stop and he slides down on his own, slowly then faster (8 -> 24 %/s over 1.2 s). Each tap climbs 5.4% (was 4.6% against an always-on 7.5%/s slide): 19 taps win, about 2.5 taps a second over the 8 s.
 - Tested in Editor Play (temporary hook, deleted): tapping 2.6/s climbs about 13% a second with no loss; a 1.6 s stop slid 38% -> 15%; 0 errors, saves restored. Backup `docs/backup_kid_motion_2026-12-07/PistaGames_before_palosebo_slip.cs`. Phone not tested.
+
+## UPDATE 74 (7 Dec 2026, Claude Code): bug check of the new animations (DON: "check if there's a bug in the new animations")
+Read every new animation (horse, wheel, motorcycle, band, floats, carts, screen-game kids, Palosebo) and fixed:
+- **Tumbang Preso grab:** the loop ends on the winning tap, so the slipper jumped into the kid's hand from ~1/7 of the way; he now finishes the last step, picks it up, then carries it home.
+- **Market carts:** after a pause the lean got a one-frame jolt (speed read as 0 while paused); the lean now holds while paused.
+- **Parade fallback float** (only if the float model is missing): its block dancers lost their bob when it moved to `FloatDancer`; they keep it again.
+- **Sipa:** the run lean plus kick could tip the runner about 31 deg; the lean is capped at 10 deg, the kick tilt 12.
+- Re-tested in Editor Play (temporary hook, deleted): Band, Tumbang Preso (won grab, frames checked), Sipa, Market Carts with a 1 s pause mid-roll, Parade: 0 errors, saves restored. Backup `docs/backup_anim_bugs_2026-12-07/`. Phone not tested.
