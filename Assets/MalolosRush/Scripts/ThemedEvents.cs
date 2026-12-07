@@ -606,6 +606,7 @@ public class ThemedEvents : MonoBehaviour
             }
         }
     }
+    const float BandScale = 1.35f;
     void BuildBand()
     {
         if (Set == null || Set.band == null || Set.band.Length == 0) return;
@@ -617,6 +618,24 @@ public class ThemedEvents : MonoBehaviour
             var g = Visual(pre); g.name = "Themed_Band";
             if (BandMarch.Apply(g)) { g.SetActive(false); g.SetActive(true); }   // 7 Dec: the musicians march in step (world bend sees the new pieces)
             g.transform.SetPositionAndRotation(At(20f + i * 22f, s * edge, 0f), Quaternion.LookRotation(f, Vector3.up) * pre.transform.rotation);
+            // 7 Dec (DON: "too small and at the very edge"): adult-sized (the model's musicians are 1.3-1.4 m), and re-formed from a deep
+            // block into a marching column right along the outer lane: 2 files x 3 rows, the inner file just outside the lane line
+            // (clear of the drums and the runner), so the whole band reads close to the road instead of deep on the sidewalk
+            g.transform.localScale = Vector3.one * BandScale;
+            var men = g.transform.Find("Visual/Musicians");
+            if (men != null && men.childCount > 0)
+            {
+                float spacing = Mathf.Abs(lanes[2] - lanes[1]), mid = (lanes[0] + lanes[2]) * .5f;
+                float inner = mid + s * (Mathf.Abs(lanes[2] - lanes[0]) * .5f + spacing * .5f + .45f);
+                float along = 20f + i * 22f;
+                for (int k = 0; k < men.childCount; k++)
+                {
+                    int file = k % 2, row = k / 2;
+                    var at = At(along - 1.4f + row * 1.4f + file * .35f, inner + s * file * 1.0f, 0f);
+                    men.GetChild(k).position = at;
+                }
+                men.GetComponent<BandMarch>()?.Recache();
+            }
             props.Add(g);
         }
     }

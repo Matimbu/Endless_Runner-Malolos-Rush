@@ -24,7 +24,10 @@ public sealed class BandMarch : MonoBehaviour
         return true;
     }
 
-    void Awake()
+    void Awake() => Recache();
+
+    /// <summary>Takes the musicians' current places as their rest poses (after ThemedEvents re-forms the band).</summary>
+    public void Recache()
     {
         int n = transform.childCount;
         men = new Transform[n]; pos = new Vector3[n]; rot = new Quaternion[n]; lag = new float[n];

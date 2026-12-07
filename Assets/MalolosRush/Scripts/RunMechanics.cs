@@ -102,7 +102,7 @@ public class RunMechanics : MonoBehaviour
     readonly List<GameObject> props = new List<GameObject>();
     readonly List<Renderer> lamps = new List<Renderer>();   // per lane: red, yellow, green
     bool lightsSet;
-    struct Mover { public Transform t; public float along, x, toX, speed; public bool rolling; }
+    struct Mover { public Transform t; public float along, x, toX, speed; public bool rolling; public Quaternion rot; public float lastX, lastV, lean, leanV; }   // rot..leanV: 7 Dec cart push / jiggle / settle
     readonly List<Mover> movers = new List<Mover>();
 
     public static float StretchLength(MechKind k) => k == MechKind.TrafficLight ? 90f : k == MechKind.MarketCart ? 95f : 120f;
@@ -168,7 +168,15 @@ public class RunMechanics : MonoBehaviour
                     var m = movers[i]; if (m.t == null) continue;
                     float p = Mathf.Clamp01((a - (m.along - 48f)) / 22f);   // rolls in while the runner is 48 m -> 26 m away
                     float x = Mathf.Lerp(m.x, m.toX, Mathf.SmoothStep(0f, 1f, p));
-                    m.t.position = At(m.along, x, 0f);
+                    // 7 Dec (DON: "not awkward"): a pushed cart, not a sliding box - it leans back as it gets going, jiggles over the
+                    // road while it rolls, tips forward as it brakes and rocks to a stop (a spring on the lean)
+                    float dt = Mathf.Max(Time.deltaTime, 1e-4f), v = (x - m.lastX) / dt, acc = (v - m.lastV) / dt;
+                    float target = Mathf.Clamp(acc * .3f, -11f, 11f), speed01 = Mathf.Clamp01(Mathf.Abs(v) / 4f);
+                    m.leanV += (180f * (target - m.lean) - 9f * m.leanV) * dt; m.lean += m.leanV * dt;
+                    float jig = speed01 * 2.6f * Mathf.Sin(Time.time * 19f + i * 2f);
+                    m.t.position = At(m.along, x, .07f * speed01 * Mathf.Abs(Mathf.Sin(Time.time * 23f + i)));
+                    m.t.rotation = Quaternion.AngleAxis(m.lean + jig, mech.f) * Quaternion.AngleAxis(speed01 * .8f * Mathf.Sin(Time.time * 15f), mech.r) * m.rot;
+                    m.lastX = x; m.lastV = v;
                     m.rolling = p > 0f && p < 1f; movers[i] = m;
                     var w = m.t.Find("Warn");
                     if (w != null) { w.localPosition = new Vector3(0f, 4f + .18f * Mathf.Sin(Time.time * 6f + i), 0f); w.localScale = Vector3.one * (p >= 1f ? .7f : 1f + .12f * Mathf.Abs(Mathf.Sin(Time.time * 8f))); }
@@ -180,8 +188,7 @@ public class RunMechanics : MonoBehaviour
                     var m = movers[i]; if (m.t == null) continue;
                     if (a > -60f) m.along += m.speed * Time.deltaTime;   // the floats start rolling when the runner comes near
                     m.t.position = At(m.along, m.x, 0f);
-                    var dancers = m.t.Find("Dancers");
-                    if (dancers != null) foreach (Transform d in dancers) d.localPosition = new Vector3(d.localPosition.x, 1.05f + .12f * Mathf.Abs(Mathf.Sin(Time.time * 7f + d.GetSiblingIndex())), d.localPosition.z);
+                    // 7 Dec: the dancers' hop is FloatDancer's now (this bob fought it)
                     movers[i] = m;
                 }
                 break;
@@ -313,7 +320,7 @@ public class RunMechanics : MonoBehaviour
         Prim(PrimitiveType.Cube, warn, new Vector3(0f, .1f, -.08f), new Vector3(.14f, .42f, .04f), new Color(.1f, .1f, .12f), null, true);
         Prim(PrimitiveType.Cube, warn, new Vector3(0f, -.24f, -.08f), new Vector3(.14f, .13f, .04f), new Color(.1f, .1f, .12f), null, true);
         Solid(t, new Vector3(0f, 1.1f, 0f), new Vector3(1.8f, 2.2f, 1.6f));
-        movers.Add(new Mover { t = t, along = along, x = fromX, toX = toX });
+        movers.Add(new Mover { t = t, along = along, x = fromX, toX = toX, rot = t.rotation, lastX = fromX });
     }
 
     // ---- Festival Parade
