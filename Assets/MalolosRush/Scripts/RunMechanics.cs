@@ -347,9 +347,8 @@ public class RunMechanics : MonoBehaviour
             var crew = new GameObject("Dancers").transform; crew.SetParent(t, false); crew.localPosition = new Vector3(0f, .1f, 0f);
             for (int k = 0; k < 3; k++)
             {
-                var pre = Resources.Load<GameObject>("SingkabanParade_v02/" + DancerName[(idx + k) % 3]); if (pre == null) continue;
-                var d = Instantiate(pre, crew, false); d.transform.localPosition = new Vector3(-.65f + k * .65f, 1.05f, -1.2f + (k % 2) * .5f);
-                d.transform.localRotation = Quaternion.Euler(0f, 180f, 0f) * pre.transform.localRotation; d.transform.localScale = pre.transform.localScale * .85f;
+                // 7 Dec (DON: "not awkward"): dancers with arms that dance on the beat (were armless statues)
+                FloatDancer.Make(crew, DancerName[(idx + k) % 3], new Vector3(-.65f + k * .65f, 1.05f, -1.2f + (k % 2) * .5f), .85f, idx * 3 + k);
             }
             foreach (var c in t.GetComponentsInChildren<Collider>(true)) Destroy(c);
             Solid(t, new Vector3(0f, 1.5f, 0f), new Vector3(2.2f, 3f, 4.4f));

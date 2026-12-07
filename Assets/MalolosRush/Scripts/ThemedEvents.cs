@@ -615,6 +615,7 @@ public class ThemedEvents : MonoBehaviour
             var pre = Set.band[i % Set.band.Length]; if (pre == null) continue;
             float s = i % 2 == 0 ? -1f : 1f;
             var g = Visual(pre); g.name = "Themed_Band";
+            if (BandMarch.Apply(g)) { g.SetActive(false); g.SetActive(true); }   // 7 Dec: the musicians march in step (world bend sees the new pieces)
             g.transform.SetPositionAndRotation(At(20f + i * 22f, s * edge, 0f), Quaternion.LookRotation(f, Vector3.up) * pre.transform.rotation);
             props.Add(g);
         }
