@@ -1492,6 +1492,41 @@ public sealed partial class PistaGames : MonoBehaviour
         var shadow = Shape(d, "KalesaShadow", Circle, new Color(.25f, .12f, .13f, .27f), 380f, rideGround - 1f, 620f, 48f);
         var kalesa = PistaArt(d, "KalesaAndDriver", PistaTexture("Kalesa"), 380f, rideGround - 183f, 690f, 366f).rectTransform;
         kalesa.anchoredPosition = new Vector2(380f, -(rideGround - kalesa.rect.height * .5f));
+        // 7 Dec (DON: "animate the horse legs too"): the four legs are their own pieces (Kalesa_Leg0-3, cut from the same art; Kalesa_Body
+        // has them taken out). Each swings from its hip in a trot - diagonal pairs together, one stride every two beats - and lifts a
+        // little as it swings forward. The legs sit behind the body, and each reaches up under it, so a swing never opens a gap.
+        var legs = new List<(RectTransform r, Vector2 at, float amp, float phase)>();
+        var bodyTex = PistaTexture("Kalesa_Body");
+        if (bodyTex != null)
+        {
+            float px = kalesa.rect.width / 864f;   // design units per source pixel (the art is 864 x 489)
+            var legDefs = new (string n, float x0, float y0, float x1, float y1, float hx, float hy, float amp, float phase)[]
+            {   // drawn far to near; bounds and hip in source pixels (y down)
+                ("Kalesa_Leg0", 348f, 334f, 482f, 486f, 440f, 356f, 13f, Mathf.PI),   // far hind
+                ("Kalesa_Leg2", 616f, 336f, 701f, 486f, 668f, 354f, 13f, 0f),         // far front
+                ("Kalesa_Leg1", 473f, 334f, 582f, 479f, 508f, 352f, 13f, 0f),         // near hind
+                ("Kalesa_Leg3", 689f, 314f, 807f, 458f, 712f, 345f, 15f, Mathf.PI),   // near front (the lifted one)
+            };
+            foreach (var L in legDefs)
+            {
+                var tex = PistaTexture(L.n); if (tex == null) continue;
+                var r = MalolosUI.Rect(kalesa, L.n); var img = r.gameObject.AddComponent<RawImage>(); img.texture = tex; img.raycastTarget = false;
+                float lw = L.x1 - L.x0, lh = L.y1 - L.y0;
+                r.anchorMin = r.anchorMax = new Vector2(.5f, .5f);
+                r.sizeDelta = new Vector2(lw, lh) * px;
+                r.pivot = new Vector2((L.hx - L.x0) / lw, 1f - (L.hy - L.y0) / lh);
+                var at = new Vector2((L.hx - 432f) * px, (244.5f - L.hy) * px);
+                r.anchoredPosition = at; r.localRotation = Quaternion.identity; r.localScale = Vector3.one;
+                legs.Add((r, at, L.amp, L.phase));
+            }
+            if (legs.Count == 4)
+            {
+                var body = MalolosUI.Rect(kalesa, "KalesaBody"); var bimg = body.gameObject.AddComponent<RawImage>(); bimg.texture = bodyTex; bimg.raycastTarget = false;
+                MalolosUI.Stretch(body);
+                kalesa.GetComponent<RawImage>().enabled = false;   // the whole picture stays only for its size
+            }
+            else { foreach (var L in legs) Destroy(L.r.gameObject); legs.Clear(); }
+        }
         FiestaHeader(ui, "KALESA RIDE", "Tap as each horseshoe enters the ring.");
         var cue = FiestaFooter(ui, "HITS 0 / 18", "GET READY", false);
         const float trackHeight = 118f, ringX = 142f, pxPerSec = 360f;
@@ -1578,6 +1613,12 @@ public sealed partial class PistaGames : MonoBehaviour
             float suspension = 5f * Mathf.Abs(Mathf.Sin(ph)) + 8f * bob;
             kalesa.anchoredPosition = new Vector2(380f, -(rideGround - kalesa.rect.height * .5f) + suspension);
             kalesa.localRotation = Quaternion.Euler(0f, 0f, 1.2f * Mathf.Sin(ph));
+            foreach (var L in legs)
+            {   // a trot: swing from the hip; lift a little while the leg comes forward
+                float sw = Mathf.Sin(ph + L.phase), fwd = Mathf.Cos(ph + L.phase);
+                L.r.localRotation = Quaternion.Euler(0f, 0f, L.amp * Mathf.Min(speed, 1.3f) * sw);
+                L.r.anchoredPosition = L.at + new Vector2(0f, 9f * Mathf.Max(0f, fwd));
+            }
             shadow.color = new Color(.25f, .12f, .13f, .27f - suspension * .006f);
             glow = Mathf.MoveTowards(glow, 0f, dt * 4f); ringGlow.color = new Color(1f, .9f, .5f, .7f * glow);
             TickUi(ui, dt); yield return null;

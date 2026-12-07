@@ -265,6 +265,8 @@ public class PlayerController : MonoBehaviour
     public float CurrentDistance => totalDistanceTraveled;
     public bool IsGameOver => isGameOver;
     public bool IsAirborne => !isGrounded;
+    /// <summary>7 Dec 2026: up/down speed (m/s, + = rising), for the motorcycle's ramp-style pitch.</summary>
+    public float VerticalVelocity => verticalVelocity;
     public bool IsSliding => isSliding;
     public bool IsStumbling => stumbleTimer > 0f;
     public float SecondsSinceLaneChange => Time.time - lastLaneChangeTime;

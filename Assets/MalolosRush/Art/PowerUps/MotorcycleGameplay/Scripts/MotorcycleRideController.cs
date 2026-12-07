@@ -90,6 +90,7 @@ public class MotorcycleRideController : MonoBehaviour
 
     public void EndRide()
     {
+        pitch = pitchVel = 0f; wasAir = false;
         if (bikeRig != null)
         {
             bikeRig.ExitRide();
@@ -114,9 +115,30 @@ public class MotorcycleRideController : MonoBehaviour
             float lateral = Vector3.Dot(transform.position - previousPosition, player.RightDirection) / dt;
             var lean = bikeRig.GetComponent<RiderVisualLean>();
             if (lean != null) lean.SetSteer(Mathf.Clamp(lateral / Mathf.Max(.1f, fullLeanLateralSpeed), -1f, 1f));
+            if (lean != null) lean.SetPitch(useKalesa ? 0f : JumpPitch(dt));
         }
         previousPosition = transform.position;
     }
+
+    // 7 Dec 2026 (DON: "the motorcycle when it jumps - like a ramp up, not just a literal elevate"): the bike pitches through a jump.
+    // Take-off kicks the front up (turning on the rear wheel, like leaving a ramp), it stays nose-up while rising, levels at the top,
+    // dips the nose a little on the way down, and the springy settle on landing reads as the suspension. Motorcycle only, not the Kalesa.
+    [Header("Jump pitch (motorcycle)")]
+    public float maxNoseUp = 26f, maxNoseDown = 9f, takeoffKick = 170f;
+    float pitch, pitchVel; bool wasAir;
+    float JumpPitch(float dt)
+    {
+        bool air = player.IsAirborne; float vy = player.VerticalVelocity;
+        float target = 0f;
+        if (air) target = vy > 0f ? Mathf.Lerp(6f, maxNoseUp, Mathf.Clamp01(vy / 10f)) : Mathf.Lerp(6f, -maxNoseDown, Mathf.Clamp01(-vy / 12f));
+        if (air && !wasAir && vy > 1f) pitchVel += takeoffKick;   // the front lifts first
+        if (air && wasAir && vy > 1f && pitchVel < takeoffKick * .5f && vy > lastVy + 3f) pitchVel += takeoffKick * .8f;   // the air jump kicks again
+        wasAir = air; lastVy = vy;
+        pitchVel += ((target - pitch) * 160f - pitchVel * 15f) * dt;
+        pitch = Mathf.Clamp(pitch + pitchVel * dt, -maxNoseDown - 4f, maxNoseUp + 6f);
+        return pitch;
+    }
+    float lastVy;
 
     void OnDisable() => EndRide();
 }
