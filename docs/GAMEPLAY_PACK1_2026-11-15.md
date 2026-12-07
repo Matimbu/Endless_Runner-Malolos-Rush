@@ -759,3 +759,23 @@ Backup: `docs/backup_minigame_mechanics_2026-12-01/` (PistaGames.cs, RoadSpawner
 - **Kalesa Ride** (new `PistaKind.KalesaRide`, appended; NOT in the Pista rotation): the Kalesa themed event (Casa Real / old outer road) now opens a calm screen ride instead of the escort trail. Horseshoes slide to a ring; tap on the clip-clop (SAKTO / AYOS, no fail). The old town rolls by (bahay na bato, bell tower, Casa Real), one sourced fact card mid-ride (EO No. 173, 1965; NHCP / Museo ng Kasaysayang Pampulitika). 18 beats; keys from ThemedEvents.Finish: 60% = 1 key, 90% = 2 keys + Bonanza. The gold trail stays on the road after it as calm coins. Test hook: `PistaGames.DebugRideAccuracy`.
 - **Tested in Editor Play** (temporary hook, deleted): Market reveal then `???`, in-order picks turn green; Preso straight = TUMBA, short = KULANG, long = SOBRA, no taps in race = TAYA; Kalesa at 90% auto = "AYOS NA BIYAHE! +25"; coin heart/smiley read from the runner camera. Saves restored: coins 3019, keys 25, runs 737, best 11974.
 - **Not tested:** real finger swipes and taps on a phone, rhythm feel at 60 fps (Editor ran at low fps, so auto taps scored low), the RoadSpawner breather in a real 1200 m+ run (shapes were injected), screen games in a true portrait layout.
+
+## UPDATE 65 (7 Dec 2026, Claude Code): audit of every mini-game and new feature (DON: "audit all the mini games and all the new features")
+- **Code:** full clean recompile, 0 errors; 8 harmless warnings (unused fields, an unused `dragging` local in PistaGames). Risky paths read:
+  screen games that cannot open clear themselves when passed; the Kalesa Ride cannot get stuck (it checks pause first); the
+  DEMO panel turns off with Developer Mode. **Fixed:** `ZoneBanner.Suppressed` (static) could stay on after quitting mid-Karatig, so
+  the street banner never showed again - now reset in `ThemedEvents.OnDestroy` and at a new run.
+- **Live run (temporary hook, deleted):** 19 features one after another through the real placement (DEMO picker / Pista place /
+  quiz), screen games auto-played, errors and overlaps logged. Karatig, Kalesa Ride, Singkaban, Band, Traffic Light, Market Carts,
+  Parade, Palosebo, Pabitin, Palayok, Patintero, Luksong Baka, Sipa, Tumbang Preso, Bonanza, Relic Fever, Barasoain quiz: all start,
+  finish and give control back; **0 errors / exceptions**; saves restored. Market: the DEMO picker found no 130 m of free road in the
+  old town within 30 s (no-spawn set pieces) - it plays fine elsewhere (demo 1). "Paused after Heritage Photo" = the landmark
+  showcase waiting for a tap (expected). Tanong-gate frames during Palosebo/quiz came from the test's direct placement that skips
+  the spawner's reservation (real placement reserves the stretch); 6 frames during Band = a passed gate still despawning.
+- Not checked: a phone, real touch input, a full natural run to 3 km.
+
+## UPDATE 66 (7 Dec 2026, Claude Code): bug hunt (DON: "check if there's a bug and fix it immediately")
+- `ThemedEvents.RouteLaneAt`: Market items are judged at pick-up, so the hint always returned -1; it now points to the next pastry in the order.
+- `ThemedEvents` Kalesa: once the ride was asked, nothing ever cleared the event if the ride never reported back (it would hold the event slot and block gates all run); now cleared at length + 400 m.
+- `PistaGames.Overlay`: the "Sign" hide after a screen game now only touches that game's own banner (never during the Kalesa Ride or another event).
+- Re-test in Play (temporary hook, deleted): Karatig, Kalesa Ride, Market (hint lane 1), Palosebo, Sipa, Tumbang Preso all ok, 0 errors; saves restored (3019 / 25 / 741 / 11974). Backups: `docs/backup_bug_hunt_2026-12-07/`. Phone not tested.

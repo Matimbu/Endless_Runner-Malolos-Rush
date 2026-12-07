@@ -85,7 +85,8 @@ public class ThemedEvents : MonoBehaviour
     static readonly string[] PastryName = { "ENSAYMADA", "INIPIT" };
 
     void Awake() { Instance = this; CoinCollectible.Collected += OnCoin; }
-    void OnDestroy() { CoinCollectible.Collected -= OnCoin; if (Instance == this) Instance = null; }
+    // 7 Dec (audit): the karatula's banner block is a static flag - a quit to the menu mid-Karatig must not leave the zone banner off for good
+    void OnDestroy() { CoinCollectible.Collected -= OnCoin; ZoneBanner.Suppressed = false; if (Instance == this) Instance = null; }
 
     // ================================================================ placing
     public void Place(ThemedKind k, Vector3 stretchOrigin, Vector3 forward, Vector3 right, float[] laneX, int trailCoins)
@@ -130,7 +131,7 @@ public class ThemedEvents : MonoBehaviour
         if (kind == ThemedKind.Singkaban || kind == ThemedKind.Market)
         {   // the lane of the next good item ahead
             float a = Along(w); int best = -1; float bd = 1e9f;
-            foreach (var it in items) if (it.good && !it.taken && it.along > a - .5f && it.along - a < bd) { bd = it.along - a; best = it.lane; }
+            foreach (var it in items) if ((kind == ThemedKind.Market ? got < 3 && it.type == order[got] : it.good) && !it.taken && it.along > a - .5f && it.along - a < bd) { bd = it.along - a; best = it.lane; }   // 7 Dec: Market items are judged at pick-up (the order)
             return best;
         }
         float aa = Mathf.Clamp(Along(w) + ahead, 0f, length - .01f);
@@ -149,7 +150,7 @@ public class ThemedEvents : MonoBehaviour
     void Update()
     {
         if (player == null) { player = FindFirstObjectByType<PlayerController>(); if (player == null) return; }
-        if (player.CurrentDistance + 20f < lastPlayerRun) { lastMiniGameAt = -1e9f; photoLastRun = -1e9f; }   // a new run: earn it again
+        if (player.CurrentDistance + 20f < lastPlayerRun) { lastMiniGameAt = -1e9f; photoLastRun = -1e9f; if (state == State.Idle) ZoneBanner.Suppressed = false; }   // a new run: earn it again
         lastPlayerRun = player.CurrentDistance;
         var gm = GameManager.Instance;
         if (state == State.Idle) { PhotoWatch(gm); return; }
@@ -184,6 +185,7 @@ public class ThemedEvents : MonoBehaviour
                 else if (along > 25f) { Clear(); return; }   // never got a calm moment: skip it quietly
             }
             if (!rideAsked && (Vector3.Dot(player.ForwardDirection, f) < .9f || player.CurrentDistance - placedRun > length + 220f)) Clear();
+            if (rideAsked && player.CurrentDistance - placedRun > length + 400f) Clear();   // 7 Dec (bug hunt): a ride that never reported back can't hold the event slot all run
             return;
         }
         if (guide != null)

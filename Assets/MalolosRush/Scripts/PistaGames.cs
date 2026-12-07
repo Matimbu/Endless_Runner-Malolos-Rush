@@ -427,7 +427,7 @@ public sealed partial class PistaGames : MonoBehaviour
         if (kind == PistaKind.Palayok) ShardsOnRoad();   // 23 Nov: DON's Meshy shards where the broken pots hung
         // 1 Dec (demo): the game is played - its big road banner would fill the camera as the run resumes right under it (and hide the
         // breather coins), so it goes; the poles and props stay
-        if (ev != null && ev.root != null) foreach (var t in ev.root.GetComponentsInChildren<Transform>(true)) if (t.name == "Sign") t.gameObject.SetActive(false);
+        if (kind != PistaKind.KalesaRide && ev != null && ev.kind == kind && ev.root != null) foreach (var t in ev.root.GetComponentsInChildren<Transform>(true)) if (t.name == "Sign") t.gameObject.SetActive(false);
         for (float a = 0f; a < .3f; a += Time.unscaledDeltaTime) { cg.alpha = 1f - a / .3f; design.localScale = baseScale * (1f + .06f * a / .3f); yield return null; }
         Destroy(go);
         overlayOpen = false;
