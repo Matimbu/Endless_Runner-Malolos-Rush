@@ -828,3 +828,7 @@ Read every new animation (horse, wheel, motorcycle, band, floats, carts, screen-
 - **Fixed: Heritage Photo over a Tanong Gate.** The photo starts 125-140 m before a landmark and only checked Pista games, so a gate already on the road (or a road mechanic) could run inside it (881 frames in the run). `TanongGate.AnyAhead` (gates on the road now) + `ThemedEvents.PhotoWatch` skips the photo when a gate stands in its stretch, or a road mechanic / Bonanza is on; the DEMO Photo button checks the same.
 - Tidy: the Kalesa wheel's position line had slipped into a comment (worked by default, now explicit).
 - Re-test: Photo twice, Band, Kalesa Ride: no gate during the photo, 0 errors, saves restored. Backup `docs/backup_minigame_bugs_2026-12-07/`. Phone / real touch not tested.
+
+## UPDATE 77 (7 Dec 2026, Claude Code): members' APK (DON: "build and we give it to our members")
+- `Builds/Android/MalolosRush_v0.4.12_members_2026-12-07.apk` (copy of `MalolosRush-Tester-Release.apk`, Tools > Malolos Rush > Build Tester APK (Release speed test)): release speed, Developer Mode on (DEMO panel), same app ID and debug signature as earlier test builds (installs over them, saves kept). Built from master 08fac966 with 0 errors in 13 min; 513 MB. Not installed or played on a phone yet.
+- Next (DON): optimize the game after this build (size and speed; see PERFORMANCE_DEBUGGING_HISTORY.md first).

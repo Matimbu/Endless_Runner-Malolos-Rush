@@ -221,3 +221,30 @@ Same phone, LOW graphics, 60 fps target, Mobile pipeline, 150 s screen recording
 ## 10 Nov 2026 — building LODs made uniform (Claude Code, visual request, not a perf fix)
 
 DON: town buildings must not change shape when the runner gets close. New runtime `Scripts/UniformBuildingLods.cs` makes every LOD level of building LODGroups (shop rows, Old Malolos houses, market shops, Paseo/backdrop blocks, roadside homes; 318 groups in Play) use the LOD0 renderers; the far cull is unchanged. Measured whole-map totals: LOD0 1.11M vs LOD1 0.62M triangles over 404 groups, so middle-distance buildings now cost about 1.8x. One GamePlay frame at the STI start in Editor: tri 588k, DC 855, 60 FPS (not a before/after comparison). **Not measured on a phone.** If phone FPS drops, first suspect this; `UniformBuildingLods.Enabled = false` reverts.
+
+## 7 Dec 2026 (Claude Code): APK size breakdown of the members' build (measurement only, nothing changed)
+
+**Symptom:** DON: "now optimize the game". Members' APK `Builds/Android/MalolosRush_v0.4.12_members_2026-12-07.apk` (Tester Release, Developer Mode on) is **513 MB** (9 Nov release: 426 MB).
+**Evidence:** Unity build report in Editor.log (Unity 6000.3, Android, 7 Dec 21:40): user assets 621.5 MB uncompressed = textures 313.7 MB, meshes 265.8 MB, sounds 22.0 MB, animations 5.9 MB. By area: `Art/Characters/Skins` 262.7 MB, `UI/Resources/HeritageMuseum_v01` 64.3 MB, `Art/Reels/Resources` 63.2 MB, `Art/Buildings/Landmarks` 43.2 MB.
+**Biggest single cause:** the three HD outfit preview models (Runner Outfits / ME pages), 198 MB together:
+- `FestivalPreview_v13`: Festival_HD_Bound mesh 444k verts / 814k tris (50 MB, Read/Write ON) + Festival_Body_HD.png 4096x4096 (21.3 MB).
+- `PresidentialPreview_v14`: 385k verts / 679k tris (43 MB, Read/Write ON) + 4096x4096 texture (21.3 MB).
+- `PEPreview_Source_v19`: 364k verts / 670k tris (35.5 MB, Read/Write ON) + 4096x4096 texture (21.3 MB) + 4096x256 lanyard.
+For scale: a whole gameplay frame draws 1.0-1.6 M triangles; one preview is 0.7-0.8 M. The 4096 textures have no Android override (the Android default cap of 2048 is not applied because the importer max is 4096).
+**Speed:** not measured: no phone connected (adb shows no device). The 10 Nov uniform building LODs (1.8x middle-distance building cost) are still unmeasured on a phone.
+**Status:** measurement only. Fix options were put to DON (cap the preview textures to 2048 on Android; turn off Read/Write on the preview meshes if nothing reads them; simplify the preview meshes; phone FPS capture with the Redmi connected).
+
+## 7 Dec 2026 (Claude Code, later): outfit preview size cut installed (DON: "safe size cuts first, also simplify previews")
+
+**Changed (Editor, Unity 6000.3, Android target):**
+- **Textures:** Android override max 2048 on `Festival_Body_HD.png`, `Presidential_HD_v14.png`, `PE_Preview_Color_v19.png`, `PE_Lanyard_STI_v19.png` (were 4096 with no Android override). Editor/PC keep 4096. Expected build saving about 48 MB uncompressed (3 x 21.3 MB -> 3 x 5.3 MB).
+- **Read/Write kept ON:** `ProfileCharacterPreview.MeasureBounds` calls `SkinnedMeshRenderer.BakeMesh`, which needs readable meshes on the phone.
+- **Meshes simplified** (new `Editor/PreviewMeshSimplify.cs` + `Tools/blender_decimate.py`, Blender 5.1 headless): weld, protect UV seams and the head (top 28% along mesh +z, which is world up after the rig), Decimate collapse; the **original head triangles are put back exactly**; written back INTO the same mesh asset (same GUID / file ID), same 35 bones and bind poses.
+  - `Festival_HD_Bound`: 814k -> **180k tris** (444k -> 118k verts), file 50 -> 25.7 MB.
+  - `Presidential_HD_Bound`: 679k -> **180k tris** (385k -> 112k verts), file 43 -> 24.6 MB.
+  - `PEPreview_Source_v19`: **left original**: at 180k and 300k its chest print (HIGH SCHOOL) smeared below the protected head.
+**Checks:** fixed-camera captures (bind pose, front + 3/4, body + face close-up; the capture repeats with 0.0% pixel difference): pixels differing by > 30/255 vs the original: Festival body 1.0%, face 1.7-2.2%; Presidential body 0.8-1.8%, face 3.0-5.3% (mostly edge shading; faces look the same by eye). Play: `SkinPreviewPreload` warmed all previews, `BakeMesh` works (readable), 0 errors. Pictures: `Exports/MiniGame_Screens_2026-12-07/Preview_*_Before_After.png`.
+**Lessons:** these meshes lie along +z in mesh space (a y-based "head" band cut a thin slice and simplified the face); copying the dense mesh's normals onto a simplified surface makes it blotchy; `EditorUtility.CopySerialized` onto a loaded mesh needs `AssetDatabase.ImportAsset(ForceUpdate)` before a SkinnedMeshRenderer can draw it.
+**Not measured:** the new APK size (needs a build) and phone memory / FPS in Runner Outfits (no phone connected).
+**Save note:** a plain Play entry auto-started a run (coins 3019 -> 3047, runs 741 -> 742); restored to 3019 / 741 by hand. Keys 25 and best 11974 unchanged.
+**Backups:** `docs/backup_preview_optimize_2026-12-07/` (original meshes and texture metas).
