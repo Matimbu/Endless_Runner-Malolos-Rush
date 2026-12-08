@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/logo/MalolosRush_Logo.png" width="420" alt="Malolos Rush: Heritage Runner logo">
+</p>
+
 # 🏃‍♂️ Malolos Rush
 
 ### A 3D Low-Poly Endless Runner • Malolos, Bulacan 🇵🇭
@@ -214,7 +218,7 @@ The goal is **controlled randomness** rather than fully random lane generation.
 
 ## 🗓️ Progress Timeline
 
-A dated record of the whole project since August 2026 — programming, Blender and 3D asset work, design decisions, debugging and releases — written for the capstone adviser:
+A dated record of the whole project from August to December 2026, with screenshots for each phase — programming, Blender and 3D asset work, design decisions, debugging and releases — written for the capstone adviser:
 
 **→ [`docs/PROGRESS_TIMELINE.md`](docs/PROGRESS_TIMELINE.md)**
 
