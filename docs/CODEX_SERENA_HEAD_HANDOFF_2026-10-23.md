@@ -37,7 +37,7 @@ DON chose the Meshy "Serena" head (face, hair, gold hoops) for both outfits, and
 2. **Point the skins at v07 (not done yet).** After DON approves the renders:
    - `Data/Skins/Skin_Student_Female.asset` → `visualPrefab` = `SerenaHead_v07/Player_Default_F_Serena_v07.prefab`
    - `Data/Skins/Skin_Singkaban_F_Test.asset` → `visualPrefab` = `SerenaHead_v07/Player_Singkaban_F_Serena_v07.prefab`
-   - Back up both assets first. A backup folder already exists at `Backups/FemaleFix_v06/`.
+   - Back up both assets first. A backup folder already exists at `docs/backups/FemaleFix_v06/`.
 3. **Play Mode check:** run, jump, slide, caught and bike for both outfits.
    - Watch the long hair clipping through the shoulders and back. If it does, raise the Spine2 share in `serena_fit.py` (the hair weights).
    - Watch the neck seam when she turns her head.

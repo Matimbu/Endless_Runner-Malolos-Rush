@@ -99,7 +99,7 @@ Not performed: real Firebase save traffic/auth/token refresh for this feature, F
 
 ## Backups and reruns
 
-Original 18 edited files are mirrored under docs/backup_cloud_save_2026-11-05/ with their full relative paths. preexisting-status.txt records the dirty tree at start. NEXT_SESSION.md's pre-existing content was preserved and the status note prepended.
+Original 18 edited files are mirrored under docs/backups/backup_cloud_save_2026-11-05/ with their full relative paths. preexisting-status.txt records the dirty tree at start. NEXT_SESSION.md's pre-existing content was preserved and the status note prepended.
 
 Latest full isolated test backup/results: Library/CloudSaveTests/97c5852d06c2419c873aa1577b7bbee2/ (save-backup.json, copied original SQLite, temporary test database and results.txt). Separate existing-test equipment backup: Library/CloudSaveTests/existing-economy-equipment-backup.json. UI identity backup: Library/CloudSaveTests/UI/identity-backup.json. Do not use test fixture data as a player restore.
 
@@ -120,7 +120,7 @@ With Play stopped and MainMenu open, rerun Tools > Malolos Rush > Cloud Save Sel
 
 Cloud saves do not exist retroactively for players who have never uploaded/associated their old local data; a lost old phone cannot be recovered from a leaderboard-only record. Invalid local/cloud data fails closed and may require support/manual repair. Preserved unconfirmed paid items and their recovery wallets are intentionally not automatically imported. They remain together in the archive and require a safe manual resolution; the conflicting purchase cannot be enabled on the active account while also restoring an unspent cloud wallet. This is a deliberate safety limitation rather than a claim that every offline branch can be combined. Client JSON authenticity and deliberate modified-client cheating require a future trusted server if desired. Keep the existing Newtonsoft JSON package/runtime dependency when changing packages.
 
-To roll back source, compare later edits first, then restore only the listed changed code/rule files from docs/backup_cloud_save_2026-11-05/. Remove only this feature's five new source/manifest files and their matching .meta files. Keep current PlayerPrefs, UID profile/recovery data, SQLite and all unrelated assets/changes; do not reset saves or restore entire directories. Merge documentation changes rather than overwriting newer handoffs. No remote rollback is needed for this session because nothing was deployed. If rules are deployed in a later session, plan any remote rule rollback separately; removing access must not delete saves.
+To roll back source, compare later edits first, then restore only the listed changed code/rule files from docs/backups/backup_cloud_save_2026-11-05/. Remove only this feature's five new source/manifest files and their matching .meta files. Keep current PlayerPrefs, UID profile/recovery data, SQLite and all unrelated assets/changes; do not reset saves or restore entire directories. Merge documentation changes rather than overwriting newer handoffs. No remote rollback is needed for this session because nothing was deployed. If rules are deployed in a later session, plan any remote rule rollback separately; removing access must not delete saves.
 
 ## Full exact save-key whitelist
 

@@ -6,7 +6,7 @@ change when getting closer, clear stretch after turns (#9), Mute All horn (#6), 
 Not requested (left alone): figure pop-up speed, POV notice, power-up HUD, Singkaban intensity, lag items, intro skip,
 in-game bug form, downloadable landmarks.
 
-Backups of every edited script: `docs/backup_tester_fixes_2026-11-10/` (plus `editor_playerprefs_before_tests.reg`).
+Backups of every edited script: `docs/backups/backup_tester_fixes_2026-11-10/` (plus `editor_playerprefs_before_tests.reg`).
 
 ## Installed
 
@@ -43,4 +43,4 @@ No scene save, commit or build.
 
 ## Correction — backdrops (10 Nov, later)
 
-DON: "revert the random buildings", "all backdrops". What he saw was `_Environment/Backdrop/Backdrop_*` swapping models up close. `UniformBuildingLods.Enabled` is now **false** (reverted; file kept). Instead the 6 backdrop prefabs (`RoadKit/Backdrop_Block_A-D`, `Backdrop_TreeClump_Mango/Palm`) now use the LOD0 mesh and material on LOD1 and LOD2, so all 319 backdrops in GamePlay look the same at every distance (works in Scene view and Play; cull distance unchanged). Backup: `docs/backup_backdrop_lods_2026-11-10/`. LOD FBX files untouched. Checked: 319 groups, 636 LOD1/2 renderers same mesh, 0 different. Not checked: phone FPS. Not committed.
+DON: "revert the random buildings", "all backdrops". What he saw was `_Environment/Backdrop/Backdrop_*` swapping models up close. `UniformBuildingLods.Enabled` is now **false** (reverted; file kept). Instead the 6 backdrop prefabs (`RoadKit/Backdrop_Block_A-D`, `Backdrop_TreeClump_Mango/Palm`) now use the LOD0 mesh and material on LOD1 and LOD2, so all 319 backdrops in GamePlay look the same at every distance (works in Scene view and Play; cull distance unchanged). Backup: `docs/backups/backup_backdrop_lods_2026-11-10/`. LOD FBX files untouched. Checked: 319 groups, 636 LOD1/2 renderers same mesh, 0 different. Not checked: phone FPS. Not committed.

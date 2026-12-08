@@ -28,7 +28,7 @@ The photographs establish doors -> top landing -> straight stair flight -> sidew
 
 ## Backups
 
-`docs/backup_opening_lobby_2026-11-07/` contains pre-edit `.bak` copies of OpeningStage.cs, OpeningCutscene.cs, OpeningCutsceneTest.cs and NEXT_SESSION.md. Protected scene/road/player/camera/loading source hashes and private PlayerPrefs/score database backups are in ignored `Library/OpeningValidation/`, not in shared docs.
+`docs/backups/backup_opening_lobby_2026-11-07/` contains pre-edit `.bak` copies of OpeningStage.cs, OpeningCutscene.cs, OpeningCutsceneTest.cs and NEXT_SESSION.md. Protected scene/road/player/camera/loading source hashes and private PlayerPrefs/score database backups are in ignored `Library/OpeningValidation/`, not in shared docs.
 
 ## Validation
 
@@ -55,4 +55,4 @@ Not tested: an Android phone, GPU/device FPS, touch input on a physical screen, 
 Final labeled preview: [OpeningLobby_2026-11-07.png](images/OpeningLobby_2026-11-07.png). Backups and this report are local; nothing committed or built.
 
 ## Pacing revision — 7 November 2026, after DON's feedback
-The road approach felt too long. Shared story-clock remapping now gives the lobby establishing shot 3.5 seconds; the existing story beats continue through the stair foot at 9.5 seconds, and the right-turn/road/camera approach is compressed from 4 seconds to 2.5 seconds. Total remains 12 seconds. Camera, actors, pass, captions and audio share this remapping. This supersedes the earlier timing table and makes the earlier preview outdated. Unity refresh command passed; new full-speed Play/Skip visual testing has not been performed on this pacing revision. Backup: docs/backup_opening_pacing_2026-11-07/OpeningCutscene.cs.bak. No scene, road, physics, commit or build changes.
+The road approach felt too long. Shared story-clock remapping now gives the lobby establishing shot 3.5 seconds; the existing story beats continue through the stair foot at 9.5 seconds, and the right-turn/road/camera approach is compressed from 4 seconds to 2.5 seconds. Total remains 12 seconds. Camera, actors, pass, captions and audio share this remapping. This supersedes the earlier timing table and makes the earlier preview outdated. Unity refresh command passed; new full-speed Play/Skip visual testing has not been performed on this pacing revision. Backup: docs/backups/backup_opening_pacing_2026-11-07/OpeningCutscene.cs.bak. No scene, road, physics, commit or build changes.

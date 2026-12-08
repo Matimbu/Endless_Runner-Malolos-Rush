@@ -215,7 +215,7 @@ Same phone, LOW graphics, 60 fps target, Mobile pipeline, 150 s screen recording
 **Symptom (DON, own feel test, no numbers):** runs feel smooth with Mute All on, laggy with sound on. Phone not stated (Redmi / Samsung).
 **What Mute All changes (code read):** `AudioManager.PlaySfx` returns early, so no effect plays; music keeps playing at volume 0 (streaming Vorbis, unchanged by mute). The procedural jeepney horn is static and built once; it is not the cause.
 **Found:** all 18 clips in `Resources/Sfx` had `preloadAudioData: 0` and were loaded lazily by `AudioManager.Slot()` on their first play, i.e. during a run (first coin, lane swap, slide, power-up, relic, game over). Load type was already DecompressOnLoad, so later plays cost nothing; only the first one per clip loaded and decoded on the main thread (largest: `relic_pickup.wav`, 460 KB, also used for the three relic pieces).
-**Change:** preload ON, load-in-background OFF for every clip in `Resources/Sfx` (format unchanged); `AudioManager.WarmSfx()` in Awake loads every effect at startup. Editor Play check: all 18 clips `Loaded` on the main menu before any run. Backups: `docs/backup_sfx_preload_2026-11-11/`.
+**Change:** preload ON, load-in-background OFF for every clip in `Resources/Sfx` (format unchanged); `AudioManager.WarmSfx()` in Awake loads every effect at startup. Editor Play check: all 18 clips `Loaded` on the main menu before any run. Backups: `docs/backups/backup_sfx_preload_2026-11-11/`.
 **Status:** HYPOTHESIS. Not measured on a phone; one-time mid-run hitches would fit "smoother when muted", a steady FPS difference would not. If DON still feels a difference with sound on, measure with the phone connected (adb screenrecord + `[Perf]` logcat) with Mute All on vs off.
 
 ## 10 Nov 2026 — building LODs made uniform (Claude Code, visual request, not a perf fix)
@@ -247,10 +247,10 @@ For scale: a whole gameplay frame draws 1.0-1.6 M triangles; one preview is 0.7-
 **Lessons:** these meshes lie along +z in mesh space (a y-based "head" band cut a thin slice and simplified the face); copying the dense mesh's normals onto a simplified surface makes it blotchy; `EditorUtility.CopySerialized` onto a loaded mesh needs `AssetDatabase.ImportAsset(ForceUpdate)` before a SkinnedMeshRenderer can draw it.
 **Not measured:** the new APK size (needs a build) and phone memory / FPS in Runner Outfits (no phone connected).
 **Save note:** a plain Play entry auto-started a run (coins 3019 -> 3047, runs 741 -> 742); restored to 3019 / 741 by hand. Keys 25 and best 11974 unchanged.
-**Backups:** `docs/backup_preview_optimize_2026-12-07/` (original meshes and texture metas).
+**Backups:** `docs/backups/backup_preview_optimize_2026-12-07/` (original meshes and texture metas).
 
 ## 7 Dec 2026 (Claude Code, night): bug check of the preview optimization STARTED, not finished (continue tomorrow)
 DON: "check if there's a bug in the optimization", then "push and we come back tomorrow".
 - Planned checks: (1) open edges / cracks where the restored original head meets the simplified body; (2) the preview in its idle animation pose, not only the T-pose (captures so far were bind pose only, so bone weights are not yet verified visually); (3) bone weights summing to 1, part (submesh) counts, bind poses; (4) the Android texture overrides.
-- The first check (a Unity command copying the original meshes into a temp `Assets/_TmpOrigPreview` folder and counting open edges) hung the Unity command channel for 30 minutes and was stopped by DON; nothing was measured. The temp folder was deleted (originals stay in `docs/backup_preview_optimize_2026-12-07/`). Next time: run the edge/weight count on the exported .bin files outside Unity (Blender or Python) instead of loading 50 MB meshes in a Unity command.
+- The first check (a Unity command copying the original meshes into a temp `Assets/_TmpOrigPreview` folder and counting open edges) hung the Unity command channel for 30 minutes and was stopped by DON; nothing was measured. The temp folder was deleted (originals stay in `docs/backups/backup_preview_optimize_2026-12-07/`). Next time: run the edge/weight count on the exported .bin files outside Unity (Blender or Python) instead of loading 50 MB meshes in a Unity command.
 - Unity may need a moment (or a restart) after the stopped command before the next session.

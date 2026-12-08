@@ -8,7 +8,7 @@ using UnityEngine;
 /// triangles each (198 MB of the 513 MB APK with their textures). Export writes a mesh to a small binary file; Blender (background,
 /// Tools/blender_decimate.py) welds and decimates it keeping UVs, colours and bone weights; Import writes the result back INTO the same
 /// mesh asset (same GUID and file ID, so prefabs keep their references) with the original bones and bind poses. Capture renders a prefab
-/// for before / after pictures. Originals: docs/backup_preview_optimize_2026-12-07/.
+/// for before / after pictures. Originals: docs/backups/backup_preview_optimize_2026-12-07/.
 /// File format (little endian): int nv, int nsub, nsub x int indexCount; then float pos[3nv], nrm[3nv], uv[2nv], col[4nv],
 /// int bone[4nv], float weight[4nv]; then int indices (all submeshes in order).
 /// </summary>

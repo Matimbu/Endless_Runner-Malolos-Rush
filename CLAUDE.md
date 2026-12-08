@@ -8,6 +8,8 @@
 
 # Malolos Rush: read before any change
 
+**Find any doc or folder:** [docs/INDEX.md](docs/INDEX.md). New backups go in `docs/backups/backup_<topic>_<date>/`. Loose source files (Mixamo, Blender, icons) go in `_Workspace/`, not the project root.
+
 **Claude Code: use the matching skill first, without being asked:**
 - Roads, layout, buildings, props or world screenshots: `malolos-map`
 - Menus, screens, HUD, popups or UI mockups: `malolos-ui-screen`

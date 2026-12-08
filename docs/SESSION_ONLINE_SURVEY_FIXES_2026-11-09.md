@@ -24,7 +24,7 @@ Commit `99b2d07` (pushed 9 Nov) holds the menu cleanup, WIKI MALOLOS page and Co
 - `docs/INSTALL_GUIDE.md` written.
 
 ## Backups
-`docs/backup_leaderboard_fix_2026-11-09/` (all changed C# files, rules, SettingsScreen), `docs/backup_app_icon_2026-11-09/` (old icons + the new source image).
+`docs/backups/backup_leaderboard_fix_2026-11-09/` (all changed C# files, rules, SettingsScreen), `docs/backups/backup_app_icon_2026-11-09/` (old icons + the new source image).
 
 ## Checked
 - Unity compiled with no errors after each change. Play mode: Settings popups open, scroll text exists, close back to Settings, Back goes Home.
@@ -44,7 +44,7 @@ Commit `99b2d07` (pushed 9 Nov) holds the menu cleanup, WIKI MALOLOS page and Co
 ## Addendum (9 Nov, late): pause, Developer Mode road and phone performance
 - `LandmarkShowcaseManager.ResumeFromPauseMenu()` + call in `GameManager.ResumeRoutine`: pressing the HUD Pause button while a landmark card was frozen for reading, then CONTINUE, left the run frozen (time scale 0). CONTINUE now also ends the reading pause.
 - `GameManager.AutoPause()`: the run opens the pause menu when the app loses focus or is paused (calls, Home, notification shade). Skipped in the Editor.
-- `RoadSpawner.cs`: `testRunActive` was `AdminMode.UnlockAll`, so Developer Mode ran a power-up test sequence whose `ClearTestArea` removed cars and obstacles around each test pickup and skipped side-jam traffic. It is now `false` (Developer Mode = unlock-all + FPS only, as TestRun.cs and DON's rule say). Backup: `docs/backup_pause_fix_2026-11-09/`.
+- `RoadSpawner.cs`: `testRunActive` was `AdminMode.UnlockAll`, so Developer Mode ran a power-up test sequence whose `ClearTestArea` removed cars and obstacles around each test pickup and skipped side-jam traffic. It is now `false` (Developer Mode = unlock-all + FPS only, as TestRun.cs and DON's rule say). Backup: `docs/backups/backup_pause_fix_2026-11-09/`.
 - `VehicleMover.SafeClosestPoint`: `Collider.ClosestPoint` on non-convex mesh colliders logged a warning every call and returned the query point; it now falls back to the collider bounds.
 - `GraphicsQuality.DefaultLevel()`: weak GPUs (Mali-G3x/G5x/T, PowerVR, old Adreno) or < 4.5 GB RAM start on Low when no level was saved.
 - Phone measurement (Redmi MT6789, 120 Hz screen): menu held ~58 fps; main thread ~35-43% of one core, so not CPU-bound; log shows "Vulkan: Too much vertex data per render pass". No gameplay frame timing captured yet. Next experiments: gameplay timing with the FPS overlay and a screen recording (ffmpeg showinfo works), then Vulkan vs OpenGL ES 3, then fewer bend subdivisions.

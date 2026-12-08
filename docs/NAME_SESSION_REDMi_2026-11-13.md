@@ -15,7 +15,7 @@ The app retained its UID/name and showed “connected” even when its session c
 - `SettingsScreen`: show SIGN IN AGAIN for an unusable session instead of claiming it is connected. No sign-out/data-reset step is required.
 - No Firebase rules or live account data changed by the patch or automated tests.
 
-Backups: `docs/backup_name_session_2026-11-13/`.
+Backups: `docs/backups/backup_name_session_2026-11-13/`.
 
 ## Validation
 

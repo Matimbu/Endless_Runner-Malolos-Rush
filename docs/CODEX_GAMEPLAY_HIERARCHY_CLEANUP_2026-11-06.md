@@ -24,7 +24,7 @@ Active holders: `_Environment/Roads/FlyoverStretch_Fixed`, `_Environment/Flyover
 - `FlyoverJamBuilder.cs`: Build checks the active scene, includes inactive holders, preserves existing holders, and validates all prefabs before creating the group. Remove is disabled pending manual inspection. Lane values derive from `MalolosRoute.NorthX` and 2.7 m; with the current 10.6 centre these retain the intended values. The existing holder remains at its original path.
 - Both builders now refuse to rebuild an existing holder rather than compare its contents; this is a protective limitation, not the requested full manual-modification comparison or a complete rebuild workflow. Their output paths remain inconsistent. No hierarchy cleanup was performed.
 
-Backups: `docs/backup_gameplay_hierarchy_2026-11-06/` contains the original scene and both scripts. The saved scene hash matches its backup after the edits.
+Backups: `docs/backups/backup_gameplay_hierarchy_2026-11-06/` contains the original scene and both scripts. The saved scene hash matches its backup after the edits.
 
 ## Validation and remaining work
 

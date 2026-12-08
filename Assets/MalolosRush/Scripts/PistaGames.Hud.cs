@@ -6,7 +6,7 @@ using UnityEngine;
 // day to the game's own "Takbo" UI style (docs/UI_STYLE_GUIDE.md, DON: "match our game theme colors"): sticker plates with an ink
 // outline, a darker bevel edge, a glossy top and a drop shadow; Barlow Chunky titles in white/yellow with an ink outline; Montserrat
 // body text in ink on white; Sky for headers, Green for "do it now", Red for misses, Yellow for coins and wins, Ink glass for bars.
-// Codex's version is kept in docs/backup_minigame_ui_2026-12-01/codex_version/.
+// Codex's version is kept in docs/backups/backup_minigame_ui_2026-12-01/codex_version/.
 public sealed partial class PistaGames
 {
     static readonly Color HudPanel = MalolosUI.Ink;                                  // bars and tracks over the art

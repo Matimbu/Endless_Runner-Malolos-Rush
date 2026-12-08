@@ -44,7 +44,7 @@ Nothing below is installed yet except the two Kalesa Ride fixes at the end. Each
 
 ## UPDATE (1 Dec, later): Codex's painted art + the theme restyle (DON: "match our game theme colors", "you take over")
 - Codex had already replaced the code backdrops with painted art (`UI/Resources/FiestaArt/`) and added a HUD kit
-  (`PistaGames.Hud.cs`). DON told Claude Code to take over. Codex's version is backed up in `docs/backup_minigame_ui_2026-12-01/codex_version/`.
+  (`PistaGames.Hud.cs`). DON told Claude Code to take over. Codex's version is backed up in `docs/backups/backup_minigame_ui_2026-12-01/codex_version/`.
 - Claude Code restyled that kit to the Takbo style (UI_STYLE_GUIDE): sticker plates (ink outline, darker bevel, gloss, shadow);
   a Sky header with a yellow-gradient Chunky title and the instruction on a white card; an Ink action bar with a Green "do it now"
   button that pulses (Slate while waiting); timer fill Yellow, then Orange, then Red; round notices on white cards (misses in Red,
@@ -76,4 +76,4 @@ Nothing below is installed yet except the two Kalesa Ride fixes at the end. Each
 - DON: "make the timer around the question for the puzzle": the landmark showcase quiz's trivia timer is now a ring hugging the
   question card (`PistaGames.BorderTimer` / `SetBorderTimer`), draining from the top centre, yellow then orange then red. The old
   bar under the card is hidden (its tick sounds still play). The mini-games keep the loading-bar timer.
-- Checked in Editor Play, portrait. Not on a phone. Backups in docs/backup_minigame_ui_2026-12-01/.
+- Checked in Editor Play, portrait. Not on a phone. Backups in docs/backups/backup_minigame_ui_2026-12-01/.

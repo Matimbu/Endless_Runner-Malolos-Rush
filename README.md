@@ -458,4 +458,4 @@ Brand names in the game are fictional (except STI College Malolos), and real log
 
 ## Codex handoff — 16 October 2026
 
-For Claude Code and other developers: read [README_CODEX_CHANGES.md](README_CODEX_CHANGES.md) for the installed flyover construction, swipe-control changes, backups, validation results and remaining checks.
+For Claude Code and other developers: read [docs/archive/README_CODEX_CHANGES.md](docs/archive/README_CODEX_CHANGES.md) for the installed flyover construction, swipe-control changes, backups, validation results and remaining checks.

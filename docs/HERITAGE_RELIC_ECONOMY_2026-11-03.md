@@ -34,7 +34,7 @@ HUD: number brought in front of its glass pill (it was faded), pill ends left of
 `RoadSpawner.HeritageRelicFallback` (checked every .25 s from `Update`): once a key is `heritageRelicFallbackOverdue` (60 m) late, the nearest active hand-placed ground coin (`HandPlacedItem`, .6–1.35 m above the runner) 30–80 m ahead and within 4.5 m sideways is hidden through `CollectObject` (it returns after 30 s like a collected coin) and a key takes its spot. The scene has 123 hand-placed coins (103 at ground height). Play: zones 4–6, about 900 m → 2 keys, both on hand-placed lines and collected by a straight runner (was 1 per 945 m). No console errors; saves restored afterwards.
 
 ## Backups
-`docs/backup_heritage_relic_economy_2026-11-03/` (all edited scripts as they were).
+`docs/backups/backup_heritage_relic_economy_2026-11-03/` (all edited scripts as they were).
 
 ## Checked (Unity MCP back, same evening)
 - Unity import: model, 3 materials (URP Lit / Particles Unlit), textures, icon and price asset all load; 0 console errors.

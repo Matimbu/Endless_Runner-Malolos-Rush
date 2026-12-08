@@ -11,4 +11,4 @@ Real photos used in the landmark showcase (album polaroids and the photo puzzle 
 | barasoain_5.png | From above | [Barasoain Church drone (Paseo Del Congreso, Malolos, Bulacan; 06-15-2026).jpg](https://commons.wikimedia.org/wiki/File:Barasoain_Church_drone_(Paseo_Del_Congreso,_Malolos,_Bulacan;_06-15-2026).jpg) | Patrickroque01 | CC BY-SA 4.0 | cropped to 3:2, resized 1800x1200 |
 | barasoain_6.png | The bell tower | [Barasoain Church Bell Tower, Malolos, Bulacan, Sep 2025.jpg](https://commons.wikimedia.org/wiki/File:Barasoain_Church_Bell_Tower,_Malolos,_Bulacan,_Sep_2025.jpg) | Ralff Nestor Nacor | CC BY-SA 4.0 | cropped to 2:3, resized 1200x1800 |
 
-The earlier in-game renders are kept in `docs/backup_puzzle_photos_2026-11-30/`. The downloaded originals are in `_Imports/Commons_Barasoain_20261130/` (not committed).
+The earlier in-game renders are kept in `docs/backups/backup_puzzle_photos_2026-11-30/`. The downloaded originals are in `_Imports/Commons_Barasoain_20261130/` (not committed).

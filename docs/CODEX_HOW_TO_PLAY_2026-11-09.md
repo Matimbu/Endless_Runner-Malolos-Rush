@@ -10,7 +10,7 @@ Replaced the five-card swipe tutorial with a single portrait overview in `Assets
 
 Pictures: `Assets/MalolosRush/UI/Resources/HowToPlay_v01/`.
 Preview exports: `Exports/HowToPlay/` (540x960, 540x1200, 768x1024).
-Original tutorial backup: `docs/backup_HowToPlay_2026-11-09/HowToPlayScreen.cs.txt`.
+Original tutorial backup: `docs/backups/backup_HowToPlay_2026-11-09/HowToPlayScreen.cs.txt`.
 
 The editor helper `HowToPlayCapture` stages the actual GamePlay models for clear screenshots: player movement and collisions are disabled, the jump is posed above the road, and each power-up is captured separately. Collection flags are restored immediately after activation. Captures do not save scenes. The helper's Preview method renders the tutorial without running the game or changing progress.
 
