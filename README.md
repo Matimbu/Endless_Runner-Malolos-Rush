@@ -9,6 +9,15 @@
 The game combines **fast-paced endless-runner gameplay** with a stylized interpretation of **Malolos' streets, landmarks, vehicles, food, festivals and history**.
 
 > 🎓 **Capstone final — version 0.4.8 (November 2026).** This is the version presented at the final oral defense on **14 November 2026**. See [Final state](#-final-state-capstone-v048) for what is in it and what was tested.
+>
+> 🎉 **After the defense (15 Nov – 7 Dec 2026):** the panel asked for more challenge, so the game gained new power-ups, a jump pad and rooftop run, the Tanong Gate lane quiz, themed road events and Filipino laro ng lahi mini-games. See [Post-defense update](#-post-defense-update-15-nov--7-dec-2026), with screenshots.
+
+<p align="center">
+  <img src="docs/images/demo_2026-12-01/01_karatig_shout.png" width="190" alt="Karatig Jeepney Rush road event">
+  <img src="docs/images/jumppad_meshy_trail_2026-11-23.png" width="190" alt="Rooftop run after a jump pad">
+  <img src="docs/images/demo_2026-12-01/10_palosebo_play.png" width="190" alt="Palosebo mini-game">
+  <img src="docs/images/demo_2026-12-01/16_kalesa_play.png" width="190" alt="Kalesa Ride mini-game">
+</p>
 
 ---
 
@@ -32,6 +41,10 @@ The game combines **fast-paced endless-runner gameplay** with a stylized interpr
 | 🐴 **Kalesa** | Safe ride + coin magnet |
 | 👒 **Salakot Shield** | Blocks one hit |
 | 🎉 **Singkaban Festival** | Dancers clear traffic |
+| 🩴 **Tsinelas Boots** *(new)* | Higher, longer jumps |
+| 💰 **Double Pera** *(new)* | Every coin counts ×2 |
+| 🕯️ **Hint Candle** *(new)* | Next Tanong Gate shows the answer |
+| 🏍️ **Motorbike** *(new)* | Fast ride + double jump onto roofs |
 
 **Heritage and progress**
 - 🗝️ **Heritage Keys** — picked up during runs, banked at Game Over, spent in the Museum and on outfits.
@@ -277,6 +290,75 @@ This makes the road feel more intentional and readable.
 
 ---
 
+## 🎉 Post-Defense Update (15 Nov – 7 Dec 2026)
+
+After the defense the panel asked for **more power-ups and more challenge** in the run. The work below was added for a re-demo. Screenshots are from Unity Play mode (portrait phone view). The **DEMO** button seen in some shots appears only in Developer Mode.
+
+### Run decisions and new moves
+
+| | |
+|---|---|
+| <img src="docs/images/demo_2026-12-01/04_market_memory.png" width="240"> | **🚪 Tanong Gate** — a quiz arch over the road. Run into the lane with the right answer. 39 sourced questions, a short slow-mo to read, confetti when right. An optional **age band** (stored only on the phone) picks easier or harder questions. |
+| <img src="docs/images/choices_gates_ahead_2026-11-22.png" width="240"> | **⚖️ Run choices** — *Bilis* (fast, risky) and *Ingat* (safe) gates, risky lanes with ×3 gold coins, the **Sorpresa** box, and a bamboo-bridge shortcut with a gap you must jump. |
+| <img src="docs/images/jumppad_meshy_trail_2026-11-23.png" width="240"> | **🦘 Jump pad and rooftop run** — pads launch the runner onto parked jeepney, bus and truck roofs with a coin arc. Swipe to hop from roof to roof. The **Lakas** combo meter (top right) grows with clean play. |
+| <img src="docs/images/demo2_2026-12-01/05_baka_ahead.png" width="240"> | **🐐 Luksong Baka** — kids crouch in each lane (small, medium, tall). Pick the jump you can clear; the gold *baka* gives double coins and a Key. Coin **streaks** are counted on the left. |
+
+**New power-ups** (added to the five from the capstone): 🩴 **Tsinelas Boots** (higher jumps), 💰 **Double Pera** (coins ×2), 🕯️ **Hint Candle** (the next Tanong Gate lights the right answer) and 🏍️ **Motorbike** (fast ride with a double jump onto vehicle roofs). *Siesta Time* is built but switched off.
+
+Also added: run goals (one mission at a time, shown in the pause menu), close-call slow-mo on tight dodges, the **Baha** flood on later laps, fireworks and cheering crowds, and juicier effects (coin fly-in, power-up burst, squash and stretch, shield shatter).
+
+### Themed road events
+
+Earned after 1,200 m, one at a time, each tied to a place on the route. Each ends with a Heritage Key.
+
+<img src="docs/images/minigames_2026-11-30/1_themed_events.png" width="100%" alt="Karatig, Kalesa, Singkaban, Market, Band and Photo road events">
+
+| Event | What you do |
+|---|---|
+| 🚌 **Karatig Jeepney Rush** | Follow the jeepney's gold coin trail (24 coins). |
+| 🐴 **Kalesa Escort** | Stay behind the kalesa and collect its trail. |
+| 🎊 **Singkaban** | Pass the festival dancers in the right colour lane. |
+| 🥐 **Market Order** | Remember the order of the pastries, then collect them in that order. |
+| 🥁 **Marching Band** | Hit the drum pads beside the marching band. |
+| 📷 **Heritage Photo** | A photo stop at a landmark, then a quick quiz or jigsaw. |
+
+A perfect mini-game can start a **Pista Bonanza**: gold coins on the lane lines with one gold path. Traffic lights, market carts and a festival parade were added as road mechanics.
+
+| | | |
+|---|---|---|
+| <img src="docs/images/demo2_2026-12-01/04_traffic_lights.png" width="230"><br>Traffic lights and a coin line | <img src="docs/images/minigames_2026-11-30/2_road_bonanza_fever.png" width="230"><br>Bonanza and Relic Fever | <img src="docs/images/festival_parade_2026-11-29.png" width="230"><br>Festival parade |
+
+### Pista mini-games (screen games)
+
+Short full-screen games with hand-drawn backdrops and animated kids. Each lasts a few seconds, gives coins, and returns you to the run with a short breather.
+
+| | | | |
+|---|---|---|---|
+| <img src="docs/images/demo_2026-12-01/10_palosebo_play.png" width="180"> | <img src="docs/images/demo_2026-12-01/14_palayok_play.png" width="180"> | <img src="docs/images/demo_2026-12-01/06_preso_play.png" width="180"> | <img src="docs/images/demo_2026-12-01/16_kalesa_play.png" width="180"> |
+| **Palosebo** — tap fast to climb the greased pole | **Basag-Palayok** — swing when the pot meets the ring | **Tumbang Preso** — flick the tsinelas at the can, watch the *taya* | **Kalesa Ride** — tap as each horseshoe enters the ring |
+
+Also included: **Sipa** (tilt to keep the sipa up), **Pabitin** (jump for the prizes under the parol lanterns) and **Patintero** (dodge the guards on the court).
+
+| | |
+|---|---|
+| <img src="docs/images/demo_2026-12-01/18_quiz_full.png" width="240"> | <img src="docs/images/jigsaw_polish_2026-11-29.png" width="480"> |
+| **Showcase quiz** — 8-second trivia over a landmark photo, fast answer = bonus | **Photo jigsaw** — drag the pieces to build the Barasoain photo; each finished photo shows a fact with its source |
+
+### World look and HUD
+
+<img src="docs/images/world_look_before_after_2026-11-30.png" width="100%" alt="World look before (top) and after (bottom)">
+
+*Top: before. Bottom: after — painted sky with clouds and the original warm light.* Also new: street-life props with crosswalks and kerb paint, the **Norte Transit** and **City Link** buses, the Paseo del Congreso bayan corner, the School Rd crossing, a Malolos-arch zone banner and jeepney-style street font for the shouts. The HUD rows stay clear of event banners and road signs.
+
+### Checked and not checked
+
+- **Checked:** every feature above in Unity Play mode, with scripted runs and the screenshots shown here. The latest bug pass (7 Dec) covered mini-game timing, the band, carts and kid animations, and the HUD layout.
+- **Not checked:** a new APK on a real phone. The last phone-tested build is still **v0.4.8**. Full-run balance (how often events and gates appear) still needs a play test.
+
+Details for developers: [`docs/GAMEPLAY_PACK1_2026-11-15.md`](docs/GAMEPLAY_PACK1_2026-11-15.md) (power-ups, jump pad, Tanong Gate, mini-games) and [`docs/ART_DIRECTION_MINIGAMES_2026-12-01.md`](docs/ART_DIRECTION_MINIGAMES_2026-12-01.md).
+
+---
+
 ## 🪙 Coins & ⚡ Power-Ups
 
 ### Coins
@@ -430,10 +512,15 @@ C# scripts merge easily and can be developed in parallel.
 | SQLite local score history | 🟢 Working |
 | Graphics quality (Low / Medium / High) | 🟢 Working |
 | 12 Nov tester fixes on a real phone | 🟡 Not yet tested |
+| New power-ups, jump pad, rooftop run (Nov–Dec) | 🟢 Working in Unity · 🟡 phone not tested |
+| Tanong Gate lane quiz, run choices, run goals | 🟢 Working in Unity · 🟡 phone not tested |
+| Themed road events + Pista Bonanza | 🟢 Working in Unity · 🟡 phone not tested |
+| Pista mini-games (7) and showcase quiz / jigsaw | 🟢 Working in Unity · 🟡 phone not tested |
+| New APK with the post-defense work | ⚪ Not built yet |
 | Saint Elizabeth church (Lucero St) — seventh landmark | ⚪ After the capstone |
 | Lucero and School Rd shops | ⚪ After the capstone |
 
-> Status as of the capstone final, 12 November 2026.
+> Status updated 8 December 2026 (capstone rows as of 12 November 2026).
 
 ---
 

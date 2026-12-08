@@ -1,3 +1,5 @@
+> **README post-defense update — 8 Dec 2026 (Claude Code):** DON asked to document the finished game with pictures. `README.md` now has a "Post-Defense Update" section (power-ups, jump pad/roof run, Tanong Gate, run choices, themed road events, Pista mini-games, world look) with 19 screenshots from `docs/images/`, plus new power-up rows and status rows. All image paths checked. The `docs/images/demo_2026-12-01/` and `demo2_2026-12-01/` folders are still untracked, so commit them with the README or GitHub shows broken images. No commit.
+
 > **Pista mini-games — 22 Nov 2026 (Claude Code):**
 > - **Installed:** Palosebo (tap-climb), Basag-Palayok (timing smash), Pabitin (jump for prizes) and Patintero (dodge the guards). Code is in `Scripts/PistaGames.cs`, scheduled by `RoadSpawner.PistaStep`.
 > - **Checked:** Unity Play and screenshots. Not tested on a phone. Details are in UPDATE 25 of [GAMEPLAY_PACK1_2026-11-15.md](GAMEPLAY_PACK1_2026-11-15.md).
