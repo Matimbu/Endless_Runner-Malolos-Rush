@@ -106,11 +106,11 @@ public class HowToPlayScreen : MenuScreen
         const float GamesTop = 1748 + 4 * 152, IntroH = 250, BigH = 480, Gap = 18;
         var games = Rule(page, 5, "PISTA MINI-GAMES", GamesTop, IntroH);
         Copy(games, "Run far first. Then a <b>mini-game</b> appears at its place in Malolos. Win it for <b>Heritage Keys</b>!", 350, 158, 630, 150, 32, TextAlignmentOptions.Center);
-        string[] gShots = { "EventKaratig", null, null, null, "EventPhoto", "EventTraffic", "EventBonanza", null };
-        string[] gWords = { "", "<color=#FF5A5A>PULA</color>  <color=#FFC430>DILAW</color>  <color=#7AB4FF>ASUL</color>", "ENSAYMADA  INIPIT", "TAMBOL", "", "", "", "x2" };
-        string[] gNames = { "KARATIG & KALESA", "SINGKABAN", "MARKET ORDER", "MARCHING BAND", "HERITAGE PHOTO", "TRAFFIC LIGHTS", "PISTA BONANZA", "RELIC FEVER" };
+        string[] gShots = { "EventKaratig", null, null, null, "EventTraffic", "EventBonanza", null };
+        string[] gWords = { "", "<color=#FF5A5A>PULA</color>  <color=#FFC430>DILAW</color>  <color=#7AB4FF>ASUL</color>", "ENSAYMADA  INIPIT", "TAMBOL", "", "", "x2" };
+        string[] gNames = { "KARATIG & KALESA", "SINGKABAN", "MARKET ORDER", "MARCHING BAND", "TRAFFIC LIGHTS", "PISTA BONANZA", "RELIC FEVER" };
         string[] gEffects = { "Follow the jeepney or kalesa and grab its coins.", "Grab the ribbons of the colour it calls.", "Grab the pastry the vendor orders.",
-                              "Jump over the drums on the beat.", "Tap when the camera frame turns green.", "Red lane is blocked. Run in the green lane!",
+                              "Jump over the drums on the beat.", "Red lane is blocked. Run in the green lane!",
                               "Win a mini-game perfectly, then follow the gold coin path!", "Grab 40 coins in a row: every coin counts x2." };
         float y0 = GamesTop + IntroH + Gap;
         for (int g = 0; g < gNames.Length; g++)

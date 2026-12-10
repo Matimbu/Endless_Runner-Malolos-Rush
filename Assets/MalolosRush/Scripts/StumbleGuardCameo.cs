@@ -49,6 +49,7 @@ public class StumbleGuardCameo : MonoBehaviour
         {
             guard = Instantiate(guardPrefab);
             guard.name = "StumbleGuardCameo";
+            WorldBendRuntimeMaterials.Prepare(guard);   // 10 Dec: follows the world bend
             foreach (var c in guard.GetComponentsInChildren<Collider>(true)) c.enabled = false;   // cosmetic only: can never catch anyone
             guardAnimator = guard.GetComponentInChildren<Animator>();
         }

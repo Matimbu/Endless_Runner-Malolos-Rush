@@ -43,8 +43,23 @@ public class MalolosUIArt : ScriptableObject
     public Sprite puCrowd;
     public Sprite puAmbulance;
 
+    // 10 Dec 2026 (DON: pick-up HUD icons, not the old ambulance/Cobra/crowd art): sticker icons of the real
+    // Malolos pickups (Ensaymada, Inipit, Kalesa, Salakot, Singkaban + the five new ones) in Resources/PowerUpIcons_v02/<type>.png.
+    static readonly System.Collections.Generic.Dictionary<PowerUpType, Sprite> themed = new();
+    public static Sprite ThemedPowerUp(PowerUpType t)
+    {
+        if (themed.TryGetValue(t, out var cached)) return cached;
+        var tex = Resources.Load<Texture2D>("PowerUpIcons_v02/" + t);
+        Sprite s = tex != null ? Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(.5f, .5f), 100f) : null;
+        if (s != null) s.name = "PowerUpIcon_" + t;
+        themed[t] = s;
+        return s;
+    }
+
     public Sprite PowerUp(PowerUpType t)
     {
+        var themedIcon = ThemedPowerUp(t);
+        if (themedIcon != null) return themedIcon;
         switch (t)
         {
             case PowerUpType.CoinMagnet: return puMagnet;

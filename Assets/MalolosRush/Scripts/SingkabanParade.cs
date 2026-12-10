@@ -70,6 +70,7 @@ public class SingkabanParade : MonoBehaviour
             active = go.AddComponent<SingkabanParade>();
             active.player = runner;
             active.Build();
+            WorldBendRuntimeMaterials.Prepare(go);   // 10 Dec: the dancers follow the world bend
         }
         if (!active.gameObject.activeSelf)
         {

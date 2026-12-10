@@ -41,6 +41,10 @@ public static class TesterApkBuild
 
     static void BuildOnUpdate() { EditorApplication.update -= BuildOnUpdate; BuildNow(); }
 
+    /// <summary>10 Dec: the same release tester build for a windowless Unity (-batchmode -quit -executeMethod TesterApkBuild.BatchRelease).
+    /// The result goes to tester-build-status.json as usual.</summary>
+    public static void BatchRelease() { development = false; Directory.CreateDirectory("Builds/Android"); BuildNow(); }
+
     static void BuildNow()
     {
         if (BuildPipeline.isBuildingPlayer) return;

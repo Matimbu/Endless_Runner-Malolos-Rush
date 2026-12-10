@@ -714,6 +714,7 @@ public class GameManager : MonoBehaviour
     public void BeginPreparedRun()
     {
         HasRunStarted = true; isPaused = false;
+        RunHighlights.Reset();   // 9 Dec: the Run Over THIS RUN box
         if (AudioManager.Instance != null) AudioManager.Instance.PlayGameplayMusic();
     }
     public void ResetForNewRun()

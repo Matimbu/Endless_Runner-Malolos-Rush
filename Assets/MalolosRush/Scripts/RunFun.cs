@@ -375,6 +375,7 @@ public sealed class RunFun : MonoBehaviour
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
             sparks[i] = new Spark { t = g.transform, r = r };
         }
+        WorldBendRuntimeMaterials.Prepare(holder.gameObject);   // 9 Dec: fireworks follow the world bend
         return glow != null;
     }
 
@@ -487,7 +488,7 @@ public sealed class RunFun : MonoBehaviour
             Vector3 at = roadCentre + f * (45f + i * 5f) + r * fan.side * (edge + Random.Range(0f, .8f));
             if (Physics.Raycast(at + Vector3.up * 5f, Vector3.down, out var hit, 12f, ~0, QueryTriggerInteraction.Ignore)) at.y = hit.point.y;
             fan.go.transform.SetPositionAndRotation(at, Quaternion.LookRotation(-f + r * -fan.side * .6f, Vector3.up));
-            fan.go.SetActive(true);
+            fan.go.SetActive(true); WorldBendRuntimeMaterials.Prepare(fan.go);   // 9 Dec: the crowd follows the world bend
         }
         RunFx.Say("HOORAY!", new Color(1f, .85f, .4f));
     }
@@ -504,7 +505,7 @@ public sealed class RunFun : MonoBehaviour
             Vector3 at = origin + f * (from + i * step) + r * fan.side * (edge + Random.Range(0f, .6f));
             if (Physics.Raycast(at + Vector3.up * 5f, Vector3.down, out var hit, 12f, ~0, QueryTriggerInteraction.Ignore)) at.y = hit.point.y;
             fan.go.transform.SetPositionAndRotation(at, Quaternion.LookRotation(-f * .4f + r * -fan.side, Vector3.up));   // facing the road and the parade
-            fan.go.SetActive(true);
+            fan.go.SetActive(true); WorldBendRuntimeMaterials.Prepare(fan.go);   // 9 Dec: the crowd follows the world bend
         }
         Instance.nextCrowdAt = Time.unscaledTime + 12f;
         return true;

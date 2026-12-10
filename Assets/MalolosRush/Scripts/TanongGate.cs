@@ -98,6 +98,8 @@ public class TanongGate : MonoBehaviour
     Material[] baseMaterials = new Material[3];
     [SerializeField] Material rightMaterial, wrongMaterial;
     Q q; int rightIndex; bool answered, bannerShown;
+    /// <summary>10 Dec (DEMO): true once the gate's question or slow-mo has begun; DEMO only removes gates that have not.</summary>
+    public bool DemoStarted => answered || bannerShown;
     PlayerController player;
     float lane = 2.4f;
 
@@ -254,6 +256,7 @@ public class TanongGate : MonoBehaviour
         float x =transform.InverseTransformPoint(p.transform.position).x;
         int pick = x < -lane * .5f ? 0 : x > lane * .5f ? 2 : 1;
         bool right = pick == rightIndex;
+        RunHighlights.Gate(right);
         if (right) streak++; else streak = 0;
         int coins = 0;
         if (right)

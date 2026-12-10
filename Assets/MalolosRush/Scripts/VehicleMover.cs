@@ -144,6 +144,7 @@ public class VehicleMover : MonoBehaviour
             g.transform.localScale = Vector3.one;
             g.transform.localScale = new Vector3(s / transform.lossyScale.x, s / transform.lossyScale.y, 1f / transform.lossyScale.z);
             hazardLights[i] = g.transform;
+            WorldBendRuntimeMaterials.Prepare(g);   // 10 Dec: built after the vehicle was converted - bend the light too
         }
     }
 

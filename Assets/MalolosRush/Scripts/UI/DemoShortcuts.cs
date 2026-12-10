@@ -14,10 +14,13 @@ public sealed class DemoShortcuts : MonoBehaviour
     public static DemoShortcuts Instance { get; private set; }
     public static void Ensure() { if (Instance == null) Instance = new GameObject("DemoShortcuts").AddComponent<DemoShortcuts>(); }
 
-    enum Act { Karatig, Kalesa, Singkaban, Market, Band, Photo, Traffic, Carts, Parade, Bonanza, Fever }
-    static readonly string[] Names = { "KARATIG", "KALESA", "SINGKABAN", "MARKET", "BAND", "PHOTO", "TRAFFIC", "CARTS", "PARADE", "BONANZA", "FEVER" };
+    enum Act { Karatig, Kalesa, Singkaban, Market, Band, Photo, Traffic, Carts, Parade, Bonanza, Fever, Palosebo, Pabitin, Palayok, Patintero, LuksongBaka, Sipa, TumbangPreso }
+    static readonly string[] Names = { "KARATIG", "KALESA", "SINGKABAN", "MARKET", "BAND", "PHOTO", "TRAFFIC", "CARTS", "PARADE", "BONANZA", "FEVER", "PALOSEBO", "PABITIN", "PALAYOK", "PATINTERO", "LUKSONG BAKA", "SIPA", "TUMBANG PRESO" };
 
-    Canvas canvas; RectTransform button, panel;
+    Canvas canvas; RectTransform button, panel, invincibleBtn; TMP_Text invincibleLabel;
+    /// <summary>9 Dec (DON: "add invincible button"): the runner smashes through everything (obstacles are knocked away) so demos and
+    /// phone tests never end early. Developer Mode only, not saved: off again when the app restarts.</summary>
+    public static bool Invincible;
     TMP_InputField coinsIn, keysIn; TMP_Text walletText;
     bool open;
     int pending = -1; float pendingUntil, nextTry; string lastWhy;
@@ -40,12 +43,14 @@ public sealed class DemoShortcuts : MonoBehaviour
         // 2 Dec (DON): Developer Mode off = no DEMO button and no panel at all (and an open panel closes and the run resumes)
         if (!AdminMode.UnlockAll)
         {
+            if (Invincible) SetInvincible(false);
             if (open) Close();
             pending = -1;
             if (canvas != null && canvas.gameObject.activeSelf) canvas.gameObject.SetActive(false);
             return;
         }
         if (canvas != null && !canvas.gameObject.activeSelf) canvas.gameObject.SetActive(true);
+        if (Invincible && p != null && !p.IsGameOver && !p.IsInvincible) p.SetInvincible(true);   // a new run or a ride ending clears it: put it back
         bool inRun = AdminMode.UnlockAll && gm != null && gm.HasRunStarted && !gm.IsGameOver && p != null && !p.IsGameOver;
         if (open && !inRun) open = false;   // the run ended under the panel
         bool live = RunLive() || open;
@@ -62,7 +67,7 @@ public sealed class DemoShortcuts : MonoBehaviour
     void Pick(int i)
     {
         Close();
-        pending = i; pendingUntil = Time.unscaledTime + 30f; nextTry = 0f;
+        pending = i; pendingUntil = Time.unscaledTime + 60f;   // 10 Dec: a minute, so a running event can finish first nextTry = 0f;
         TryRun(i, true);
     }
 
@@ -89,9 +94,19 @@ public sealed class DemoShortcuts : MonoBehaviour
                 break;
             case Act.Bonanza:
                 RunMechanics.Ensure();
+                RoadSpawner.DemoClearRoad();   // 10 Dec: plays right away, a running event ends
                 if (ThemedEvents.Busy || RunMechanics.Busy || RunMechanics.BonanzaSoon) why = "another event is on";
                 else RunMechanics.Instance.StartBonanza(.3f);
                 break;
+            case Act.Palosebo: case Act.Pabitin: case Act.Palayok: case Act.Patintero: case Act.LuksongBaka: case Act.Sipa: case Act.TumbangPreso:
+            {
+                var pk = PistaKind.Palosebo + (i - (int)Act.Palosebo);
+                PistaGames.Ensure();
+                // 10 Dec (DON's adviser demo): the screen games open right away; the road games (Pabitin, Patintero, Luksong Baka) are built ahead
+                if (PistaGames.IsOverlay(pk)) why = PistaGames.Instance != null ? PistaGames.Instance.DemoOpenNow(pk) : "no road";
+                else why = rs != null ? rs.DemoPista(pk) : "no road";
+                break;
+            }
             case Act.Fever:
                 RunMechanics.Ensure();
                 if (RunMechanics.FeverActive) why = "already on";
@@ -101,7 +116,7 @@ public sealed class DemoShortcuts : MonoBehaviour
         if (why == null) { pending = -1; return; }
         lastWhy = why;
         if (why == "no run" || why == "no road" || why == "already on") { pending = -1; RunFx.Say("DEMO: " + why, MalolosUI.Cream); return; }
-        if (first) RunFx.Say(why == "corner" ? "DEMO: AFTER THE TURN..." : "DEMO: WAITING...", MalolosUI.Cream);
+        if (first && why != "wait") RunFx.Say(why == "corner" ? "DEMO: AFTER THE TURN..." : "DEMO: WAITING...", MalolosUI.Cream);
     }
 
     void OpenPanel()
@@ -132,26 +147,45 @@ public sealed class DemoShortcuts : MonoBehaviour
         panel = MalolosUI.Rect(root, "Panel"); MalolosUI.Stretch(panel);
         var dim = MalolosUI.Img(panel, "Dim", null, new Color(0f, 0f, 0f, .55f), true); MalolosUI.Stretch(dim.rectTransform);
         var card = MalolosUI.Img(panel, "Card", MalolosUI.Rounded, new Color(.07f, .12f, .26f, .96f)).rectTransform;
-        card.anchorMin = card.anchorMax = new Vector2(.5f, .5f); card.sizeDelta = new Vector2(900f, 1290f);   // fits a 4:3 tablet too card.anchoredPosition = Vector2.zero;
+        card.anchorMin = card.anchorMax = new Vector2(.5f, .5f); card.sizeDelta = new Vector2(900f, 1300f);   // fits a 4:3 tablet too card.anchoredPosition = Vector2.zero;
         var title = MalolosUI.Text(card, "DEMO: START NOW", 58, MalolosUI.TitleFont, MalolosUI.Yellow); MalolosUI.Outlined(title, .2f, .5f);
         MalolosUI.PlaceC(title.rectTransform, 450f, 80f, 860f, 90f);
-        for (int i = 0; i < Names.Length; i++)
+        for (int i = 0, slot = 0; i < Names.Length; i++)
         {
-            int k = i;
-            bool mech = i >= (int)Act.Traffic && i <= (int)Act.Parade, bonus = i >= (int)Act.Bonanza;
-            var fill = bonus ? new Color(.95f, .72f, .1f) : mech ? new Color(.2f, .42f, .78f) : new Color(.85f, .25f, .22f);
-            var b = Btn(card, Names[i], 46, fill, MalolosUI.Cream, () => Pick(k));
-            MalolosUI.PlaceC(b, i % 2 == 0 ? 232f : 668f, 190f + (i / 2) * 130f, 400f, 110f);
+            if (i == (int)Act.Photo) continue;   // 10 Dec (DON): Heritage Photo removed from the game
+            int k = i, at = slot++;
+            bool mech = i >= (int)Act.Traffic && i <= (int)Act.Parade, pista = i >= (int)Act.Palosebo, bonus = !pista && i >= (int)Act.Bonanza;
+            var fill = pista ? new Color(.16f, .6f, .32f) : bonus ? new Color(.95f, .72f, .1f) : mech ? new Color(.2f, .42f, .78f) : new Color(.85f, .25f, .22f);
+            var b = Btn(card, Names[i], Names[i].Length > 10 ? 32 : 38, fill, MalolosUI.Cream, () => Pick(k));
+            MalolosUI.PlaceC(b, 160f + (at % 3) * 290f, 180f + (at / 3) * 118f, 274f, 104f);   // 10 Dec: 3 columns so the 7 Pista games fit
         }
         var close = Btn(card, "CLOSE", 46, new Color(.3f, .3f, .34f), MalolosUI.Cream, Close);
-        MalolosUI.PlaceC(close, 668f, 190f + 5 * 130f, 400f, 110f);
+        MalolosUI.PlaceC(close, 740f, 180f + 6 * 118f, 274f, 104f);
+        invincibleBtn = Btn(card, "INVINCIBLE: OFF", 46, new Color(.45f, .2f, .62f), MalolosUI.Cream, () => SetInvincible(!Invincible));
+        MalolosUI.PlaceC(invincibleBtn, 305f, 180f + 6 * 118f, 564f, 104f);
+        invincibleLabel = invincibleBtn.GetComponentInChildren<TMP_Text>(); ShowInvincible();
         // 2 Dec (DON): add or take saved coins and Heritage Keys - type a number, then + ADD or - TAKE
-        var line = MalolosUI.Img(card, "Divider", null, new Color(1f, 1f, 1f, .18f)); MalolosUI.PlaceC(line.rectTransform, 450f, 930f, 820f, 3f);
-        walletText = MalolosUI.Text(card, "", 34, MalolosUI.TitleFont, MalolosUI.Cream); MalolosUI.PlaceC(walletText.rectTransform, 450f, 972f, 840f, 50f);
-        coinsIn = WalletRow(card, "COINS", 1060f, d => { GameManager.DevAdjustBank(d); ShowWallet(); });
-        keysIn = WalletRow(card, "KEYS", 1180f, d => { RelicWallet.DevAdjust(d); ShowWallet(); });
+        var line = MalolosUI.Img(card, "Divider", null, new Color(1f, 1f, 1f, .18f)); MalolosUI.PlaceC(line.rectTransform, 450f, 962f, 820f, 3f);
+        walletText = MalolosUI.Text(card, "", 34, MalolosUI.TitleFont, MalolosUI.Cream); MalolosUI.PlaceC(walletText.rectTransform, 450f, 1000f, 840f, 50f);
+        coinsIn = WalletRow(card, "COINS", 1084f, d => { GameManager.DevAdjustBank(d); ShowWallet(); });
+        keysIn = WalletRow(card, "KEYS", 1200f, d => { RelicWallet.DevAdjust(d); ShowWallet(); });
         panel.gameObject.SetActive(false);
     }
+
+    void SetInvincible(bool on)
+    {
+        Invincible = on;
+        var p = FindPlayer();
+        if (p != null && !on && !(PowerUpManager.Instance != null && PowerUpManager.Instance.IsMotorcycleActive)) p.SetInvincible(false);
+        if (p != null && on) p.SetInvincible(true);
+        ShowInvincible();
+    }
+    void ShowInvincible()
+    {
+        if (invincibleLabel != null) invincibleLabel.text = Invincible ? "INVINCIBLE: ON" : "INVINCIBLE: OFF";
+        if (invincibleBtn != null) invincibleBtn.GetComponent<Image>().color = Invincible ? new Color(.2f, .62f, .32f) : new Color(.45f, .2f, .62f);
+    }
+    public void DebugInvincible(bool on) => SetInvincible(on);
 
     void ShowWallet()
     {

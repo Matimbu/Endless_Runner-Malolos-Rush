@@ -59,6 +59,7 @@ public sealed class LandmarkArrival : MonoBehaviour
             archFor = t;
             // 30 Nov (DON: "not arch in the road, just a HUD like an arch design"): the landmark name shows as the ZoneBanner HUD
             if (RoadArch) Build(centre, f, title); else ZoneBanner.Show(title, "PAMANA NG MALOLOS");
+            RunHighlights.Reached(title);
             if (!ThemedEvents.Busy && !RunMechanics.Busy && !PistaGames.Busy)
                 RunFun.CrowdAlong(centre - f * 14f, f, player.RightDirection, player.LaneDistance * 1.5f + 2.6f, 0f, 5f);
             break;
@@ -114,6 +115,7 @@ public sealed class LandmarkArrival : MonoBehaviour
             Prim(PrimitiveType.Cube, t, new Vector3(x, 4.05f - sag, 0f), new Vector3(.34f, .34f, .03f), c, Quaternion.Euler(0f, 0f, 45f));
         }
         arch.SetActive(true);   // the bend adapter swaps the materials now
+        WorldBendRuntimeMaterials.Prepare(arch);   // 10 Dec: explicit too
         RunFx.Shout(title + "!", MalolosUI.Yellow);
     }
 

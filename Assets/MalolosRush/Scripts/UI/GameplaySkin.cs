@@ -428,7 +428,7 @@ public class GameOverCard : MonoBehaviour
 
         var summary = MalolosUI.Card(cf, "RunRelicSummary", MalolosUI.Cream, out var sf);
         MalolosUI.PlaceC(summary, 325, 651, 566, 170);
-        Text(sf, "LANDMARK PIECES", 283, 28, 530, 40, 32, MalolosUI.TitleFont, MalolosUI.SkyDark);
+        Text(sf, "THIS RUN", 283, 28, 530, 40, 32, MalolosUI.TitleFont, MalolosUI.SkyDark);   // 9 Dec (DON): was LANDMARK PIECES
         summaryName = Text(sf, "", 283, 80, 530, 48, 34, MalolosUI.TitleFont, MalolosUI.Ink);
         summaryStatus = Text(sf, "", 283, 132, 530, 38, 28, MalolosUI.TitleFont, MalolosUI.GreyDark);
         Restyle(retryButton, "RUN AGAIN", cf, 325, 795, 520, MalolosUI.Green, MalolosUI.GreenDark);
@@ -446,6 +446,14 @@ public class GameOverCard : MonoBehaviour
         bool passed = run != null ? run.QuizPassed : previewPassed;
         distanceText.text = manager != null ? "Distance: " + manager.LastDistanceScore.ToString("N0") + " m" : "Distance: 500 m";
         if (heritageText != null) heritageText.text = "HERITAGE RELICS +" + (manager != null ? manager.LastRunRelics : 5);
+        // 9 Dec (DON: "0 pieces and 0 complete sets is irrelevant, show other information"): run highlights instead
+        if (manager != null)
+        {
+            summaryName.text = "MINI-GAMES " + RunHighlights.MiniGames + "   ·   TANONG " + RunHighlights.GatesRight + "/" + RunHighlights.GatesTotal;
+            summaryStatus.text = "BEST STREAK " + RunHighlights.BestStreak + "   ·   " + (RunHighlights.Place.Length > 0 ? RunHighlights.Place : "MALOLOS");
+            summaryStatus.color = MalolosUI.GreyDark;
+            return;
+        }
         summaryName.text = set != null && pieces > 0 ? set.landmarkName + "  " + pieces + "/3" : "No relics this run";
         // 8 Nov (DON: "remove the quiz"): a complete set unlocks its story directly; no quiz wording anywhere
         summaryStatus.text = passed ? "STORY UNLOCKED" : pieces == 3 ? "SET COMPLETE"

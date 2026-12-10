@@ -11,7 +11,7 @@ public sealed class ZoneBanner : MonoBehaviour
 {
     static ZoneBanner instance;
     static Sprite circle;
-    RectTransform root; CanvasGroup group; TMP_Text title, sub; Coroutine running; float topInset;
+    RectTransform root; CanvasGroup group; TMP_Text title, sub; Coroutine running; float topInset, shownAt;
 
     static readonly Color Navy = new Color32(22, 33, 64, 255), Cream = new Color32(250, 240, 214, 255), Gold = new Color32(255, 196, 48, 255),
         Red = new Color32(196, 34, 40, 255), Blue = new Color32(40, 100, 210, 255);
@@ -128,9 +128,22 @@ public sealed class ZoneBanner : MonoBehaviour
         }
     }
 
+    // 9 Dec (phone test: the arch sat half-faded in the HUD for 12+ s): when this object is switched off mid-fade (the retained-city loader
+    // parks the gameplay objects), Unity kills the fade coroutine and the alpha freezes. Clear it when switched off, and fade out any
+    // banner left showing with no fade running.
+    void OnDisable() { running = null; if (group != null) group.alpha = 0f; }
+    void Update()
+    {
+        if (group == null || group.alpha <= 0f) return;
+        // a banner lasts 3.5 s at most: past that (fade killed, or restarted every frame) it fades away regardless
+        if (running != null && Time.unscaledTime - shownAt > 4.5f) { StopCoroutine(running); running = null; }
+        if (running == null) group.alpha = Mathf.MoveTowards(group.alpha, 0f, Time.unscaledDeltaTime * 3f);
+    }
+
     void Play(string name, string line)
     {
-        title.text = name; sub.text = line;
+        if (running != null && title.text == name) return;   // same street again while it shows: keep the one already playing
+        title.text = name; sub.text = line; shownAt = Time.unscaledTime;
         if (running != null) StopCoroutine(running);
         running = StartCoroutine(Run());
     }

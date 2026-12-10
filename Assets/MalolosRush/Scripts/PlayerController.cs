@@ -1305,7 +1305,17 @@ public class PlayerController : MonoBehaviour
         }
 
         PooledObject pooled = hitCollider.GetComponentInParent<PooledObject>();
-        RoadSpawner.Instance.CollectObject(pooled != null ? pooled.gameObject : hitCollider.gameObject);
+        // 9 Dec (DON on the phone: "boom, disappear, awkward"): knocked away (flies, tumbles, shrinks out, then pooled) instead of vanishing
+        var target = pooled != null ? pooled.gameObject : poofVehicle != null ? poofVehicle.gameObject : hitCollider.gameObject;
+        var hand = target.GetComponentInParent<HandPlacedItem>();
+        if (hand == null && target.activeInHierarchy)
+        {
+            KnockAway.Launch(target, transform.position, ForwardDirection, currentForwardSpeed * ActiveSpeedMultiplier);
+            RunFx.Burst(hitCollider.bounds.center, new Color(1f, .85f, .3f), 18);
+            RunFeedback.FovPunch(2.5f);
+            return;
+        }
+        RoadSpawner.Instance.CollectObject(target);
     }
 
     /// <summary>The vehicle the player ran into stops, and the traffic behind it piles up.</summary>
@@ -1336,6 +1346,12 @@ public class PlayerController : MonoBehaviour
 
         AudioManager.Play(AudioManager.Sfx.Crash);
         JuiceManager.PlayCrash();
+        // 9 Dec (DON: "fix all visuals and VFX ... the hit, the crash"): an impact you can see - a dust poof and a ring of stars at the
+        // point of contact (just ahead of the runner at chest height) and a quick camera punch
+        Vector3 impact = transform.position + forwardDirection * .6f + Vector3.up * 1.1f;
+        PoofFx.Play(impact, 1.6f);
+        RunFx.Burst(impact, new Color(1f, .9f, .35f), 26);
+        RunFeedback.FovPunch(4f);
         PlayCaughtAnimation();
 
         int finalScore = Mathf.RoundToInt(totalDistanceTraveled);

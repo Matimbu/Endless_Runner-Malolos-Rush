@@ -61,7 +61,7 @@ public sealed class RelicSetHUD : MonoBehaviour
     const float FlyUp = .38f, FlyHold = .62f, FlyDown = .55f;
 
     /// <summary>True for the five power-ups with badge art in MalolosUIArt; the pack ones use a coloured badge with a short word.</summary>
-    public static bool HasPowerUpArt(PowerUpType type) => type == PowerUpType.CoinMagnet || type == PowerUpType.CobraEnergyDrink || type == PowerUpType.Motorcycle
+    public static bool HasPowerUpArt(PowerUpType type) => MalolosUIArt.ThemedPowerUp(type) != null || type == PowerUpType.CoinMagnet || type == PowerUpType.CobraEnergyDrink || type == PowerUpType.Motorcycle
                       || type == PowerUpType.CrowdEvasion || type == PowerUpType.Ambulance;
 
     /// <summary>Power-up icon (art, or the coloured word badge). 21 Nov: public so the Shop and How To Play show the same badge.</summary>

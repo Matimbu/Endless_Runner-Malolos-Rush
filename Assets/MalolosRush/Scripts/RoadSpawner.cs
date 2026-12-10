@@ -1639,16 +1639,72 @@ public class RoadSpawner : MonoBehaviour
         Count("demo: mech " + kind);
         return null;
     }
+    /// <summary>10 Dec 2026 (DON: "tumbang preso, sipa... dapat kasama sa demo buttons"): a Pista game ~40 m ahead, same zones, coin
+    /// clearing and breather as PistaStep.</summary>
+    public string DemoPista(PistaKind kind)
+    {
+        PistaGames.Ensure();
+        if (PistaGames.Instance != null) PistaGames.Instance.DemoDropRoadGame();   // a scheduled road game ahead must not block the DEMO press
+        bool overlay = PistaGames.IsOverlay(kind);
+        float len = PistaGames.StretchLength(kind);
+        float breather = overlay ? Mathf.Max(40f, playerController != null ? playerController.EffectiveForwardSpeed * 3f : 40f) : 0f;
+        string why = DemoRoom(len + 15f + breather, out float at); if (why != null) return why;
+        float end = at + len + 15f + breather;
+        var zone = new PadZone { lane = -1, from = at - 30f, to = end };
+        gateZones.Add(zone);
+        foreach (LaneType l in AllLanes) padZones.Add(new PadZone { lane = LaneIndex(l), from = zone.from, to = zone.to });
+        pistaRunZones.Add(new RunZone { from = RowRunDistance(zone.from), to = RowRunDistance(zone.to) });
+        var keep = new List<PlannedCoin>(plannedCoins);
+        float coinTo = overlay ? at + 62f : at + len + 6f;
+        foreach (LaneType l in AllLanes) ClearLaneCoins(LaneIndex(l), at - 26f, coinTo, keep);
+        if (overlay) BreatherCoins(at + 16f, keep, RowRunDistance(at));
+        RequeueCoins(keep);
+        Vector3 o = playerController.SegmentOrigin + playerController.ForwardDirection * at; o.y = 0f;
+        PistaGames.Instance.Place(kind, o, playerController.ForwardDirection, playerController.RightDirection, new[] { LaneXByIndex(0), LaneXByIndex(1), LaneXByIndex(2) });
+        Count("demo: pista " + kind); ThemedEvents.MarkMiniGame(playerController.CurrentDistance);
+        return null;
+    }
+    /// <summary>10 Dec 2026 (DEMO): ends whatever event is running (not an open screen game) so the pressed one plays now.</summary>
+    public static void DemoClearRoad()
+    {
+        if (PistaGames.OverlayOpen) return;
+        if (ThemedEvents.Instance != null) ThemedEvents.Instance.DemoStop();
+        if (RunMechanics.Instance != null) RunMechanics.Instance.DemoStop();
+        if (PistaGames.Instance != null) PistaGames.Instance.DemoDropRoadGame();
+    }
+    /// <summary>10 Dec 2026 (DEMO): Tanong gates booked or standing in the demo stretch are dropped (never one whose question has begun).</summary>
+    private void DemoDropGates(float from, float to)
+    {
+        DropGateReservation();
+        for (int i = gateZones.Count - 1; i >= 0; i--) if (gateZones[i].to >= from && gateZones[i].from <= to) gateZones.RemoveAt(i);
+        for (int n = plannedSpawns.Count; n > 0; n--)
+        {
+            var q = plannedSpawns.Dequeue();
+            if (q.dist > from && q.dist < to && q.item != null && q.item.prefab != null && q.item.prefab.GetComponentInChildren<TanongGate>(true) != null) continue;
+            plannedSpawns.Enqueue(q);
+        }
+        Vector3 so = playerController.SegmentOrigin, fw = playerController.ForwardDirection;
+        for (int i = activeObjects.Count - 1; i >= 0; i--)
+        {
+            var o = activeObjects[i]; if (o == null || !o.activeInHierarchy) continue;
+            var g = o.GetComponentInChildren<TanongGate>(); if (g == null || g.DemoStarted) continue;
+            float z = Vector3.Dot(o.transform.position - so, fw);
+            if (z < playerController.SegmentDistance - 5f || z > to) continue;
+            PoofFx.PlayFor(o); CollectObject(o);
+        }
+    }
     private string DemoRoom(float len, out float at)
     {
         at = 0f;
         if (playerController == null || playerController.IsGameOver) return "no run";
         var pm = PowerUpManager.Instance;
         if (playerController.IsMotorcycleRiding || (pm != null && pm.IsMotorcycleActive)) return "ride is on";
+        DemoClearRoad();   // 10 Dec (DON: "imidietly plays it no matter what"): running events, unplayed road games and gates ahead go
         if (ThemedEvents.Busy || RunMechanics.Busy || PistaGames.Busy || RunMechanics.BonanzaSoon) return "another event is on";
         float s0 = playerController.SegmentDistance;
         at = s0 + DemoAhead;
         float from = at - 20f, to = at + len + 10f;
+        DemoDropGates(from - 30f, to + 30f);
         if (to > lastCornerLimit) return "corner";
         if (Baha.Floods(playerController.CurrentDistance + DemoAhead + len + 20f)) return "flood";
         // no-spawn boxes (the flyover sky run, corners, hand-placed set pieces): wait until the road past them is free

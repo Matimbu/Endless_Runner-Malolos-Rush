@@ -153,7 +153,7 @@ public class ThemedEvents : MonoBehaviour
         if (player.CurrentDistance + 20f < lastPlayerRun) { lastMiniGameAt = -1e9f; photoLastRun = -1e9f; if (state == State.Idle) ZoneBanner.Suppressed = false; }   // a new run: earn it again
         lastPlayerRun = player.CurrentDistance;
         var gm = GameManager.Instance;
-        if (state == State.Idle) { PhotoWatch(gm); return; }
+        if (state == State.Idle) return;   // 10 Dec (DON: "remove it"): the Heritage Photo no longer starts (PhotoWatch kept but unused)
         if (player.IsGameOver || (gm != null && gm.IsGameOver) || player.CurrentDistance + 5f < placedRun) { Clear(); return; }
         if (kind == ThemedKind.Photo) { PhotoUpdate(); return; }
 
@@ -163,6 +163,7 @@ public class ThemedEvents : MonoBehaviour
         {
             if (along < -60f) return;
             state = State.Active;
+            RunHighlights.MiniGame();
             Begin();
         }
 
@@ -349,6 +350,9 @@ public class ThemedEvents : MonoBehaviour
     // 30 Nov (DON: polish Market / Singkaban): the cheering crowd (other runner outfits, RunFun) lines the street, in front of the stalls
     void CheerCrowd(float off) { float edge = Mathf.Abs(lanes[2] - lanes[0]) * .5f + off; RunFun.CrowdAlong(origin, f, r, edge, 12f, 16f); }
 
+    /// <summary>10 Dec 2026 (DON: DEMO buttons must play right away): ends the running event so a DEMO press is not blocked.
+    /// Not while a screen game is open (the Kalesa Ride reports back to this event).</summary>
+    public void DemoStop() { if (state != State.Idle && !PistaGames.OverlayOpen) Clear(); }
     void Clear()
     {
         foreach (var e in fx) if (e.t != null) Destroy(e.t.gameObject);
@@ -374,6 +378,7 @@ public class ThemedEvents : MonoBehaviour
         foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 0;
         if (go.GetComponent<PooledObject>() == null) go.AddComponent<PooledObject>();
         go.SetActive(false); go.SetActive(true);   // lets the world-bend adapter see it
+        WorldBendRuntimeMaterials.Prepare(go);   // 10 Dec: explicit too (the activation hook does not run in every build)
         return go;
     }
 
@@ -403,6 +408,7 @@ public class ThemedEvents : MonoBehaviour
     {
         var go = new GameObject(name); go.transform.SetPositionAndRotation(at, Quaternion.LookRotation(f, Vector3.up));
         go.AddComponent<PooledObject>(); props.Add(go);
+        WorldBendRuntimeMaterials.Prepare(go);   // 10 Dec: its children (built next) are caught by the next-frame recheck
         return go.transform;
     }
 
@@ -676,6 +682,7 @@ public class ThemedEvents : MonoBehaviour
     void StartPhoto(Transform landmarkTrigger, float run)
     {
         Clear();
+        RunHighlights.MiniGame();
         kind = ThemedKind.Photo; state = State.Active; photoTarget = landmarkTrigger; photoLastRun = run; MarkMiniGame(run);
         placedRun = run; got = 0; total = 1; target = 1; rewarded = false; photoTried = false; photoTapped = false;
         ShowFrame(true);

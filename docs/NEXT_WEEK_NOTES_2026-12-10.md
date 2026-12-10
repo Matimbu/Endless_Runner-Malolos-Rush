@@ -4,7 +4,7 @@ DON tested the game on his Redmi Note 14 over USB (9–10 Dec) and asked for the
 
 ## State on 10 Dec
 
-The tester APK `Exports/MalolosRush_Tester_2026-12-10.apk` (446 MB, Developer Mode on) is installed on DON's phone and shared. **None of the 9–10 Dec code is committed yet.** Code backups are in `docs/backups/backup_phone_polish_2026-12-09/` and `docs/backups/backup_powerup_icons_2026-12-10/`.
+The tester APK `Exports/MalolosRush_Tester_2026-12-10.apk` (446 MB, Developer Mode on) is installed on DON's phone and shared. The 9–10 Dec code was pushed on 10 Dec (DON: "push"). Code backups are in `docs/backups/backup_phone_polish_2026-12-09/` and `docs/backups/backup_powerup_icons_2026-12-10/`.
 
 Installed 9–10 Dec and checked on the phone (all 17 DEMO buttons recorded, with no game errors in logcat):
 
@@ -32,6 +32,26 @@ Installed 9–10 Dec and checked on the phone (all 17 DEMO buttons recorded, wit
   - This fixed the blank blue screen when the Kalesa Ride opens; that fix was confirmed on the phone.
 - **Builds:** `TesterApkBuild.BatchRelease` builds the APK from the command line, with Unity closed (about 12 min).
 
+### Later on 10 Dec (v2–v4 APKs, DON: "ok na yan pwede na")
+
+- **Screen games:** DEMO opens Palosebo, Palayok, Sipa and Tumbang Preso right away (`PistaGames.DemoOpenNow`).
+  - Before, the road trigger skipped them with no message when the runner was mid-jump.
+- **Every DEMO press starts its event now** (`RoadSpawner.DemoClearRoad` / `DemoDropGates`). It clears the way:
+  - the running themed event, road mechanic, Bonanza and any unplayed road Pista game end;
+  - Tanong Gates whose question hasn't begun are removed.
+- **What still makes a press wait:**
+  - a turn ("AFTER THE TURN"), since the road bends;
+  - the flyover sky run;
+  - the Barasoain plaza showcase;
+  - a gate whose question is already on screen.
+- **Traffic cars floating** (DON: "slowly floating go down"): fixed by calling `WorldBendRuntimeMaterials.Prepare` explicitly.
+  - Cause: objects created at runtime land in another scene than the bend adapter, so the activation hook skipped them.
+  - The call now also rechecks next frame and after 1 s.
+  - It was added to `RunMechanics.Place`, `ThemedEvents.Root`/`Visual`, `PistaGames.Place`, `StreetArch`, `LandmarkArrival`, `SingkabanParade` and `StumbleGuardCameo`.
+- **Checked on the phone, 11 road events** (zoomed on far objects): Traffic, Carts, Parade, Karatig, Kalesa, Singkaban, Market, Band, Pabitin, Patintero and Luksong Baka all sit on the road.
+  - Not seen in the clips: the parade dancers, the guard cameo and the landmark arrival arches.
+- **Shared APK:** `Exports/MalolosRush_Tester_2026-12-10_v4.apk`.
+
 ## To do next week (each needs DON's go)
 
 1. **Truck run** (DON: "the truck jump dapat mahaba and naka elevated... running on a truck"). The proposed plan, which DON put off on 10 Dec:
@@ -44,9 +64,6 @@ Installed 9–10 Dec and checked on the phone (all 17 DEMO buttons recorded, wit
 3. **Overhead boards sweep across the HUD:** the footbridge sign "INGAT SA PAGTAWID" and the Singkaban board, as the camera passes under them. This is map art, so it needs DON's OK.
 4. **Particle sparkles don't bend:** stall steam, HeritageRelic and SingkabanArch sparkles. They are excluded on purpose and only drift slightly at 30–37 m.
 5. **Pabitin:** the hanging prize strings and candy pass very close to the camera. Check whether DON finds that awkward.
-6. **Commit:** the 9–10 Dec code once DON says "push". Exclude:
-   - fonts, `Mobile_RPAsset`, `_Recovery`, `GamePlay.unity`, `EP_Lata.prefab`;
-   - backups, `Exports`, `_Imports`, Mixamo files.
 
 ## Phone test notes
 

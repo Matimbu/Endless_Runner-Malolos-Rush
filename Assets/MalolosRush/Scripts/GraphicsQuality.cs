@@ -23,8 +23,12 @@ public static class GraphicsQuality
         set { cachedLevel = Mathf.Clamp(value, Low, High); PlayerPrefs.SetInt(Key, cachedLevel); PlayerPrefs.Save(); Apply(); }
     }
 
-    /// <summary>First-launch level (before the player picks one): weak mobile GPUs start on Low so the run holds 60 fps.</summary>
-    static int DefaultLevel()
+    /// <summary>First-launch level (before the player picks one). 9 Dec 2026 (DON: "high settings as the default, it's a game, it must be fun
+    /// visually too"): every phone starts on High; a level the player picked in Settings still wins. Measured on the Redmi Note 14
+    /// (Mali-G57): 58-60 fps while running on High. The old weak-GPU rule (below) is kept for reference only.</summary>
+    static int DefaultLevel() => High;
+
+    static int OldDefaultLevel()
     {
         string gpu = SystemInfo.graphicsDeviceName ?? "";
         bool weak = gpu.Contains("Mali-G3") || gpu.Contains("Mali-G5") || gpu.Contains("Mali-T") || gpu.Contains("PowerVR")

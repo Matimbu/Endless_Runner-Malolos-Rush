@@ -46,6 +46,7 @@ public sealed partial class PistaGames : MonoBehaviour
     public static PistaKind PeekNext => Instance != null ? Instance.order[Instance.nextIndex % Instance.order.Count] : PistaKind.Palosebo;
     /// <summary>True while a game is placed ahead or running (only one at a time).</summary>
     public static bool Busy => Instance != null && Instance.ev != null;
+    public static bool OverlayOpen => Instance != null && Instance.overlayOpen;   // 10 Dec (DEMO)
     public static bool IsOverlay(PistaKind k) => k == PistaKind.Palosebo || k == PistaKind.Palayok || k == PistaKind.Sipa || k == PistaKind.TumbangPreso;
     /// <summary>How long a stretch the game needs after its start point (metres).</summary>
     public static float StretchLength(PistaKind k) => k == PistaKind.Pabitin ? 98f : k == PistaKind.Patintero ? 100f : k == PistaKind.LuksongBaka ? 96f : 30f;
@@ -80,6 +81,7 @@ public sealed partial class PistaGames : MonoBehaviour
         nextIndex++;
         if (nextIndex % order.Count == 0) Shuffle();
         ev = new Event { kind = kind, origin = origin, f = forward, r = right, lanes = laneX };
+        RunHighlights.MiniGame();
         ev.edgeL = Mathf.Min(laneX[0], laneX[2]) - 2.6f; ev.edgeR = Mathf.Max(laneX[0], laneX[2]) + 2.6f;
         ev.root = new GameObject("Pista_" + kind);
         ev.root.transform.SetPositionAndRotation(origin, Quaternion.LookRotation(forward, Vector3.up));
@@ -94,6 +96,7 @@ public sealed partial class PistaGames : MonoBehaviour
             case PistaKind.TumbangPreso: BuildPresoWorld(ev); break;
         }
         FiestaStalls(ev);
+        WorldBendRuntimeMaterials.Prepare(ev.root);   // 10 Dec: the game's props follow the bend
     }
 
     /// <summary>23 Nov: DON's Meshy market stand and fish ball cart on the sidewalks at the arch entrance, so each Pista feels like a fiesta.
@@ -381,6 +384,25 @@ public sealed partial class PistaGames : MonoBehaviour
     // ---------------------------------------------------------------------------------- overlay games: trigger
     bool overlayOpen;
 
+    /// <summary>10 Dec 2026 (DON, adviser demo: "when i click it it doesnt go to the mini games"): the road trigger skips a screen game
+    /// when the runner is mid-jump, in slow-mo or another event is on, so a DEMO press could look dead. DEMO now opens the screen game
+    /// itself as soon as the 3-2-1 is over and the runner is on the ground. Null = opened, else why it must wait (DemoShortcuts retries).</summary>
+    /// <summary>10 Dec (DEMO): drops a road game that is placed but not yet played, so a DEMO press is not blocked by it.</summary>
+    public void DemoDropRoadGame() { if (!overlayOpen && ev != null) Clear(); }
+    public string DemoOpenNow(PistaKind kind)
+    {
+        if (overlayOpen) return "another event is on";
+        var gm = GameManager.Instance;
+        if (gm == null || gm.IsGameOver) return "no run";
+        if (player == null) player = FindFirstObjectByType<PlayerController>();
+        if (player == null || player.IsGameOver) return "no run";
+        var show = LandmarkShowcaseManager.Instance;
+        if (gm.IsPaused || Time.timeScale < .95f || (show != null && show.IsShowcasing) || player.IsAirborne) return "wait";
+        Clear();   // a road game already placed ahead goes; this one opens now
+        StartCoroutine(Overlay(kind));
+        return null;
+    }
+
     void TickOverlayTrigger(float z)
     {
         if (!ev.announced && z > -70f)
@@ -411,6 +433,12 @@ public sealed partial class PistaGames : MonoBehaviour
         else IllustratedBackdrop(ui, kind);
         // 22 Nov polish: the game screen does not just appear - a gold flash wipes in while the screen fades and settles, and it fades out at the end
         var cg = go.AddComponent<CanvasGroup>(); cg.alpha = 0f;
+        // 10 Dec (phone audit: a blank blue screen for ~0.4 s as the Kalesa Ride opened, and the pole / can / pots popping in after the fade in
+        // the others): each game's scene is built now (up to its first yield) so the fade-in shows the finished screen.
+        System.Collections.IEnumerator ride = null; bool rideMore = false;
+        ride = kind == PistaKind.KalesaRide ? KalesaRideGame(ui) : kind == PistaKind.Palosebo ? PaloseboGame(ui) : kind == PistaKind.Sipa ? SipaGame(ui)
+             : kind == PistaKind.TumbangPreso ? PresoGame(ui) : PalayokGame(ui);   // every screen game builds its scene, then yields GET READY
+        rideMore = ride.MoveNext();
         Vector3 baseScale = design.localScale;
         var wipe = MalolosUI.Img(canvas.transform, "Wipe", null, new Color(1f, .85f, .35f, 1f)); MalolosUI.Stretch(wipe.rectTransform); wipe.transform.SetAsLastSibling();
         AudioManager.PlayAccent(1.35f, .45f);
@@ -423,8 +451,7 @@ public sealed partial class PistaGames : MonoBehaviour
             yield return null;
         }
         Destroy(wipe.gameObject); cg.alpha = 1f; design.localScale = baseScale;
-        if (kind == PistaKind.KalesaRide) yield return KalesaRideGame(ui);
-        else if (kind == PistaKind.Palosebo) yield return PaloseboGame(ui); else if (kind == PistaKind.Sipa) yield return SipaGame(ui); else if (kind == PistaKind.TumbangPreso) yield return PresoGame(ui); else yield return PalayokGame(ui);
+        if (rideMore) { yield return ride.Current; while (ride.MoveNext()) yield return ride.Current; }
         if (kind == PistaKind.Palayok) ShardsOnRoad();   // 23 Nov: DON's Meshy shards where the broken pots hung
         // 1 Dec (demo): the game is played - its big road banner would fill the camera as the run resumes right under it (and hide the
         // breather coins), so it goes; the poles and props stay

@@ -55,7 +55,7 @@ public sealed class StreetArch : MonoBehaviour
                 if (ahead > 4f || ahead < -900f || Mathf.Abs(side) > 12f) continue;
                 if (ahead > bestAhead) { bestAhead = ahead; best = g; }
             }
-            if (best != null && best != current) { current = best; ZoneBanner.Show(best.title, best.sub); }
+            if (best != null && best != current) { current = best; ZoneBanner.Show(best.title, best.sub); RunHighlights.Reached(best.title); }
             return;
         }
         if (arch != null)
@@ -147,6 +147,7 @@ public sealed class StreetArch : MonoBehaviour
             Prim(PrimitiveType.Cube, t, new Vector3(x, 4.1f - sag, 0f), new Vector3(.36f, .36f, .03f), c, Quaternion.Euler(0f, 0f, 45f));
         }
         arch.SetActive(true);   // the bend adapter swaps the materials now
+        WorldBendRuntimeMaterials.Prepare(arch);   // 10 Dec: explicit too
     }
 
     /// <summary>The board's two lines, rendered once per street by a hidden orthographic camera on an unused layer.</summary>

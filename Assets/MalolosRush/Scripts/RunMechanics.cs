@@ -37,7 +37,7 @@ public class RunMechanics : MonoBehaviour
     void OnCoin(Vector3 at)
     {
         if (bonanza) bonanzaCoins++;
-        streak++;
+        streak++; RunHighlights.Streak(streak);
         if (feverLeft <= 0f && streak >= FeverAt) StartFever();
         UpdateStreakUI(true);
     }
@@ -111,6 +111,7 @@ public class RunMechanics : MonoBehaviour
     {
         ClearMech();
         if (player == null) player = FindFirstObjectByType<PlayerController>();
+        RunHighlights.MiniGame();
         mech = new Mech { kind = kind, o = origin, f = forward, r = right, lanes = laneX, len = StretchLength(kind), green = greenLane, placedRun = player != null ? player.CurrentDistance : 0f };
         switch (kind)
         {
@@ -118,6 +119,7 @@ public class RunMechanics : MonoBehaviour
             case MechKind.MarketCart: BuildCarts(); break;
             case MechKind.Parade: BuildParade(); break;
         }
+        foreach (var p in props) if (p != null) WorldBendRuntimeMaterials.Prepare(p);   // 10 Dec: stopped cars, carts and floats follow the bend
     }
     /// <summary>Tests: a mechanic 'metres' ahead of the runner, no spawner reservation.</summary>
     public void DebugPlaceAhead(MechKind kind, float metres, int greenLane = 1)
@@ -165,7 +167,7 @@ public class RunMechanics : MonoBehaviour
             case MechKind.MarketCart:
                 for (int i = 0; i < movers.Count; i++)
                 {
-                    var m = movers[i]; if (m.t == null) continue;
+                    var m = movers[i]; if (m.t == null || m.t.GetComponent<KnockAway>() != null) continue;   // 9 Dec: knocked away - it flies on its own
                     float p = Mathf.Clamp01((a - (m.along - 48f)) / 22f);   // rolls in while the runner is 48 m -> 26 m away
                     float x = Mathf.Lerp(m.x, m.toX, Mathf.SmoothStep(0f, 1f, p));
                     // 7 Dec (DON: "not awkward"): a pushed cart, not a sliding box - it leans back as it gets going, jiggles over the
@@ -186,7 +188,7 @@ public class RunMechanics : MonoBehaviour
             case MechKind.Parade:
                 for (int i = 0; i < movers.Count; i++)
                 {
-                    var m = movers[i]; if (m.t == null) continue;
+                    var m = movers[i]; if (m.t == null || m.t.GetComponent<KnockAway>() != null) continue;   // 9 Dec: knocked away - it flies on its own
                     if (a > -60f) m.along += m.speed * Time.deltaTime;   // the floats start rolling when the runner comes near
                     m.t.position = At(m.along, m.x, 0f);
                     // 7 Dec: the model dancers' hop is FloatDancer's now (this bob fought it); the block dancers of the fallback float keep it
@@ -210,6 +212,8 @@ public class RunMechanics : MonoBehaviour
         else if (turned || player.CurrentDistance - mech.placedRun > mech.len + 200f) ClearMech();
     }
 
+    /// <summary>10 Dec 2026 (DEMO): ends the road mechanic and any bonus round so a DEMO press plays right away.</summary>
+    public void DemoStop() { if (mech != null) ClearMech(); if (bonanza) EndBonanza(false); bonanzaPending = false; }
     void ClearMech()
     {
         mech = null; lightsSet = false;
@@ -484,6 +488,7 @@ public class RunMechanics : MonoBehaviour
             var p = bO + bF * a + bR * x; p.y = bO.y + y;
             var go = Instantiate(bonusCoin, p, Quaternion.LookRotation(bF, Vector3.up));
             go.SetActive(true); bonusCoins.Add(go);
+            WorldBendRuntimeMaterials.Prepare(go);   // 9 Dec: Bonanza coins have no pool tag - bend them like the road
         }
     }
     /// <summary>Tests: the path lane (0-2) 'ahead' metres in front of the runner, or -1 where all lanes are full / no Bonanza.</summary>
