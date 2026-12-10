@@ -1,3 +1,5 @@
+> **Phone polish + next week — 10 Dec 2026 (Claude Code):** DON tested on his Redmi; HIGH default, knock-away hits, bend fixes, new power-up icons, Heritage Photo removed, 7 Pista games in DEMO, Kalesa fade fix; all 17 DEMO buttons checked on the phone. Code NOT committed yet. Next week: truck run, Bautista House road block, overhead boards. See [NEXT_WEEK_NOTES_2026-12-10.md](NEXT_WEEK_NOTES_2026-12-10.md).
+
 > **README post-defense update — 8 Dec 2026 (Claude Code):** DON asked to document the finished game with pictures. `README.md` now has a "Post-Defense Update" section (power-ups, jump pad/roof run, Tanong Gate, run choices, themed road events, Pista mini-games, world look) with 19 screenshots from `docs/images/`, plus new power-up rows and status rows. All image paths checked. The `docs/images/demo_2026-12-01/` and `demo2_2026-12-01/` folders are still untracked, so commit them with the README or GitHub shows broken images. No commit.
 
 > **Pista mini-games — 22 Nov 2026 (Claude Code):**
